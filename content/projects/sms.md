@@ -7,7 +7,7 @@ title: 'Sensorimotor Synchronizer'
 <div id="sms">
 <button id="startBtn" type="button">Start Experiment</button>
 <button id="restartBtn" type="button" disabled>Restart</button>
-<div>Press Count: <span id="counter">0</span></div>
+<div>Click Count: <span id="counter">0</span></div>
 <div id="flash">Click "Start Experiment" to begin</div>
 </div>
 
@@ -45,7 +45,7 @@ startBtn.addEventListener('click', () => {
   startBtn.disabled = true;
   restartBtn.disabled = false;
 
-  setMessage('Adaptation phase: keep clicking');
+  setMessage('Adaptation phase: click this box');
 });
 
 restartBtn.addEventListener('click', () => {
@@ -78,7 +78,7 @@ flashBox.addEventListener('click', () => {
 
 <style>
 #flash {
-  width: 200px;
+  width: 100%;
   height: 200px;
   margin: 20px auto;
   background: grey;
@@ -119,6 +119,13 @@ button {
 }
 </style>
 
-Recently, after recommending to someone that they try a sonsorimotor synchronization experiement, I realized I could not find any simple click-and-go demos to demostrate this. The best I could find was <a href="https://computational-audition.gitlab.io/repp/index.html" target="_blank">REPP documentation</a> on how to set up their tool in a python venv. REPP is a great tool, but I made this because I wanted a working example I could immediately link to.
+This page is meant to demonstrate sensorimotor synchronization (SMS)—the ability to align actions with external events. The tool introduces a 150 ms delay between your click and the box changing color. Over repeated clicks, the brain unconsciously adapts sensory calibration timing to compensate for the delay.
 
-Over time, I will perhaps build in more features from REPP into this site. If you wanna check out the full REPP paper, see <a href="https://doi.org/10.3758/s13428-021-01722-2" target="_blank">https://pubmed.ncbi.nlm.nih.gov/35149980/</a>, it's pretty cool stuff.
+Once the delay is removed, if you've been sufficiently primed, the box will appear to change color just before before the click. Then, your brain will recalibrate to this new timing and the effect will fade. This showcases how our brains continuously predict and adjust timing to keep perception and action in sync.
+
+I made this after recommending to someone that they try a sonsorimotor synchronization experiement. I then realized I could not find any simple click-and-go demos to demostrate this. The best I could find was <a href="https://computational-audition.gitlab.io/repp/index.html" target="_blank">REPP documentation</a> on how to set up their tool in a python venv. REPP is a great tool, but I made this because I wanted a working example I could immediately link to. If you know of any other tools out there, let me know. I would love to see them and what features they've integrated.
+
+If you'd like to dive deeper into SMS, here are some sources I used, they're pretty cool:
+- <a href="https://doi.org/10.3758/s13428-021-01722-2" target="_blank">REPP: A robust cross-platform solution for online sensorimotor synchronization experiments</a>
+- <a href="https://doi.org/10.3389/fnhum.2012.00235" target="_blank">The critical events for motor-sensory temporal recalibration</a>
+- <a href="https://doi.org/10.1007/s00221-022-06407-6" target="_blank">Mistakes strengthen the temporal binding effect in the context of goal-directed actions</a>
