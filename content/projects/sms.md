@@ -36,7 +36,7 @@ function flash() {
   flashBox.style.background = 'yellow';
   setTimeout(() => {
     flashBox.style.background = 'grey';
-    setMessage(adaptation ? 'Adaptation phase: keep clicking this box for 30 clicks' : 'Test phase: keep clicking');
+    setMessage(adaptation ? 'Adaptation phase: keep clicking this box for 50 clicks' : 'Test phase: keep clicking');
   }, 100);
 }
 
@@ -79,7 +79,7 @@ flashBox.addEventListener('pointerdown', () => {
 //   counterEl.textContent = pressCount;
 //   setTimeout(flash, delay);
 
-  if (adaptation && pressCount > 30) {
+  if (adaptation && pressCount > 50) {
     delay = 0; // switch to test phase
     adaptation = false;
     setMessage('Test phase: keep clicking');
