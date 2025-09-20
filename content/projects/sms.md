@@ -30,7 +30,7 @@ function flash() {
   flashBox.style.background = 'yellow';
   setTimeout(() => {
     flashBox.style.background = 'grey';
-    setMessage(adaptation ? 'Adaptation phase: keep clicking' : 'Test phase: keep clicking');
+    setMessage(adaptation ? 'Adaptation phase: keep clicking this box for 30 clicks' : 'Test phase: keep clicking');
   }, 100);
 }
 
