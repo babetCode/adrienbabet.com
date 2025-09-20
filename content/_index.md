@@ -25,7 +25,7 @@ I’m currently studying Kinesiology at Montana State University. Here, I’ve w
 {{< cards >}}
   {{< card link="/projects/" title="Content" icon="collection">}}
   {{< card link="https://adrienbabet.com/pdfs/CV.pdf" title="CV" icon="document-text">}}
-  {{< card link="https://www.linkedin.com/in/adrien-babet-37bb29301/" title="LinkedIn" icon="linkedin">}}
+  {{< card link="/contact" title="Contact" icon="chat">}}
 {{< /cards >}}
 
 <style>
