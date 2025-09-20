@@ -67,7 +67,7 @@ restartBtn.addEventListener('click', () => {
   setMessage('Click "Start Experiment" to begin');
 });
 
-flashBox.addEventListener('click', () => {
+flashBox.addEventListener('pointerdown', () => {
   if (!running) return;
 
   pressCount++;
