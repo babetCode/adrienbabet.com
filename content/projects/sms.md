@@ -71,8 +71,13 @@ flashBox.addEventListener('pointerdown', () => {
   if (!running) return;
 
   pressCount++;
-  counterEl.textContent = pressCount;
-  setTimeout(flash, delay);
+  // Delay both the flash and the counter update
+  setTimeout(() => {
+    flash();
+    counterEl.textContent = pressCount;
+  }, delay);
+//   counterEl.textContent = pressCount;
+//   setTimeout(flash, delay);
 
   if (adaptation && pressCount > 30) {
     delay = 0; // switch to test phase
