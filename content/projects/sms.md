@@ -85,7 +85,7 @@ flashBox.addEventListener('pointerdown', () => {
 <style>
 #flash {
   width: 100%;
-  height: 200px;
+  height: 20em;
   margin: 20px auto;
   background: grey;
   display: flex;
