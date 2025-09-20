@@ -29,6 +29,10 @@ menu:
       name: Content
       pageRef: /projects
       weight: 1
+    - identifier: contact
+      name: Contact
+      pageRef: /contact
+      weight: 2
 
 
 params:
