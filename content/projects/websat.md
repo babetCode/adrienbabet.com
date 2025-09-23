@@ -19,7 +19,7 @@ My project contributed to WebSAT by building a "Hood Top Visualizer"—a compone
 
 ## Project Architecture
 The WebSAT project used a containerized architechture with four key tools:
-![WebSAT Architechture](/images/websat.png)
+![WebSAT Architechture](/images/websat/websat.png)
 
 ## Implementation
 At a high level, my implemetation comprised a "Hood Plot" button and an API call cascade: 
