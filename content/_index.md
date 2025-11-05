@@ -18,7 +18,7 @@ toc: false
 {{< /cards >}}
 
 ## About
-I’m currently studying Kinesiology at Montana State University. Here, I’ve worked as an assistant in the Anatomy & Physiology cadaver lab and conducted research in the Neuromuscular Biomechanics Laboratory. Outside of the classroom, I am vice-president of the Montana State University Nogi Jiu-Jitsu Club and work as a snowboard instructor during the winter. Whenever I can, I love coding in python and learning new sports.
+I’m currently studying Kinesiology at Montana State University. Here, I’ve worked as an assistant in the Anatomy & Physiology cadaver lab and worked on IMU sensor and motion capture research in the Neuromuscular Biomechanics Laboratory. Outside of the classroom, I am vice-president of the Montana State University Nogi Jiu-Jitsu Club and work as a snowboard instructor during the winter. Whenever I can, I love coding in python and learning new sports.
 
 ## More
 
