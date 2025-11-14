@@ -9,4 +9,4 @@ I recently presented a poster at BMES 2025—a biomedical engineering conference
 > *I feel strongly about being supportive of people from all backgrounds; anyone with genuine interest can succeed, whether you have programming experience or not. BUT, you can't do research here without programming. So please check out these two papers ([paper 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC5301430/), [paper 2](https://pubmed.ncbi.nlm.nih.gov/35870975/)) and [these data](https://docs.google.com/spreadsheets/d/1Kx5K1R0V29wO5x2_u-WcopPWBtpwsJoU/edit?usp=sharing&ouid=103784606464690062004&rtpof=true&sd=true), and make sure you can recapitulate some of the analyses before reaching out about a position. You won't be graded, but we will discuss it; if this is too hard, or if going through it feels so boring that you don't, then you will have difficulty doing research here.*
 
 It sounded like a fun challenge, so I decided to attempt said recapitulation. I downloaded the linked data so I could analyze it in python.  
-{{% jupyter "smarr-et-al-analysis.ipynb" %}}
+{{% jupyter "/smarr-et-al-analysis/analysis.ipynb" %}}
