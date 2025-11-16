@@ -10,6 +10,8 @@ In the summer of 2025, I worked with Wake Forest University School of Medicine [
 
 <!--more-->
 
+My full project abstract is <a href="/pdfs/BMESabstract.pdf" target="_blank">here</a>. Below is a overview of my work.
+
 ![Summer Project Group Photo](/images/of-me/wfu-bme/AdrienBabet_AwardWinner.jpg)
 
 ## Overview
