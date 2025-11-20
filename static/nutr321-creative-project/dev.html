@@ -21,6 +21,8 @@
     <a id="blazegrill-example-link" target="_blank">https://montanastate.api.nutrislice.com/menu/api/weeks/school/60011/menu-type/30657/<span class="today-date">{year}/{month}/{day}</span></a>
   </details>
 
+  <p id="hall-data-example">hello</p>
+
   <script>
     const now = new Date();
     const year = now.getFullYear();
@@ -38,7 +40,15 @@
     fetch('/.netlify/functions/getSchools')
       .then(response => response.json())
       .then(data => {
-      hallData = data;
+        hallData = data;
+        document.getElementById('hall-data-example').innerText = JSON.stringify(hallData, null, 2);
+        const raw = Array.isArray(hallData) ? hallData : hallData.schools || [];
+
+        
+      })
+      .catch(err => {
+        document.getElementById('hall-data-example').innerText = 'Error loading hall data';
+        console.error(err);
       });
         
   </script>

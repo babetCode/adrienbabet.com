@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dev Page</title>
+  <style>
+    .card-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .station-card {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 1rem;
+      background: #f9f9f9;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+    .station-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    .station-card h3 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>NUTR321 Creative Project Dev Page</h1>
+  <p>This project will use the MSU Nutrislice API. While there is no documentation for the API, the inspect network tool on <a href="https://montanastate.nutrislice.com/menu/rendezvous-dining-hall" target="_blank">https://montanastate.nutrislice.com/menu/rendezvous-dining-hall</a> shows the endpoints needed.</p>
+
+  <details>
+    <summary>https://montanastate.api.nutrislice.com/menu/api/schools/ shows both halls (Miller and Rendezvous), and their stations.</summary>
+    <iframe src="https://montanastate.api.nutrislice.com/menu/api/schools/" width="90%" height="500" style="border: none;"></iframe>
+    <a href="https://montanastate.api.nutrislice.com/menu/api/schools/" target="_blank">https://montanastate.api.nutrislice.com/menu/api/schools/</a>
+  </details>
+  <br>
+  <details>
+    <summary>The url template "https://montanastate.api.nutrislice.com/menu/api/weeks/school/{'id' of the hall}/menu-type/{'id' of the station}/{year}/{month}/{day}" will return a full menu for the given hall, station, and date. For example, Miller has id '60011' and its Blaze Grill station has id '30657', so https://montanastate.api.nutrislice.com/menu/api/weeks/school/60011/menu-type/30657/<span class="today-date">{year}/{month}/{day}</span> gets the full Blaze Grill menu for  <span class="today-date">{year}/{month}/{day}</span></summary>
+    <iframe id="blazegrill-example-iframe" width="90%" height="500" style="border:none;"></iframe>
+    <a id="blazegrill-example-link" target="_blank">https://montanastate.api.nutrislice.com/menu/api/weeks/school/60011/menu-type/30657/<span class="today-date">{year}/{month}/{day}</span></a>
+  </details>
+
+  <hr>
+
+  <div id="hall-data"></div>
+
+  <script>
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2,'0');
+    const day = String(now.getDate()).padStart(2,'0');
+    const todayText = `${year}/${month}/${day}`;
+    document.querySelectorAll('.today-date').forEach(el => el.textContent = todayText);
+
+
+    const url = `https://montanastate.api.nutrislice.com/menu/api/weeks/school/60011/menu-type/30657/${year}/${month}/${day}`;
+    document.getElementById('blazegrill-example-iframe').src = url;
+    document.getElementById('blazegrill-example-link').href = url
+
+    fetch('/.netlify/functions/getSchools')
+      .then(response => response.json())
+      .then(data => {
+        const rawHallData = Array.isArray(data) ? data : [];
+        console.log({ rawHallData })
+
+        renderHallData(rawHallData);
+      })
+      .catch(err => {
+        console.error(err);
+      });
+
+    function renderHallData(halls) {
+      const container = document.getElementById('hall-data');
+      container.innerHTML = '';
+      halls.forEach(hall => {
+        if (!hall || !hall.name) return;
+        const h2 = document.createElement('h2');
+        h2.textContent = hall.name;
+        container.appendChild(h2);
+
+        const gallery = document.createElement('div');
+        gallery.className = 'card-gallery';
+
+        const sortedStations = hall.active_menu_types
+          .filter(station => station && station.name)
+          .sort((a, b) => a.name.localeCompare(b.name));
+
+        // Collect fetch promises if you want later aggregation
+        const rawStationData = [];
+
+        sortedStations.forEach(station => {
+          const card = document.createElement('div');
+          card.className = 'station-card';
+          const h3 = document.createElement('h3');
+          h3.textContent = station.name;
+          card.appendChild(h3);
+
+          if (station.urls?.full_menu_by_date_api_url_template) {
+            const promise = fetch(`/.netlify/functions/getStationMenu?urlTemplate=${station.urls.full_menu_by_date_api_url_template}&date=${year}/${month}/${day}`)
+              .then(r => r.json())
+              .then(data => {
+                const foods = [];
+                (data.days || []).forEach(d => {
+                  if (d.date === `${year}-${month}-${day}`) {
+                    (d.menu_items || []).forEach(mi => {
+                      const name = mi?.food?.name;
+                      if (name) foods.push(name);
+                    });
+                  }
+                });
+
+                if (foods.length) {
+                  const ul = document.createElement('ul');
+                  ul.style.margin = '0.5rem 0 0';
+                  ul.style.paddingLeft = '1.1rem';
+                  foods.forEach(name => {
+                    const li = document.createElement('li');
+                    li.textContent = name;
+                    ul.appendChild(li);
+                  });
+                  card.appendChild(ul);
+                }
+                // console.log('Menu data for', station.name, data);
+                return { stationName: station.name, data };
+              })
+              .catch(err => {
+                console.error('Error fetching', station.name, err);
+                return { stationName: station.name, error: true };
+              });
+            rawStationData.push(promise);
+          }
+
+          gallery.appendChild(card);
+        });
+
+        // Optional: use all results
+        Promise.all(rawStationData).then(all => {
+          console.log('All station data for ', hall.name, all);
+        });
+
+        container.appendChild(gallery);
+      });
+    }
+
+  </script>
+
+</body>
+</html>
