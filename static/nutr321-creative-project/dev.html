@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dev Page</title>
+</head>
+<body>
+  <h1>NUTR321 Creative Project Dev Page</h1>
+  <p>This project will use the MSU Nutrislice API. While there is no documentation for the API, the inspect network tool on <a href="https://montanastate.nutrislice.com/menu/rendezvous-dining-hall" target="_blank">https://montanastate.nutrislice.com/menu/rendezvous-dining-hall</a> shows the endpoints needed.</p>
+
+  <details>
+    <summary>https://montanastate.api.nutrislice.com/menu/api/schools/ shows both halls (Miller and Rendezvous), and their stations.</summary>
+    <iframe src="https://montanastate.api.nutrislice.com/menu/api/schools/" width="90%" height="500" style="border: none;"></iframe>
+    <a href="https://montanastate.api.nutrislice.com/menu/api/schools/" target="_blank">https://montanastate.api.nutrislice.com/menu/api/schools/</a>
+  </details>
+  <br>
+  <details>
+    <summary>The url template "https://montanastate.api.nutrislice.com/menu/api/weeks/school/{'id' of the hall}/menu-type/{'id' of the station}/{year}/{month}/{day}" will return a full menu for the given hall, station, and date. For example, Miller has id '60011' and its Blaze Grill station has id '30657', so https://montanastate.api.nutrislice.com/menu/api/weeks/school/60011/menu-type/30657/<span class="today-date">{year}/{month}/{day}</span> gets the full Blaze Grill menu for  <span class="today-date">{year}/{month}/{day}</span></summary>
+    <iframe id="blazegrill-example-iframe" width="90%" height="500" style="border:none;"></iframe>
+    <a id="blazegrill-example-link" target="_blank">https://montanastate.api.nutrislice.com/menu/api/weeks/school/60011/menu-type/30657/<span class="today-date">{year}/{month}/{day}</span></a>
+  </details>
+
+  <script>
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2,'0');
+    const day = String(now.getDate()).padStart(2,'0');
+    const todayText = `${year}/${month}/${day}`;
+    document.querySelectorAll('.today-date').forEach(el => el.textContent = todayText);
+
+
+    const url = `https://montanastate.api.nutrislice.com/menu/api/weeks/school/60011/menu-type/30657/${year}/${month}/${day}`;
+    document.getElementById('blazegrill-example-iframe').src = url;
+    document.getElementById('blazegrill-example-link').href = url
+
+    let hallData;
+    fetch('/.netlify/functions/getSchools')
+      .then(response => response.json())
+      .then(data => {
+      hallData = data;
+      });
+        
+  </script>
+
+</body>
+</html>
