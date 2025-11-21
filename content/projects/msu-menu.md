@@ -8,4 +8,7 @@ title: 'MSU Menu'
 <script>
   window.location.replace('/app/msu-menu.html');
 </script>
+
+A menu app for the MSU dining halls.
+<!--more-->
 <p>If you are not redirected, <a href="/app/msu-menu.html">click here</a>.</p>
