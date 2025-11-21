@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dev Page</title>
+  <style>
+    .card-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .station-card {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 1rem;
+      background: #f9f9f9;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+      cursor: pointer;
+    }
+    .pointer-cursor {
+      cursor: pointer;
+    }
+    .station-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    .station-card h3 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      z-index: 1000;
+      overflow-y: auto;
+    }
+    .modal-overlay.active {
+      display: block;
+    }
+    .modal-content {
+      background: white;
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 2rem;
+      border-radius: 8px;
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-size: 2rem;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: #666;
+    }
+    .modal-close:hover {
+      color: #000;
+    }
+    .nutrition-label {
+      border: 2px solid #000;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      max-width: 280px;
+      padding: 0.5rem;
+      background: white;
+    }
+    .nutrition-label h3 {
+      font-size: 2rem;
+      font-weight: bold;
+      margin: 0 0 0.25rem 0;
+      border-bottom: 10px solid #000;
+      padding-bottom: 0.25rem;
+    }
+    .nutrition-label .serving-size {
+      font-size: 0.9rem;
+      margin: 0.5rem 0;
+      border-bottom: 5px solid #000;
+      padding-bottom: 0.5rem;
+    }
+    .nutrition-label .calories {
+      font-size: 0.9rem;
+      margin: 0.5rem 0;
+      border-bottom: 10px solid #000;
+      padding-bottom: 0.5rem;
+    }
+    .nutrition-label .calories .amount {
+      font-size: 2rem;
+      font-weight: bold;
+    }
+    .nutrition-label .daily-value-header {
+      font-size: 0.75rem;
+      text-align: right;
+      font-weight: bold;
+      border-bottom: 1px solid #000;
+      padding: 0.25rem 0;
+    }
+    .nutrition-label .nutrient-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      padding: 0.25rem 0;
+      border-bottom: 1px solid #999;
+    }
+    .nutrition-label .nutrient-line.thick-border {
+      border-bottom: 5px solid #000;
+    }
+    .nutrition-label .nutrient-line.indent {
+      padding-left: 1rem;
+      font-size: 0.8rem;
+    }
+    .nutrition-label .nutrient-line.double-indent {
+      padding-left: 2rem;
+      font-size: 0.75rem;
+    }
+    .nutrition-label .nutrient-line strong {
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>NUTR321 Creative Project Development Page</h1>
+  <p>This project uses the MSU Nutrislice API. While there is no documentation for the API, using the inspect network tool on <a href="https://montanastate.nutrislice.com/menu/rendezvous-dining-hall" target="_blank">https://montanastate.nutrislice.com/menu/rendezvous-dining-hall</a> revealed the endpoints needed.</p>
+
+  <details>
+    <summary class="pointer-cursor">https://montanastate.api.nutrislice.com/menu/api/schools/ shows both halls (Miller and Rendezvous), and their stations.</summary>
+    <iframe src="https://montanastate.api.nutrislice.com/menu/api/schools/" width="90%" height="500" style="border: none;"></iframe>
+    <a href="https://montanastate.api.nutrislice.com/menu/api/schools/" target="_blank">https://montanastate.api.nutrislice.com/menu/api/schools/</a>
+  </details>
+  <br>
+  <details>
+    <summary class="pointer-cursor">The url template "https://montanastate.api.nutrislice.com/menu/api/weeks/school/{'id' of the hall}/menu-type/{'id' of the station}/{year}/{month}/{day}" will return a full menu for the given hall, station, and date. For example, Miller has id '60011' and its Blaze Grill station has id '30657', so https://montanastate.api.nutrislice.com/menu/api/weeks/school/60011/menu-type/30657/<span class="today-date">{year}/{month}/{day}</span> gets the full Blaze Grill menu for  <span class="today-date">{year}/{month}/{day}</span></summary>
+    <iframe id="blazegrill-example-iframe" width="90%" height="500" style="border:none;"></iframe>
+    <a id="blazegrill-example-link" target="_blank">https://montanastate.api.nutrislice.com/menu/api/weeks/school/60011/menu-type/30657/<span class="today-date">{year}/{month}/{day}</span></a>
+  </details>
+
+  <hr>
+
+  <div id="hall-data"></div>
+
+  <script>
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2,'0');
+    const day = String(now.getDate()).padStart(2,'0');
+    const todayText = `${year}/${month}/${day}`;
+    document.querySelectorAll('.today-date').forEach(el => el.textContent = todayText);
+
+
+    const url = `https://montanastate.api.nutrislice.com/menu/api/weeks/school/60011/menu-type/30657/${year}/${month}/${day}`;
+    document.getElementById('blazegrill-example-iframe').src = url;
+    document.getElementById('blazegrill-example-link').href = url
+
+    fetch('/.netlify/functions/getSchools')
+      .then(response => response.json())
+      .then(data => {
+        const rawHallData = Array.isArray(data) ? data : [];
+        console.log({ rawHallData })
+
+        renderHallData(rawHallData);
+      })
+      .catch(err => {
+        console.error(err);
+      });
+
+    function renderHallData(halls) {
+      const container = document.getElementById('hall-data');
+      container.innerHTML = '';
+      
+      // Create modal once
+      let modal = document.getElementById('food-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'food-modal';
+        modal.className = 'modal-overlay';
+        modal.innerHTML = '<div class="modal-content"><button class="modal-close">&times;</button><div id="modal-body"></div></div>';
+        document.body.appendChild(modal);
+        
+        modal.querySelector('.modal-close').addEventListener('click', () => {
+          modal.classList.remove('active');
+        });
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.classList.remove('active');
+        });
+      }
+      
+      halls.forEach(hall => {
+        if (!hall || !hall.name) return;
+        const h2 = document.createElement('h2');
+        h2.textContent = hall.name;
+        container.appendChild(h2);
+
+        const gallery = document.createElement('div');
+        gallery.className = 'card-gallery';
+
+        const sortedStations = hall.active_menu_types
+          .filter(station => station && station.name)
+          .sort((a, b) => a.name.localeCompare(b.name));
+
+        const rawStationData = [];
+
+        sortedStations.forEach(station => {
+          const card = document.createElement('div');
+          card.className = 'station-card';
+          const h3 = document.createElement('h3');
+          h3.textContent = station.name;
+          card.appendChild(h3);
+
+          if (station.urls?.full_menu_by_date_api_url_template) {
+            const promise = fetch(`/.netlify/functions/getStationMenu?urlTemplate=${station.urls.full_menu_by_date_api_url_template}&date=${year}/${month}/${day}`)
+              .then(r => r.json())
+              .then(data => {
+                const foodItems = [];
+                (data.days || []).forEach(d => {
+                  if (d.date === `${year}-${month}-${day}`) {
+                    (d.menu_items || []).forEach(mi => {
+                      if (mi?.food?.name) {
+                        foodItems.push({
+                          name: mi.food.name,
+                          nutrition: mi.food.rounded_nutrition_info || null,
+                          servingSize: mi.food.serving_size_info || null
+                        });
+                      }
+                    });
+                  }
+                });
+
+                // Store full food data on the card
+                card.dataset.foodItems = JSON.stringify(foodItems);
+                card.dataset.stationName = station.name;
+                card.dataset.hallName = hall.name;
+                
+                // Add click handler
+                card.addEventListener('click', () => {
+                  const modalBody = document.getElementById('modal-body');
+                  modalBody.innerHTML = `<h2>${card.dataset.hallName} - ${card.dataset.stationName}</h2>`;
+                  
+                  const foodList = JSON.parse(card.dataset.foodItems);
+                  if (foodList.length) {
+                    foodList.forEach(item => {
+                      const details = document.createElement('details');
+                      details.style.marginBottom = '1rem';
+                      
+                      const summary = document.createElement('summary');
+                      summary.textContent = item.name;
+                      summary.style.cursor = 'pointer';
+                      summary.style.padding = '0.5rem';
+                      summary.style.backgroundColor = '#f0f0f0';
+                      summary.style.borderRadius = '4px';
+                      summary.style.fontWeight = 'bold';
+                      details.appendChild(summary);
+
+                      const contentDiv = document.createElement('div');
+                      contentDiv.style.padding = '1rem';
+                      
+                      if (item.nutrition || item.servingSize) {
+                        const label = document.createElement('div');
+                        label.className = 'nutrition-label';
+                        
+                        // Title
+                        const title = document.createElement('h3');
+                        title.textContent = 'Nutrition Facts';
+                        label.appendChild(title);
+                        
+                        // Serving Size
+                        if (item.servingSize) {
+                          const servingDiv = document.createElement('div');
+                          servingDiv.className = 'serving-size';
+                          const amount = item.servingSize.serving_size_amount || '';
+                          const unit = item.servingSize.serving_size_unit || '';
+                          servingDiv.innerHTML = `<strong>Serving size</strong> ${amount} ${unit}`;
+                          label.appendChild(servingDiv);
+                        }
+                        
+                        // Calories
+                        if (item.nutrition?.calories) {
+                          const caloriesDiv = document.createElement('div');
+                          caloriesDiv.className = 'calories';
+                          caloriesDiv.innerHTML = `<strong>Calories</strong> <span class="amount">${item.nutrition.calories}</span>`;
+                          label.appendChild(caloriesDiv);
+                        }
+                        
+                        // Daily Value Header
+                        const dvHeader = document.createElement('div');
+                        dvHeader.className = 'daily-value-header';
+                        dvHeader.textContent = '% Daily Value*';
+                        label.appendChild(dvHeader);
+                        
+                        if (item.nutrition) {
+                          // Total Fat
+                          if (item.nutrition.g_fat !== undefined) {
+                            const line = document.createElement('div');
+                            line.className = 'nutrient-line';
+                            line.innerHTML = `<span><strong>Total Fat</strong> ${item.nutrition.g_fat}g</span>`;
+                            label.appendChild(line);
+                          }
+                          
+                          // Saturated Fat
+                          if (item.nutrition.g_saturated_fat !== undefined) {
+                            const line = document.createElement('div');
+                            line.className = 'nutrient-line indent';
+                            line.innerHTML = `<span>Saturated Fat ${item.nutrition.g_saturated_fat}g</span>`;
+                            label.appendChild(line);
+                          }
+                          
+                          // Trans Fat
+                          if (item.nutrition.g_trans_fat !== undefined) {
+                            const line = document.createElement('div');
+                            line.className = 'nutrient-line indent';
+                            line.innerHTML = `<span><em>Trans</em> Fat ${item.nutrition.g_trans_fat}g</span>`;
+                            label.appendChild(line);
+                          }
+                          
+                          // Cholesterol
+                          if (item.nutrition.mg_cholesterol !== undefined) {
+                            const line = document.createElement('div');
+                            line.className = 'nutrient-line';
+                            line.innerHTML = `<span><strong>Cholesterol</strong> ${item.nutrition.mg_cholesterol}mg</span>`;
+                            label.appendChild(line);
+                          }
+                          
+                          // Sodium
+                          if (item.nutrition.mg_sodium !== undefined) {
+                            const line = document.createElement('div');
+                            line.className = 'nutrient-line';
+                            line.innerHTML = `<span><strong>Sodium</strong> ${item.nutrition.mg_sodium}mg</span>`;
+                            label.appendChild(line);
+                          }
+                          
+                          // Total Carbohydrate
+                          if (item.nutrition.g_carbs !== undefined) {
+                            const line = document.createElement('div');
+                            line.className = 'nutrient-line';
+                            line.innerHTML = `<span><strong>Total Carbohydrate</strong> ${item.nutrition.g_carbs}g</span>`;
+                            label.appendChild(line);
+                          }
+                          
+                          // Dietary Fiber
+                          if (item.nutrition.g_fiber !== undefined) {
+                            const line = document.createElement('div');
+                            line.className = 'nutrient-line indent';
+                            line.innerHTML = `<span>Dietary Fiber ${item.nutrition.g_fiber}g</span>`;
+                            label.appendChild(line);
+                          }
+                          
+                          // Total Sugars
+                          if (item.nutrition.g_sugar !== undefined) {
+                            const line = document.createElement('div');
+                            line.className = 'nutrient-line indent';
+                            line.innerHTML = `<span>Total Sugars ${item.nutrition.g_sugar}g</span>`;
+                            label.appendChild(line);
+                          }
+                          
+                          // Added Sugars
+                          if (item.nutrition.g_added_sugar !== undefined) {
+                            const line = document.createElement('div');
+                            line.className = 'nutrient-line double-indent';
+                            line.innerHTML = `<span>Includes ${item.nutrition.g_added_sugar}g Added Sugars</span>`;
+                            label.appendChild(line);
+                          }
+                          
+                          // Protein
+                          if (item.nutrition.g_protein !== undefined) {
+                            const line = document.createElement('div');
+                            line.className = 'nutrient-line thick-border';
+                            line.innerHTML = `<span><strong>Protein</strong> ${item.nutrition.g_protein}g</span>`;
+                            label.appendChild(line);
+                          }
+                          
+                          // Vitamins and Minerals
+                          const micronutrients = [];
+                          if (item.nutrition.mcg_vitamin_d) micronutrients.push(`Vitamin D ${item.nutrition.mcg_vitamin_d}mcg`);
+                          if (item.nutrition.mg_calcium) micronutrients.push(`Calcium ${item.nutrition.mg_calcium}mg`);
+                          if (item.nutrition.mg_iron) micronutrients.push(`Iron ${item.nutrition.mg_iron}mg`);
+                          if (item.nutrition.mg_potassium) micronutrients.push(`Potassium ${item.nutrition.mg_potassium}mg`);
+                          if (item.nutrition.mcg_vitamin_a) micronutrients.push(`Vitamin A ${item.nutrition.mcg_vitamin_a}mcg`);
+                          if (item.nutrition.mg_vitamin_c) micronutrients.push(`Vitamin C ${item.nutrition.mg_vitamin_c}mg`);
+                          
+                          micronutrients.forEach((micro, index) => {
+                            const line = document.createElement('div');
+                            line.className = 'nutrient-line';
+                            if (index === micronutrients.length - 1) line.classList.add('thick-border');
+                            line.innerHTML = `<span>${micro}</span>`;
+                            label.appendChild(line);
+                          });
+                        }
+                        
+                        // Footer note
+                        const footer = document.createElement('div');
+                        footer.style.fontSize = '0.7rem';
+                        footer.style.marginTop = '0.5rem';
+                        footer.textContent = '* The % Daily Value tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.';
+                        label.appendChild(footer);
+                        
+                        contentDiv.appendChild(label);
+                      } else {
+                        const noInfo = document.createElement('p');
+                        noInfo.textContent = 'No nutrition information available';
+                        noInfo.style.fontStyle = 'italic';
+                        noInfo.style.color = '#666';
+                        contentDiv.appendChild(noInfo);
+                      }
+                      
+                      details.appendChild(contentDiv);
+                      modalBody.appendChild(details);
+                    });
+                  } else {
+                    modalBody.innerHTML += '<p>No menu items available</p>';
+                  }
+                  
+                  modal.classList.add('active');
+                });
+                
+                return { stationName: station.name, data };
+              })
+              .catch(err => {
+                console.error('Error fetching', station.name, err);
+                return { stationName: station.name, error: true };
+              });
+            rawStationData.push(promise);
+          }
+
+          gallery.appendChild(card);
+        });
+
+        Promise.all(rawStationData).then(all => {
+          console.log('All station data for ', hall.name, all);
+        });
+
+        container.appendChild(gallery);
+      });
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dev Page</title>
+  <style>
+    .card-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .station-card {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 1rem;
+      background: #f9f9f9;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+      cursor: pointer;
+    }
+    .pointer-cursor {
+      cursor: pointer;
+    }
+    .station-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    .station-card h3 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      z-index: 1000;
+      overflow-y: auto;
+    }
+    .modal-overlay.active {
+      display: block;
+    }
+    .modal-content {
+      background: white;
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 2rem;
+      border-radius: 8px;
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-size: 2rem;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: #666;
+    }
+    .modal-close:hover {
+      color: #000;
+    }
+  </style>
+</head>
+<body>
+  <h1>NUTR321 Creative Project Development Page</h1>
+  <p>This project uses the MSU Nutrislice API. While there is no documentation for the API, using the inspect network tool on <a href="https://montanastate.nutrislice.com/menu/rendezvous-dining-hall" target="_blank">https://montanastate.nutrislice.com/menu/rendezvous-dining-hall</a> revealed the endpoints needed.</p>
+
+  <details>
+    <summary class="pointer-cursor">https://montanastate.api.nutrislice.com/menu/api/schools/ shows both halls (Miller and Rendezvous), and their stations.</summary>
+    <iframe src="https://montanastate.api.nutrislice.com/menu/api/schools/" width="90%" height="500" style="border: none;"></iframe>
+    <a href="https://montanastate.api.nutrislice.com/menu/api/schools/" target="_blank">https://montanastate.api.nutrislice.com/menu/api/schools/</a>
+  </details>
+  <br>
+  <details>
+    <summary class="pointer-cursor">The url template "https://montanastate.api.nutrislice.com/menu/api/weeks/school/{'id' of the hall}/menu-type/{'id' of the station}/{year}/{month}/{day}" will return a full menu for the given hall, station, and date. For example, Miller has id '60011' and its Blaze Grill station has id '30657', so https://montanastate.api.nutrislice.com/menu/api/weeks/school/60011/menu-type/30657/<span class="today-date">{year}/{month}/{day}</span> gets the full Blaze Grill menu for  <span class="today-date">{year}/{month}/{day}</span></summary>
+    <iframe id="blazegrill-example-iframe" width="90%" height="500" style="border:none;"></iframe>
+    <a id="blazegrill-example-link" target="_blank">https://montanastate.api.nutrislice.com/menu/api/weeks/school/60011/menu-type/30657/<span class="today-date">{year}/{month}/{day}</span></a>
+  </details>
+
+  <hr>
+
+  <div id="hall-data"></div>
+
+  <script>
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2,'0');
+    const day = String(now.getDate()).padStart(2,'0');
+    const todayText = `${year}/${month}/${day}`;
+    document.querySelectorAll('.today-date').forEach(el => el.textContent = todayText);
+
+
+    const url = `https://montanastate.api.nutrislice.com/menu/api/weeks/school/60011/menu-type/30657/${year}/${month}/${day}`;
+    document.getElementById('blazegrill-example-iframe').src = url;
+    document.getElementById('blazegrill-example-link').href = url
+
+    fetch('/.netlify/functions/getSchools')
+      .then(response => response.json())
+      .then(data => {
+        const rawHallData = Array.isArray(data) ? data : [];
+        console.log({ rawHallData })
+
+        renderHallData(rawHallData);
+      })
+      .catch(err => {
+        console.error(err);
+      });
+
+    function renderHallData(halls) {
+      const container = document.getElementById('hall-data');
+      container.innerHTML = '';
+      
+      // Create modal once
+      let modal = document.getElementById('food-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'food-modal';
+        modal.className = 'modal-overlay';
+        modal.innerHTML = '<div class="modal-content"><button class="modal-close">&times;</button><div id="modal-body"></div></div>';
+        document.body.appendChild(modal);
+        
+        modal.querySelector('.modal-close').addEventListener('click', () => {
+          modal.classList.remove('active');
+        });
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.classList.remove('active');
+        });
+      }
+      
+      halls.forEach(hall => {
+        if (!hall || !hall.name) return;
+        const h2 = document.createElement('h2');
+        h2.textContent = hall.name;
+        container.appendChild(h2);
+
+        const gallery = document.createElement('div');
+        gallery.className = 'card-gallery';
+
+        const sortedStations = hall.active_menu_types
+          .filter(station => station && station.name)
+          .sort((a, b) => a.name.localeCompare(b.name));
+
+        const rawStationData = [];
+
+        sortedStations.forEach(station => {
+          const card = document.createElement('div');
+          card.className = 'station-card';
+          const h3 = document.createElement('h3');
+          h3.textContent = station.name;
+          card.appendChild(h3);
+
+          if (station.urls?.full_menu_by_date_api_url_template) {
+            const promise = fetch(`/.netlify/functions/getStationMenu?urlTemplate=${station.urls.full_menu_by_date_api_url_template}&date=${year}/${month}/${day}`)
+              .then(r => r.json())
+              .then(data => {
+                const foodItems = [];
+                (data.days || []).forEach(d => {
+                  if (d.date === `${year}-${month}-${day}`) {
+                    (d.menu_items || []).forEach(mi => {
+                      if (mi?.food?.name) {
+                        foodItems.push({
+                          name: mi.food.name,
+                          nutrition: mi.food.rounded_nutrition_info || null,
+                          servingSize: mi.food.serving_size_info || null
+                        });
+                      }
+                    });
+                  }
+                });
+
+                // Store full food data on the card
+                card.dataset.foodItems = JSON.stringify(foodItems);
+                card.dataset.stationName = station.name;
+                card.dataset.hallName = hall.name;
+                
+                // Add click handler
+                card.addEventListener('click', () => {
+                  const modalBody = document.getElementById('modal-body');
+                  modalBody.innerHTML = `<h2>${card.dataset.hallName} - ${card.dataset.stationName}</h2>`;
+                  
+                  const foodList = JSON.parse(card.dataset.foodItems);
+                  if (foodList.length) {
+                    foodList.forEach(item => {
+                      const details = document.createElement('details');
+                      details.style.marginBottom = '0.5rem';
+                      
+                      const summary = document.createElement('summary');
+                      summary.textContent = item.name;
+                      summary.style.cursor = 'pointer';
+                      summary.style.padding = '0.5rem';
+                      summary.style.backgroundColor = '#f0f0f0';
+                      summary.style.borderRadius = '4px';
+                      details.appendChild(summary);
+
+                      const contentDiv = document.createElement('div');
+                      contentDiv.style.padding = '0.5rem 1rem';
+                      contentDiv.style.backgroundColor = '#fafafa';
+                      contentDiv.style.marginTop = '0.25rem';
+                      contentDiv.style.borderRadius = '4px';
+                      
+                      // Serving Size Section
+                      if (item.servingSize) {
+                        const servingTitle = document.createElement('h4');
+                        servingTitle.textContent = 'Serving Size';
+                        servingTitle.style.margin = '0 0 0.5rem 0';
+                        servingTitle.style.fontSize = '0.9rem';
+                        servingTitle.style.fontWeight = 'bold';
+                        contentDiv.appendChild(servingTitle);
+                        
+                        const servingList = document.createElement('ul');
+                        servingList.style.listStyle = 'none';
+                        servingList.style.padding = '0';
+                        servingList.style.margin = '0 0 1rem 0';
+                        
+                        for (const [key, value] of Object.entries(item.servingSize)) {
+                          const li = document.createElement('li');
+                          li.textContent = `${key}: ${value}`;
+                          li.style.marginBottom = '0.25rem';
+                          servingList.appendChild(li);
+                        }
+                        
+                        contentDiv.appendChild(servingList);
+                      }
+                      
+                      // Nutrition Section
+                      if (item.nutrition) {
+                        const nutritionTitle = document.createElement('h4');
+                        nutritionTitle.textContent = 'Nutrition Information';
+                        nutritionTitle.style.margin = '0 0 0.5rem 0';
+                        nutritionTitle.style.fontSize = '0.9rem';
+                        nutritionTitle.style.fontWeight = 'bold';
+                        contentDiv.appendChild(nutritionTitle);
+                        
+                        const nutritionList = document.createElement('ul');
+                        nutritionList.style.listStyle = 'none';
+                        nutritionList.style.padding = '0';
+                        nutritionList.style.margin = '0';
+                        
+                        for (const [key, value] of Object.entries(item.nutrition)) {
+                          const li = document.createElement('li');
+                          li.textContent = `${key}: ${value}`;
+                          li.style.marginBottom = '0.25rem';
+                          nutritionList.appendChild(li);
+                        }
+                        
+                        contentDiv.appendChild(nutritionList);
+                      }
+                      
+                      if (!item.servingSize && !item.nutrition) {
+                        const noInfo = document.createElement('p');
+                        noInfo.textContent = 'No serving size or nutrition information available';
+                        noInfo.style.fontStyle = 'italic';
+                        noInfo.style.color = '#666';
+                        noInfo.style.margin = '0';
+                        contentDiv.appendChild(noInfo);
+                      }
+                      
+                      details.appendChild(contentDiv);
+                      modalBody.appendChild(details);
+                    });
+                  } else {
+                    modalBody.innerHTML += '<p>No menu items available</p>';
+                  }
+                  
+                  modal.classList.add('active');
+                });
+                
+                return { stationName: station.name, data };
+              })
+              .catch(err => {
+                console.error('Error fetching', station.name, err);
+                return { stationName: station.name, error: true };
+              });
+            rawStationData.push(promise);
+          }
+
+          gallery.appendChild(card);
+        });
+
+        Promise.all(rawStationData).then(all => {
+          console.log('All station data for ', hall.name, all);
+        });
+
+        container.appendChild(gallery);
+      });
+    }
+  </script>
+
+</body>
+</html>
