@@ -1,0 +1,40 @@
+html:root {
+  --myst-color-bg: #fffff0;
+  --myst-color-bg-secondary: #eeeee0;
+  --myst-color-surface: #e0e0d0;
+  --myst-color-surface-hover: #d0d0c0;
+  --myst-color-text: #000000;
+  --myst-color-prose-body: #000000;
+  --myst-color-text-secondary: #333333;
+  --myst-color-text-tertiary: #555555;
+  --myst-color-border: #808080;
+  --myst-color-border-strong: #000000;
+  --myst-color-focus-ring: #000000;
+  --myst-color-focus-outline: #000000;
+}
+
+html.dark {
+  --myst-color-bg: #000000;
+  --myst-color-bg-secondary: #101010;
+  --myst-color-surface: #202020;
+  --myst-color-surface-hover: #303030;
+  --myst-color-text: #c0c0c0;
+  --myst-color-prose-body: #c0c0c0;
+  --myst-color-text-secondary: #a0a0a0;
+  --myst-color-text-tertiary: #808080;
+  --myst-color-border: #606060;
+  --myst-color-border-strong: #c0c0c0;
+  --myst-color-focus-ring: #c0c0c0;
+  --myst-color-focus-outline: #c0c0c0;
+}
+
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+  transition: none !important;
+}
+
+body {
+  font-family: 'Times New Roman', Times, serif;
+}

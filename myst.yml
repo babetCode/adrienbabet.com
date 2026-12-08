@@ -1,0 +1,28 @@
+# See docs at: https://mystmd.org/guide/frontmatter
+version: 1
+project:
+  title: adrienbabet.com
+  authors:
+    - name: Adrien Babet
+  # github: https://github.com/babetCode/adrienbabet.com
+  toc:
+    - file: content/index.md
+    - file: content/philosophy.md
+    # - file: content/writing.md
+    - file: content/glossary.md
+      # hidden: true
+  exclude:
+    - README.md
+site:
+  template: book-theme
+  title: Adrien Babet
+  options:
+    favicon: static/favicon.svg
+    logo: static/images/blogo.svg
+    logo_text: adrienbabet.com
+    logo_dark: static/images/blogo-dark.svg
+    style: retro.css
+    hide_authors: true
+  # nav:
+  #   - title: About
+  #     url: /about
