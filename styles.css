@@ -1,3 +1,4 @@
+/* Light-mode palette. `html:root` outranks the theme's own `:root` defaults. */
 html:root {
   --myst-color-bg: #fffff0;
   --myst-color-bg-secondary: #eeeee0;
@@ -13,6 +14,7 @@ html:root {
   --myst-color-focus-outline: #000000;
 }
 
+/* Dark-mode palette (the theme toggle adds .dark to <html>) */
 html.dark {
   --myst-color-bg: #000000;
   --myst-color-bg-secondary: #101010;
@@ -28,6 +30,7 @@ html.dark {
   --myst-color-focus-outline: #c0c0c0;
 }
 
+/* Retro look: square corners and instant hover/state changes everywhere */
 *,
 *::before,
 *::after {
@@ -39,57 +42,73 @@ body {
   font-family: 'Times New Roman', Times, serif;
 }
 
-/* Landing page: split-image hero (headshot left, text right, centered as a unit) */
+/*
+ * Landing-page hero (the `split-image` block in content/index.md):
+ * headshot on the left at its natural proportions, title level with the
+ * photo's top edge, subtitle level with its bottom edge. The rules below
+ * undo the theme's version, which absolutely positions the photo and crops
+ * it to fill half the block.
+ */
+
+/* Photo + text side by side, centered as a unit */
 .myst-landing-split-img {
   display: flex;
   justify-content: center;
   gap: 2rem 3rem;
 }
 
+/* Photo column: in normal flow, scales with the viewport, never squeezed */
 .myst-landing-split-img .myst-landing-split-img-image {
   position: static;
-  flex: 0 0 auto;
+  flex-shrink: 0;
   width: clamp(160px, 28vw, 260px);
   height: auto;
 }
 
-/* Image stretches to the text's height instead of setting it (theme crops with object-cover) */
+/* Never crop: keep the photo's own aspect ratio */
 .myst-landing-split-img .myst-landing-split-img-image img {
-  height: 0;
-  min-height: 100%;
+  height: auto;
 }
 
+/* Remove the theme's padded wrapper so the text column is the flex item */
 .myst-landing-split-img .myst-landing-split-img-content-wrapper {
-  flex: 0 1 auto;
-  padding: 0;
+  display: contents;
 }
 
+/* Text column: stretches to the photo's height, title at top, subtitle at bottom */
 .myst-landing-split-img .myst-landing-split-img-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   width: auto;
   margin: 0;
   padding: 0;
 }
 
-/* No heading anchor; no empty buttons row padding out the text's height */
+/* Title and subtitle: trim line spacing to cap height and baseline so the
+   letters themselves, not their line boxes, meet the photo's edges */
+.myst-landing-split-img :is(h2, p) {
+  margin: 0;
+  text-box: trim-both cap alphabetic;
+}
+
+/* Subtitle size */
+.myst-landing-split-img p {
+  font-size: 1.5rem;
+  line-height: 1.4;
+}
+
+/* Hide the heading's "¶" anchor link and the theme's empty buttons row */
 .myst-landing-split-img .myst-landing-link,
 .myst-landing-split-img .myst-landing-split-img-links:empty {
   display: none;
 }
 
-.myst-landing-split-img .myst-landing-split-img-body p {
-  font-size: 1.5rem;
-  line-height: 1.4;
-  margin-bottom: 0;
-}
-
+/* Phones: photo stacked above the text, everything centered */
 @media (max-width: 640px) {
   .myst-landing-split-img {
     flex-direction: column;
     align-items: center;
     text-align: center;
-  }
-
-  .myst-landing-split-img .myst-landing-split-img-image img {
-    height: auto;
   }
 }

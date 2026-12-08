@@ -7,10 +7,10 @@ project:
   # github: https://github.com/babetCode/adrienbabet.com
   toc:
     - file: content/index.md
-    - file: content/philosophy.md
+    # - file: content/philosophy.md
     # - file: content/writing.md
-    - file: content/glossary.md
-      # hidden: true
+    # - file: content/glossary.md
+    - file: content/websat.md
   exclude:
     - README.md
 site:
@@ -23,6 +23,6 @@ site:
     logo_dark: static/images/blogo-dark.svg
     style: styles.css
     hide_authors: true
-  nav:
-    - title: Glossary
-      url: /glossary
+  # nav:
+  #   - title: Glossary
+  #     url: /glossary

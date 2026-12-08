@@ -16,4 +16,26 @@ I love biomechanics, programming, and snowboarding.
 
 +++
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+## Recently I've been...
+
+::::{grid} 1 1 3 3
+
+:::{card} Teaching
+snowboarding to clients of all ages.
+
+<!-- Click to read more of my thoughts as an AASI certified snowboard instructor. -->
+:::
+
+:::{card} Learning
+set theory and the ZFC derivation of probability theory.
+
+<!-- Click to read the product of my latest research rabbit hole. -->
+:::
+
+:::{card} Building
+an interactive guidebook to Bayesian filtering.
+
+<!-- Click to read more about my latest hobby project. -->
+:::
+
+::::
