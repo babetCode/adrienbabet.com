@@ -1,7 +1,7 @@
 # See docs at: https://mystmd.org/guide/frontmatter
 version: 1
 project:
-  title: adrienbabet.com
+  title: Home
   authors:
     - name: Adrien Babet
   # github: https://github.com/babetCode/adrienbabet.com
@@ -19,7 +19,7 @@ site:
   options:
     favicon: static/favicon.svg
     logo: static/images/blogo.svg
-    logo_text: adrienbabet.com
+    # logo_text: A Babet
     logo_dark: static/images/blogo-dark.svg
     style: styles.css
     hide_authors: true

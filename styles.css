@@ -42,8 +42,6 @@ body {
 /* Landing page: split-image hero (headshot left, text right, centered as a unit) */
 .myst-landing-split-img {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   justify-content: center;
   gap: 2rem 3rem;
 }
@@ -55,10 +53,10 @@ body {
   height: auto;
 }
 
+/* Image stretches to the text's height instead of setting it (theme crops with object-cover) */
 .myst-landing-split-img .myst-landing-split-img-image img {
-  width: 100%;
-  height: auto;
-  object-fit: contain;
+  height: 0;
+  min-height: 100%;
 }
 
 .myst-landing-split-img .myst-landing-split-img-content-wrapper {
@@ -72,19 +70,26 @@ body {
   padding: 0;
 }
 
-/* Plain-text hero heading: no "link to this section" anchor */
-.myst-landing-split-img .myst-landing-link {
+/* No heading anchor; no empty buttons row padding out the text's height */
+.myst-landing-split-img .myst-landing-link,
+.myst-landing-split-img .myst-landing-split-img-links:empty {
   display: none;
 }
 
 .myst-landing-split-img .myst-landing-split-img-body p {
   font-size: 1.5rem;
   line-height: 1.4;
+  margin-bottom: 0;
 }
 
 @media (max-width: 640px) {
   .myst-landing-split-img {
     flex-direction: column;
+    align-items: center;
     text-align: center;
+  }
+
+  .myst-landing-split-img .myst-landing-split-img-image img {
+    height: auto;
   }
 }
