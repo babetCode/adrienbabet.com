@@ -1,0 +1,6 @@
+[build]
+  command = "pip install uv && uv sync --frozen && uv run myst build --html"
+  publish = "_build/html"
+
+[build.environment]
+  NODE_VERSION = "22"

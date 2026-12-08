@@ -21,8 +21,8 @@ site:
     logo: static/images/blogo.svg
     logo_text: adrienbabet.com
     logo_dark: static/images/blogo-dark.svg
-    style: retro.css
+    style: styles.css
     hide_authors: true
-  # nav:
-  #   - title: About
-  #     url: /about
+  nav:
+    - title: Glossary
+      url: /glossary

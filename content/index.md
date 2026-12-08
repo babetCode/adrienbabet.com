@@ -1,11 +1,15 @@
-<div style="text-align: center; font-size: 3em; padding: 0; margin: 0;">
-Hi, I'm Adrien
-</div>
+---
+title: Home
+site:
+  hide_title_block: true
+  hide_toc: true
+  hide_outline: true
+---
 
-:::{image} ../static/images/of-me/wfu-bme/headshot.jpg
-:alt: Picture of Adrien
-:width: 300px
-:align: center
-:::
++++ { "kind": "split-image" }
+
+## Hi, I'm Adrien
 
 I love biomechanics, programming, and snowboarding.
+
+![Picture of Adrien](../static/images/of-me/wfu-bme/headshot.jpg)

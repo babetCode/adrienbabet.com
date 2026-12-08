@@ -38,3 +38,53 @@ html.dark {
 body {
   font-family: 'Times New Roman', Times, serif;
 }
+
+/* Landing page: split-image hero (headshot left, text right, centered as a unit) */
+.myst-landing-split-img {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem 3rem;
+}
+
+.myst-landing-split-img .myst-landing-split-img-image {
+  position: static;
+  flex: 0 0 auto;
+  width: clamp(160px, 28vw, 260px);
+  height: auto;
+}
+
+.myst-landing-split-img .myst-landing-split-img-image img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.myst-landing-split-img .myst-landing-split-img-content-wrapper {
+  flex: 0 1 auto;
+  padding: 0;
+}
+
+.myst-landing-split-img .myst-landing-split-img-content {
+  width: auto;
+  margin: 0;
+  padding: 0;
+}
+
+/* Plain-text hero heading: no "link to this section" anchor */
+.myst-landing-split-img .myst-landing-link {
+  display: none;
+}
+
+.myst-landing-split-img .myst-landing-split-img-body p {
+  font-size: 1.5rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 640px) {
+  .myst-landing-split-img {
+    flex-direction: column;
+    text-align: center;
+  }
+}
