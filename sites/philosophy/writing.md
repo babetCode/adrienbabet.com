@@ -205,7 +205,7 @@ The guarantee has assumptions. It serves readers who hold $B$ and accept the pro
 (about-sec-writing-process-example)=
 ### Writing Process: Worked Example
 
-This section runs the [writing process](#about-sec-writing-process) on a small target: [*Euclid's lemma*](https://en.wikipedia.org/wiki/Euclid%27s_lemma), which says that if a prime $p$ divides $ab$, then $p$ divides $a$ or $b$. The baseline is $B = \{\!$ [integers](https://en.wikipedia.org/wiki/Integer) with their arithmetic and order, [induction](https://en.wikipedia.org/wiki/Mathematical_induction), the [well-ordering principle](https://en.wikipedia.org/wiki/Well-ordering_principle) $\!\}$, where the well-ordering principle says that every nonempty set of natural numbers has a least element.
+This section runs the [writing process](writing.md) on a small target: [*Euclid's lemma*](https://en.wikipedia.org/wiki/Euclid%27s_lemma), which says that if a prime $p$ divides $ab$, then $p$ divides $a$ or $b$. The baseline is $B = \{\!$ [integers](https://en.wikipedia.org/wiki/Integer) with their arithmetic and order, [induction](https://en.wikipedia.org/wiki/Mathematical_induction), the [well-ordering principle](https://en.wikipedia.org/wiki/Well-ordering_principle) $\!\}$, where the well-ordering principle says that every nonempty set of natural numbers has a least element.
 
 **Plan.** Step 1 finds four concepts and four terms, and reaches all three members of $B$ as given nodes. Every node depends on the given node *integers* (definitional), which the table and chart leave out; each other dependency is listed with its roles: definitional (def.), motivational (mot.), or justificational (just.).
 

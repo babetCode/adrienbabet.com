@@ -16,7 +16,7 @@ help:
 	@sed -n '3,9p' Makefile | sed 's/^# \{0,1\}//'
 
 build:
-	uv run build.py
+	uv run scripts/build.py
 
 serve: build
 	@echo "Serving _site/ at http://localhost:$(PORT) (Ctrl+C to stop)"
@@ -24,7 +24,7 @@ serve: build
 
 start:
 	@test -d sites/$(BOOK) || { echo "No book named '$(BOOK)'. Choose from: $$(ls sites | tr '\n' ' ')"; exit 1; }
-	uv run build.py --nav-only
+	uv run scripts/build.py --nav-only
 	cd sites/$(BOOK) && uv run myst start
 
 clean:
