@@ -11,9 +11,9 @@ project:
 site:
   template: book-theme
   options:
-    favicon: ../../static/favicon.svg
-    logo: ../../static/images/blogo.svg
+    favicon: ../../static/favicon-ab.svg
+    logo: ../../static/favicon-ab.svg
     logo_text: test
-    logo_dark: ../../static/images/blogo-dark.svg
+    logo_dark: ../../static/favicon-ab-dark.svg
     style: ../../styles.css
     hide_authors: true
