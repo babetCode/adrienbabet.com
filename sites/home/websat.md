@@ -5,7 +5,7 @@ date: 2025-08-01
 
 This past summer, I worked with Wake Forest University School of Medicine [Center for Injury Biomechanics](https://school.wakehealth.edu/departments/biomedical-engineering/center-for-injury-biomechanics) under Dr. Scott Gayzik and in collaboration with [Elemance](https://www.elemance.com/) on a new web based signal analysis tool for vehicle safety testing.
 
-:::{figure} ../static/images/of-me/wfu-bme/AdrienBabet_AwardWinner.jpg
+:::{figure} ../../static/images/of-me/wfu-bme/AdrienBabet_AwardWinner.jpg
 :alt: Summer Project Group Photo
 
 Wake Forest University Department of Biomedical Engineering presentation awards

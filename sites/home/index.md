@@ -12,7 +12,7 @@ site:
 
 I love biomechanics, programming, and snowboarding.
 
-![Picture of Adrien](../static/images/of-me/wfu-bme/headshot.jpg)
+![Picture of Adrien](../../static/images/of-me/wfu-bme/headshot.jpg)
 
 +++
 

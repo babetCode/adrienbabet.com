@@ -1,0 +1,11 @@
+version: 1
+extends:
+  - ../../shared/base.yml
+  - ../../shared/site-url.yml
+project:
+  title: Bayesian Filters
+  toc:
+    - file: index.md
+    - file: glossary.md
+site:
+  title: Bayesian Filters

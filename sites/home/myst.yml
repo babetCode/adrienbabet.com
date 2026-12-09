@@ -1,0 +1,11 @@
+version: 1
+extends:
+  - ../../shared/base.yml
+  - ../../shared/site-url.yml
+project:
+  title: Adrien Babet
+  toc:
+    - file: index.md
+    - file: websat.md
+site:
+  title: Adrien Babet

@@ -1,10 +1,6 @@
 [build]
-  command = """
-    pip install uv && uv sync --frozen && uv run myst build --html \
-    && mkdir -p _build/html/msu-menu \
-    && cp static/msu-menu/msu-menu.html _build/html/msu-menu/index.html
-  """
-  publish = "_build/html"
+  command = "pip install uv && uv sync --frozen && uv run build.py"
+  publish = "_site"
   functions = "netlify/functions"
 
 [build.environment]
