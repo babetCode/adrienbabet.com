@@ -13,7 +13,7 @@ site:
   options:
     favicon: ../../static/favicon-ab.svg
     logo: ../../static/favicon-ab.svg
-    logo_text: test
+    # logo_text: adrienbabet.com
     logo_dark: ../../static/favicon-ab-dark.svg
     style: ../../styles.css
     hide_authors: true
