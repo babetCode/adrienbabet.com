@@ -24,6 +24,8 @@ sites/
   snowboarding/     → /snowboarding/
 static/             Images, PDFs, sounds, favicons, msu-menu page
   css/styles.css    Site-wide CSS (shared by every book)
+  widgets/          Interactive figures (MyST anywidgets), one folder per widget
+  data/             Data files pages fetch at runtime, served at /data/
 scripts/
   build.py          Builds every book and assembles _site/
   dev.py            Live-reloads every book (`make dev`)
@@ -107,6 +109,25 @@ site:
   hide_title_block: true
 ---
 ```
+
+### Big diagrams
+
+A Mermaid diagram too big to read at page width goes in the zoomable Mermaid widget, `static/widgets/mermaid/`, as `math/index.md` does. Put the diagram's source in a `.mmd` file under `static/data/<page>/`, and name it in the directive:
+
+````markdown
+```{anywidget} ../../static/widgets/mermaid/mermaid.mjs
+:css: ../../static/widgets/mermaid/mermaid.css
+{ "src": "/data/reals/reals.mmd", "label": "What the diagram shows, for screen readers", "height": "75vh" }
+```
+````
+
+Readers drag to pan, pinch or Ctrl/⌘-scroll to zoom, and can go full screen. A plain mouse wheel still scrolls the page. The widget loads Mermaid and [panzoom](https://github.com/anvaka/panzoom) from jsDelivr, pinned to exact versions at the top of `mermaid.mjs`. `height` is optional and is any CSS length.
+
+A small diagram can stay a plain ```` ```mermaid ```` block in the page.
+
+### Data files
+
+Files a page fetches at runtime go in `static/data/<page>/`. They're served at `/data/<page>/...` in `make dev`, `make serve` and production. A hand-written source a widget reads, such as a diagram's `.mmd` file, goes here too.
 
 ## Glossary terms
 

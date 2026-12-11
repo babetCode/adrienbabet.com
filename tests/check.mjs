@@ -10,6 +10,9 @@
 //   - from every book, clicks every navbar link and the logo
 //   - in every book, clicks every link to its own pages (sidebar, content)
 //   - checks pages tell browsers to re-check them (Cache-Control: no-cache)
+//   - on /math/: the Mermaid diagram widget draws, opens fitted, zooms with its
+//     buttons and Ctrl+scroll (not plain scroll), pans by dragging, refits, and
+//     re-renders for dark mode without losing the view
 //   - dev only: edits a page and styles.css and times the open tab's live
 //     reload, checks only the edited book rebuilds, runs `make dev BOOKS=<one>`,
 //     and checks Ctrl+C-style shutdown leaves nothing running
@@ -464,6 +467,106 @@ async function checkSubset(tab, books) {
   await stopAndCheckPorts(server, `make dev BOOKS=${book}`);
 }
 
+// ------------------------------------- the math index's zoomable Mermaid diagram
+
+const DIAGRAM = '/math/';
+// Describes the Mermaid widget (static/widgets/mermaid/); runs inside the browser.
+// `scale`, `x`, `y`: how the diagram is drawn on screen (screen px per diagram unit,
+// and where its origin sits). `view`, `box`: the widget's viewport and the diagram's
+// on-screen bounds. `theme`: a fingerprint of the SVG's styles, to tell a re-render.
+const DIAGRAM_STATE = `(() => {
+  const rect = (r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height });
+  for (const host of document.querySelectorAll('.myst-anywidget')) {
+    const root = host.shadowRoot && host.shadowRoot.querySelector('.mmd');
+    if (!root) continue;
+    const view = root.querySelector('.view'), svg = view.querySelector('svg'), g = svg && svg.querySelector(':scope > g');
+    if (!g) return { text: root.innerText, nodes: 0 };
+    const m = g.getScreenCTM(), style = svg.querySelector('style').textContent;
+    let theme = 0; for (let i = 0; i < style.length; i++) theme = (theme * 31 + style.charCodeAt(i)) | 0;
+    return {
+      nodes: svg.querySelectorAll('g.node').length, labels: svg.textContent,
+      scale: m.a, x: m.e, y: m.f, view: rect(view.getBoundingClientRect()), box: rect(g.getBoundingClientRect()),
+      theme, text: root.innerText,
+    };
+  }
+  return null;
+})()`;
+/** Click a toolbar button of the diagram widget by its data-act. */
+const diagramButton = (act) => `(() => {
+  for (const host of document.querySelectorAll('.myst-anywidget')) {
+    const button = host.shadowRoot && host.shadowRoot.querySelector('.mmd [data-act="${act}"]');
+    if (button) return button.click(), true;
+  }
+  return false;
+})()`;
+
+async function checkDiagram(mode, tab) {
+  const name = `${mode}: ${DIAGRAM} diagram`;
+  // Every node the source defines (lines like `  ID["label"]`) must be drawn.
+  const expected = readFileSync(join(ROOT, 'static', 'data', 'reals', 'reals.mmd'), 'utf8').match(/^\s+[A-Z_]+[[({]/gm).length;
+  const state = await tab.goto(ORIGIN + DIAGRAM);
+  const drawn = await tab.waitFor(`(${DIAGRAM_STATE})?.nodes === ${expected}`, 30000);
+  const s0 = (await tab.eval(DIAGRAM_STATE)) || {};
+  const problems = pageProblems(state, tab, '/math');
+  if (!drawn) problems.push(s0.text ? `${s0.nodes} of ${expected} nodes; widget shows: ${s0.text.replace(/\s+/g, ' ').slice(0, 120)}` : 'no diagram widget');
+  else if (!['ℝ', '¬', '∧', '∃', '∈'].every((c) => s0.labels.includes(c))) problems.push('labels missing ℝ, ¬, ∧, ∃ or ∈');
+  record(`${name} draws in a zoomable widget`, drawn && problems.length === 0, problems.length ? problems.join('; ') : `all ${s0.nodes} nodes`);
+  if (!drawn) return;
+
+  // It opens showing the whole diagram: inside the viewport and filling its width or height.
+  const inside = s0.box.left >= s0.view.left - 2 && s0.box.right <= s0.view.right + 2 && s0.box.top >= s0.view.top - 2 && s0.box.bottom <= s0.view.bottom + 2;
+  const fills = s0.box.width / s0.view.width > 0.9 || s0.box.height / s0.view.height > 0.9;
+  record(`${name} opens fitted to its viewport`, inside && fills,
+    `diagram ${Math.round(s0.box.width)}×${Math.round(s0.box.height)} in ${Math.round(s0.view.width)}×${Math.round(s0.view.height)}`);
+
+  const now = async () => (await sleep(150), (await tab.eval(DIAGRAM_STATE)) || {});
+  const cx = (s0.view.left + s0.view.right) / 2, cy = (s0.view.top + s0.view.bottom) / 2;
+  const mouse = (params) => tab.send('Input.dispatchMouseEvent', { x: cx, y: cy, ...params });
+
+  await tab.eval(diagramButton('in'));
+  const zoomed = await now();
+  record(`${name} + zooms in`, zoomed.scale > s0.scale * 1.2, `scale ${s0.scale.toFixed(3)} → ${zoomed.scale?.toFixed(3)}`);
+
+  // A plain wheel scrolls the page past the diagram; Ctrl+wheel (and trackpad pinch, which browsers send as Ctrl+wheel) zooms.
+  await mouse({ type: 'mouseWheel', deltaX: 0, deltaY: -200 });
+  const wheeled = await now();
+  record(`${name} plain scrolling doesn't zoom`, Math.abs(wheeled.scale - zoomed.scale) < 1e-6, `scale ${zoomed.scale.toFixed(3)} → ${wheeled.scale?.toFixed(3)}`);
+  await mouse({ type: 'mouseWheel', deltaX: 0, deltaY: -200, modifiers: 2 });
+  const pinched = await now();
+  record(`${name} Ctrl+scroll / pinch zooms`, pinched.scale > wheeled.scale * 1.05, `scale ${wheeled.scale.toFixed(3)} → ${pinched.scale?.toFixed(3)}`);
+
+  await mouse({ type: 'mouseMoved' });
+  await mouse({ type: 'mousePressed', button: 'left', buttons: 1, clickCount: 1 });
+  for (let i = 1; i <= 4; i++) await mouse({ type: 'mouseMoved', button: 'left', buttons: 1, x: cx + 30 * i, y: cy + 20 * i });
+  await mouse({ type: 'mouseReleased', button: 'left', buttons: 0, clickCount: 1, x: cx + 120, y: cy + 80 });
+  const dragged = await now();
+  const moved = [dragged.x - pinched.x, dragged.y - pinched.y];
+  record(`${name} dragging pans`, Math.abs(moved[0] - 120) < 5 && Math.abs(moved[1] - 80) < 5, `moved ${moved.map(Math.round).join(', ')} for a 120, 80 drag`);
+
+  // Labels must get readable: zooming in all the way reaches at least the diagram's natural size.
+  for (let i = 0; i < 20; i++) await tab.eval(diagramButton('in'));
+  const max = await now();
+  record(`${name} zooms in to full-size labels`, max.scale >= 1, `max scale ${max.scale?.toFixed(2)}, fitted ${s0.scale.toFixed(3)}`);
+
+  await tab.eval(diagramButton('fit'));
+  const refit = await now();
+  record(`${name} Fit shows the whole diagram again`, Math.abs(refit.scale / s0.scale - 1) < 0.01 && Math.abs(refit.x - s0.x) < 2 && Math.abs(refit.y - s0.y) < 2,
+    `scale ${refit.scale?.toFixed(3)} vs ${s0.scale.toFixed(3)}`);
+
+  // Dark mode re-renders the diagram in Mermaid's dark theme, keeping the reader's zoom and position.
+  await tab.eval(diagramButton('in'));
+  const before = await now();
+  await tab.eval(`document.documentElement.classList.toggle('dark')`);
+  const rethemed = await tab.waitFor(`(() => { const s = ${DIAGRAM_STATE}; return s && s.nodes === ${expected} && s.theme !== ${before.theme}; })()`, 10000);
+  const dark = await now();
+  await tab.eval(`document.documentElement.classList.toggle('dark')`);
+  await tab.waitFor(`(${DIAGRAM_STATE})?.theme === ${before.theme}`, 10000);
+  record(`${name} follows dark mode and keeps the view`, rethemed && Math.abs(dark.scale / before.scale - 1) < 0.01 && Math.abs(dark.x - before.x) < 2,
+    rethemed ? `scale ${before.scale.toFixed(3)} → ${dark.scale?.toFixed(3)}` : 'never re-rendered');
+  const leftover = [...tab.problems];
+  record(`${name} logs no errors`, leftover.length === 0, leftover.join('; '));
+}
+
 // --------------------------------------------------------------------- main
 
 async function main() {
@@ -482,6 +585,7 @@ async function main() {
     console.log('--- make dev');
     const server = await startDev();
     const books = await checkPages('dev', tab);
+    await checkDiagram('dev', tab);
     await checkLiveReload(tab, server, books);
     await stopAndCheckPorts(server, 'make dev');
     await checkSubset(tab, books);
@@ -490,6 +594,7 @@ async function main() {
     console.log('\n--- make serve');
     const server = await startServe();
     await checkPages('serve', tab);
+    await checkDiagram('serve', tab);
     await stopAndCheckPorts(server, 'make serve');
   }
 }

@@ -1,0 +1,273 @@
+%% Building ℝ from ¬, ∧, ∃ and ∈: a DAG drawn by the zoomable Mermaid widget
+%% (static/widgets/mermaid/) on sites/math/index.md. Each node points to what it
+%% depends on: --> to the definitions its statement or definiens uses, -.-> to the
+%% axioms, lemmas and theorems that justify it.
+flowchart TB
+
+  %% ───────── Goal ─────────
+  R{{"ℝ := (cuts, +, ·, 0*, 1*, #lt;)"}}
+
+  %% ───────── ℝ via Dedekind cuts ─────────
+  subgraph RR["ℝ: Dedekind cuts"]
+    CUT["Dedekind cut: α ⊆ ℚ with α ≠ ∅, α ≠ ℚ,<br/>downward closed, no greatest element"]
+    RSET["cuts := {α ∈ 𝒫(ℚ) : α is a cut}"]
+    LTR["α #lt; β :⇔ α ⊆ β ∧ α ≠ β"]
+    ZEROR["0* := {q ∈ ℚ : q #lt; 0}, 1* := {q ∈ ℚ : q #lt; 1}"]
+    ADDR["α + β := {r ∈ ℚ : ∃p ∈ α ∃q ∈ β, r = p + q}"]
+    NEGR["−α := {p ∈ ℚ : ∃r #gt; 0, −p − r ∉ α}"]
+    MULR["α · β := 0* ∪ {pq : p ∈ α, q ∈ β, p, q ≥ 0} for α, β ≥ 0*,<br/>extended to other signs via −α"]
+    LEM_ADDCUT(["Lemma: for cuts α, β,<br/>{p + q : p ∈ α, q ∈ β} is a cut"])
+    LEM_NEGCUT(["Lemma: for a cut α,<br/>{p : ∃r #gt; 0, −p − r ∉ α} is a cut"])
+    LEM_MULCUT(["Lemma: for cuts α, β ≥ 0*,<br/>0* ∪ {pq : p ∈ α, q ∈ β, p, q ≥ 0} is a cut"])
+    THM_RFIELD(["Theorem: (cuts, +, ·, 0*, 1*, #lt;) is an ordered field"])
+    THM_LUB(["Theorem (least upper bound): every nonempty<br/>S ⊆ cuts bounded above has sup S = ⋃S"])
+  end
+
+  %% ───────── ℚ ─────────
+  subgraph QQ["ℚ"]
+    QREL["(a,b) ~ (c,d) on ℤ × (ℤ∖{0}) :⇔ a·d = c·b"]
+    LEM_QREL(["Lemma: ~ on ℤ × (ℤ∖{0}) is an equivalence relation"])
+    QSET["ℚ := (ℤ × (ℤ∖{0}))/~"]
+    QOPS["a/b := [(a,b)]<br/>a/b + c/d := (ad + cb)/(bd)<br/>(a/b)·(c/d) := (ac)/(bd)<br/>a/b #lt; c/d :⇔ ad #lt; cb  (b, d #gt; 0)"]
+    LEM_QWD(["Lemma: these +, ·, #lt; respect ~"])
+    THM_Q(["Theorem: ℚ is an ordered field"])
+    LEM_ARCH(["Lemma (Archimedean): for 0 #lt; r and q in ℚ,<br/>some n ∈ ℕ has q #lt; n·r"])
+  end
+
+  %% ───────── ℤ ─────────
+  subgraph ZZ["ℤ"]
+    ZREL["(a,b) ~ (c,d) on ℕ × ℕ :⇔ a + d = c + b"]
+    LEM_ZREL(["Lemma: ~ on ℕ × ℕ is an equivalence relation"])
+    ZSET["ℤ := (ℕ × ℕ)/~"]
+    ZOPS["[a,b] + [c,d] := [a+c, b+d]<br/>[a,b]·[c,d] := [ac+bd, ad+bc]<br/>[a,b] #lt; [c,d] :⇔ a+d #lt; c+b<br/>0 := [0,0], 1 := [1,0]"]
+    LEM_ZWD(["Lemma: these +, ·, #lt; respect ~"])
+    THM_Z(["Theorem: ℤ is an ordered integral domain"])
+  end
+
+  %% ───────── ℕ ─────────
+  subgraph NN["ℕ"]
+    SUCC["S(x) := x ∪ {x}"]
+    INDUCTIVE["I is inductive :⇔ ∅ ∈ I ∧ ∀x (x ∈ I → S(x) ∈ I)"]
+    LEM_NATWD(["Lemma: {n ∈ I : ∀J (J inductive → n ∈ J)}<br/>is the same set for every inductive I"])
+    NAT["ℕ := {n ∈ I₀ : ∀J (J inductive → n ∈ J)}"]
+    NUM["0 := ∅, 1 := S(0)"]
+    THM_IND(["Theorem (induction): S ⊆ ℕ inductive ⇒ S = ℕ"])
+    THM_REC(["Theorem (recursion): for a ∈ A, g : A → A there is a unique<br/>f : ℕ → A with f(0) = a, f(S(n)) = g(f(n))"])
+    ADDN["m + 0 := m, m + S(n) := S(m + n)"]
+    MULN["m · 0 := 0, m · S(n) := m · n + m"]
+    LTN["m #lt; n on ℕ :⇔ m ∈ n"]
+    THM_NARITH(["Theorem: + and · on ℕ are associative, commutative,<br/>distributive, and + cancels"])
+    THM_NORD(["Theorem: #lt; is a strict total order on ℕ<br/>compatible with + and ·"])
+  end
+
+  %% ───────── Order / algebra vocabulary ─────────
+  subgraph OV["Order & algebra vocabulary"]
+    TOTORD["strict total order #lt;: irreflexive, transitive,<br/>∀x ∀y (x #lt; y ∨ x = y ∨ y #lt; x)"]
+    ORDRING["ordered integral domain: commutative ring,<br/>no zero divisors, #lt; respects + and ·"]
+    ORDFIELD["ordered field: ordered integral domain<br/>in which every x ≠ 0 has an inverse"]
+    SUP["s = sup S: s is an upper bound of S<br/>and s ≤ every upper bound of S"]
+    COMPLETE["complete ordered field: every nonempty<br/>subset bounded above has a sup"]
+  end
+
+  %% ───────── Set constructions ─────────
+  subgraph SS["Set constructions"]
+    LEM_UNIQ(["Lemma: if ∃B ∀x (x ∈ B ↔ φ) then ∃!B"])
+    EMPTY["∅ := the e with ∀x ¬(x ∈ e)"]
+    SEPSET["{x ∈ A : φ}"]
+    SETMINUS["A ∖ B := {x ∈ A : ¬(x ∈ B)}"]
+    PAIR["{a, b}, and {a} := {a, a}"]
+    BIGU["⋃A := {x : ∃y (x ∈ y ∧ y ∈ A)}"]
+    CUP["A ∪ B := ⋃{A, B}"]
+    POW["𝒫(A) := {x : x ⊆ A}"]
+    OPAIR["(a, b) := {{a}, {a, b}}"]
+    THM_OPAIR(["Theorem: (a,b) = (c,d) ↔ a = c ∧ b = d"])
+    LEM_PROD(["Lemma: a ∈ A ∧ b ∈ B → (a,b) ∈ 𝒫(𝒫(A ∪ B))"])
+    PROD["A × B := {p ∈ 𝒫(𝒫(A ∪ B)) : ∃a ∈ A ∃b ∈ B, p = (a,b)}"]
+    REL["relation: R ⊆ A × B, write aRb for (a,b) ∈ R"]
+    FUNC["function f : A → B: relation with<br/>∀a ∈ A ∃!b (a,b) ∈ f, and f(a) := that b"]
+    BINOP["binary operation on A: function A × A → A"]
+    EQREL["equivalence relation: reflexive, symmetric, transitive"]
+    CLASS["[a] := {x ∈ A : x ~ a}"]
+    LEM_CLASS(["Lemma: [a] = [b] ↔ a ~ b"])
+    QUOT["A/~ := {c ∈ 𝒫(A) : ∃a ∈ A, c = [a]}"]
+    LEM_WD(["Lemma: an operation/relation on A respecting ~<br/>induces one on A/~"])
+  end
+
+  %% ───────── Axioms ─────────
+  subgraph AX["Axioms (fragment of ZF)"]
+    AXEXT[/"Extensionality: x = y → (x ∈ z → y ∈ z)"/]
+    AXSEP[/"Separation: ∀A ∃B ∀x (x ∈ B ↔ x ∈ A ∧ φ)"/]
+    AXPAIR[/"Pairing: ∀a ∀b ∃p ∀x (x ∈ p ↔ x = a ∨ x = b)"/]
+    AXUNION[/"Union: ∀A ∃U ∀x (x ∈ U ↔ ∃y (x ∈ y ∧ y ∈ A))"/]
+    AXPOW[/"Power set: ∀A ∃P ∀x (x ∈ P ↔ x ⊆ A)"/]
+    AXINF[/"Infinity: ∃I (I is inductive)"/]
+  end
+
+  %% ───────── Derived logic ─────────
+  subgraph LG["Derived logic"]
+    OR["A ∨ B :⇔ ¬(¬A ∧ ¬B)"]
+    IMP["A → B :⇔ ¬(A ∧ ¬B)"]
+    IFF["A ↔ B :⇔ (A → B) ∧ (B → A)"]
+    ALL["∀x φ :⇔ ¬∃x ¬φ"]
+    EQ["x = y :⇔ ∀z (z ∈ x ↔ z ∈ y)"]
+    EXU["∃!x φ(x) :⇔ ∃x (φ(x) ∧ ∀y (φ(y) → y = x))"]
+    SUB["x ⊆ y :⇔ ∀z (z ∈ x → z ∈ y)"]
+    SOME(["Lemma (first-order logic): ∃x (x = x)"])
+  end
+
+  %% ───────── Primitives ─────────
+  subgraph PR["Primitives"]
+    NEG(("¬"))
+    AND(("∧"))
+    EX(("∃"))
+    IN(("∈"))
+  end
+
+  %% ═════════ Edges: --> definitional, -.-> justificational ═════════
+
+  %% Goal
+  R --> RSET & ADDR & MULR & ZEROR & LTR & COMPLETE
+  R -.-> THM_RFIELD & THM_LUB
+
+  %% ℝ
+  CUT --> SUB & QSET & QOPS & EMPTY & NEG & EQ & ALL & EX & IMP
+  RSET --> SEPSET & POW & QSET & CUT
+  LTR --> RSET & SUB & NEG & EQ & AND
+  ZEROR --> SEPSET & QOPS & RSET
+  ZEROR -.-> THM_Q
+  ADDR --> RSET & SEPSET & QOPS & EX & AND & EQ
+  ADDR -.-> LEM_ADDCUT
+  NEGR --> RSET & SEPSET & QOPS & EX & NEG & IN
+  NEGR -.-> LEM_NEGCUT
+  MULR --> RSET & ZEROR & NEGR & LTR & CUP & SEPSET & QOPS
+  MULR -.-> LEM_MULCUT
+  LEM_ADDCUT --> CUT & QOPS
+  LEM_ADDCUT -.-> THM_Q
+  LEM_NEGCUT --> CUT & QOPS
+  LEM_NEGCUT -.-> THM_Q
+  LEM_MULCUT --> CUT & ZEROR & LTR & CUP & QOPS
+  LEM_MULCUT -.-> THM_Q
+  THM_RFIELD --> ORDFIELD & RSET & ADDR & MULR & NEGR & ZEROR & LTR
+  THM_RFIELD -.-> LEM_ADDCUT & LEM_NEGCUT & LEM_MULCUT & LEM_ARCH & THM_Q
+  THM_LUB --> RSET & LTR & SUP & BIGU & EMPTY & SUB
+
+  %% ℚ
+  QREL --> PROD & SETMINUS & PAIR & ZSET & ZOPS & REL & EQ
+  LEM_QREL --> QREL & EQREL
+  LEM_QREL -.-> THM_Z
+  QSET --> QUOT & QREL
+  QSET -.-> LEM_QREL
+  QOPS --> QSET & ZOPS & BINOP & CLASS
+  QOPS -.-> LEM_QWD
+  LEM_QWD --> QREL & ZOPS
+  LEM_QWD -.-> LEM_WD & THM_Z
+  THM_Q --> ORDFIELD & QSET & QOPS
+  THM_Q -.-> THM_Z & LEM_QWD
+  LEM_ARCH --> QOPS & NAT & EX
+  LEM_ARCH -.-> THM_Q & THM_NORD
+
+  %% ℤ
+  ZREL --> PROD & NAT & ADDN & EQ & REL
+  LEM_ZREL --> ZREL & EQREL
+  LEM_ZREL -.-> THM_NARITH
+  ZSET --> QUOT & ZREL & PROD
+  ZSET -.-> LEM_ZREL
+  ZOPS --> ZSET & ADDN & MULN & LTN & NUM & BINOP & CLASS
+  ZOPS -.-> LEM_ZWD
+  LEM_ZWD --> ZREL & ADDN & MULN & LTN
+  LEM_ZWD -.-> LEM_WD & THM_NARITH & THM_NORD
+  THM_Z --> ORDRING & ZSET & ZOPS
+  THM_Z -.-> THM_NARITH & THM_NORD & LEM_ZWD
+
+  %% ℕ
+  SUCC --> CUP & PAIR
+  INDUCTIVE --> EMPTY & SUCC & AND & ALL & IMP & IN
+  LEM_NATWD --> SEPSET & INDUCTIVE & EQ & ALL & IMP
+  LEM_NATWD -.-> AXEXT
+  NAT --> SEPSET & INDUCTIVE & ALL & IMP & IN
+  NAT -.-> AXINF & LEM_NATWD
+  NUM --> EMPTY & SUCC
+  THM_IND --> NAT & INDUCTIVE & SUB & EQ & IMP
+  THM_IND -.-> AXEXT
+  THM_REC --> FUNC & NAT & NUM & SUCC & EXU
+  THM_REC -.-> THM_IND & THM_OPAIR & LEM_PROD
+  ADDN --> BINOP & NAT & NUM & SUCC
+  ADDN -.-> THM_REC
+  MULN --> BINOP & ADDN & NUM & SUCC
+  MULN -.-> THM_REC
+  LTN --> REL & NAT & IN
+  THM_NARITH --> ADDN & MULN & EQ & ALL
+  THM_NARITH -.-> THM_IND
+  THM_NORD --> LTN & TOTORD & ADDN & MULN
+  THM_NORD -.-> THM_IND & THM_NARITH
+
+  %% Vocabulary
+  TOTORD --> REL & ALL & IMP & NEG & OR & EQ & AND
+  ORDRING --> BINOP & TOTORD & ALL & EX & EQ & IMP
+  ORDFIELD --> ORDRING & ALL & EX & NEG & EQ
+  SUP --> TOTORD & SUB & ALL & IMP
+  COMPLETE --> ORDFIELD & SUP & EMPTY & SUB & EX
+
+  %% Set constructions
+  LEM_UNIQ --> EXU & EQ & IFF & IN
+  LEM_UNIQ -.-> AXEXT
+  EMPTY --> ALL & NEG & IN
+  EMPTY -.-> AXSEP & SOME & LEM_UNIQ
+  SEPSET --> IN & AND & IFF
+  SEPSET -.-> AXSEP & LEM_UNIQ
+  SETMINUS --> SEPSET & NEG & IN
+  PAIR --> OR & EQ & IN
+  PAIR -.-> AXPAIR & LEM_UNIQ
+  BIGU --> EX & AND & IN
+  BIGU -.-> AXUNION & LEM_UNIQ
+  CUP --> BIGU & PAIR
+  POW --> SUB & IN
+  POW -.-> AXPOW & LEM_UNIQ
+  OPAIR --> PAIR
+  THM_OPAIR --> OPAIR & EQ & IFF & AND
+  THM_OPAIR -.-> AXEXT
+  LEM_PROD --> OPAIR & POW & CUP & IMP & AND
+  PROD --> SEPSET & POW & CUP & OPAIR & EX & AND & EQ
+  PROD -.-> LEM_PROD
+  REL --> SUB & PROD
+  FUNC --> REL & ALL & EXU
+  FUNC -.-> THM_OPAIR
+  BINOP --> FUNC & PROD
+  EQREL --> REL & ALL & IMP & AND
+  CLASS --> SEPSET & EQREL
+  LEM_CLASS --> CLASS & EQREL & IFF & EQ
+  LEM_CLASS -.-> AXEXT
+  QUOT --> SEPSET & POW & CLASS & EX & EQ
+  LEM_WD --> QUOT & BINOP & REL & EQREL
+  LEM_WD -.-> LEM_CLASS
+
+  %% Axioms
+  AXEXT --> ALL & IMP & EQ & IN
+  AXSEP --> ALL & EX & IFF & AND & IN
+  AXPAIR --> ALL & EX & IFF & OR & EQ & IN
+  AXUNION --> ALL & EX & IFF & AND & IN
+  AXPOW --> ALL & EX & IFF & SUB & IN
+  AXINF --> EX & INDUCTIVE
+
+  %% Derived logic
+  OR --> NEG & AND
+  IMP --> NEG & AND
+  IFF --> IMP & AND
+  ALL --> NEG & EX
+  EQ --> ALL & IFF & IN
+  EXU --> EX & AND & ALL & IMP & EQ
+  SUB --> ALL & IMP & IN
+  SOME --> EX & EQ
+
+  %% ───────── Styling ─────────
+  classDef prim fill:#222,color:#fff,stroke:#222
+  classDef defn fill:#e8f0fe,stroke:#3b6db3,color:#111
+  classDef thm fill:#e6f4ea,stroke:#2e7d32,color:#111
+  classDef axiom fill:#fde7ef,stroke:#ad1457,color:#111
+  classDef goal fill:#ffe082,stroke:#b26a00,stroke-width:3px,color:#111
+
+  class NEG,AND,EX,IN prim
+  class OR,IMP,IFF,ALL,EQ,EXU,SUB,EMPTY,SEPSET,SETMINUS,PAIR,BIGU,CUP,POW,OPAIR,PROD,REL,FUNC,BINOP,EQREL,CLASS,QUOT,TOTORD,ORDRING,ORDFIELD,SUP,COMPLETE,SUCC,INDUCTIVE,NAT,NUM,ADDN,MULN,LTN,ZREL,ZSET,ZOPS,QREL,QSET,QOPS,CUT,RSET,LTR,ZEROR,ADDR,NEGR,MULR defn
+  class SOME,LEM_UNIQ,THM_OPAIR,LEM_PROD,LEM_CLASS,LEM_WD,LEM_NATWD,THM_IND,THM_REC,THM_NARITH,THM_NORD,LEM_ZREL,LEM_ZWD,THM_Z,LEM_QREL,LEM_QWD,THM_Q,LEM_ARCH,LEM_ADDCUT,LEM_NEGCUT,LEM_MULCUT,THM_RFIELD,THM_LUB thm
+  class AXEXT,AXSEP,AXPAIR,AXUNION,AXPOW,AXINF axiom
+  class R goal

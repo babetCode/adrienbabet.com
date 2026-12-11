@@ -129,6 +129,9 @@ def main() -> None:
     for (folder, _), html in zip(BOOKS, book_html):
         shutil.copytree(html, OUT / folder)
 
+    # Data files fetched by pages (e.g. the balance widgets), served at /data/
+    shutil.copytree(ROOT / "static" / "data", OUT / "data")
+
     # Standalone page served outside MyST
     (OUT / "msu-menu").mkdir()
     shutil.copy(ROOT / "static" / "msu-menu" / "msu-menu.html", OUT / "msu-menu" / "index.html")

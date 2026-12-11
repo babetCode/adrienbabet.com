@@ -21,6 +21,7 @@ Usage (from the repo root; `make dev` runs this):
 
 import http.client
 import http.server
+import mimetypes
 import os
 import signal
 import socket
@@ -41,6 +42,9 @@ CONTENT_PORT = {book: 3100 + i for i, book in enumerate(ALL)}
 NAV_FILE = ROOT / "shared" / "site-url.yml"
 PRELOAD = ROOT / "_build" / "dev-baseurl.cjs"
 MSU_MENU = ROOT / "static" / "msu-menu" / "msu-menu.html"
+# Data files fetched by pages (e.g. the balance widgets), served at /data/ as
+# build.py copies them into _site/data/.
+DATA = ROOT / "static" / "data"
 # Hidden: MyST's startup banner (it advertises the hidden ports), per-request
 # logs from the theme servers, and Node's deprecation warnings.
 NOISE = ("Warning", "trace-warnings", "Server started on port", "http://localhost:3", "💌")
@@ -211,6 +215,8 @@ class Proxy(http.server.BaseHTTPRequestHandler):
             return self.redirect("/msu-menu/")
         if path in ("/msu-menu/", "/msu-menu/index.html"):
             return self.send_file(MSU_MENU)
+        if path.startswith("/data/"):
+            return self.send_data(path.removeprefix("/data/"))
         if HOME in running:
             return self.forward(HOME, self.path)
         if path == "/":
@@ -299,10 +305,16 @@ class Proxy(http.server.BaseHTTPRequestHandler):
         books = " ".join(running + [book])
         self.send_text(503, f'{book} isn\'t running. Start it with: make dev BOOKS="{books}"')
 
-    def send_file(self, file) -> None:
+    def send_data(self, relative: str) -> None:
+        file = (DATA / relative).resolve()
+        if not file.is_relative_to(DATA.resolve()) or not file.is_file():
+            return self.send_text(404, f"No such file: /data/{relative}")
+        self.send_file(file, mimetypes.guess_type(file.name)[0] or "application/octet-stream")
+
+    def send_file(self, file, content_type: str = "text/html; charset=utf-8") -> None:
         data = file.read_bytes()
         self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         if self.command != "HEAD":

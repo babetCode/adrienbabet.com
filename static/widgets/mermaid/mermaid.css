@@ -1,0 +1,35 @@
+/*
+ * Styles inside the Mermaid widget's shadow DOM (static/widgets/mermaid/mermaid.mjs).
+ * Page CSS doesn't reach in here, so the site's retro look is repeated: inherited
+ * Times New Roman, square corners, no transitions. Colours are the theme's
+ * --myst-color-* custom properties from static/css/styles.css, which inherit into
+ * shadow DOM and switch with dark mode.
+ */
+
+/* Retro look: square corners and instant state changes, as in styles.css */
+*, *::before, *::after { border-radius: 0 !important; transition: none !important; box-sizing: border-box; }
+
+/* The widget's root: inherit the page's font, colour and size */
+.mmd { font: inherit; color: var(--myst-color-text); background: var(--myst-color-bg); }
+
+/* Toolbar above the diagram; it wraps under the hint on narrow screens */
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.bar button { font: inherit; min-width: 40px; min-height: 40px; padding: 0 12px; border: 1px solid var(--myst-color-border-strong); background: var(--myst-color-bg); color: var(--myst-color-text); cursor: pointer; }
+.bar button:hover { background: var(--myst-color-surface); }
+.bar button:focus-visible { outline: 2px solid var(--myst-color-focus-outline); outline-offset: 2px; }
+.hint { color: var(--myst-color-text-tertiary); }
+
+/* The viewport: a fixed-height window onto the diagram. Dragging inside it pans,
+   so it takes touch gestures instead of the page scrolling. */
+.view { position: relative; height: var(--mmd-height); overflow: hidden; border: 1px solid var(--myst-color-border); background: var(--myst-color-bg); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.view:active { cursor: grabbing; }
+.view > svg { display: block; outline: none; }
+.view > svg:focus-visible { outline: 2px solid var(--myst-color-focus-outline); outline-offset: -2px; }
+
+/* Loading and error message, inside the viewport */
+.status { margin: 0; padding: 16px; color: var(--myst-color-text-tertiary); }
+.status.err { color: var(--myst-color-text); }
+
+/* Full screen: the toolbar on top, the viewport takes the rest of the screen */
+.mmd:fullscreen { display: flex; flex-direction: column; padding: 12px; }
+.mmd:fullscreen .view { flex: 1; height: auto; }
