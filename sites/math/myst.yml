@@ -4,11 +4,8 @@ extends:
   - ../../shared/site-url.yml
 project:
   title: Math
-  bibliography:
-    - references.bib
   toc:
     - file: index.md
-    - file: balance.md
     - file: glossary.md
 site:
   title: Math

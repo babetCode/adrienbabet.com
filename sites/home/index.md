@@ -10,7 +10,7 @@ site:
 
 ## Hi, I'm Adrien
 
-I love biomechanics, programming, and snowboarding.
+I love kinesiology, math, and snowboarding.
 
 ![Picture of Adrien](../../static/images/of-me/wfu-bme/headshot.jpg)
 

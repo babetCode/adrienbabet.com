@@ -36,8 +36,7 @@ HOME = "home"
 # (folder in sites/, navbar title), in navbar order
 BOOKS = [
     ("math", "Math"),
-    ("bayesian-filters", "Bayesian Filters"),
-    ("philosophy", "Philosophy"),
+    ("kinesiology", "Kinesiology"),
     ("snowboarding", "Snowboarding"),
 ]
 
@@ -129,7 +128,7 @@ def main() -> None:
     for (folder, _), html in zip(BOOKS, book_html):
         shutil.copytree(html, OUT / folder)
 
-    # Data files fetched by pages (e.g. the balance widgets), served at /data/
+    # Data files fetched by pages (e.g. the Mermaid widget's diagrams), served at /data/
     shutil.copytree(ROOT / "static" / "data", OUT / "data")
 
     # Standalone page served outside MyST

@@ -42,7 +42,7 @@ CONTENT_PORT = {book: 3100 + i for i, book in enumerate(ALL)}
 NAV_FILE = ROOT / "shared" / "site-url.yml"
 PRELOAD = ROOT / "_build" / "dev-baseurl.cjs"
 MSU_MENU = ROOT / "static" / "msu-menu" / "msu-menu.html"
-# Data files fetched by pages (e.g. the balance widgets), served at /data/ as
+# Data files fetched by pages (e.g. the Mermaid widget's diagrams), served at /data/ as
 # build.py copies them into _site/data/.
 DATA = ROOT / "static" / "data"
 # Hidden: MyST's startup banner (it advertises the hidden ports), per-request

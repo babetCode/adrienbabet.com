@@ -6,17 +6,16 @@
 #   make serve                   build, then serve _site/ at http://localhost:8000
 #   make clean                   remove all build output        (like `myst clean`)
 #   make check                   test dev + serve end to end in a headless browser
-#   make balance-data            re-measure the balance dataset into static/data/balance/
 #
 # Books live in sites/<book>/. `make dev` serves them at the same URLs as production.
 
 BOOKS ?=
 PORT ?= 8000
 
-.PHONY: help dev build serve clean check balance-data
+.PHONY: help dev build serve clean check
 
 help:
-	@sed -n '3,11p' Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '3,10p' Makefile | sed 's/^# \{0,1\}//'
 
 dev:
 	PORT=$(PORT) uv run scripts/dev.py $(BOOKS)
@@ -32,9 +31,6 @@ clean:
 
 check:
 	node tests/check.mjs
-
-balance-data:
-	node scripts/balance_data.mjs
 
 lean-check:
 	cd lean_proofs && lake build --wfail

@@ -19,8 +19,7 @@ shared/
 sites/
   home/             → /                   Landing page (no sidebar) + standalone pages
   math/             → /math/
-  bayesian-filters/ → /bayesian-filters/
-  philosophy/       → /philosophy/
+  kinesiology/      → /kinesiology/
   snowboarding/     → /snowboarding/
 static/             Images, PDFs, sounds, favicons, msu-menu page
   css/styles.css    Site-wide CSS (shared by every book)
@@ -30,7 +29,6 @@ scripts/
   build.py          Builds every book and assembles _site/
   dev.py            Live-reloads every book (`make dev`)
   serve.py          Serves the built _site/ (`make serve`)
-  balance_data.mjs  Measures the balance dataset into static/data/balance/
 Makefile            Shortcuts (see below)
 netlify.toml        Netlify runs `make build` and publishes _site/
 netlify/functions/  Serverless functions (used by /msu-menu/)
@@ -53,7 +51,6 @@ Each book folder contains:
 | `make serve` | Build, then preview the whole site at http://localhost:8000 |
 | `make clean` | Delete all build output |
 | `make check` | Test `make dev` and `make serve` end to end in a headless browser |
-| `make balance-data` | Re-measure the balance dataset into `static/data/balance/` (downloads it once) |
 
 `make dev` serves every book at the same URLs as production, so links between books work while writing.
 
@@ -76,15 +73,15 @@ Each book folder contains:
            - file: primes.md
        - file: glossary.md
    ```
-   A page that isn't in the TOC isn't built. That's useful for drafts, such as `philosophy/freewrite.md`.
+   A page that isn't in the TOC isn't built. That's useful for drafts, such as `kinesiology/freewrite.md`.
 3. Preview it with `make dev`.
 
 ### Links
 
 - **Within a book:** link to the file, as in `[the writing process](writing.md)`, or to a label. Define a label with `(my-label)=` above a heading, then link with `[text](#my-label)`.
-- **To another book:** use the full URL, as in `[Bayesian filters](https://adrienbabet.com/bayesian-filters/)`.
+- **To another book:** use the full URL, as in `[Snowboarding](https://adrienbabet.com/snowboarding/)`.
 
-  Relative and root-relative links (`../math/`, `/math/`) don't work across books. MyST adds the current book's path to them, so `/math/` becomes `/philosophy/math/`. Full URLs always go to the live site, even during local preview.
+  Relative and root-relative links (`../math/`, `/math/`) don't work across books. MyST adds the current book's path to them, so `/math/` becomes `/kinesiology/math/`. Full URLs always go to the live site, even during local preview.
 
 ### Images and files
 
@@ -114,24 +111,11 @@ site:
 
 ### Interactive figures (widgets)
 
-Interactive figures are [MyST anywidgets](https://mystmd.org/guide/widgets): ES modules that run in the reader's browser, with no Python kernel. `math/balance.md` is the example to copy. Its module is `static/widgets/balance/balance.mjs`, and each figure on the page is one directive that names a view:
-
-````markdown
-:::{figure}
-:label: fig-statokinesigrams
-
-```{anywidget} ../../static/widgets/balance/balance.mjs
-:css: ../../static/widgets/balance/balance.css
-{ "view": "statokinesigrams" }
-```
-
-Caption, which can use {term}`glossary terms <statokinesigram>`.
-:::
-````
+Interactive figures are [MyST anywidgets](https://mystmd.org/guide/widgets): ES modules that run in the reader's browser, with no Python kernel. The zoomable Mermaid widget below is the example to copy: its module is `static/widgets/mermaid/mermaid.mjs`, and a page uses it with one `anywidget` directive.
 
 - **Keep each module in one file.** MyST copies only the file the directive names (to a content-hashed URL), so imports of sibling files break.
 - **Widgets on a page can share state.** Every directive naming the same file loads the same module instance, so a variable at the module's top level is shared between them.
-- **Widgets render inside shadow DOM.** `styles.css` doesn't reach in, so give each widget its own `:css:` file. Custom properties do inherit, so put colours in `styles.css` as variables. The balance widgets use `--bal-*`, set for both light and dark mode.
+- **Widgets render inside shadow DOM.** `styles.css` doesn't reach in, so give each widget its own `:css:` file. Custom properties do inherit, so put colours in `styles.css` as variables, set for both light and dark mode.
 - **Put glossary links in captions and prose,** not inside a widget: `{term}` only works in MyST content.
 - **Return a cleanup function from `render`.** MyST calls it when the reader navigates away.
 
@@ -152,9 +136,7 @@ A small diagram can stay a plain ```` ```mermaid ```` block in the page.
 
 ### Data files
 
-Files a page fetches at runtime go in `static/data/<page>/`. They're served at `/data/<page>/...` in `make dev`, `make serve` and production. Generate them with a script under `scripts/` and a `make` target, as `make balance-data` does, and commit the output, so the Netlify build doesn't download or compute anything.
-
-A hand-written source a widget reads, such as a diagram's `.mmd` file, also goes here and needs no script.
+Files a page fetches at runtime go in `static/data/<page>/`. They're served at `/data/<page>/...` in `make dev`, `make serve` and production. A hand-written source a widget reads, such as a diagram's `.mmd` file, goes here too. Generated data should come from a script under `scripts/` and a `make` target, with the output committed, so the Netlify build doesn't download or compute anything.
 
 ## Glossary terms
 

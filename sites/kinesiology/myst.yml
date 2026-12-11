@@ -3,10 +3,10 @@ extends:
   - ../../shared/base.yml
   - ../../shared/site-url.yml
 project:
-  title: Philosophy
+  title: Kinesiology
   toc:
     - file: index.md
     - file: writing.md
     - file: glossary.md
 site:
-  title: Philosophy
+  title: Kinesiology
