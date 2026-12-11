@@ -18,6 +18,8 @@
 //     and checks Ctrl+C-style shutdown leaves nothing running
 // A page fails if it shows an error, has no content, or any page, script,
 // stylesheet, image or font fails to load, or the console logs an error.
+// The link clicks run in several tabs at once (CHECK_TABS, default 6), alongside
+// the diagram checks in a tab of their own.
 //
 // Needs ports 8000, 3000-3004 and 3100-3104 free (stop `make dev`/`make serve`
 // first) and a Chromium-based browser: Chrome, Chromium, Brave or Edge, or set
@@ -170,6 +172,10 @@ async function launchBrowser() {
       '--no-default-browser-check',
       '--disable-extensions',
       '--window-size=1280,900',
+      // Pages are checked in several tabs at once; don't slow the ones in the background.
+      '--disable-background-timer-throttling',
+      '--disable-renderer-backgrounding',
+      '--disable-backgrounding-occluded-windows',
       'about:blank',
     ],
     { stdio: 'ignore' },
@@ -180,9 +186,20 @@ async function launchBrowser() {
   }
   const port = Number(readFileSync(portFile, 'utf8').split('\n')[0]);
   cleanups.push(async () => {
-    proc.kill();
-    await Promise.race([new Promise((resolve) => proc.once('exit', resolve)), sleep(5000)]);
-    await rm(profile, { recursive: true, force: true });
+    // Ask Chrome to close, so it has finished writing to the profile before it's deleted;
+    // a killed Chrome can still be writing to it after it exits.
+    const exited = proc.exitCode !== null ? Promise.resolve() : new Promise((resolve) => proc.once('exit', resolve));
+    try {
+      const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
+      const browser = new WebSocket(webSocketDebuggerUrl);
+      browser.onopen = () => browser.send(JSON.stringify({ id: 1, method: 'Browser.close' }));
+      browser.onerror = () => {};
+    } catch {}
+    if ((await Promise.race([exited, sleep(5000).then(() => 'timeout')])) === 'timeout') {
+      proc.kill('SIGKILL');
+      await Promise.race([exited, sleep(5000)]);
+    }
+    await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   });
   return { port, name: executable.split('/').pop() };
 }
@@ -202,9 +219,20 @@ const PAGE_STATE = `(() => {
 })()`;
 
 class Tab {
+  /** A tab in a window of its own: a background tab in a shared window is hidden and never paints. */
   static async open(port) {
-    const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
-    const tab = new Tab(target.webSocketDebuggerUrl);
+    const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
+    const browser = new WebSocket(webSocketDebuggerUrl);
+    await new Promise((resolve, reject) => {
+      browser.onopen = resolve;
+      browser.onerror = reject;
+    });
+    const created = await new Promise((resolve) => {
+      browser.onmessage = (message) => resolve(JSON.parse(message.data));
+      browser.send(JSON.stringify({ id: 1, method: 'Target.createTarget', params: { url: 'about:blank', newWindow: true } }));
+    });
+    browser.close();
+    const tab = new Tab(`ws://127.0.0.1:${port}/devtools/page/${created.result.targetId}`);
     await new Promise((resolve, reject) => {
       tab.ws.onopen = resolve;
       tab.ws.onerror = reject;
@@ -255,8 +283,10 @@ class Tab {
 
   send(method, params = {}) {
     const id = ++this.nextId;
-    return new Promise((resolve) => {
-      this.pending.set(id, resolve);
+    return new Promise((resolve, reject) => {
+      // Fail rather than hang if the browser never answers.
+      const timer = setTimeout(() => (this.pending.delete(id), reject(new Error(`browser did not answer ${method} within 30 s`))), 30000);
+      this.pending.set(id, (reply) => (clearTimeout(timer), resolve(reply)));
       this.ws.send(JSON.stringify({ id, method, params }));
     });
   }
@@ -330,63 +360,91 @@ function pageProblems(state, tab, expectedBase) {
   return problems;
 }
 
-async function checkPages(mode, tab) {
-  const home = await tab.goto(`${ORIGIN}/`);
-  record(`${mode}: / loads`, pageProblems(home, tab, '/').length === 0, pageProblems(home, tab, '/').join('; '));
+// Links in a page: to other books and the logo (full URLs), and root-relative ones (sidebar, content).
+const PAGE_LINKS = `({
+  navbar: [...new Set([...document.querySelectorAll('a[href^="${ORIGIN}/"]')].map((a) => a.getAttribute('href')))],
+  local: [...new Set([...document.querySelectorAll('a[href^="/"]:not([href^="//"])')]
+    .map((a) => a.getAttribute('href'))
+    .filter((href) => !/[#?]|\\.[a-z0-9]+$/i.test(href) && !href.startsWith('/_')))],
+})`;
 
-  const navbar = await tab.eval(
-    `[...new Set([...document.querySelectorAll('a[href^="${ORIGIN}/"]')].map((a) => new URL(a.href).pathname))].filter((p) => p !== '/')`,
-  );
-  const books = ['/', ...(navbar || [])];
+/** Run `work(tab, item)` for every item, each tab taking the next item as it frees up; results in item order. */
+async function onTabs(tabs, items, work) {
+  const results = new Array(items.length);
+  let next = 0;
+  await Promise.all(tabs.map(async (tab) => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await work(tab, items[i]);
+    }
+  }));
+  return results;
+}
+
+/** Collects results to record later, so checks running side by side print as groups. */
+function recordLater() {
+  const held = [];
+  return { record: (...args) => held.push(args), flush: () => held.forEach((args) => record(...args)) };
+}
+
+/**
+ * Loads every book, then clicks every navbar link (from every book) and every link to a
+ * book's own pages, spread over `tabs`. `alongside(tab, record)` runs meanwhile in a tab of
+ * its own; its results are printed after the clicks'.
+ */
+async function checkPages(mode, tabs, alongside) {
+  const [tab, ...clickTabs] = tabs;
+  const linksIn = new Map();
+  const load = async (t, book) => {
+    const state = await t.goto(ORIGIN + book);
+    linksIn.set(book, (await t.eval(PAGE_LINKS)) || { navbar: [], local: [] });
+    return pageProblems(state, t, book);
+  };
+  const recordLoad = (book, problems) => record(`${mode}: ${book} loads`, problems.length === 0, problems.join('; '));
+
+  // Home first: its navbar says which books there are. Then the books, side by side.
+  recordLoad('/', await load(tab, '/'));
+  const books = ['/', ...linksIn.get('/').navbar.map((href) => new URL(href).pathname).filter((p) => p !== '/')];
   record(`${mode}: navbar lists the books`, books.length > 1, books.slice(1).join(' '));
+  const loaded = await onTabs(tabs, books.slice(1), load);
+  books.slice(1).forEach((book, i) => recordLoad(book, loaded[i]));
 
-  for (const book of books.slice(1)) {
-    const state = await tab.goto(ORIGIN + book);
-    const problems = pageProblems(state, tab, book);
-    record(`${mode}: ${book} loads`, problems.length === 0, problems.join('; '));
-  }
+  const responses = await Promise.all(books.map((book) => fetch(ORIGIN + book)));
+  books.forEach((book, i) => {
+    const cacheControl = responses[i].headers.get('cache-control') || '';
+    record(`${mode}: ${book} tells browsers to re-check it`, /no-cache|no-store/.test(cacheControl), `Cache-Control: ${cacheControl || 'not set'}`);
+  });
 
-  for (const book of books) {
-    const response = await fetch(ORIGIN + book);
-    const cacheControl = response.headers.get('cache-control') || '';
-    record(
-      `${mode}: ${book} tells browsers to re-check it`,
-      /no-cache|no-store/.test(cacheControl),
-      `Cache-Control: ${cacheControl || 'not set'}`,
-    );
-  }
-
-  // Every navbar link and the logo, from every book.
+  // Every navbar link and the logo, from every book; and every link to a book's own pages.
+  const clicks = [];
   for (const from of books) {
-    await tab.goto(ORIGIN + from);
-    const links = await tab.eval(`[...new Set([...document.querySelectorAll('a[href^="${ORIGIN}/"]')].map((a) => a.getAttribute('href')))]`);
-    for (const href of links || []) {
-      await tab.goto(ORIGIN + from);
-      const result = await tab.click(href);
+    for (const href of linksIn.get(from).navbar) {
       const target = new URL(href).pathname;
-      const problems = result.found ? pageProblems(result.state, tab, bookOf(target, books)) : ['link not found'];
-      if (result.found && !result.settled) problems.push(`did not arrive at ${result.want} (at ${result.state?.path})`);
-      record(`${mode}: from ${from} click navbar/logo link to ${target}`, problems.length === 0, problems.join('; '));
+      clicks.push({ from, href, base: bookOf(target, books), name: `${mode}: from ${from} click navbar/logo link to ${target}` });
     }
   }
-
-  // Every link to the book's own pages (sidebar and content), in every book.
   for (const book of books) {
-    await tab.goto(ORIGIN + book);
-    const links = await tab.eval(`[...new Set([...document.querySelectorAll('a[href^="/"]:not([href^="//"])')]
-      .map((a) => a.getAttribute('href'))
-      .filter((href) => !/[#?]|\\.[a-z0-9]+$/i.test(href) && !href.startsWith('/_')))]`);
-    const own = (links || []).filter((href) => bookOf(href, books) === book && (href.replace(/\/$/, '') || '/') !== (book.replace(/\/$/, '') || '/'));
-    for (const href of own) {
-      await tab.goto(ORIGIN + book);
-      const result = await tab.click(href);
-      const problems = result.found ? pageProblems(result.state, tab, book) : ['link not found'];
-      if (result.found && !result.settled) problems.push(`did not arrive at ${result.want} (at ${result.state?.path})`);
-      const how = result.sameDocument ? 'in-page' : 'full load';
-      record(`${mode}: in ${book} click ${href}`, problems.length === 0, problems.length ? problems.join('; ') : how);
-    }
+    const own = linksIn.get(book).local.filter((href) => bookOf(href, books) === book && (href.replace(/\/$/, '') || '/') !== (book.replace(/\/$/, '') || '/'));
+    for (const href of own) clicks.push({ from: book, href, base: book, name: `${mode}: in ${book} click ${href}`, how: true });
     if (own.length === 0) console.log(`      (${book} has no links to its own pages)`);
   }
+
+  const beside = recordLater();
+  const [outcomes] = await Promise.all([
+    onTabs(clickTabs, clicks, async (t, click) => {
+      await t.goto(ORIGIN + click.from);
+      const result = await t.click(click.href);
+      const problems = result.found ? pageProblems(result.state, t, click.base) : ['link not found'];
+      if (result.found && !result.settled) problems.push(`did not arrive at ${result.want} (at ${result.state?.path})`);
+      return { problems, how: result.sameDocument ? 'in-page' : 'full load' };
+    }),
+    alongside ? alongside(tab, beside.record) : null,
+  ]);
+  clicks.forEach((click, i) => {
+    const { problems, how } = outcomes[i];
+    record(click.name, problems.length === 0, problems.length ? problems.join('; ') : click.how ? how : '');
+  });
+  beside.flush();
   return books;
 }
 
@@ -473,7 +531,8 @@ const DIAGRAM = '/math/';
 // Describes the Mermaid widget (static/widgets/mermaid/); runs inside the browser.
 // `scale`, `x`, `y`: how the diagram is drawn on screen (screen px per diagram unit,
 // and where its origin sits). `view`, `box`: the widget's viewport and the diagram's
-// on-screen bounds. `theme`: a fingerprint of the SVG's styles, to tell a re-render.
+// on-screen bounds. `theme`: a fingerprint of the SVG's styles, to tell the themes apart
+// (minus the SVG's id, which Mermaid puts in every rule and changes on each render).
 const DIAGRAM_STATE = `(() => {
   const rect = (r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height });
   for (const host of document.querySelectorAll('.myst-anywidget')) {
@@ -481,7 +540,7 @@ const DIAGRAM_STATE = `(() => {
     if (!root) continue;
     const view = root.querySelector('.view'), svg = view.querySelector('svg'), g = svg && svg.querySelector(':scope > g');
     if (!g) return { text: root.innerText, nodes: 0 };
-    const m = g.getScreenCTM(), style = svg.querySelector('style').textContent;
+    const m = g.getScreenCTM(), style = svg.querySelector('style').textContent.split('#' + svg.id).join('');
     let theme = 0; for (let i = 0; i < style.length; i++) theme = (theme * 31 + style.charCodeAt(i)) | 0;
     return {
       nodes: svg.querySelectorAll('g.node').length, labels: svg.textContent,
@@ -500,7 +559,7 @@ const diagramButton = (act) => `(() => {
   return false;
 })()`;
 
-async function checkDiagram(mode, tab) {
+async function checkDiagram(mode, tab, report = record) {
   const name = `${mode}: ${DIAGRAM} diagram`;
   // Every node the source defines (lines like `  ID["label"]`) must be drawn.
   const expected = readFileSync(join(ROOT, 'static', 'data', 'reals', 'reals.mmd'), 'utf8').match(/^\s+[A-Z_]+[[({]/gm).length;
@@ -510,13 +569,13 @@ async function checkDiagram(mode, tab) {
   const problems = pageProblems(state, tab, '/math');
   if (!drawn) problems.push(s0.text ? `${s0.nodes} of ${expected} nodes; widget shows: ${s0.text.replace(/\s+/g, ' ').slice(0, 120)}` : 'no diagram widget');
   else if (!['ℝ', '¬', '∧', '∃', '∈'].every((c) => s0.labels.includes(c))) problems.push('labels missing ℝ, ¬, ∧, ∃ or ∈');
-  record(`${name} draws in a zoomable widget`, drawn && problems.length === 0, problems.length ? problems.join('; ') : `all ${s0.nodes} nodes`);
+  report(`${name} draws in a zoomable widget`, drawn && problems.length === 0, problems.length ? problems.join('; ') : `all ${s0.nodes} nodes`);
   if (!drawn) return;
 
   // It opens showing the whole diagram: inside the viewport and filling its width or height.
   const inside = s0.box.left >= s0.view.left - 2 && s0.box.right <= s0.view.right + 2 && s0.box.top >= s0.view.top - 2 && s0.box.bottom <= s0.view.bottom + 2;
   const fills = s0.box.width / s0.view.width > 0.9 || s0.box.height / s0.view.height > 0.9;
-  record(`${name} opens fitted to its viewport`, inside && fills,
+  report(`${name} opens fitted to its viewport`, inside && fills,
     `diagram ${Math.round(s0.box.width)}×${Math.round(s0.box.height)} in ${Math.round(s0.view.width)}×${Math.round(s0.view.height)}`);
 
   const now = async () => (await sleep(150), (await tab.eval(DIAGRAM_STATE)) || {});
@@ -525,15 +584,15 @@ async function checkDiagram(mode, tab) {
 
   await tab.eval(diagramButton('in'));
   const zoomed = await now();
-  record(`${name} + zooms in`, zoomed.scale > s0.scale * 1.2, `scale ${s0.scale.toFixed(3)} → ${zoomed.scale?.toFixed(3)}`);
+  report(`${name} + zooms in`, zoomed.scale > s0.scale * 1.2, `scale ${s0.scale.toFixed(3)} → ${zoomed.scale?.toFixed(3)}`);
 
   // A plain wheel scrolls the page past the diagram; Ctrl+wheel (and trackpad pinch, which browsers send as Ctrl+wheel) zooms.
   await mouse({ type: 'mouseWheel', deltaX: 0, deltaY: -200 });
   const wheeled = await now();
-  record(`${name} plain scrolling doesn't zoom`, Math.abs(wheeled.scale - zoomed.scale) < 1e-6, `scale ${zoomed.scale.toFixed(3)} → ${wheeled.scale?.toFixed(3)}`);
+  report(`${name} plain scrolling doesn't zoom`, Math.abs(wheeled.scale - zoomed.scale) < 1e-6, `scale ${zoomed.scale.toFixed(3)} → ${wheeled.scale?.toFixed(3)}`);
   await mouse({ type: 'mouseWheel', deltaX: 0, deltaY: -200, modifiers: 2 });
   const pinched = await now();
-  record(`${name} Ctrl+scroll / pinch zooms`, pinched.scale > wheeled.scale * 1.05, `scale ${wheeled.scale.toFixed(3)} → ${pinched.scale?.toFixed(3)}`);
+  report(`${name} Ctrl+scroll / pinch zooms`, pinched.scale > wheeled.scale * 1.05, `scale ${wheeled.scale.toFixed(3)} → ${pinched.scale?.toFixed(3)}`);
 
   await mouse({ type: 'mouseMoved' });
   await mouse({ type: 'mousePressed', button: 'left', buttons: 1, clickCount: 1 });
@@ -541,16 +600,16 @@ async function checkDiagram(mode, tab) {
   await mouse({ type: 'mouseReleased', button: 'left', buttons: 0, clickCount: 1, x: cx + 120, y: cy + 80 });
   const dragged = await now();
   const moved = [dragged.x - pinched.x, dragged.y - pinched.y];
-  record(`${name} dragging pans`, Math.abs(moved[0] - 120) < 5 && Math.abs(moved[1] - 80) < 5, `moved ${moved.map(Math.round).join(', ')} for a 120, 80 drag`);
+  report(`${name} dragging pans`, Math.abs(moved[0] - 120) < 5 && Math.abs(moved[1] - 80) < 5, `moved ${moved.map(Math.round).join(', ')} for a 120, 80 drag`);
 
   // Labels must get readable: zooming in all the way reaches at least the diagram's natural size.
   for (let i = 0; i < 20; i++) await tab.eval(diagramButton('in'));
   const max = await now();
-  record(`${name} zooms in to full-size labels`, max.scale >= 1, `max scale ${max.scale?.toFixed(2)}, fitted ${s0.scale.toFixed(3)}`);
+  report(`${name} zooms in to full-size labels`, max.scale >= 1, `max scale ${max.scale?.toFixed(2)}, fitted ${s0.scale.toFixed(3)}`);
 
   await tab.eval(diagramButton('fit'));
   const refit = await now();
-  record(`${name} Fit shows the whole diagram again`, Math.abs(refit.scale / s0.scale - 1) < 0.01 && Math.abs(refit.x - s0.x) < 2 && Math.abs(refit.y - s0.y) < 2,
+  report(`${name} Fit shows the whole diagram again`, Math.abs(refit.scale / s0.scale - 1) < 0.01 && Math.abs(refit.x - s0.x) < 2 && Math.abs(refit.y - s0.y) < 2,
     `scale ${refit.scale?.toFixed(3)} vs ${s0.scale.toFixed(3)}`);
 
   // Dark mode re-renders the diagram in Mermaid's dark theme, keeping the reader's zoom and position.
@@ -560,11 +619,11 @@ async function checkDiagram(mode, tab) {
   const rethemed = await tab.waitFor(`(() => { const s = ${DIAGRAM_STATE}; return s && s.nodes === ${expected} && s.theme !== ${before.theme}; })()`, 10000);
   const dark = await now();
   await tab.eval(`document.documentElement.classList.toggle('dark')`);
-  await tab.waitFor(`(${DIAGRAM_STATE})?.theme === ${before.theme}`, 10000);
-  record(`${name} follows dark mode and keeps the view`, rethemed && Math.abs(dark.scale / before.scale - 1) < 0.01 && Math.abs(dark.x - before.x) < 2,
-    rethemed ? `scale ${before.scale.toFixed(3)} → ${dark.scale?.toFixed(3)}` : 'never re-rendered');
+  const restored = await tab.waitFor(`(${DIAGRAM_STATE})?.theme === ${before.theme}`, 10000);
+  report(`${name} follows dark mode and keeps the view`, rethemed && restored && Math.abs(dark.scale / before.scale - 1) < 0.01 && Math.abs(dark.x - before.x) < 2,
+    !rethemed ? 'never re-rendered' : !restored ? 'never went back to the light theme' : `scale ${before.scale.toFixed(3)} → ${dark.scale?.toFixed(3)}`);
   const leftover = [...tab.problems];
-  record(`${name} logs no errors`, leftover.length === 0, leftover.join('; '));
+  report(`${name} logs no errors`, leftover.length === 0, leftover.join('; '));
 }
 
 // --------------------------------------------------------------------- main
@@ -578,14 +637,16 @@ async function main() {
   if (busy.length) throw new Error(`Port(s) ${busy.join(', ')} in use. Stop make dev / make serve first.`);
 
   const browser = await launchBrowser();
-  console.log(`Using ${browser.name} (headless, throwaway profile)\n`);
-  const tab = await Tab.open(browser.port);
+  // One tab for the main checks, plus CHECK_TABS (default 6) more to click links in parallel.
+  const extra = Math.max(1, Number(process.env.CHECK_TABS) || 6);
+  const tabs = await Promise.all(Array.from({ length: 1 + extra }, () => Tab.open(browser.port)));
+  const [tab] = tabs;
+  console.log(`Using ${browser.name} (headless, throwaway profile, ${tabs.length} tabs)\n`);
 
   if (modes.includes('dev')) {
     console.log('--- make dev');
     const server = await startDev();
-    const books = await checkPages('dev', tab);
-    await checkDiagram('dev', tab);
+    const books = await checkPages('dev', tabs, (t, report) => checkDiagram('dev', t, report));
     await checkLiveReload(tab, server, books);
     await stopAndCheckPorts(server, 'make dev');
     await checkSubset(tab, books);
@@ -593,8 +654,7 @@ async function main() {
   if (modes.includes('serve')) {
     console.log('\n--- make serve');
     const server = await startServe();
-    await checkPages('serve', tab);
-    await checkDiagram('serve', tab);
+    await checkPages('serve', tabs, (t, report) => checkDiagram('serve', t, report));
     await stopAndCheckPorts(server, 'make serve');
   }
 }
