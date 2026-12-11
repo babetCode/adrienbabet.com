@@ -10,6 +10,9 @@
 //   - from every book, clicks every navbar link and the logo
 //   - in every book, clicks every link to its own pages (sidebar, content)
 //   - checks pages tell browsers to re-check them (Cache-Control: no-cache)
+//   - on /math/balance/: every widget draws from the real data in /data/balance/,
+//     picking a person or a trim updates the other widgets, plots follow dark
+//     mode, glossary links resolve, and in-page navigation remounts the widgets
 //   - on /math/: the Mermaid diagram widget draws, opens fitted, zooms with its
 //     buttons and Ctrl+scroll (not plain scroll), pans by dragging, refits, and
 //     re-renders for dark mode without losing the view
@@ -467,6 +470,111 @@ async function checkSubset(tab, books) {
   await stopAndCheckPorts(server, `make dev BOOKS=${book}`);
 }
 
+// ------------------------------------------------ the balance page's widgets
+
+const BALANCE = '/math/balance/';
+const BALANCE_VIEWS = ['controls', 'statokinesigrams', 'timeseries', 'person-table', 'diffusion', 'spectrum', 'cohort-summary', 'cohort-areas', 'romberg', 'sex-table'];
+const BALANCE_PLOTS = ['statokinesigrams', 'timeseries', 'diffusion', 'spectrum', 'cohort-areas', 'romberg'];
+
+// Describes each balance widget (keyed by view name); runs inside the browser.
+// `sig` is a cheap fingerprint of its canvases' pixels, to tell when a plot redraws.
+const BALANCE_STATE = `(() => {
+  const views = {};
+  for (const host of document.querySelectorAll('.myst-anywidget')) {
+    const root = host.shadowRoot && host.shadowRoot.querySelector('.bal');
+    if (!root) continue;
+    const name = [...root.classList].find((c) => c.startsWith('bal-')).slice(4);
+    const canvases = [...root.querySelectorAll('canvas:not(.overlay)')].filter((c) => c.width && c.height);
+    const pixels = canvases.map((c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data);
+    views[name] = {
+      canvases: canvases.length,
+      drawn: pixels.filter((d) => d.some((v, i) => i % 4 === 3 && v)).length,
+      sig: pixels.map((d) => { let h = 0; for (let i = 0; i < d.length; i += 97) h = (h * 31 + d[i]) | 0; return h; }).join(','),
+      text: root.innerText,
+    };
+  }
+  return views;
+})()`;
+const balanceReady = `(() => { const v = ${BALANCE_STATE};
+  return ${JSON.stringify(BALANCE_VIEWS)}.every((n) => v[n])
+    && ${JSON.stringify(BALANCE_PLOTS)}.every((n) => v[n].canvases && v[n].drawn === v[n].canvases)
+    && /people/.test(v.controls.text) && !/Loading/.test(v.statokinesigrams.text + v.timeseries.text); })()`;
+/** Run an action in the page's controls widget, e.g. pick a person: sets a <select> and fires change. */
+const pickInControls = (selector, choose) => `(() => {
+  for (const host of document.querySelectorAll('.myst-anywidget')) {
+    const select = host.shadowRoot && host.shadowRoot.querySelector('.bal-controls ${selector}');
+    if (!select) continue;
+    const before = select.value;
+    select.value = (${choose})(select);
+    select.dispatchEvent(new Event('change'));
+    return before !== select.value;
+  }
+  return false;
+})()`;
+
+async function checkBalance(mode, tab) {
+  const name = `${mode}: ${BALANCE}`;
+  const cohort = await fetch(`${ORIGIN}/data/balance/cohort-0.json`).catch(() => null);
+  const cohortJson = cohort && cohort.ok ? await cohort.json().catch(() => null) : null;
+  record(`${mode}: /data/balance/cohort-0.json serves the real dataset`, cohortJson?.trials?.length === 1930 && cohortJson?.subjects?.length === 163,
+    cohortJson ? `${cohortJson.trials?.length} trials, ${cohortJson.subjects?.length} people` : `status ${cohort?.status ?? 'no response'}`);
+  const person = await fetch(`${ORIGIN}/data/balance/people/1.json`).catch(() => null);
+  record(`${mode}: /data/balance/people/1.json loads`, !!person?.ok && /json/.test(person.headers.get('content-type') || ''),
+    `${person?.status ?? 'no response'} ${person?.headers.get('content-type') ?? ''}`);
+
+  const state = await tab.goto(ORIGIN + BALANCE);
+  const ready = await tab.waitFor(balanceReady, 30000);
+  const views = (await tab.eval(BALANCE_STATE)) || {};
+  const problems = pageProblems(state, tab, '/math');
+  const missing = BALANCE_VIEWS.filter((v) => !views[v]);
+  if (missing.length) problems.push(`missing widgets: ${missing.join(', ')}`);
+  const blank = BALANCE_PLOTS.filter((v) => views[v] && !(views[v].canvases && views[v].drawn === views[v].canvases));
+  if (blank.length) problems.push(`blank plots: ${blank.join(', ')}`);
+  if (!ready && !problems.length) problems.push(`not ready: ${views.controls?.text.replace(/\s+/g, ' ').slice(0, 120)}`);
+  record(`${name} draws all ${BALANCE_VIEWS.length} widgets`, ready && problems.length === 0, problems.join('; '));
+
+  const controls = views.controls?.text || '';
+  const text = `${await tab.eval('document.body.innerText')}\n${Object.values(views).map((v) => v.text).join('\n')}`;
+  record(`${name} shows the real dataset, nothing simulated`, /163 people/.test(controls) && /1,930 trials/.test(controls) && !/simulat/i.test(text),
+    controls.replace(/\s+/g, ' ').slice(0, 120));
+
+  // One shared state: picking a person in the controls redraws the figures in other widgets.
+  const before = views.statokinesigrams?.sig;
+  const picked = await tab.eval(pickInControls('[data-subj]', '(s) => s.options[Math.min(5, s.options.length - 1)].value'));
+  const followed = picked && (await tab.waitFor(`(() => { const v = ${BALANCE_STATE}; return v.statokinesigrams.sig !== ${JSON.stringify(before)} && ${balanceReady}; })()`, 15000));
+  record(`${name} picking a person redraws the other widgets`, !!followed, picked ? '' : 'could not change the Person select');
+
+  const summary = (await tab.eval(BALANCE_STATE))?.['cohort-summary']?.text;
+  const trimmed = await tab.eval(pickInControls('[data-trim]', '() => "5"'));
+  const retrimmed = trimmed && (await tab.waitFor(`(() => { const v = ${BALANCE_STATE}; return v['cohort-summary'].text !== ${JSON.stringify(summary)} && ${balanceReady}; })()`, 15000));
+  record(`${name} discarding the first 5 s re-measures`, !!retrimmed, trimmed ? '' : 'could not change the Discard select');
+
+  // Plots read their colours from styles.css, so toggling dark mode must redraw them.
+  const light = (await tab.eval(BALANCE_STATE))?.['cohort-areas']?.sig;
+  await tab.eval(`document.documentElement.classList.toggle('dark')`);
+  const redrawn = await tab.waitFor(`(${BALANCE_STATE})['cohort-areas'].sig !== ${JSON.stringify(light)}`, 5000);
+  await tab.eval(`document.documentElement.classList.toggle('dark')`);
+  record(`${name} plots follow dark mode`, redrawn);
+
+  // Every glossary term link on the page goes to a term defined on the glossary page.
+  const terms = (await tab.eval(`[...new Set([...document.querySelectorAll('article a[href*="glossary"]')].map((a) => a.getAttribute('href')))]`)) || [];
+  const anchors = [...new Set(terms.map((href) => href.split('#')[1]).filter(Boolean))];
+  await tab.goto(`${ORIGIN}/math/glossary/`);
+  const undefinedTerms = [];
+  for (const id of anchors) if (!(await tab.eval(`!!document.getElementById(${JSON.stringify(id)})`))) undefinedTerms.push(id);
+  record(`${name} glossary links all resolve`, anchors.length >= 10 && undefinedTerms.length === 0,
+    undefinedTerms.length ? `undefined: ${undefinedTerms.join(', ')}` : `${anchors.length} terms linked`);
+
+  // Leaving and coming back in-page (client-side navigation) remounts the widgets cleanly.
+  await tab.goto(ORIGIN + BALANCE);
+  await tab.waitFor(balanceReady, 30000);
+  const away = await tab.click('/math/glossary');
+  const back = await tab.click('/math/balance');
+  const again = back.found && (await tab.waitFor(balanceReady, 30000));
+  const navProblems = [...(away.found ? [] : ['no link to /math/glossary']), ...(back.found ? pageProblems(back.state, tab, '/math') : ['no link back to /math/balance'])];
+  record(`${name} survives navigating away and back`, !!again && navProblems.length === 0, navProblems.join('; '));
+}
+
 // ------------------------------------- the math index's zoomable Mermaid diagram
 
 const DIAGRAM = '/math/';
@@ -585,6 +693,7 @@ async function main() {
     console.log('--- make dev');
     const server = await startDev();
     const books = await checkPages('dev', tab);
+    await checkBalance('dev', tab);
     await checkDiagram('dev', tab);
     await checkLiveReload(tab, server, books);
     await stopAndCheckPorts(server, 'make dev');
@@ -594,6 +703,7 @@ async function main() {
     console.log('\n--- make serve');
     const server = await startServe();
     await checkPages('serve', tab);
+    await checkBalance('serve', tab);
     await checkDiagram('serve', tab);
     await stopAndCheckPorts(server, 'make serve');
   }

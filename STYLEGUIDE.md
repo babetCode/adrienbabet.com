@@ -30,6 +30,7 @@ scripts/
   build.py          Builds every book and assembles _site/
   dev.py            Live-reloads every book (`make dev`)
   serve.py          Serves the built _site/ (`make serve`)
+  balance_data.mjs  Measures the balance dataset into static/data/balance/
 Makefile            Shortcuts (see below)
 netlify.toml        Netlify runs `make build` and publishes _site/
 netlify/functions/  Serverless functions (used by /msu-menu/)
@@ -52,6 +53,7 @@ Each book folder contains:
 | `make serve` | Build, then preview the whole site at http://localhost:8000 |
 | `make clean` | Delete all build output |
 | `make check` | Test `make dev` and `make serve` end to end in a headless browser |
+| `make balance-data` | Re-measure the balance dataset into `static/data/balance/` (downloads it once) |
 
 `make dev` serves every book at the same URLs as production, so links between books work while writing.
 
@@ -110,7 +112,30 @@ site:
 ---
 ```
 
-### Big diagrams
+### Interactive figures (widgets)
+
+Interactive figures are [MyST anywidgets](https://mystmd.org/guide/widgets): ES modules that run in the reader's browser, with no Python kernel. `math/balance.md` is the example to copy. Its module is `static/widgets/balance/balance.mjs`, and each figure on the page is one directive that names a view:
+
+````markdown
+:::{figure}
+:label: fig-statokinesigrams
+
+```{anywidget} ../../static/widgets/balance/balance.mjs
+:css: ../../static/widgets/balance/balance.css
+{ "view": "statokinesigrams" }
+```
+
+Caption, which can use {term}`glossary terms <statokinesigram>`.
+:::
+````
+
+- **Keep each module in one file.** MyST copies only the file the directive names (to a content-hashed URL), so imports of sibling files break.
+- **Widgets on a page can share state.** Every directive naming the same file loads the same module instance, so a variable at the module's top level is shared between them.
+- **Widgets render inside shadow DOM.** `styles.css` doesn't reach in, so give each widget its own `:css:` file. Custom properties do inherit, so put colours in `styles.css` as variables. The balance widgets use `--bal-*`, set for both light and dark mode.
+- **Put glossary links in captions and prose,** not inside a widget: `{term}` only works in MyST content.
+- **Return a cleanup function from `render`.** MyST calls it when the reader navigates away.
+
+#### Big diagrams
 
 A Mermaid diagram too big to read at page width goes in the zoomable Mermaid widget, `static/widgets/mermaid/`, as `math/index.md` does. Put the diagram's source in a `.mmd` file under `static/data/<page>/`, and name it in the directive:
 
@@ -127,7 +152,9 @@ A small diagram can stay a plain ```` ```mermaid ```` block in the page.
 
 ### Data files
 
-Files a page fetches at runtime go in `static/data/<page>/`. They're served at `/data/<page>/...` in `make dev`, `make serve` and production. A hand-written source a widget reads, such as a diagram's `.mmd` file, goes here too.
+Files a page fetches at runtime go in `static/data/<page>/`. They're served at `/data/<page>/...` in `make dev`, `make serve` and production. Generate them with a script under `scripts/` and a `make` target, as `make balance-data` does, and commit the output, so the Netlify build doesn't download or compute anything.
+
+A hand-written source a widget reads, such as a diagram's `.mmd` file, also goes here and needs no script.
 
 ## Glossary terms
 
