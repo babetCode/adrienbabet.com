@@ -1,31 +1,33 @@
 # Shortcuts for building and previewing the multi-book site.
 #
+#   make dev                     live-reload every book at http://localhost:8000
+#   make dev BOOKS="math home"   live-reload only some books
 #   make build                   build every book into _site/   (like `myst build --html`)
 #   make serve                   build, then serve _site/ at http://localhost:8000
-#   make start BOOK=philosophy   live-reload one book           (like `myst start`)
 #   make clean                   remove all build output        (like `myst clean`)
+#   make check                   test dev + serve end to end in a headless browser
 #
-# Books live in sites/<book>/. BOOK defaults to home.
+# Books live in sites/<book>/. `make dev` serves them at the same URLs as production.
 
-BOOK ?= home
+BOOKS ?=
 PORT ?= 8000
 
-.PHONY: help build serve start clean
+.PHONY: help dev build serve clean check
 
 help:
-	@sed -n '3,9p' Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '3,10p' Makefile | sed 's/^# \{0,1\}//'
+
+dev:
+	PORT=$(PORT) uv run scripts/dev.py $(BOOKS)
 
 build:
 	uv run scripts/build.py
 
 serve: build
-	@echo "Serving _site/ at http://localhost:$(PORT) (Ctrl+C to stop)"
-	uv run python -m http.server -d _site $(PORT)
-
-start:
-	@test -d sites/$(BOOK) || { echo "No book named '$(BOOK)'. Choose from: $$(ls sites | tr '\n' ' ')"; exit 1; }
-	uv run scripts/build.py --nav-only
-	cd sites/$(BOOK) && uv run myst start
+	PORT=$(PORT) uv run scripts/serve.py
 
 clean:
 	rm -rf _site _build sites/*/_build shared/site-url.yml
+
+check:
+	node tests/check.mjs

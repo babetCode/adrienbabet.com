@@ -1,5 +1,5 @@
 [build]
-  command = "pip install uv && uv sync --frozen && uv run scripts/build.py"
+  command = "pip install uv && uv sync --frozen && make build"
   publish = "_site"
   functions = "netlify/functions"
 

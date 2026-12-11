@@ -10,7 +10,11 @@ shared/site-url.yml with links pointing at wherever the site is served:
   - Netlify deploy previews: $DEPLOY_PRIME_URL
   - local:                   http://localhost:8000  (override with SITE_URL)
 
-Usage:
+All books share one copy of the MyST theme (~210 MB) in _build/templates/,
+so it is downloaded once rather than once per book. For live-reloading
+every book while writing, see scripts/dev.py.
+
+Usage (from the repo root; `make build` runs the first):
     uv run scripts/build.py               # build everything into _site/
     uv run scripts/build.py --nav-only    # only write shared/site-url.yml
     python -m http.server -d _site 8000   # preview the combined site
@@ -20,11 +24,13 @@ import os
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlparse
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent  # this file is in scripts/
 OUT = ROOT / "_site"
+SHARED_TEMPLATES = ROOT / "_build" / "templates"
 
 HOME = "home"
 # (folder in sites/, navbar title), in navbar order
@@ -64,13 +70,43 @@ def write_nav(url: str) -> None:
     (ROOT / "shared" / "site-url.yml").write_text("\n".join(lines) + "\n")
 
 
+def ensure_shared_theme(folders: list[str]) -> None:
+    """Point each book's theme cache (sites/<book>/_build/templates) at
+    _build/templates, so every book uses the same downloaded theme."""
+    for folder in folders:
+        link = ROOT / "sites" / folder / "_build" / "templates"
+        target = os.path.relpath(SHARED_TEMPLATES, link.parent)
+        if link.is_symlink():
+            if os.readlink(link) == target:
+                continue
+            link.unlink()
+        elif link.exists():
+            if SHARED_TEMPLATES.exists():
+                shutil.rmtree(link)
+            else:
+                # Reuse this book's copy rather than downloading it again.
+                SHARED_TEMPLATES.parent.mkdir(parents=True, exist_ok=True)
+                link.rename(SHARED_TEMPLATES)
+        SHARED_TEMPLATES.mkdir(parents=True, exist_ok=True)
+        link.parent.mkdir(parents=True, exist_ok=True)
+        link.symlink_to(target)
+
+
 def build(folder: str, base_url: str) -> Path:
-    print(f"\n=== Building {folder} (BASE_URL={base_url or '/'}) ===", flush=True)
     cwd = ROOT / "sites" / folder
     env = {**os.environ, "BASE_URL": base_url}
-    # Clear cached site config so a changed nav or BASE_URL is always picked up.
-    shutil.rmtree(cwd / "_build", ignore_errors=True)
-    subprocess.run(["myst", "build", "--html"], cwd=cwd, env=env, check=True)
+    result = subprocess.run(
+        ["myst", "build", "--html"],
+        cwd=cwd,
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+    )
+    # Output is printed per book once it finishes, so parallel builds don't interleave.
+    print(f"\n=== {folder} (BASE_URL={base_url or '/'}) ===\n{result.stdout}", end="", flush=True)
+    if result.returncode != 0:
+        raise SystemExit(f"Building {folder} failed (exit code {result.returncode}).")
     return cwd / "_build" / "html"
 
 
@@ -81,10 +117,17 @@ def main() -> None:
     if "--nav-only" in sys.argv:
         return
 
+    ensure_shared_theme([HOME] + [folder for folder, _ in BOOKS])
+    # Home first: on a cold cache it downloads the shared theme, which the
+    # other books then reuse instead of all downloading it at once.
+    home_html = build(HOME, "")
+    with ThreadPoolExecutor() as pool:
+        book_html = list(pool.map(lambda book: build(book[0], f"/{book[0]}"), BOOKS))
+
     shutil.rmtree(OUT, ignore_errors=True)
-    shutil.copytree(build(HOME, ""), OUT)
-    for folder, _ in BOOKS:
-        shutil.copytree(build(folder, f"/{folder}"), OUT / folder)
+    shutil.copytree(home_html, OUT)
+    for (folder, _), html in zip(BOOKS, book_html):
+        shutil.copytree(html, OUT / folder)
 
     # Standalone page served outside MyST
     (OUT / "msu-menu").mkdir()

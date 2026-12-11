@@ -26,8 +26,10 @@ static/             Images, PDFs, sounds, favicons, msu-menu page
   css/styles.css    Site-wide CSS (shared by every book)
 scripts/
   build.py          Builds every book and assembles _site/
+  dev.py            Live-reloads every book (`make dev`)
+  serve.py          Serves the built _site/ (`make serve`)
 Makefile            Shortcuts (see below)
-netlify.toml        Netlify runs `uv run scripts/build.py` and publishes _site/
+netlify.toml        Netlify runs `make build` and publishes _site/
 netlify/functions/  Serverless functions (used by /msu-menu/)
 ```
 
@@ -42,12 +44,14 @@ Each book folder contains:
 
 | Command | Use it for |
 |---|---|
+| `make dev` | Live-reload every book while writing, at http://localhost:8000 |
+| `make dev BOOKS="math home"` | Live-reload only some books |
 | `make build` | Build every book into `_site/` |
 | `make serve` | Build, then preview the whole site at http://localhost:8000 |
-| `make start BOOK=math` | Live-reload one book while writing (`BOOK` defaults to `home`) |
 | `make clean` | Delete all build output |
+| `make check` | Test `make dev` and `make serve` end to end in a headless browser |
 
-With `make start`, links to other books point at port 8000. They only work while `make serve` is running in another terminal.
+`make dev` serves every book at the same URLs as production, so links between books work while writing.
 
 ## Writing a new page
 
@@ -69,7 +73,7 @@ With `make start`, links to other books point at port 8000. They only work while
        - file: glossary.md
    ```
    A page that isn't in the TOC isn't built. That's useful for drafts, such as `philosophy/freewrite.md`.
-3. Preview it with `make start BOOK=<book>`.
+3. Preview it with `make dev`.
 
 ### Links
 
