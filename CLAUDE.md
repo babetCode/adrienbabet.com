@@ -1,5 +1,9 @@
 # Working on this repo
 
+- **Check mystmd.org for MyST questions.** When you're unsure about MyST configuration or syntax
+  (`myst.yml`, frontmatter, directives, roles, TOC), consult the docs at https://mystmd.org/guide
+  rather than guessing or building a workaround.
+
 - **Verify with `make check`.** Run it after changing anything in `scripts/`, the
   `Makefile`, `shared/`, `static/css/styles.css` or a book's `myst.yml`. Report its pass/fail summary; don't
   call a change working until it passes.

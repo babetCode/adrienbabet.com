@@ -6,6 +6,9 @@ project:
   title: Adrien Babet
   toc:
     - file: index.md
-    - file: websat.md
+    # Every other page, sorted by file name, last first:
+    # https://mystmd.org/guide/table-of-contents#sort-order
+    - pattern: '*.md'
+      sort: descending
 site:
   title: Adrien Babet

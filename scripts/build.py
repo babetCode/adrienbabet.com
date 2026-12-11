@@ -35,8 +35,8 @@ SHARED_TEMPLATES = ROOT / "_build" / "templates"
 HOME = "home"
 # (folder in sites/, navbar title), in navbar order
 BOOKS = [
-    ("math", "Math"),
     ("kinesiology", "Kinesiology"),
+    ("math", "Math"),
     ("snowboarding", "Snowboarding"),
 ]
 

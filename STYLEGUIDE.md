@@ -74,6 +74,8 @@ Each book folder contains:
        - file: glossary.md
    ```
    A page that isn't in the TOC isn't built. That's useful for drafts, such as `kinesiology/freewrite.md`.
+
+   **Home is the exception:** its TOC includes every page in `sites/home/` automatically, sorted by file name, last first. Start each file name with its date, as in `2025-08-01-websat.md`, so the newest page comes first. The date is part of the page's URL.
 3. Preview it with `make dev`.
 
 ### Links
