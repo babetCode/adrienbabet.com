@@ -35,3 +35,6 @@ check:
 
 balance-data:
 	node scripts/balance_data.mjs
+
+lean-check:
+	cd lean_proofs && lake build --wfail
