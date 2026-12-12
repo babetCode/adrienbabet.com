@@ -4,6 +4,12 @@ extends:
   - ../../shared/site-url.yml
 project:
   title: Math
+  # Equations aren't numbered. Proofs, lemmas and theorems aren't either, but that is set on
+  # each directive with `:enumerated: false`: mystmd 1.15 ignores `proof:*` keys here, because
+  # the proof directive marks every node it makes as enumerated.
+  numbering:
+    equation: false
+    subequation: false
   toc:
     - file: index.md
     - file: integers.md
