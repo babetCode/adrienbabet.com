@@ -10,16 +10,20 @@
 //   - from every book, clicks every navbar link and the logo
 //   - in every book, clicks every link to its own pages (sidebar, content)
 //   - checks pages tell browsers to re-check them (Cache-Control: no-cache)
-//   - on /math/: the Mermaid diagram widget draws, opens fitted, zooms with its
-//     buttons and Ctrl+scroll (not plain scroll), pans by dragging, refits, and
-//     re-renders for dark mode without losing the view
+//   - surveys every page it finds for content with checks of its own, and checks it
+//     wherever it is, so moving, renaming or adding pages needs no change here:
+//       - every Mermaid diagram widget draws every node of the .mmd file it loads,
+//         sizes nodes and subgraph titles to be read, opens fitted, zooms with its
+//         buttons and Ctrl+scroll (not plain scroll), pans by dragging, refits, and
+//         re-renders for dark mode without losing the view
+//       - every `:class: dictionary` admonition shows the dictionary icon by its term
 //   - dev only: edits a page and styles.css and times the open tab's live
 //     reload, checks only the edited book rebuilds, runs `make dev BOOKS=<one>`,
 //     and checks Ctrl+C-style shutdown leaves nothing running
 // A page fails if it shows an error, has no content, or any page, script,
 // stylesheet, image or font fails to load, or the console logs an error.
 // The link clicks run in several tabs at once (CHECK_TABS, default 6), alongside
-// the diagram checks in a tab of their own.
+// the content checks in a tab of their own.
 //
 // Needs ports 8000, 3000-3004 and 3100-3104 free (stop `make dev`/`make serve`
 // first) and a Chromium-based browser: Chrome, Chromium, Brave or Edge, or set
@@ -27,11 +31,11 @@
 // Exits with status 1 if any check fails.
 
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -389,8 +393,9 @@ function recordLater() {
 
 /**
  * Loads every book, then clicks every navbar link (from every book) and every link to a
- * book's own pages, spread over `tabs`. `alongside(tab, record)` runs meanwhile in a tab of
- * its own; its results are printed after the clicks'.
+ * book's own pages, spread over `tabs`. `alongside(tab, record, { pages, books })` runs
+ * meanwhile in a tab of its own, given every page found (each book and the pages its
+ * links lead to); its results are printed after the clicks'.
  */
 async function checkPages(mode, tabs, alongside) {
   const [tab, ...clickTabs] = tabs;
@@ -429,6 +434,7 @@ async function checkPages(mode, tabs, alongside) {
     if (own.length === 0) console.log(`      (${book} has no links to its own pages)`);
   }
 
+  const pages = [...new Set([...books, ...clicks.filter((c) => c.how).map((c) => c.href)])];
   const beside = recordLater();
   const [outcomes] = await Promise.all([
     onTabs(clickTabs, clicks, async (t, click) => {
@@ -438,7 +444,7 @@ async function checkPages(mode, tabs, alongside) {
       if (result.found && !result.settled) problems.push(`did not arrive at ${result.want} (at ${result.state?.path})`);
       return { problems, how: result.sameDocument ? 'in-page' : 'full load' };
     }),
-    alongside ? alongside(tab, beside.record) : null,
+    alongside ? alongside(tab, beside.record, { pages, books }) : null,
   ]);
   clicks.forEach((click, i) => {
     const { problems, how } = outcomes[i];
@@ -470,14 +476,20 @@ async function checkLiveReload(tab, server, books) {
   await tab.goto(ORIGIN + book);
   const pages = await tab.eval(`[...document.querySelectorAll('a.myst-toc-item')].map((a) => a.getAttribute('href'))`);
   const page = (pages || []).find((href) => href.replace(/\/$/, '') !== book.replace(/\/$/, '')) || book;
+  // The page's source: the .md file in the book's folder whose name MyST turns into the
+  // page's slug. If none matches, edit the book's own index.md and watch the book's page.
   const slug = page.replace(/\/$/, '').split('/').pop();
-  const source = join(ROOT, 'sites', name, `${page.replace(/\/$/, '') === book.replace(/\/$/, '') ? 'index' : slug}.md`);
+  const slugOf = (file) => file.replace(/\.md$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const files = readdirSync(join(ROOT, 'sites', name), { recursive: true }).filter((f) => f.endsWith('.md') && !f.startsWith('_build'));
+  const match = page.replace(/\/$/, '') !== book.replace(/\/$/, '') && files.find((f) => slugOf(basename(f)) === slug);
+  const source = join(ROOT, 'sites', name, match || 'index.md');
+  const open = match ? page : book;
   if (!existsSync(source)) {
-    record('dev: page edit live-reloads', false, `could not find the source file for ${page}`);
+    record('dev: page edit live-reloads', false, `could not find the source file for ${open}`);
     return;
   }
 
-  await tab.goto(ORIGIN + page);
+  await tab.goto(ORIGIN + open);
   const marker = `site-check-marker-${Date.now()}`;
   const linesBefore = server.lines.length;
   const edit = await timeLiveEdit(tab, source, `\n\n${marker}\n`, `document.body.innerText.includes(${JSON.stringify(marker)})`);
@@ -525,49 +537,84 @@ async function checkSubset(tab, books) {
   await stopAndCheckPorts(server, `make dev BOOKS=${book}`);
 }
 
-// ------------------------------------------ the math book's zoomable Mermaid diagrams
+// ---------------------------------------------- content found on any page, and its checks
 
-// Each diagram: the page that shows it, its .mmd source under static/data/, and labels
-// that must appear in the drawing (the goal and the primitives).
-const DIAGRAMS = [
-  { page: '/math/', source: 'reals/reals.mmd', labels: ['ℝ', '¬', '∧', '∃', '∈'] },
-  { page: '/math/integers', source: 'integers/integers.mmd', labels: ['ℤ', 'Sort u', '(x : α) → β x', 'inductive', '≡'] },
-];
-// Describes the Mermaid widget (static/widgets/mermaid/); runs inside the browser.
-// `scale`, `x`, `y`: how the diagram is drawn on screen (screen px per diagram unit,
-// and where its origin sits). `view`, `box`: the widget's viewport and the diagram's
-// on-screen bounds. `theme`: a fingerprint of the SVG's styles, to tell the themes apart
-// (minus the SVG's id, which Mermaid puts in every rule and changes on each render).
-const DIAGRAM_STATE = `(() => {
-  const rect = (r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height });
-  for (const host of document.querySelectorAll('.myst-anywidget')) {
-    const root = host.shadowRoot && host.shadowRoot.querySelector('.mmd');
-    if (!root) continue;
-    const view = root.querySelector('.view'), svg = view.querySelector('svg'), g = svg && svg.querySelector(':scope > g');
-    if (!g) return { text: root.innerText, nodes: 0 };
-    const m = g.getScreenCTM(), style = svg.querySelector('style').textContent.split('#' + svg.id).join('');
-    let theme = 0; for (let i = 0; i < style.length; i++) theme = (theme * 31 + style.charCodeAt(i)) | 0;
-    return {
-      nodes: svg.querySelectorAll('g.node').length, labels: svg.textContent,
-      scale: m.a, x: m.e, y: m.f, view: rect(view.getBoundingClientRect()), box: rect(g.getBoundingClientRect()),
-      theme, text: root.innerText,
-    };
-  }
-  return null;
+// What a page holds that has checks of its own; runs inside the browser. `widgets` and
+// `rendered`: anywidgets on the page, and how many have drawn something. `diagrams`: the
+// .mmd source of each Mermaid widget (static/widgets/mermaid/), in page order.
+// `dictionary`: admonitions with `:class: dictionary`.
+const SURVEY = `(() => {
+  const hosts = [...document.querySelectorAll('.myst-anywidget')];
+  return {
+    widgets: hosts.length,
+    rendered: hosts.filter((h) => h.shadowRoot && h.shadowRoot.childElementCount).length,
+    diagrams: hosts.map((h) => h.shadowRoot && h.shadowRoot.querySelector('.mmd')).filter(Boolean).map((r) => r.dataset.src),
+    dictionary: document.querySelectorAll('.myst-admonition.dictionary').length,
+  };
 })()`;
-/** Click a toolbar button of the diagram widget by its data-act. */
-const diagramButton = (act) => `(() => {
-  for (const host of document.querySelectorAll('.myst-anywidget')) {
-    const button = host.shadowRoot && host.shadowRoot.querySelector('.mmd [data-act="${act}"]');
-    if (button) return button.click(), true;
+
+/** Visit every page, find what's on it, and check each thing wherever it turns up. */
+async function checkContent(mode, tab, report, { pages, books }) {
+  const found = { diagrams: 0, dictionary: 0 };
+  for (const page of pages) {
+    const state = await tab.goto(ORIGIN + page);
+    const base = bookOf(page.replace(/\/$/, ''), books);
+    // Widgets draw after the page hydrates: give them a moment before surveying.
+    const ready = await tab.waitFor(`(() => { const s = ${SURVEY}; return s.rendered === s.widgets; })()`, 10000);
+    const survey = (await tab.eval(SURVEY)) || { widgets: 0, rendered: 0, diagrams: [], dictionary: 0 };
+    if (!ready) report(`${mode}: ${page} widgets draw`, false, `${survey.rendered} of ${survey.widgets} drew anything`);
+    if (!state) continue;
+    for (const [index, src] of survey.diagrams.entries()) {
+      await checkDiagram(mode, tab, report, { page, base, index, src });
+      found.diagrams++;
+    }
+    if (survey.dictionary) {
+      await checkDictionaryIcons(mode, tab, report, { page, base });
+      found.dictionary += survey.dictionary;
+    }
   }
-  return false;
+  if (!found.diagrams) console.log(`      (${mode}: no page has a Mermaid diagram; its checks didn't run)`);
+  if (!found.dictionary) console.log(`      (${mode}: no page has a dictionary admonition; its check didn't run)`);
+}
+
+// ------------------------------------------------------------ zoomable Mermaid diagrams
+
+// The `index`th Mermaid widget's host on the page; an expression for the browser.
+const MMD_HOST = (index) => `[...document.querySelectorAll('.myst-anywidget')].filter((h) => h.shadowRoot && h.shadowRoot.querySelector('.mmd'))[${index}]`;
+// Describes a Mermaid widget (static/widgets/mermaid/); runs inside the browser.
+// `ids`: the source ids of the nodes drawn. `scale`, `x`, `y`: how the diagram is drawn on
+// screen (screen px per diagram unit, and where its origin sits in the widget's viewport,
+// so scrolling the page doesn't move it). `view`, `box`: the
+// widget's viewport and the diagram's on-screen bounds. `theme`: a fingerprint of the SVG's
+// styles, to tell the themes apart (minus the SVG's id, which Mermaid puts in every rule
+// and changes on each render).
+const diagramState = (index) => `(() => {
+  const rect = (r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height });
+  const host = ${MMD_HOST(index)};
+  if (!host) return null;
+  const root = host.shadowRoot.querySelector('.mmd');
+  const view = root.querySelector('.view'), svg = view.querySelector('svg'), g = svg && svg.querySelector(':scope > g');
+  if (!g) return { text: root.innerText, nodes: 0, ids: [] };
+  const m = g.getScreenCTM(), v = view.getBoundingClientRect(), style = svg.querySelector('style').textContent.split('#' + svg.id).join('');
+  let theme = 0; for (let i = 0; i < style.length; i++) theme = (theme * 31 + style.charCodeAt(i)) | 0;
+  const ids = [...svg.querySelectorAll('g.node')].map((n) => (n.id.match(/flowchart-(.+)-\\d+$/) || [])[1]);
+  return {
+    nodes: ids.length, ids,
+    scale: m.a, x: m.e - v.left, y: m.f - v.top, view: rect(v), box: rect(g.getBoundingClientRect()),
+    theme, text: root.innerText,
+  };
+})()`;
+/** Click a toolbar button of the `index`th diagram widget by its data-act. */
+const diagramButton = (act, index) => `(() => {
+  const host = ${MMD_HOST(index)};
+  const button = host && host.shadowRoot.querySelector('.mmd [data-act="${act}"]');
+  return button ? (button.click(), true) : false;
 })()`;
 
 /** Each node's label lines in a diagram's .mmd source, by node id, as Mermaid shows them. */
 function sourceLines(text) {
   const lines = {};
-  for (const [, id, label] of text.matchAll(/^\s+([A-Z_]+)\s*(?:\(\(|\(\[|\[\/|\{\{|\[|\()"(.*)"/gm)) {
+  for (const [, id, label] of text.matchAll(/^\s+([A-Za-z_]\w*)\s*(?:\(\(|\(\[|\[\/|\{\{|\[|\()"(.*)"/gm)) {
     lines[id] = label.replace(/#lt;/g, '<').replace(/#gt;/g, '>').split('<br/>');
   }
   return lines;
@@ -580,15 +627,16 @@ function sourceLines(text) {
 // subgraph's width, so how big it reads when the subgraph fills the view; `px`, its size
 // on screen now; `out`, whether it pokes out of the viewport; `covers`, nodes outside the
 // subgraph that its box (with the title's band) covers; `overlaps`, other titles it hits.
-const DIAGRAM_LAYOUT = (lines) => `(() => {
+const diagramLayout = (lines, index) => `(() => {
   const LINES = ${JSON.stringify(lines)};
-  for (const host of document.querySelectorAll('.myst-anywidget')) {
-    const svg = host.shadowRoot && host.shadowRoot.querySelector('.mmd svg');
-    if (!svg) continue;
+  const host = ${MMD_HOST(index)};
+  {
+    const svg = host && host.shadowRoot.querySelector('.mmd svg');
+    if (!svg) return null;
     const scale = svg.querySelector(':scope > g').getScreenCTM().a;
     const box = (el) => el.getBoundingClientRect();
     const ctx = document.createElement('canvas').getContext('2d');
-    const nodes = [...svg.querySelectorAll('g.node')].map((node) => ({ node, id: node.id.match(/flowchart-([A-Z_]+)-/)?.[1] }));
+    const nodes = [...svg.querySelectorAll('g.node')].map((node) => ({ node, id: node.id.match(/flowchart-(.+)-\\d+$/)?.[1] }));
     const narrow = [];
     for (const { node, id } of nodes) {
       const text = node.querySelector('.label text, .label div, .label span') || node.querySelector('.label');
@@ -620,25 +668,35 @@ const DIAGRAM_LAYOUT = (lines) => `(() => {
     });
     return { narrow, titles };
   }
-  return null;
 })()`;
 
-async function checkDiagram(mode, tab, report = record, { page, source, labels }) {
-  const name = `${mode}: ${page} diagram`;
+/**
+ * Check the `index`th Mermaid widget on `page` against `src`, the .mmd file it loads
+ * (fetched from the server, so it's whatever the page really shows).
+ */
+async function checkDiagram(mode, tab, report, { page, base, index, src }) {
+  const name = `${mode}: ${page} diagram ${src.split('/').pop()}`;
+  const response = await fetch(ORIGIN + src).catch(() => null);
+  if (!response?.ok) return report(`${name} draws in a zoomable widget`, false, `${src}: ${response ? response.status : 'no response'}`);
   // Every node the source defines (lines like `  ID["label"]`) must be drawn.
-  const text = readFileSync(join(ROOT, 'static', 'data', ...source.split('/')), 'utf8');
-  const expected = text.match(/^\s+[A-Z_]+[[({]/gm).length;
+  const text = await response.text();
+  const lines = sourceLines(text);
+  const expected = Object.keys(lines);
   const state = await tab.goto(ORIGIN + page);
-  const drawn = await tab.waitFor(`(${DIAGRAM_STATE})?.nodes === ${expected}`, 30000);
-  const s0 = (await tab.eval(DIAGRAM_STATE)) || {};
-  const problems = pageProblems(state, tab, '/math');
-  if (!drawn) problems.push(s0.text ? `${s0.nodes} of ${expected} nodes; widget shows: ${s0.text.replace(/\s+/g, ' ').slice(0, 120)}` : 'no diagram widget');
-  else if (!labels.every((c) => s0.labels.includes(c))) problems.push(`labels missing ${labels.filter((c) => !s0.labels.includes(c)).join(', ')}`);
+  const drawn = await tab.waitFor(`(${diagramState(index)})?.nodes === ${expected.length}`, 30000);
+  // Centre it in the window, so the mouse checks below reach it wherever it is on the page.
+  const centre = async () => (await tab.eval(`${MMD_HOST(index)}?.scrollIntoView({ block: 'center' })`), await sleep(150));
+  await centre();
+  const s0 = (await tab.eval(diagramState(index))) || { ids: [] };
+  const problems = pageProblems(state, tab, base);
+  const missing = expected.filter((id) => !s0.ids.includes(id));
+  if (!drawn) problems.push(s0.text ? `${s0.nodes} of ${expected.length} nodes; widget shows: ${s0.text.replace(/\s+/g, ' ').slice(0, 120)}` : 'no diagram widget');
+  else if (missing.length) problems.push(`nodes missing: ${missing.slice(0, 8).join(', ')}`);
   report(`${name} draws in a zoomable widget`, drawn && problems.length === 0, problems.length ? problems.join('; ') : `all ${s0.nodes} nodes`);
   if (!drawn) return;
 
   // Labels aren't wrapped or cut off: every node is as wide as its longest source line.
-  const layout = (await tab.eval(DIAGRAM_LAYOUT(sourceLines(text)))) || { narrow: ['no layout'], titles: [] };
+  const layout = (await tab.eval(diagramLayout(lines, index))) || { narrow: ['no layout'], titles: [] };
   report(`${name} nodes are wide enough for their label lines`, layout.narrow.length === 0,
     layout.narrow.length ? `too narrow: ${layout.narrow.slice(0, 8).join(', ')}${layout.narrow.length > 8 ? ', …' : ''}` : `all ${s0.nodes} nodes`);
   // Subgraph titles read when their subgraph fills the view: about 1/20 of its width high
@@ -661,11 +719,11 @@ async function checkDiagram(mode, tab, report = record, { page, source, labels }
   report(`${name} opens fitted to its viewport`, inside && fills,
     `diagram ${Math.round(s0.box.width)}×${Math.round(s0.box.height)} in ${Math.round(s0.view.width)}×${Math.round(s0.view.height)}`);
 
-  const now = async () => (await sleep(150), (await tab.eval(DIAGRAM_STATE)) || {});
+  const now = async () => (await sleep(150), (await tab.eval(diagramState(index))) || {});
   const cx = (s0.view.left + s0.view.right) / 2, cy = (s0.view.top + s0.view.bottom) / 2;
   const mouse = (params) => tab.send('Input.dispatchMouseEvent', { x: cx, y: cy, ...params });
 
-  await tab.eval(diagramButton('in'));
+  await tab.eval(diagramButton('in', index));
   const zoomed = await now();
   report(`${name} + zooms in`, zoomed.scale > s0.scale * 1.2, `scale ${s0.scale.toFixed(3)} → ${zoomed.scale?.toFixed(3)}`);
 
@@ -673,6 +731,7 @@ async function checkDiagram(mode, tab, report = record, { page, source, labels }
   await mouse({ type: 'mouseWheel', deltaX: 0, deltaY: -200 });
   const wheeled = await now();
   report(`${name} plain scrolling doesn't zoom`, Math.abs(wheeled.scale - zoomed.scale) < 1e-6, `scale ${zoomed.scale.toFixed(3)} → ${wheeled.scale?.toFixed(3)}`);
+  await centre(); // that scrolled the page: bring the diagram back under the mouse
   await mouse({ type: 'mouseWheel', deltaX: 0, deltaY: -200, modifiers: 2 });
   const pinched = await now();
   report(`${name} Ctrl+scroll / pinch zooms`, pinched.scale > wheeled.scale * 1.05, `scale ${wheeled.scale.toFixed(3)} → ${pinched.scale?.toFixed(3)}`);
@@ -686,23 +745,23 @@ async function checkDiagram(mode, tab, report = record, { page, source, labels }
   report(`${name} dragging pans`, Math.abs(moved[0] - 120) < 5 && Math.abs(moved[1] - 80) < 5, `moved ${moved.map(Math.round).join(', ')} for a 120, 80 drag`);
 
   // Labels must get readable: zooming in all the way reaches at least the diagram's natural size.
-  for (let i = 0; i < 20; i++) await tab.eval(diagramButton('in'));
+  for (let i = 0; i < 20; i++) await tab.eval(diagramButton('in', index));
   const max = await now();
   report(`${name} zooms in to full-size labels`, max.scale >= 1, `max scale ${max.scale?.toFixed(2)}, fitted ${s0.scale.toFixed(3)}`);
 
-  await tab.eval(diagramButton('fit'));
+  await tab.eval(diagramButton('fit', index));
   const refit = await now();
   report(`${name} Fit shows the whole diagram again`, Math.abs(refit.scale / s0.scale - 1) < 0.01 && Math.abs(refit.x - s0.x) < 2 && Math.abs(refit.y - s0.y) < 2,
     `scale ${refit.scale?.toFixed(3)} vs ${s0.scale.toFixed(3)}`);
 
   // Dark mode re-renders the diagram in Mermaid's dark theme, keeping the reader's zoom and position.
-  await tab.eval(diagramButton('in'));
+  await tab.eval(diagramButton('in', index));
   const before = await now();
   await tab.eval(`document.documentElement.classList.toggle('dark')`);
-  const rethemed = await tab.waitFor(`(() => { const s = ${DIAGRAM_STATE}; return s && s.nodes === ${expected} && s.theme !== ${before.theme}; })()`, 10000);
+  const rethemed = await tab.waitFor(`(() => { const s = ${diagramState(index)}; return s && s.nodes === ${expected.length} && s.theme !== ${before.theme}; })()`, 10000);
   const dark = await now();
   await tab.eval(`document.documentElement.classList.toggle('dark')`);
-  const restored = await tab.waitFor(`(${DIAGRAM_STATE})?.theme === ${before.theme}`, 10000);
+  const restored = await tab.waitFor(`(${diagramState(index)})?.theme === ${before.theme}`, 10000);
   report(`${name} follows dark mode and keeps the view`, rethemed && restored && Math.abs(dark.scale / before.scale - 1) < 0.01 && Math.abs(dark.x - before.x) < 2,
     !rethemed ? 'never re-rendered' : !restored ? 'never went back to the light theme' : `scale ${before.scale.toFixed(3)} → ${dark.scale?.toFixed(3)}`);
   const leftover = [...tab.problems];
@@ -711,27 +770,27 @@ async function checkDiagram(mode, tab, report = record, { page, source, labels }
 
 // --------------- admonitions with `:class: dictionary` show a dictionary icon by their term
 
-const DICTIONARY = '/math/';
-// The icon before the embedded glossary term in the first `:class: dictionary` admonition;
-// runs inside the browser. styles.css draws it as a CSS mask on the bold term's ::before,
-// so it takes the term's colour.
-const DICTIONARY_ICON = `(() => {
-  const term = document.querySelector('.myst-admonition.dictionary dt > strong');
+// Each `:class: dictionary` admonition on the page: whether it embeds a glossary term, and
+// the icon before the term; runs inside the browser. styles.css draws the icon as a CSS
+// mask on the bold term's ::before, so it takes the term's colour.
+const DICTIONARY_ICONS = `[...document.querySelectorAll('.myst-admonition.dictionary')].map((admonition) => {
+  const term = admonition.querySelector('dt > strong');
   if (!term) return null;
   const icon = getComputedStyle(term, '::before');
-  return { mask: icon.maskImage || icon.webkitMaskImage, width: parseFloat(icon.width) || 0 };
-})()`;
+  return { term: term.textContent.trim(), mask: icon.maskImage || icon.webkitMaskImage, width: parseFloat(icon.width) || 0 };
+})`;
 
-async function checkDictionaryIcon(mode, tab, report = record) {
-  const state = await tab.goto(ORIGIN + DICTIONARY);
-  const icon = await tab.eval(DICTIONARY_ICON);
-  const problems = pageProblems(state, tab, '/math');
-  if (!icon) problems.push('no admonition with :class: dictionary embedding a glossary term');
-  else {
-    if (!/^url\("data:image\/svg\+xml/.test(icon.mask || '')) problems.push(`icon mask is ${icon.mask}`);
-    if (!(icon.width > 0)) problems.push('icon has no width');
-  }
-  report(`${mode}: ${DICTIONARY} dictionary admonition shows the dictionary icon by its term`, problems.length === 0, problems.join('; '));
+async function checkDictionaryIcons(mode, tab, report, { page, base }) {
+  const state = await tab.goto(ORIGIN + page);
+  const icons = (await tab.eval(DICTIONARY_ICONS)) || [];
+  const problems = pageProblems(state, tab, base);
+  icons.forEach((icon, i) => {
+    if (!icon) return problems.push(`admonition ${i + 1} embeds no glossary term`);
+    if (!/^url\("data:image\/svg\+xml/.test(icon.mask || '')) problems.push(`${icon.term}: icon mask is ${icon.mask}`);
+    if (!(icon.width > 0)) problems.push(`${icon.term}: icon has no width`);
+  });
+  report(`${mode}: ${page} dictionary admonitions show the dictionary icon by their term`, icons.length > 0 && problems.length === 0,
+    problems.join('; ') || icons.map((icon) => icon.term).join(', '));
 }
 
 // --------------------------------------------------------------------- main
@@ -754,10 +813,7 @@ async function main() {
   if (modes.includes('dev')) {
     console.log('--- make dev');
     const server = await startDev();
-    const books = await checkPages('dev', tabs, async (t, report) => {
-      for (const diagram of DIAGRAMS) await checkDiagram('dev', t, report, diagram);
-      await checkDictionaryIcon('dev', t, report);
-    });
+    const books = await checkPages('dev', tabs, (t, report, found) => checkContent('dev', t, report, found));
     await checkLiveReload(tab, server, books);
     await stopAndCheckPorts(server, 'make dev');
     await checkSubset(tab, books);
@@ -765,10 +821,7 @@ async function main() {
   if (modes.includes('serve')) {
     console.log('\n--- make serve');
     const server = await startServe();
-    await checkPages('serve', tabs, async (t, report) => {
-      for (const diagram of DIAGRAMS) await checkDiagram('serve', t, report, diagram);
-      await checkDictionaryIcon('serve', t, report);
-    });
+    await checkPages('serve', tabs, (t, report, found) => checkContent('serve', t, report, found));
     await stopAndCheckPorts(server, 'make serve');
   }
 }

@@ -96,7 +96,7 @@ Start the file with `%%` comment lines saying what the diagram is and what the t
    ````
 
    Use `{term}` glossary links in the caption, not in labels. Add any new terms to `shared/glossary.md`.
-7. Add a check, as `CLAUDE.md` requires. `checkDiagram` in `tests/check.mjs` is hard-wired to `/math/` and `static/data/reals/reals.mmd`. Give it `page` and `source` parameters, call it once per diagram in both the dev and serve sections of `main`, and run it once before adding the page, to see it fail.
+7. There's no test to wire up. `tests/check.mjs` surveys every page the crawl finds and checks every Mermaid widget it meets against the `.mmd` file that widget loads: every node drawn, nodes wide enough for their lines, readable subgraph titles, zoom, pan, Fit and dark mode. A page that isn't in its book's TOC isn't built, so it isn't checked.
 8. Preview with `make dev`. Open the page, press Fit, zoom into a few nodes and check that the labels read correctly in light and dark mode.
 9. Run `make check`. It needs `make dev` and `make serve` stopped, and internet access, because the widget loads Mermaid and panzoom from jsDelivr. Report its pass/fail summary.
 10. Commit only if the user asks: on `main`, with a short lowercase message such as `group diagram`, no body and no co-author line.

@@ -1,0 +1,329 @@
+%% Building ℚ as Mathlib does: core Lean's Rat (a reduced fraction), made a field, a linear
+%% order and a strict ordered ring by Mathlib's instances, down to what the Lean 4 kernel
+%% provides. Drawn by the zoomable Mermaid widget (static/widgets/mermaid/) on
+%% sites/math/rationals.md. Each node points to what it depends on: --> to the definitions
+%% its statement or definiens uses, -.-> to the lemmas and theorems that justify it.
+%% Nothing is assumed beyond the four kernel primitives: each inductive type's recursor is
+%% part of its node, since the kernel generates it with the type, and no axiom is used.
+%% Core definitions follow `#print` in Lean v4.36.0; Mathlib's follow mathlib4 master.
+flowchart TB
+
+  %% ───────── Goal ─────────
+  Q{{"ℚ in Mathlib := Rat with instances<br/>Field ℚ, LinearOrder ℚ, IsStrictOrderedRing ℚ"}}
+
+  %% ───────── Mathlib: the instances on ℚ ─────────
+  subgraph MI["Mathlib: instances on ℚ"]
+    INST_RING["instance CommRing ℚ (Rat.commRing, from Rat.addCommGroup and Rat.commMonoid)<br/>0, 1, +, ·, −, a − b from Rat<br/>nsmul n q := natCast n · q, zsmul z q := ofInt z · q, npow n q := q ^ n<br/>natCast n := ofInt (ofNat n), intCast := Rat.ofInt"]
+    INST_FIELD["instance Field ℚ (Rat.instField, from Rat.commRing and Rat.commGroupWithZero)<br/>⁻¹ := Rat.inv, a / b := Rat.div, zpow z q := Rat.zpow q z<br/>ratCast q := q, nnratCast q := q.val<br/>qsmul q a := q · a, nnqsmul q a := q.val · a"]
+    INST_ORD["instance LinearOrder ℚ (Rat.linearOrder)<br/>≤ and #lt; from Rat<br/>decidable by Rat.instDecidableLe, Rat.instDecidableLt, DecidableEq Rat<br/>min, max, compare: the class defaults"]
+    THM_QSOR(["Theorem: IsStrictOrderedRing ℚ<br/>(Mathlib: .of_mul_pos, from 0 ≤ a · b and a · b ≠ 0)"])
+  end
+
+  %% ───────── Mathlib: algebra and order classes ─────────
+  subgraph MV["Mathlib: algebra and order classes"]
+    COMMRING["class CommRing α (built from AddCommGroup, CommMonoid, Distrib, …)<br/>0, 1, +, ·, −, a − b, nsmul : ℕ → α → α, zsmul : ℤ → α → α,<br/>npow : ℕ → α → α, natCast : ℕ → α, intCast : ℤ → α, with<br/>+ associative and commutative, 0 + a = a + 0 = a, −a + a = 0, a − b = a + −b,<br/>· associative and commutative, 1 · a = a · 1 = a, 0 · a = a · 0 = 0, · distributes over +,<br/>nsmul 0 a = 0, nsmul (succ n) a = nsmul n a + a, zsmul (ofNat n) a = nsmul n a,<br/>zsmul (negSucc n) a = −nsmul (succ n) a, npow 0 a = 1, npow (succ n) a = npow n a · a,<br/>natCast 0 = 0, natCast (succ n) = natCast n + 1,<br/>intCast (ofNat n) = natCast n, intCast (negSucc n) = −natCast (succ n)"]
+    FIELD["class Field K: a CommRing that is a DivisionRing<br/>(built from DivInvMonoid, Nontrivial, NNRatCast, RatCast)<br/>⁻¹, /, zpow : ℤ → K → K, ratCast : ℚ → K, nnratCast : ℚ≥0 → K,<br/>qsmul : ℚ → K → K, nnqsmul : ℚ≥0 → K → K, with<br/>a / b = a · b⁻¹, a ≠ 0 → a · a⁻¹ = 1, 0⁻¹ = 0, ∃ a b, a ≠ b,<br/>zpow (ofNat zero) a = 1, zpow (ofNat (succ n)) a = zpow (ofNat n) a · a,<br/>zpow (negSucc n) a = (zpow (ofNat (succ n)) a)⁻¹,<br/>ratCast q = intCast q.num / natCast q.den,<br/>nnratCast q = natCast (natAbs q.val.num) / natCast q.val.den,<br/>qsmul q a = ratCast q · a, nnqsmul q a = nnratCast q · a"]
+    NNRAT["ℚ≥0 := {q : ℚ // 0 ≤ q}  (NNRat)"]
+    LINORD["class LinearOrder α (built from Preorder, PartialOrder, Min, Max, Ord)<br/>≤ and #lt; with a ≤ a, a ≤ b → b ≤ c → a ≤ c, a ≤ b → b ≤ a → a = b,<br/>a #lt; b ↔ a ≤ b ∧ ¬(b ≤ a), a ≤ b ∨ b ≤ a,<br/>Decidable (a ≤ b), Decidable (a #lt; b), Decidable (a = b),<br/>min a b := if a ≤ b then a else b, max a b := if a ≤ b then b else a,<br/>compare a b := compareOfLessAndEq a b"]
+    ISOR["class IsStrictOrderedRing α : Prop, for a semiring with a partial order<br/>a ≤ b → c + a ≤ c + b, c + a ≤ c + b → a ≤ b, 0 ≤ 1, ∃ a b, a ≠ b,<br/>0 #lt; a → b #lt; c → a · b #lt; a · c, 0 #lt; a → b #lt; c → b · a #lt; c · a"]
+    LEM_OFMULPOS(["Lemma (IsStrictOrderedRing.of_mul_pos): a ring with a partial order<br/>in which a ≤ b → c + a ≤ c + b, 0 ≤ 1, ∃ a b, a ≠ b,<br/>and 0 #lt; a → 0 #lt; b → 0 #lt; a · b is IsStrictOrderedRing"])
+  end
+
+  %% ───────── ℚ: core Lean's Rat ─────────
+  subgraph QQ["ℚ: Rat (Lean core)"]
+    RAT["structure Rat : Type<br/>num : ℤ, den : ℕ, den_nz : den ≠ zero, reduced : Nat.Coprime (natAbs num) den<br/>the kernel adds Rat.rec, with Rat.rec f ⟨n, d, h, c⟩ ≡ f n d h c"]
+    LEM_RATEXT(["Lemma (Rat.ext): p.num = q.num → p.den = q.den → p = q<br/>(the proof fields agree by ≡: any two proofs of a Prop are equal)"])
+    NORMALIZE["Rat.maybeNormalize n d g := ⟨n, d⟩ if g = 1, else ⟨n / ofNat g, d / g⟩,<br/>given that g divides n and d and the result is reduced<br/>Rat.normalize n d := maybeNormalize n d (gcd (natAbs n) d), for d ≠ zero"]
+    RNUM["Rat.ofInt z := ⟨z, 1⟩, natCast n := ofInt (ofNat n)<br/>0 := natCast zero, 1 := natCast (succ zero)"]
+    RADD["Rat.add a b, with g := gcd a.den b.den:<br/>if g = 1 then ⟨a.num · ofNat b.den + b.num · ofNat a.den, a.den · b.den⟩<br/>else maybeNormalize (a.num · ofNat (b.den / g) + b.num · ofNat (a.den / g)) (a.den / g · b.den) g₁,<br/>where g₁ := gcd (natAbs of that numerator) g"]
+    RSUB["Rat.sub: as Rat.add, with a.num · b.den − b.num · a.den on top"]
+    RNEG["Rat.neg a := ⟨−a.num, a.den⟩"]
+    RMUL["Rat.mul a b, with g₁ := gcd (natAbs a.num) b.den, g₂ := gcd (natAbs b.num) a.den:<br/>⟨(a.num / ofNat g₁) · (b.num / ofNat g₂), (a.den / g₂) · (b.den / g₁)⟩"]
+    RINV["Rat.inv a := if a.num #lt; 0 then ⟨−ofNat a.den, natAbs a.num⟩<br/>else if 0 #lt; a.num then ⟨ofNat a.den, natAbs a.num⟩ else a"]
+    RDIV["Rat.div: a / b := a · b⁻¹"]
+    RPOW["Rat.pow q n := ⟨q.num ^ n, q.den ^ n⟩<br/>Rat.zpow q (ofNat n) := q ^ n, Rat.zpow q (negSucc n) := (q ^ succ n)⁻¹"]
+    RBLT["Rat.blt a b := if decide (a.num #lt; 0) && decide (0 ≤ b.num) then true<br/>else if a.num = 0 then decide (0 #lt; b.num)<br/>else if decide (0 #lt; a.num) && decide (b.num ≤ 0) then false<br/>else decide (a.num · ofNat b.den #lt; b.num · ofNat a.den)"]
+    RLE["a ≤ b :⇔ Rat.blt b a = false, a #lt; b :⇔ Rat.blt a b = true"]
+    RDEC["Rat.instDecidableLe, Rat.instDecidableLt: Bool.decEq on those Bools<br/>DecidableEq Rat: Int.decEq on num, then Nat.decEq on den"]
+    LEM_NORMEQ(["Lemma (Rat.normalize_eq_iff): normalize n₁ d₁ = normalize n₂ d₂ ↔ n₁ · ofNat d₂ = n₂ · ofNat d₁,<br/>and normalize n d = ⟨n, d⟩ when Nat.Coprime (natAbs n) d"])
+    LEM_RDEF(["Lemma: a + b = normalize (a.num · ofNat b.den + b.num · ofNat a.den) (a.den · b.den),<br/>a − b = normalize (a.num · ofNat b.den − b.num · ofNat a.den) (a.den · b.den),<br/>a · b = normalize (a.num · b.num) (a.den · b.den)"])
+    LEM_RBLT(["Lemma: Rat.blt a b = true ↔ a.num · ofNat b.den #lt; b.num · ofNat a.den,<br/>so a ≤ b ↔ 0 ≤ (b − a).num, and 0 ≤ (normalize n d).num ↔ 0 ≤ n"])
+    THM_QRING(["Theorem: + and · on ℚ are associative and commutative,<br/>a + 0 = 0 + a = a, −a + a = 0, a − b = a + −b,<br/>a · 1 = 1 · a = a, a · 0 = 0 · a = 0, · distributes over + on both sides,<br/>ofInt (a + b) = ofInt a + ofInt b, ofInt (−a) = −ofInt a, ofInt 1 = 1,<br/>q ^ zero = 1, q ^ succ n = q ^ n · q"])
+    THM_QFIELD(["Theorem: ¬(0 = 1), a ≠ 0 → a · a⁻¹ = 1, 0⁻¹ = 0,<br/>a / b = a · b⁻¹, q = ofInt q.num / natCast q.den"])
+    THM_QORD(["Theorem: ≤ on ℚ is reflexive, transitive, antisymmetric and total,<br/>a #lt; b ↔ a ≤ b ∧ ¬(b ≤ a), c + a ≤ c + b ↔ a ≤ b,<br/>0 ≤ 1, 0 ≤ a → 0 ≤ b → 0 ≤ a · b"])
+  end
+
+  %% ───────── ℤ: core Lean's Int ─────────
+  subgraph ZZ["ℤ: Int (Lean core)"]
+    INT["inductive Int : Type<br/>ofNat : ℕ → Int, negSucc : ℕ → Int  (negSucc n is −(n + 1))<br/>the kernel adds Int.rec, with<br/>Int.rec f g (ofNat n) ≡ f n, Int.rec f g (negSucc n) ≡ g n"]
+    ZNUM["0 := ofNat zero, 1 := ofNat (succ zero)"]
+    NEGOFNAT["Int.negOfNat : ℕ → Int<br/>negOfNat zero := 0, negOfNat (succ m) := negSucc m"]
+    ZNEG["Int.neg: −(ofNat n) := negOfNat n, −(negSucc n) := ofNat (succ n)"]
+    SUBNATNAT["Int.subNatNat m n := match n − m with<br/>zero ↦ ofNat (m − n), succ k ↦ negSucc k"]
+    ZADD["Int.add<br/>ofNat m + ofNat n := ofNat (m + n)<br/>ofNat m + negSucc n := subNatNat m (succ n)<br/>negSucc m + ofNat n := subNatNat n (succ m)<br/>negSucc m + negSucc n := negSucc (succ (m + n))"]
+    ZMUL["Int.mul<br/>ofNat m · ofNat n := ofNat (m · n)<br/>ofNat m · negSucc n := negOfNat (m · succ n)<br/>negSucc m · ofNat n := negOfNat (succ m · n)<br/>negSucc m · negSucc n := ofNat (succ m · succ n)"]
+    ZSUB["Int.sub: m − n := m + −n"]
+    NATABS["Int.natAbs: natAbs (ofNat m) := m, natAbs (negSucc m) := succ m"]
+    ZPOW["Int.pow<br/>ofNat m ^ n := ofNat (m ^ n)<br/>negSucc a ^ n := if n % 2 = zero then ofNat (natAbs (negSucc a) ^ n)<br/>else −ofNat (natAbs (negSucc a) ^ n)"]
+    ZEDIV["Int.ediv (a / b)<br/>ofNat m / ofNat n := ofNat (m / n), ofNat m / negSucc n := −ofNat (m / succ n)<br/>negSucc m / ofNat zero := 0, negSucc m / ofNat (succ n) := negSucc (m / succ n)<br/>negSucc m / negSucc n := ofNat (succ (m / succ n))"]
+    ZDVD["a ∣ b on Int :⇔ ∃ c, b = a · c"]
+    NONNEG["inductive Int.NonNeg : Int → Prop<br/>mk (n : ℕ) : NonNeg (ofNat n)<br/>the kernel adds NonNeg.rec"]
+    ZLE["Int.le: a ≤ b :⇔ NonNeg (b − a)"]
+    ZLT["Int.lt: a #lt; b :⇔ a + 1 ≤ b"]
+    DECLE["Int.decNonneg: ofNat n ↦ isTrue (mk n), negSucc n ↦ isFalse _<br/>Int.decLe a b := decNonneg (b − a)<br/>Int.decLt a b := decNonneg (b − (a + 1))"]
+    DECEQZ["Int.decEq: ofNat a, ofNat b ↦ from Nat.decEq a b,<br/>negSucc a, negSucc b ↦ from Nat.decEq a b,<br/>ofNat, negSucc in either order ↦ isFalse _"]
+    LEM_INTINJ(["Lemma: ofNat and negSucc are injective,<br/>and ¬(ofNat m = negSucc n)"])
+    LEM_NONNEG(["Lemma: ¬NonNeg (negSucc n)"])
+    LEM_SUBNATNAT(["Lemma: subNatNat (m + k) (n + k) = subNatNat m n, subNatNat n n = 0,<br/>subNatNat m n + ofNat k = subNatNat (m + k) n,<br/>subNatNat m n + negSucc k = subNatNat m (n + succ k)"])
+    LEM_NEGOFNAT(["Lemma: negOfNat n = subNatNat zero n, −(−a) = a,<br/>−(a + b) = −a + −b, −a · b = −(a · b) = a · −b"])
+    THM_ZRING(["Theorem: + and · on Int are associative and commutative,<br/>a + 0 = 0 + a = a, −a + a = 0, a − b = a + −b,<br/>a · 1 = 1 · a = a, a · 0 = 0 · a = 0, · distributes over + on both sides"])
+    LEM_ZPOW(["Lemma: a ^ zero = 1, a ^ succ n = a ^ n · a"])
+    THM_ZORD(["Theorem: ≤ on Int is reflexive, transitive, antisymmetric and total,<br/>a #lt; b ↔ a ≤ b ∧ ¬(b ≤ a), a ≤ b → c + a ≤ c + b,<br/>0 ≤ 1, ¬(0 = 1), 0 #lt; a → 0 #lt; b → 0 #lt; a · b"])
+    LEM_ZDIV(["Lemma: b ∣ a → a / b · b = a, ofNat n ∣ a ↔ n ∣ natAbs a,<br/>natAbs (a · b) = natAbs a · natAbs b, natAbs (−a) = natAbs a,<br/>natAbs (a / ofNat n) = natAbs a / n, natAbs a = zero → a = 0"])
+    LEM_POWCOP(["Lemma: natAbs (a ^ n) = natAbs a ^ n, d ≠ zero → d ^ n ≠ zero,<br/>Nat.Coprime m d → Nat.Coprime (m ^ n) (d ^ n)"])
+  end
+
+  %% ───────── ℕ: core Lean's Nat ─────────
+  subgraph NN["ℕ: Nat (Lean core)"]
+    NAT["inductive Nat : Type<br/>zero : Nat, succ : Nat → Nat<br/>the kernel adds Nat.rec, with Nat.rec z s zero ≡ z,<br/>Nat.rec z s (succ n) ≡ s n (Nat.rec z s n)"]
+    THM_NIND(["Theorem (induction): for P : ℕ → Prop,<br/>P zero → ((n : ℕ) → P n → P (succ n)) → (n : ℕ) → P n<br/>(the proof is Nat.rec)"])
+    THM_SIND(["Theorem (strong induction): for P : ℕ → Prop,<br/>((n : ℕ) → ((m : ℕ) → m #lt; n → P m) → P n) → (n : ℕ) → P n"])
+    LEM_NATINJ(["Lemma: succ is injective, and ¬(succ n = zero)"])
+    NADD["Nat.add: m + zero := m, m + succ n := succ (m + n)"]
+    NMUL["Nat.mul: m · zero := zero, m · succ n := m · n + m"]
+    NPRED["Nat.pred: pred zero := zero, pred (succ n) := n"]
+    NSUB["Nat.sub (truncated): m − zero := m, m − succ n := pred (m − n)"]
+    NPOW["Nat.pow: m ^ zero := succ zero, m ^ succ n := m ^ n · m"]
+    NLE["inductive Nat.le (n : ℕ) : ℕ → Prop<br/>refl : n ≤ n, step : n ≤ m → n ≤ succ m<br/>the kernel adds Nat.le.rec"]
+    NLT["Nat.lt: n #lt; m :⇔ succ n ≤ m"]
+    NBEQ["Nat.beq: zero, zero ↦ true, succ m, succ n ↦ Nat.beq m n,<br/>otherwise false"]
+    NBLE["Nat.ble: zero, n ↦ true, succ m, zero ↦ false,<br/>succ m, succ n ↦ Nat.ble m n"]
+    DECEQN["Nat.decEq m n := ⟨Nat.beq m n, _⟩ : Decidable (m = n)"]
+    DECLEN["Nat.decLe m n := ⟨Nat.ble m n, _⟩ : Decidable (m ≤ n)<br/>Nat.decLt m n := Nat.decLe (succ m) n"]
+    NMOD["Nat.mod: zero % m := zero,<br/>succ k % m := if m ≤ succ k then Nat.modCore (succ k) m else succ k,<br/>where Nat.modCore x y subtracts y from x while 0 #lt; y ≤ x,<br/>by structural recursion on a bound for x"]
+    NDIV["Nat.div: x / y := if 0 #lt; y then Nat.div.go y x else zero,<br/>where Nat.div.go counts how often y subtracts from x while y ≤ x,<br/>by structural recursion on a bound for x"]
+    NDVD["m ∣ n on ℕ :⇔ ∃ c, n = m · c"]
+    NGCD["Nat.gcd m n := if m = zero then n else Nat.gcd (n % m) m,<br/>by structural recursion on a bound for m (WellFounded.Nat.fix),<br/>which shrinks because n % m #lt; m"]
+    NCOPRIME["Nat.Coprime m n :⇔ gcd m n = succ zero"]
+    THM_NARITH(["Theorem: + and · on ℕ are associative and commutative, · distributes over +,<br/>m + k = n + k → m = n, m + n = zero → m = zero,<br/>n − n = zero, (m + k) − (n + k) = m − n,<br/>n − m = zero → m = n + (m − n), n − m = succ k → n = m + succ k"])
+    THM_NORD(["Theorem: ≤ on ℕ is reflexive, transitive and total, zero ≤ n,<br/>succ m ≤ succ n ↔ m ≤ n, ¬(succ n ≤ zero), m ≤ n → n = m + (n − m),<br/>zero #lt; m → m ≤ n → n − m #lt; n"])
+    LEM_BEQ(["Lemma: Nat.beq m n = true → m = n,<br/>Nat.beq m n = false → ¬(m = n)"])
+    LEM_BLE(["Lemma: Nat.ble m n = true → m ≤ n,<br/>Nat.ble m n = false → ¬(m ≤ n)"])
+    LEM_MODEQ(["Lemma (Nat.mod_eq, Nat.div_eq): zero #lt; m → m ≤ n →<br/>n % m = (n − m) % m and n / m = succ ((n − m) / m),<br/>n #lt; m → n % m = n and n / m = zero"])
+    LEM_PARITY(["Lemma: n % 2 = zero → ¬(succ n % 2 = zero),<br/>¬(n % 2 = zero) → succ n % 2 = zero"])
+    LEM_DIVMOD(["Lemma: n % m + m · (n / m) = n, zero #lt; m → n % m #lt; m,<br/>m ∣ n → n / m · m = n, ¬(m = zero) → (m · k) / m = k"])
+    LEM_GCD(["Lemma: gcd zero n = n, gcd (succ m) n = gcd (n % succ m) (succ m),<br/>gcd m n ∣ m, gcd m n ∣ n, k ∣ m → k ∣ n → k ∣ gcd m n,<br/>gcd m n = gcd n m, gcd n 1 = 1, gcd m n = zero → m = zero"])
+    LEM_GCDFACTS(["Lemma: ¬(gcd m n = zero) → Nat.Coprime (m / gcd m n) (n / gcd m n),<br/>Nat.Coprime a b → a ∣ b · c → a ∣ c,<br/>Nat.Coprime a b → Nat.Coprime a c → Nat.Coprime a (b · c)"])
+  end
+
+  %% ───────── Logic and core types: Init.Prelude, Init.Core ─────────
+  subgraph LG["Logic and core types (Lean core)"]
+    EQ["inductive Eq : α → α → Prop<br/>refl (a : α) : a = a<br/>the kernel adds Eq.rec, with Eq.rec c (refl a) ≡ c"]
+    LEM_EQ(["Lemma: a = b → b = a, a = b → b = c → a = c,<br/>a = b → f a = f b, a = b → P a → P b<br/>(the proofs use Eq.rec)"])
+    FALSE["inductive False : Prop, with no constructors<br/>the kernel adds False.rec : False → C"]
+    NOT["¬a := a → False, a ≠ b := ¬(a = b)"]
+    AND["structure And (a b : Prop) : Prop<br/>intro : a → b → a ∧ b"]
+    OR["inductive Or (a b : Prop) : Prop<br/>inl : a → a ∨ b, inr : b → a ∨ b"]
+    IFF["structure Iff (a b : Prop) : Prop<br/>intro : (a → b) → (b → a) → (a ↔ b)"]
+    EXISTS["inductive Exists (p : α → Prop) : Prop<br/>intro (w : α) : p w → ∃ x, p x"]
+    SUBTYPE["structure Subtype (p : α → Prop)<br/>val : α, property : p val  (written {x : α // p x})"]
+    BOOL["inductive Bool : Type<br/>false, true<br/>the kernel adds Bool.rec, with<br/>Bool.rec f t false ≡ f, Bool.rec f t true ≡ t"]
+    BAND["Bool.and: false && b := false, true && b := b"]
+    REFLECTS["Bool.Reflects false p := ¬p, Bool.Reflects true p := p"]
+    DECIDABLE["class Decidable (p : Prop) : Type<br/>decide : Bool, reflects_decide : Bool.Reflects decide p"]
+    ISTRUE["isTrue (h : p) := ⟨true, h⟩, isFalse (h : ¬p) := ⟨false, h⟩"]
+    ITE["dite c t e := Bool.rec on decide c, applied to reflects_decide<br/>if c then a else b := dite c (fun _ ↦ a) (fun _ ↦ b)"]
+    LEM_ITE(["Lemma: c → (if c then a else b) = a,<br/>¬c → (if c then a else b) = b"])
+    ORDERING["inductive Ordering : Type<br/>lt, eq, gt"]
+    CMPLE["compareOfLessAndEq x y :=<br/>if x #lt; y then lt else if x = y then eq else gt"]
+  end
+
+  %% ───────── Primitives: the Lean kernel ─────────
+  subgraph PR["Primitives: the Lean kernel"]
+    SORT(("Sort u"))
+    PI(("(x : α) → β x"))
+    INDT(("inductive"))
+    DEFEQ(("≡"))
+  end
+
+  %% ═════════ Edges: --> definitional, -.-> justificational ═════════
+
+  %% Goal
+  Q --> RAT & INST_FIELD & INST_ORD & ISOR
+  Q -.-> THM_QSOR
+
+  %% Mathlib: instances on ℚ
+  INST_RING --> COMMRING & RAT & RNUM & RADD & RMUL & RNEG & RSUB & RPOW
+  INST_RING -.-> THM_QRING
+  INST_FIELD --> FIELD & INST_RING & RAT & RINV & RDIV & RPOW & RMUL & NNRAT
+  INST_FIELD -.-> THM_QFIELD & THM_QRING
+  INST_ORD --> LINORD & RAT & RLE & RDEC
+  INST_ORD -.-> THM_QORD
+  THM_QSOR --> ISOR & INST_RING & INST_ORD & RAT
+  THM_QSOR -.-> LEM_OFMULPOS & THM_QORD & THM_QRING & THM_QFIELD
+
+  %% Mathlib: classes
+  COMMRING --> INDT & SORT & PI & EQ & NAT & INT
+  FIELD --> INDT & SORT & PI & COMMRING & RAT & NNRAT & NATABS & INT & NAT & EQ & NOT & EXISTS
+  NNRAT --> SUBTYPE & RAT & RLE & RNUM
+  LINORD --> INDT & SORT & PI & EQ & IFF & AND & NOT & OR & DECIDABLE & ITE & CMPLE
+  ISOR --> INDT & SORT & PI & COMMRING & LINORD & EXISTS & NOT & EQ
+  LEM_OFMULPOS --> ISOR & COMMRING & LINORD & EXISTS & NOT & EQ & PI
+  LEM_OFMULPOS -.-> LEM_EQ
+
+  %% ℚ
+  RAT --> INDT & SORT & PI & INT & NAT & NOT & EQ & NCOPRIME & NATABS & DEFEQ
+  LEM_RATEXT --> RAT & EQ & PI
+  LEM_RATEXT -.-> LEM_EQ
+  NORMALIZE --> RAT & ZEDIV & NDIV & NGCD & NATABS & INT & NAT & NOT & EQ & ITE & DECEQN & PI
+  NORMALIZE -.-> LEM_GCDFACTS & LEM_ZDIV & LEM_DIVMOD
+  RNUM --> RAT & INT & ZNUM & NAT
+  RNUM -.-> LEM_GCD
+  RADD --> RAT & ZADD & ZMUL & NMUL & NDIV & NGCD & NATABS & NORMALIZE & ITE & DECEQN & INT & NAT & PI
+  RADD -.-> LEM_GCD & LEM_GCDFACTS & LEM_ZDIV & LEM_DIVMOD
+  RSUB --> RAT & ZSUB & ZMUL & NMUL & NDIV & NGCD & NATABS & NORMALIZE & ITE & DECEQN & INT & NAT & PI
+  RSUB -.-> LEM_GCD & LEM_GCDFACTS & LEM_ZDIV & LEM_DIVMOD
+  RNEG --> RAT & ZNEG & PI
+  RNEG -.-> LEM_ZDIV
+  RMUL --> RAT & ZEDIV & ZMUL & NDIV & NMUL & NGCD & NATABS & INT & PI
+  RMUL -.-> LEM_GCD & LEM_GCDFACTS & LEM_ZDIV & LEM_DIVMOD
+  RINV --> RAT & ZLT & ZNEG & ZNUM & NATABS & ITE & DECLE & INT & PI
+  RINV -.-> LEM_GCD & LEM_ZDIV & THM_ZORD
+  RDIV --> RMUL & RINV
+  RPOW --> RAT & ZPOW & NPOW & RINV & INT & NAT & PI
+  RPOW -.-> LEM_POWCOP
+  RBLT --> RAT & ZLT & ZLE & ZMUL & ZNUM & ITE & DECLE & DECEQZ & DECIDABLE & BAND & BOOL & EQ & INT & PI
+  RLE --> RBLT & BOOL & EQ
+  RDEC --> DECIDABLE & RLE & BOOL & EQ & RAT & DECEQZ & DECEQN & ITE
+  RDEC -.-> LEM_RATEXT & LEM_EQ
+  LEM_NORMEQ --> NORMALIZE & RAT & ZMUL & IFF & EQ & NCOPRIME & NATABS & INT & PI
+  LEM_NORMEQ -.-> LEM_RATEXT & LEM_GCD & LEM_GCDFACTS & LEM_ZDIV & THM_ZRING & LEM_ITE & LEM_EQ
+  LEM_RDEF --> RADD & RSUB & RMUL & NORMALIZE & ZADD & ZSUB & ZMUL & NMUL & EQ & PI
+  LEM_RDEF -.-> LEM_NORMEQ & LEM_GCD & LEM_GCDFACTS & LEM_ZDIV & THM_ZRING & THM_NARITH & LEM_ITE
+  LEM_RBLT --> RBLT & RLE & RSUB & NORMALIZE & ZLT & ZLE & ZMUL & ZNUM & BOOL & EQ & IFF & PI
+  LEM_RBLT -.-> LEM_RDEF & LEM_ZDIV & THM_ZORD & THM_ZRING & LEM_ITE & LEM_EQ
+  THM_QRING --> RAT & RADD & RMUL & RNEG & RSUB & RNUM & RPOW & ZADD & ZNEG & EQ & PI
+  THM_QRING -.-> LEM_RDEF & LEM_NORMEQ & THM_ZRING & LEM_ZPOW & LEM_NEGOFNAT & LEM_RATEXT & LEM_EQ
+  THM_QFIELD --> RAT & RNUM & RMUL & RINV & RDIV & EQ & NOT & PI
+  THM_QFIELD -.-> LEM_RDEF & LEM_NORMEQ & THM_QRING & LEM_INTINJ & LEM_NATINJ & THM_ZORD & LEM_ZDIV & LEM_ITE & LEM_EQ
+  THM_QORD --> RAT & RLE & RADD & RMUL & RNUM & EQ & OR & AND & NOT & IFF & PI
+  THM_QORD -.-> LEM_RBLT & LEM_RDEF & THM_QRING & THM_ZORD & THM_ZRING & LEM_NORMEQ & LEM_EQ
+
+  %% ℤ
+  INT --> INDT & SORT & PI & NAT & DEFEQ
+  ZNUM --> INT & NAT
+  NEGOFNAT --> INT & ZNUM & NAT & PI
+  ZNEG --> INT & NEGOFNAT & NAT & PI
+  SUBNATNAT --> INT & NSUB & NAT & PI
+  ZADD --> INT & NADD & SUBNATNAT & NAT & PI
+  ZMUL --> INT & NMUL & NEGOFNAT & NAT & PI
+  ZSUB --> ZADD & ZNEG
+  NATABS --> INT & NAT & PI
+  ZPOW --> INT & NPOW & NATABS & NMOD & ITE & DECEQN & ZNEG & NAT & EQ & PI
+  ZEDIV --> INT & NDIV & ZNEG & ZNUM & NAT & PI
+  ZDVD --> INT & ZMUL & EXISTS & EQ
+  NONNEG --> INT & INDT & SORT & PI & NAT
+  ZLE --> NONNEG & ZSUB
+  ZLT --> ZLE & ZADD & ZNUM
+  DECLE --> INT & NONNEG & ISTRUE & DECIDABLE & ZSUB & ZADD & ZNUM & ZLE & ZLT & PI
+  DECLE -.-> LEM_NONNEG
+  DECEQZ --> INT & DECEQN & ISTRUE & DECIDABLE & EQ & PI
+  DECEQZ -.-> LEM_INTINJ & LEM_EQ
+  LEM_INTINJ --> INT & EQ & NOT & PI
+  LEM_INTINJ -.-> LEM_EQ
+  LEM_NONNEG --> NONNEG & INT & NOT
+  LEM_NONNEG -.-> LEM_INTINJ
+  LEM_SUBNATNAT --> SUBNATNAT & ZADD & NADD & ZNUM & INT & EQ & PI
+  LEM_SUBNATNAT -.-> THM_NARITH & LEM_EQ
+  LEM_NEGOFNAT --> NEGOFNAT & SUBNATNAT & ZNEG & ZADD & ZMUL & INT & EQ & PI
+  LEM_NEGOFNAT -.-> LEM_SUBNATNAT & THM_NARITH & LEM_EQ
+  THM_ZRING --> INT & ZADD & ZMUL & ZNEG & ZSUB & ZNUM & EQ & PI
+  THM_ZRING -.-> LEM_SUBNATNAT & LEM_NEGOFNAT & THM_NARITH & LEM_EQ
+  LEM_ZPOW --> ZPOW & ZMUL & ZNUM & INT & EQ & PI
+  LEM_ZPOW -.-> LEM_PARITY & LEM_ITE & THM_ZRING & LEM_NEGOFNAT & THM_NARITH & LEM_EQ
+  THM_ZORD --> INT & ZLE & ZLT & ZADD & ZMUL & ZNUM & EQ & OR & AND & NOT & IFF & PI
+  THM_ZORD -.-> THM_ZRING & LEM_NEGOFNAT & LEM_NONNEG & LEM_INTINJ & LEM_NATINJ & THM_NARITH & LEM_EQ
+  LEM_ZDIV --> ZEDIV & ZDVD & ZMUL & ZNEG & ZNUM & NATABS & NDVD & NDIV & NMUL & INT & IFF & EQ & PI
+  LEM_ZDIV -.-> LEM_DIVMOD & THM_ZRING & LEM_NEGOFNAT & LEM_INTINJ & THM_NARITH & LEM_EQ
+  LEM_POWCOP --> ZPOW & NATABS & NPOW & NCOPRIME & EQ & NOT & PI
+  LEM_POWCOP -.-> LEM_ZPOW & LEM_ZDIV & LEM_ITE & LEM_GCDFACTS & THM_NARITH & THM_NIND & LEM_EQ
+
+  %% ℕ
+  NAT --> INDT & SORT & PI & DEFEQ
+  THM_NIND --> NAT & PI & SORT
+  THM_SIND --> NAT & NLT & PI & SORT
+  THM_SIND -.-> THM_NIND & THM_NORD
+  LEM_NATINJ --> NAT & EQ & NOT & PI
+  LEM_NATINJ -.-> LEM_EQ
+  NADD --> NAT & PI
+  NMUL --> NAT & NADD & PI
+  NPRED --> NAT & PI
+  NSUB --> NAT & NPRED & PI
+  NPOW --> NAT & NMUL & PI
+  NLE --> NAT & INDT & SORT & PI
+  NLT --> NLE & NAT
+  NBEQ --> NAT & BOOL & PI
+  NBLE --> NAT & BOOL & PI
+  DECEQN --> DECIDABLE & NBEQ & NAT & EQ
+  DECEQN -.-> LEM_BEQ
+  DECLEN --> DECIDABLE & NBLE & NLE & NLT & NAT
+  DECLEN -.-> LEM_BLE
+  NMOD --> NAT & NLE & NLT & NSUB & ITE & DECLEN & PI
+  NMOD -.-> THM_NORD
+  NDIV --> NAT & NLE & NLT & NSUB & ITE & DECLEN & PI
+  NDIV -.-> THM_NORD
+  NDVD --> NAT & NMUL & EXISTS & EQ
+  NGCD --> NAT & NMOD & NLT & ITE & DECEQN & EQ & PI
+  NGCD -.-> LEM_DIVMOD & THM_NORD
+  NCOPRIME --> NGCD & NAT & EQ
+  THM_NARITH --> NAT & NADD & NMUL & NSUB & EQ & PI
+  THM_NARITH -.-> THM_NIND & LEM_NATINJ & LEM_EQ
+  THM_NORD --> NLE & NLT & NADD & NSUB & NAT & EQ & OR & IFF & NOT & PI
+  THM_NORD -.-> THM_NIND & THM_NARITH & LEM_NATINJ & LEM_EQ
+  LEM_BEQ --> NBEQ & BOOL & EQ & NOT & PI
+  LEM_BEQ -.-> THM_NIND & LEM_NATINJ & LEM_EQ
+  LEM_BLE --> NBLE & NLE & BOOL & EQ & NOT & PI
+  LEM_BLE -.-> THM_NIND & THM_NORD & LEM_EQ
+  LEM_MODEQ --> NMOD & NDIV & NLT & NLE & NSUB & EQ & PI
+  LEM_MODEQ -.-> THM_NORD & LEM_BLE & LEM_ITE & THM_NIND & LEM_EQ
+  LEM_PARITY --> NMOD & NAT & EQ & NOT & PI
+  LEM_PARITY -.-> LEM_MODEQ & THM_NORD & THM_NIND & LEM_NATINJ & LEM_EQ
+  LEM_DIVMOD --> NMOD & NDIV & NADD & NMUL & NDVD & NLT & NAT & EQ & NOT & PI
+  LEM_DIVMOD -.-> LEM_MODEQ & THM_SIND & THM_NORD & THM_NARITH & LEM_EQ
+  LEM_GCD --> NGCD & NMOD & NDVD & NAT & EQ & PI
+  LEM_GCD -.-> THM_SIND & THM_NIND & LEM_DIVMOD & THM_NORD & THM_NARITH & LEM_ITE & LEM_EQ
+  LEM_GCDFACTS --> NGCD & NCOPRIME & NDIV & NMUL & NDVD & NAT & EQ & NOT & PI
+  LEM_GCDFACTS -.-> LEM_GCD & LEM_DIVMOD & THM_SIND & THM_NARITH & LEM_EQ
+
+  %% Logic and core types
+  EQ --> INDT & SORT & PI & DEFEQ
+  LEM_EQ --> EQ & PI & SORT
+  FALSE --> INDT & SORT & PI
+  NOT --> FALSE & EQ & PI & SORT
+  AND --> INDT & SORT & PI
+  OR --> INDT & SORT & PI
+  IFF --> INDT & SORT & PI
+  EXISTS --> INDT & SORT & PI
+  SUBTYPE --> INDT & SORT & PI
+  BOOL --> INDT & SORT & DEFEQ
+  BAND --> BOOL & PI
+  REFLECTS --> BOOL & NOT & SORT & PI
+  DECIDABLE --> INDT & SORT & BOOL & REFLECTS & PI
+  ISTRUE --> DECIDABLE & BOOL & NOT & PI
+  ITE --> DECIDABLE & REFLECTS & BOOL & NOT & PI & SORT
+  LEM_ITE --> ITE & EQ & NOT & PI
+  LEM_ITE -.-> LEM_EQ
+  ORDERING --> INDT & SORT
+  CMPLE --> ITE & ORDERING & EQ & DECIDABLE & PI
+
+  %% ───────── Styling ─────────
+  classDef prim fill:#222,color:#fff,stroke:#222
+  classDef defn fill:#e8f0fe,stroke:#3b6db3,color:#111
+  classDef thm fill:#e6f4ea,stroke:#2e7d32,color:#111
+  classDef axiom fill:#fde7ef,stroke:#ad1457,color:#111
+  classDef goal fill:#ffe082,stroke:#b26a00,stroke-width:3px,color:#111
+
+  class SORT,PI,INDT,DEFEQ prim
+  class INST_RING,INST_FIELD,INST_ORD,COMMRING,FIELD,NNRAT,LINORD,ISOR,RAT,NORMALIZE,RNUM,RADD,RSUB,RNEG,RMUL,RINV,RDIV,RPOW,RBLT,RLE,RDEC,INT,ZNUM,NEGOFNAT,ZNEG,SUBNATNAT,ZADD,ZMUL,ZSUB,NATABS,ZPOW,ZEDIV,ZDVD,NONNEG,ZLE,ZLT,DECLE,DECEQZ,NAT,NADD,NMUL,NPRED,NSUB,NPOW,NLE,NLT,NBEQ,NBLE,DECEQN,DECLEN,NMOD,NDIV,NDVD,NGCD,NCOPRIME,EQ,FALSE,NOT,AND,OR,IFF,EXISTS,SUBTYPE,BOOL,BAND,REFLECTS,DECIDABLE,ISTRUE,ITE,ORDERING,CMPLE defn
+  class THM_QSOR,LEM_OFMULPOS,LEM_RATEXT,LEM_NORMEQ,LEM_RDEF,LEM_RBLT,THM_QRING,THM_QFIELD,THM_QORD,LEM_INTINJ,LEM_NONNEG,LEM_SUBNATNAT,LEM_NEGOFNAT,THM_ZRING,LEM_ZPOW,THM_ZORD,LEM_ZDIV,LEM_POWCOP,THM_NIND,THM_SIND,LEM_NATINJ,THM_NARITH,THM_NORD,LEM_BEQ,LEM_BLE,LEM_MODEQ,LEM_PARITY,LEM_DIVMOD,LEM_GCD,LEM_GCDFACTS,LEM_EQ,LEM_ITE thm
+  class Q goal

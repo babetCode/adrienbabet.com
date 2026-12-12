@@ -27,7 +27,7 @@ snowboarding to clients of all ages.
 :::
 
 :::{card} Learning
-set theory and the ZFC derivation of probability theory.
+about set theory, type theory, probability theory.
 
 <!-- Click to read the product of my latest research rabbit hole. -->
 :::

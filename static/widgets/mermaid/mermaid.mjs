@@ -95,15 +95,31 @@ function enlargeTitles(svg, g, layer) {
  * diagram's extent, so it never changes what Fit shows.
  */
 function placeTitles(titles, scale, bounds) {
-  for (const t of titles) {
+  const placed = []; // boxes of the titles placed so far, top to bottom
+  for (const t of [...titles].sort((a, b) => a.top - b.top)) {
     const size = Math.max(t.base, TITLE_SCREEN / scale);
     t.el.style.fontSize = `${size}px`;
     t.el.style.strokeWidth = `${size * 0.2}px`;
     const half = t.el.getComputedTextLength() / 2;
     const cx = 2 * half >= bounds.width ? bounds.x + bounds.width / 2
       : Math.min(Math.max(t.cx, bounds.x + half), bounds.x + bounds.width - half);
+    // Grown titles of neighbouring subgraphs can collide: drop this one below any it hits.
+    let y = t.top + size * 1.1;
+    const box = () => ({ left: cx - half, right: cx + half, top: y - size, bottom: y + size * 0.3 });
+    for (let moved = true; moved;) {
+      moved = false;
+      for (const o of placed) {
+        const b = box();
+        if (b.left < o.right && o.left < b.right && b.top < o.bottom && o.top < b.bottom) {
+          y = o.bottom + size * 1.1;
+          moved = true;
+        }
+      }
+    }
+    y = Math.min(y, bounds.y + bounds.height - size * 0.3);
     t.el.setAttribute('x', cx);
-    t.el.setAttribute('y', Math.min(t.top + size * 1.1, bounds.y + bounds.height - size * 0.3));
+    t.el.setAttribute('y', y);
+    placed.push(box());
   }
 }
 
@@ -130,6 +146,7 @@ function render({ model, el }) {
   const src = model.get('src');
   const root = document.createElement('div');
   root.className = 'mmd';
+  root.dataset.src = src; // which diagram this is, for tests/check.mjs
   root.style.setProperty('--mmd-height', model.get('height') || '75vh');
   root.innerHTML = `
     <div class="bar" role="toolbar" aria-label="Diagram view">

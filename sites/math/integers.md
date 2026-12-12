@@ -4,6 +4,7 @@ title: Integers
 
 :::{figure}
 :label: fig-integers-dag
+:class: col-page-right
 
 ```{anywidget} ../../static/widgets/mermaid/mermaid.mjs
 :css: ../../static/widgets/mermaid/mermaid.css
