@@ -22,6 +22,9 @@ const FONT = '"Times New Roman", Times, serif'; // the site's retro font, as in 
 const STEP = 1.5;      // zoom factor of the + and − buttons
 const MAX_ZOOM = 4;    // at most 4× the diagram's natural size
 const MARGIN = 0.96;   // Fit leaves a little space around the diagram
+const TITLE_WIDTH = 20; // a subgraph's title is 1/20 of its width high, so it reads when the subgraph fills the view
+const TITLE_MIN = 32;   // but at least twice the node labels' 16px
+const TITLE_SCREEN = 16; // and never under 16px on screen, so titles read from the whole-diagram view
 
 let libs; // both libraries, loaded once for every widget on the page
 const loadLibs = () => (libs ??= Promise.all([import(MERMAID), import(PANZOOM)])
@@ -30,6 +33,80 @@ const loadLibs = () => (libs ??= Promise.all([import(MERMAID), import(PANZOOM)])
 let renders = 0; // Mermaid needs a page-unique id for each render
 const isDark = () => document.documentElement.classList.contains('dark');
 
+/**
+ * Give each subgraph a title that scales with it: TITLE_WIDTH times smaller than the
+ * subgraph's width (at least TITLE_MIN, and never wider than the box), in a band added
+ * above the box. Mermaid's own title is node-label sized, which is unreadable once a big
+ * subgraph fits the view, and Mermaid lays out no room for a bigger one, so it's replaced.
+ * The band stops short of any node or box above it, shrinking the title if it must.
+ *
+ * The titles go in `layer`, drawn over everything else in `g` (panzoom's group), so that
+ * placeTitles() can grow them past their bands when the reader zooms out. Returns each
+ * title with its natural size and where it sits, in g's units: `cx` is the subgraph's
+ * centre and `top` the top of its band.
+ */
+function enlargeTitles(svg, g, layer) {
+  const titles = [];
+  const scale = svg.getScreenCTM().a; // screen px per diagram unit, to measure in diagram units
+  const clusters = [...svg.querySelectorAll('g.cluster')];
+  const obstacles = [...svg.querySelectorAll('g.node'), ...clusters.map((c) => c.querySelector(':scope > rect'))]
+    .filter(Boolean).map((el) => el.getBoundingClientRect());
+  // Free height above a box on screen: up to the nearest obstacle overlapping it sideways.
+  const room = (r) => {
+    const above = obstacles.filter((o) => o.bottom <= r.top + 1 && o.left < r.right && r.left < o.right
+      && !(o.left <= r.left && o.right >= r.right && o.top <= r.top)); // not a box around this one
+    return above.length ? (r.top - Math.max(...above.map((o) => o.bottom))) / scale : Infinity;
+  };
+  for (const cluster of clusters) {
+    const rect = cluster.querySelector(':scope > rect');
+    const label = cluster.querySelector(':scope > .cluster-label');
+    const old = label && label.querySelector('text');
+    if (!rect || !old || !label.textContent.trim()) continue;
+    const x = +rect.getAttribute('x'), y = +rect.getAttribute('y');
+    const w = +rect.getAttribute('width'), h = +rect.getAttribute('height');
+    const free = room(rect.getBoundingClientRect());
+    const title = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    title.classList.add('mmd-title');
+    title.textContent = label.textContent.trim();
+    title.setAttribute('text-anchor', 'middle');
+    title.dataset.cluster = cluster.id;
+    title.style.fill = getComputedStyle(old).fill;
+    layer.appendChild(title);
+    let size = Math.min(Math.max(TITLE_MIN, w / TITLE_WIDTH), (free * 0.9) / 1.5);
+    title.style.fontSize = `${size}px`;
+    const fits = (w * 0.9) / title.getComputedTextLength();
+    if (fits < 1) title.style.fontSize = `${(size *= fits)}px`;
+    const band = size * 1.5;
+    rect.setAttribute('y', y - band);
+    rect.setAttribute('height', h + band);
+    label.style.display = 'none';
+    // The band's top centre, from the rect's units into g's.
+    const at = new DOMPoint(x + w / 2, y - band).matrixTransform(g.getCTM().inverse().multiply(rect.getCTM()));
+    title.dataset.base = size;
+    titles.push({ el: title, base: size, cx: at.x, top: at.y });
+  }
+  return titles;
+}
+
+/**
+ * Size and place the titles for the current zoom, `scale` screen px per diagram unit:
+ * their natural size, or TITLE_SCREEN px on screen if that's bigger. A grown title hangs
+ * down from the top of its band into its subgraph, and is kept inside `bounds`, the
+ * diagram's extent, so it never changes what Fit shows.
+ */
+function placeTitles(titles, scale, bounds) {
+  for (const t of titles) {
+    const size = Math.max(t.base, TITLE_SCREEN / scale);
+    t.el.style.fontSize = `${size}px`;
+    t.el.style.strokeWidth = `${size * 0.2}px`;
+    const half = t.el.getComputedTextLength() / 2;
+    const cx = 2 * half >= bounds.width ? bounds.x + bounds.width / 2
+      : Math.min(Math.max(t.cx, bounds.x + half), bounds.x + bounds.width - half);
+    t.el.setAttribute('x', cx);
+    t.el.setAttribute('y', Math.min(t.top + size * 1.1, bounds.y + bounds.height - size * 0.3));
+  }
+}
+
 /** Mermaid's SVG markup for `source`, in the theme matching the page. */
 async function toSvg(mermaid, source) {
   mermaid.initialize({
@@ -37,7 +114,12 @@ async function toSvg(mermaid, source) {
     theme: isDark() ? 'dark' : 'default',
     fontFamily: FONT,
     themeVariables: { fontFamily: FONT },
-    flowchart: { useMaxWidth: false },
+    // Labels are SVG text, never wrapped, so each node is as wide as its longest line.
+    // HTML labels wrap at a fixed width and clip any line that renders wider than
+    // Mermaid measured it (a different font, say), hiding the end of the line.
+    htmlLabels: false,
+    markdownAutoWrap: false,
+    flowchart: { useMaxWidth: false, htmlLabels: false, wrappingWidth: 100000 },
     maxEdges: 5000,
     maxTextSize: 500000,
   });
@@ -64,6 +146,7 @@ function render({ model, el }) {
   const label = model.get('label') || 'Diagram';
 
   let lib, source, pz, g;
+  let titles = [], bounds; // subgraph titles, and the diagram's extent with them at natural size
   let auto = true;   // still showing the fitted view, so refit when the viewport resizes
   let quiet = false; // true while the widget moves the view itself, not the reader
   let dark = isDark();
@@ -77,7 +160,7 @@ function render({ model, el }) {
   function fit() {
     const [w, h] = size();
     if (!pz || !w || !h) return;
-    const b = g.getBBox();
+    const b = bounds;
     const s = Math.min(w / b.width, h / b.height) * MARGIN;
     pz.setMinZoom(Math.min(s / 2, 1));
     byWidget(() => {
@@ -101,6 +184,14 @@ function render({ model, el }) {
     g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     for (const child of [...svg.childNodes]) if (child.nodeName !== 'style') g.appendChild(child);
     svg.appendChild(g);
+    const layer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.appendChild(layer);
+    titles = enlargeTitles(svg, g, layer);
+    layer.style.display = 'none'; // the diagram's extent without titles, to place them in
+    const diagram = g.getBBox();
+    layer.style.display = '';
+    placeTitles(titles, Infinity, diagram); // natural size
+    bounds = g.getBBox();
     pz = lib.panzoom(g, {
       smoothScroll: false,  // retro look: no easing, as in styles.css
       maxZoom: MAX_ZOOM,
@@ -115,6 +206,7 @@ function render({ model, el }) {
     const byReader = () => { if (!quiet) auto = false; };
     pz.on('panstart', byReader);
     pz.on('zoom', byReader);
+    pz.on('transform', () => placeTitles(titles, g.getScreenCTM().a, bounds));
     if (keep) {
       byWidget(() => { pz.zoomAbs(0, 0, keep.scale); pz.moveTo(keep.x, keep.y); });
     } else fit();

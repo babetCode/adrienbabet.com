@@ -132,7 +132,7 @@ A Mermaid diagram too big to read at page width goes in the zoomable Mermaid wid
 ```
 ````
 
-Readers drag to pan, pinch or Ctrl/⌘-scroll to zoom, and can go full screen. A plain mouse wheel still scrolls the page. The widget loads Mermaid and [panzoom](https://github.com/anvaka/panzoom) from jsDelivr, pinned to exact versions at the top of `mermaid.mjs`. `height` is optional and is any CSS length.
+Readers drag to pan, pinch or Ctrl/⌘-scroll to zoom, and can go full screen. Node labels never wrap, so each box is as wide as its longest line: break long labels with `<br/>`. Each subgraph's title is sized to its subgraph and never drops below 16px on screen, so the layers can be read from the whole-diagram view. A plain mouse wheel still scrolls the page. The widget loads Mermaid and [panzoom](https://github.com/anvaka/panzoom) from jsDelivr, pinned to exact versions at the top of `mermaid.mjs`. `height` is optional and is any CSS length.
 
 A small diagram can stay a plain ```` ```mermaid ```` block in the page.
 

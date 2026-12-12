@@ -525,9 +525,14 @@ async function checkSubset(tab, books) {
   await stopAndCheckPorts(server, `make dev BOOKS=${book}`);
 }
 
-// ------------------------------------- the math index's zoomable Mermaid diagram
+// ------------------------------------------ the math book's zoomable Mermaid diagrams
 
-const DIAGRAM = '/math/';
+// Each diagram: the page that shows it, its .mmd source under static/data/, and labels
+// that must appear in the drawing (the goal and the primitives).
+const DIAGRAMS = [
+  { page: '/math/', source: 'reals/reals.mmd', labels: ['ℝ', '¬', '∧', '∃', '∈'] },
+  { page: '/math/integers', source: 'integers/integers.mmd', labels: ['ℤ', 'Sort u', '(x : α) → β x', 'inductive', '≡'] },
+];
 // Describes the Mermaid widget (static/widgets/mermaid/); runs inside the browser.
 // `scale`, `x`, `y`: how the diagram is drawn on screen (screen px per diagram unit,
 // and where its origin sits). `view`, `box`: the widget's viewport and the diagram's
@@ -559,18 +564,96 @@ const diagramButton = (act) => `(() => {
   return false;
 })()`;
 
-async function checkDiagram(mode, tab, report = record) {
-  const name = `${mode}: ${DIAGRAM} diagram`;
+/** Each node's label lines in a diagram's .mmd source, by node id, as Mermaid shows them. */
+function sourceLines(text) {
+  const lines = {};
+  for (const [, id, label] of text.matchAll(/^\s+([A-Z_]+)\s*(?:\(\(|\(\[|\[\/|\{\{|\[|\()"(.*)"/gm)) {
+    lines[id] = label.replace(/#lt;/g, '<').replace(/#gt;/g, '>').split('<br/>');
+  }
+  return lines;
+}
+
+// How the diagram's nodes and subgraph titles are sized; runs inside the browser with
+// LINES, the source's label lines by node id. `narrow`: nodes whose box is narrower than
+// their longest source line set in the label font, so the label wraps or is cut off.
+// `titles`, for each subgraph: `ratio`, its title's natural size as a fraction of the
+// subgraph's width, so how big it reads when the subgraph fills the view; `px`, its size
+// on screen now; `out`, whether it pokes out of the viewport; `covers`, nodes outside the
+// subgraph that its box (with the title's band) covers; `overlaps`, other titles it hits.
+const DIAGRAM_LAYOUT = (lines) => `(() => {
+  const LINES = ${JSON.stringify(lines)};
+  for (const host of document.querySelectorAll('.myst-anywidget')) {
+    const svg = host.shadowRoot && host.shadowRoot.querySelector('.mmd svg');
+    if (!svg) continue;
+    const scale = svg.querySelector(':scope > g').getScreenCTM().a;
+    const box = (el) => el.getBoundingClientRect();
+    const ctx = document.createElement('canvas').getContext('2d');
+    const nodes = [...svg.querySelectorAll('g.node')].map((node) => ({ node, id: node.id.match(/flowchart-([A-Z_]+)-/)?.[1] }));
+    const narrow = [];
+    for (const { node, id } of nodes) {
+      const text = node.querySelector('.label text, .label div, .label span') || node.querySelector('.label');
+      if (!LINES[id] || !text) continue;
+      const style = getComputedStyle(text);
+      ctx.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+      const need = Math.max(...LINES[id].map((line) => ctx.measureText(line).width));
+      const have = box(node).width / scale;
+      if (have < need * 0.98) narrow.push(id + ' (' + Math.round(have) + ' < ' + Math.round(need) + ')');
+    }
+    const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const view = box(host.shadowRoot.querySelector('.mmd .view'));
+    const titleEls = [...svg.querySelectorAll('.mmd-title')];
+    const titles = [...svg.querySelectorAll('g.cluster')].map((cluster) => {
+      const r = box(cluster.querySelector('rect'));
+      const title = titleEls.find((t) => t.dataset.cluster === cluster.id);
+      const covers = nodes.filter(({ node }) => {
+        const b = box(node);
+        return hit(b, r) && !(b.left >= r.left && b.right <= r.right && b.top >= r.top && b.bottom <= r.bottom);
+      }).map(({ id }) => id);
+      if (!title) return { name: cluster.id, ratio: 0, px: 0, out: false, covers, overlaps: [] };
+      const t = box(title);
+      return {
+        name: title.textContent.trim(), ratio: Number(title.dataset.base) / (r.width / scale),
+        px: parseFloat(title.style.fontSize) * scale,
+        out: t.left < view.left || t.right > view.right || t.top < view.top || t.bottom > view.bottom,
+        covers, overlaps: titleEls.filter((o) => o !== title && hit(box(o), t)).map((o) => o.textContent.trim()),
+      };
+    });
+    return { narrow, titles };
+  }
+  return null;
+})()`;
+
+async function checkDiagram(mode, tab, report = record, { page, source, labels }) {
+  const name = `${mode}: ${page} diagram`;
   // Every node the source defines (lines like `  ID["label"]`) must be drawn.
-  const expected = readFileSync(join(ROOT, 'static', 'data', 'reals', 'reals.mmd'), 'utf8').match(/^\s+[A-Z_]+[[({]/gm).length;
-  const state = await tab.goto(ORIGIN + DIAGRAM);
+  const text = readFileSync(join(ROOT, 'static', 'data', ...source.split('/')), 'utf8');
+  const expected = text.match(/^\s+[A-Z_]+[[({]/gm).length;
+  const state = await tab.goto(ORIGIN + page);
   const drawn = await tab.waitFor(`(${DIAGRAM_STATE})?.nodes === ${expected}`, 30000);
   const s0 = (await tab.eval(DIAGRAM_STATE)) || {};
   const problems = pageProblems(state, tab, '/math');
   if (!drawn) problems.push(s0.text ? `${s0.nodes} of ${expected} nodes; widget shows: ${s0.text.replace(/\s+/g, ' ').slice(0, 120)}` : 'no diagram widget');
-  else if (!['ℝ', '¬', '∧', '∃', '∈'].every((c) => s0.labels.includes(c))) problems.push('labels missing ℝ, ¬, ∧, ∃ or ∈');
+  else if (!labels.every((c) => s0.labels.includes(c))) problems.push(`labels missing ${labels.filter((c) => !s0.labels.includes(c)).join(', ')}`);
   report(`${name} draws in a zoomable widget`, drawn && problems.length === 0, problems.length ? problems.join('; ') : `all ${s0.nodes} nodes`);
   if (!drawn) return;
+
+  // Labels aren't wrapped or cut off: every node is as wide as its longest source line.
+  const layout = (await tab.eval(DIAGRAM_LAYOUT(sourceLines(text)))) || { narrow: ['no layout'], titles: [] };
+  report(`${name} nodes are wide enough for their label lines`, layout.narrow.length === 0,
+    layout.narrow.length ? `too narrow: ${layout.narrow.slice(0, 8).join(', ')}${layout.narrow.length > 8 ? ', …' : ''}` : `all ${s0.nodes} nodes`);
+  // Subgraph titles read when their subgraph fills the view: about 1/20 of its width high
+  // (a 14px title once a subgraph fills a 600px-wide view needs 1/43), covering no other node.
+  const small = layout.titles.filter((t) => t.ratio < 1 / 40).map((t) => `${t.name} (1/${Math.round(1 / t.ratio)} of its width)`);
+  const covering = layout.titles.filter((t) => t.covers.length).map((t) => `${t.name} covers ${t.covers.join(', ')}`);
+  report(`${name} subgraph titles are readable at subgraph scale`, layout.titles.length > 0 && small.length + covering.length === 0,
+    [...small, ...covering].join('; ') || `${layout.titles.length} titles`);
+  // They also read from the whole-diagram view it opens with: at least 14px on screen,
+  // inside the viewport and clear of each other.
+  const tiny = layout.titles.filter((t) => t.px < 14).map((t) => `${t.name} is ${t.px.toFixed(1)}px`);
+  const out = layout.titles.filter((t) => t.out).map((t) => `${t.name} pokes out of the view`);
+  const clash = layout.titles.filter((t) => t.overlaps.length).map((t) => `${t.name} hits ${t.overlaps.join(', ')}`);
+  report(`${name} subgraph titles are readable from the whole-diagram view`, layout.titles.length > 0 && tiny.length + out.length + clash.length === 0,
+    [...tiny, ...out, ...clash].join('; ') || `smallest ${Math.min(...layout.titles.map((t) => t.px)).toFixed(1)}px`);
 
   // It opens showing the whole diagram: inside the viewport and filling its width or height.
   const inside = s0.box.left >= s0.view.left - 2 && s0.box.right <= s0.view.right + 2 && s0.box.top >= s0.view.top - 2 && s0.box.bottom <= s0.view.bottom + 2;
@@ -626,6 +709,31 @@ async function checkDiagram(mode, tab, report = record) {
   report(`${name} logs no errors`, leftover.length === 0, leftover.join('; '));
 }
 
+// --------------- admonitions with `:class: dictionary` show a dictionary icon by their term
+
+const DICTIONARY = '/math/';
+// The icon before the embedded glossary term in the first `:class: dictionary` admonition;
+// runs inside the browser. styles.css draws it as a CSS mask on the bold term's ::before,
+// so it takes the term's colour.
+const DICTIONARY_ICON = `(() => {
+  const term = document.querySelector('.myst-admonition.dictionary dt > strong');
+  if (!term) return null;
+  const icon = getComputedStyle(term, '::before');
+  return { mask: icon.maskImage || icon.webkitMaskImage, width: parseFloat(icon.width) || 0 };
+})()`;
+
+async function checkDictionaryIcon(mode, tab, report = record) {
+  const state = await tab.goto(ORIGIN + DICTIONARY);
+  const icon = await tab.eval(DICTIONARY_ICON);
+  const problems = pageProblems(state, tab, '/math');
+  if (!icon) problems.push('no admonition with :class: dictionary embedding a glossary term');
+  else {
+    if (!/^url\("data:image\/svg\+xml/.test(icon.mask || '')) problems.push(`icon mask is ${icon.mask}`);
+    if (!(icon.width > 0)) problems.push('icon has no width');
+  }
+  report(`${mode}: ${DICTIONARY} dictionary admonition shows the dictionary icon by its term`, problems.length === 0, problems.join('; '));
+}
+
 // --------------------------------------------------------------------- main
 
 async function main() {
@@ -646,7 +754,10 @@ async function main() {
   if (modes.includes('dev')) {
     console.log('--- make dev');
     const server = await startDev();
-    const books = await checkPages('dev', tabs, (t, report) => checkDiagram('dev', t, report));
+    const books = await checkPages('dev', tabs, async (t, report) => {
+      for (const diagram of DIAGRAMS) await checkDiagram('dev', t, report, diagram);
+      await checkDictionaryIcon('dev', t, report);
+    });
     await checkLiveReload(tab, server, books);
     await stopAndCheckPorts(server, 'make dev');
     await checkSubset(tab, books);
@@ -654,7 +765,10 @@ async function main() {
   if (modes.includes('serve')) {
     console.log('\n--- make serve');
     const server = await startServe();
-    await checkPages('serve', tabs, (t, report) => checkDiagram('serve', t, report));
+    await checkPages('serve', tabs, async (t, report) => {
+      for (const diagram of DIAGRAMS) await checkDiagram('serve', t, report, diagram);
+      await checkDictionaryIcon('serve', t, report);
+    });
     await stopAndCheckPorts(server, 'make serve');
   }
 }

@@ -33,3 +33,7 @@
 /* Full screen: the toolbar on top, the viewport takes the rest of the screen */
 .mmd:fullscreen { display: flex; flex-direction: column; padding: 12px; }
 .mmd:fullscreen .view { flex: 1; height: auto; }
+
+/* Subgraph titles, sized by enlargeTitles() and placeTitles() in mermaid.mjs. They're drawn
+   over the edges and nodes, so a halo in the background colour keeps them readable. */
+.mmd-title { font-family: inherit; font-weight: bold; paint-order: stroke; stroke: var(--myst-color-bg); stroke-linejoin: round; }

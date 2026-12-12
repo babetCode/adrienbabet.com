@@ -6,6 +6,7 @@ project:
   title: Math
   toc:
     - file: index.md
+    - file: integers.md
     - file: glossary.md
 site:
   title: Math

@@ -8,9 +8,13 @@ Here is a favorite definition, both because of its utility, and because of my pe
 
 [^self-referential-ideas]: It's always quite beautiful when a self-referential idea can remain nevertheless usesful, rather than collapsing under the weight of its own circular reasoning.
 
-:::{admonition} Definition
-:class: definition
-:icon: false
-link to {term}`definition`
-<!-- I want this to display the definition of "definition" from the glossary -->
+:::{admonition}
+:class: dictionary
+![](#term-definition)
 :::
+
+:::{admonition}
+:class: dictionary
+![](#term-well-founded)
+:::
+
