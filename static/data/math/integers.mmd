@@ -5,7 +5,8 @@
 %% definiens uses, -.-> to the lemmas and theorems that justify it. Nothing is assumed
 %% beyond the four kernel primitives: each inductive type's recursor is part of its node,
 %% since the kernel generates it with the type, and no axiom is used.
-%% Core definitions follow `#print` in Lean v4.36.0; Mathlib's follow mathlib4 master.
+%% Core definitions follow `#print` in Lean v4.36.0; Mathlib's follow Mathlib v4.36.0,
+%% the release that lean_proofs/ builds against.
 flowchart TB
 
   %% ───────── Goal ─────────
@@ -13,8 +14,8 @@ flowchart TB
 
   %% ───────── Mathlib: the instances on ℤ ─────────
   subgraph MI["Mathlib: instances on ℤ"]
-    INST_RING["instance CommRing ℤ (Int.instCommRing)<br/>0, 1, +, ·, −, a − b from Int<br/>nsmul n a := ofNat n · a, zsmul m a := m · a<br/>npow n a := a ^ n, natCast := ofNat, intCast z := z"]
-    INST_ORD["instance LinearOrder ℤ (Int.instLinearOrder)<br/>≤ := Int.le, #lt; := Int.lt<br/>decidable by Int.decLe, Int.decLt, Int.decEq<br/>min, max, compare: the class defaults"]
+    ZINST_RING["instance CommRing ℤ (Int.instCommRing)<br/>0, 1, +, ·, −, a − b from Int<br/>nsmul n a := ofNat n · a, zsmul m a := m · a<br/>npow n a := a ^ n, natCast := ofNat, intCast z := z"]
+    ZINST_ORD["instance LinearOrder ℤ (Int.instLinearOrder)<br/>≤ := Int.le, #lt; := Int.lt<br/>decidable by Int.decLe, Int.decLt, Int.decEq<br/>min, max, compare: the class defaults"]
     THM_ZSOR(["Theorem: IsStrictOrderedRing ℤ<br/>(Mathlib: .of_mul_pos Int.mul_pos)"])
   end
 
@@ -69,11 +70,12 @@ flowchart TB
     DECEQN["Nat.decEq m n := ⟨Nat.beq m n, _⟩ : Decidable (m = n)"]
     DECLEN["Nat.decLe m n := ⟨Nat.ble m n, _⟩ : Decidable (m ≤ n)<br/>Nat.decLt m n := Nat.decLe (succ m) n"]
     NMOD["Nat.mod: zero % m := zero,<br/>succ k % m := if m ≤ succ k then Nat.modCore (succ k) m else succ k,<br/>where Nat.modCore x y subtracts y from x while 0 #lt; y ≤ x,<br/>by structural recursion on a bound for x"]
+    NDIV["Nat.div: x / y := if 0 #lt; y then Nat.div.go y x else zero,<br/>where Nat.div.go counts how often y subtracts from x while y ≤ x,<br/>by structural recursion on a bound for x"]
     THM_NARITH(["Theorem: + and · on ℕ are associative and commutative, · distributes over +,<br/>m + k = n + k → m = n, m + n = zero → m = zero,<br/>n − n = zero, (m + k) − (n + k) = m − n,<br/>n − m = zero → m = n + (m − n), n − m = succ k → n = m + succ k"])
     THM_NORD(["Theorem: ≤ on ℕ is reflexive, transitive and total, zero ≤ n,<br/>succ m ≤ succ n ↔ m ≤ n, ¬(succ n ≤ zero), m ≤ n → n = m + (n − m),<br/>zero #lt; m → m ≤ n → n − m #lt; n"])
     LEM_BEQ(["Lemma: Nat.beq m n = true → m = n,<br/>Nat.beq m n = false → ¬(m = n)"])
     LEM_BLE(["Lemma: Nat.ble m n = true → m ≤ n,<br/>Nat.ble m n = false → ¬(m ≤ n)"])
-    LEM_MODEQ(["Lemma (Nat.mod_eq): zero #lt; m → m ≤ n → n % m = (n − m) % m,<br/>n #lt; m → n % m = n"])
+    LEM_MODEQ(["Lemma (Nat.mod_eq, Nat.div_eq): zero #lt; m → m ≤ n →<br/>n % m = (n − m) % m and n / m = succ ((n − m) / m),<br/>n #lt; m → n % m = n and n / m = zero"])
     LEM_PARITY(["Lemma: n % 2 = zero → ¬(succ n % 2 = zero),<br/>¬(n % 2 = zero) → succ n % 2 = zero"])
   end
 
@@ -92,7 +94,7 @@ flowchart TB
     DECIDABLE["class Decidable (p : Prop) : Type<br/>decide : Bool, reflects_decide : Bool.Reflects decide p"]
     ISTRUE["isTrue (h : p) := ⟨true, h⟩, isFalse (h : ¬p) := ⟨false, h⟩"]
     ITE["dite c t e := Bool.rec on decide c, applied to reflects_decide<br/>if c then a else b := dite c (fun _ ↦ a) (fun _ ↦ b)"]
-    LEM_ITE(["Lemma: c → (if c then a else b) = a,<br/>¬c → (if c then a else b) = b"])
+    LEM_ITE(["Lemma (dite_eq_left, dite_eq_right, ite_eq_left, ite_eq_right):<br/>(h : c) → dite c t e = t h, (h : ¬c) → dite c t e = e h,<br/>c → (if c then a else b) = a, ¬c → (if c then a else b) = b"])
     ORDERING["inductive Ordering : Type<br/>lt, eq, gt"]
     CMPLE["compareOfLessAndEq x y :=<br/>if x #lt; y then lt else if x = y then eq else gt"]
   end
@@ -108,15 +110,15 @@ flowchart TB
   %% ═════════ Edges: --> definitional, -.-> justificational ═════════
 
   %% Goal
-  Z --> INT & INST_RING & INST_ORD & ISOR
+  Z --> INT & ZINST_RING & ZINST_ORD & ISOR
   Z -.-> THM_ZSOR
 
   %% Mathlib: instances on ℤ
-  INST_RING --> COMMRING & INT & ZNUM & ZADD & ZMUL & ZNEG & ZSUB & ZPOW
-  INST_RING -.-> THM_ZRING & LEM_ZPOW
-  INST_ORD --> LINORD & INT & ZLE & ZLT & DECLE & DECEQZ
-  INST_ORD -.-> THM_ZORD
-  THM_ZSOR --> ISOR & INST_RING & INST_ORD & INT
+  ZINST_RING --> COMMRING & INT & ZNUM & ZADD & ZMUL & ZNEG & ZSUB & ZPOW
+  ZINST_RING -.-> THM_ZRING & LEM_ZPOW
+  ZINST_ORD --> LINORD & INT & ZLE & ZLT & DECLE & DECEQZ
+  ZINST_ORD -.-> THM_ZORD
+  THM_ZSOR --> ISOR & ZINST_RING & ZINST_ORD & INT
   THM_ZSOR -.-> LEM_OFMULPOS & THM_ZORD & THM_ZRING
 
   %% Mathlib: classes
@@ -179,6 +181,8 @@ flowchart TB
   DECLEN -.-> LEM_BLE
   NMOD --> NAT & NLE & NLT & NSUB & ITE & DECLEN & PI
   NMOD -.-> THM_NORD
+  NDIV --> NAT & NLE & NLT & NSUB & ITE & DECLEN & PI
+  NDIV -.-> THM_NORD
   THM_NARITH --> NAT & NADD & NMUL & NSUB & EQ & PI
   THM_NARITH -.-> THM_NIND & LEM_NATINJ & LEM_EQ
   THM_NORD --> NLE & NLT & NADD & NSUB & NAT & EQ & OR & IFF & NOT & PI
@@ -187,7 +191,7 @@ flowchart TB
   LEM_BEQ -.-> THM_NIND & LEM_NATINJ & LEM_EQ
   LEM_BLE --> NBLE & NLE & BOOL & EQ & NOT & PI
   LEM_BLE -.-> THM_NIND & THM_NORD & LEM_EQ
-  LEM_MODEQ --> NMOD & NLT & NLE & NSUB & EQ & PI
+  LEM_MODEQ --> NMOD & NDIV & NLT & NLE & NSUB & EQ & PI
   LEM_MODEQ -.-> THM_NORD & LEM_BLE & LEM_ITE & THM_NIND & LEM_EQ
   LEM_PARITY --> NMOD & NAT & EQ & NOT & PI
   LEM_PARITY -.-> LEM_MODEQ & THM_NORD & THM_NIND & LEM_NATINJ & LEM_EQ
@@ -207,7 +211,6 @@ flowchart TB
   ISTRUE --> DECIDABLE & BOOL & NOT & PI
   ITE --> DECIDABLE & REFLECTS & BOOL & NOT & PI & SORT
   LEM_ITE --> ITE & EQ & NOT & PI
-  LEM_ITE -.-> LEM_EQ
   ORDERING --> INDT & SORT
   CMPLE --> ITE & ORDERING & EQ & DECIDABLE & PI
 
@@ -217,8 +220,7 @@ flowchart TB
   classDef thm fill:#e6f4ea,stroke:#2e7d32,color:#111
   classDef axiom fill:#fde7ef,stroke:#ad1457,color:#111
   classDef goal fill:#ffe082,stroke:#b26a00,stroke-width:3px,color:#111
-
   class SORT,PI,INDT,DEFEQ prim
-  class INST_RING,INST_ORD,COMMRING,LINORD,ISOR,INT,ZNUM,NEGOFNAT,ZNEG,SUBNATNAT,ZADD,ZMUL,ZSUB,NATABS,ZPOW,NONNEG,ZLE,ZLT,DECLE,DECEQZ,NAT,NADD,NMUL,NPRED,NSUB,NPOW,NLE,NLT,NBEQ,NBLE,DECEQN,DECLEN,NMOD,EQ,FALSE,NOT,AND,OR,IFF,EXISTS,BOOL,REFLECTS,DECIDABLE,ISTRUE,ITE,ORDERING,CMPLE defn
+  class ZINST_RING,ZINST_ORD,COMMRING,LINORD,ISOR,INT,ZNUM,NEGOFNAT,ZNEG,SUBNATNAT,ZADD,ZMUL,ZSUB,NATABS,ZPOW,NONNEG,ZLE,ZLT,DECLE,DECEQZ,NAT,NADD,NMUL,NPRED,NSUB,NPOW,NLE,NLT,NBEQ,NBLE,DECEQN,DECLEN,NMOD,NDIV,EQ,FALSE,NOT,AND,OR,IFF,EXISTS,BOOL,REFLECTS,DECIDABLE,ISTRUE,ITE,ORDERING,CMPLE defn
   class THM_ZSOR,LEM_OFMULPOS,LEM_INTINJ,LEM_NONNEG,LEM_SUBNATNAT,LEM_NEGOFNAT,THM_ZRING,LEM_ZPOW,THM_ZORD,THM_NIND,LEM_NATINJ,THM_NARITH,THM_NORD,LEM_BEQ,LEM_BLE,LEM_MODEQ,LEM_PARITY,LEM_EQ,LEM_ITE thm
   class Z goal

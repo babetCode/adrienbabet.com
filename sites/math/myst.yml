@@ -13,6 +13,8 @@ project:
   toc:
     - file: index.md
     - file: reals.md
+    - file: probabilities.md
+    - file: optimal-gain.md
     - file: glossary.md
 site:
   title: Math

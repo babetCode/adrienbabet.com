@@ -7,16 +7,18 @@
 #   make clean                   remove all build output        (like `myst clean`)
 #   make check                   test dev + serve end to end in a headless browser
 #   make diagrams                lay out each static/data/**/*.mmd into a .svg to commit
+#   make lean-check              check the Lean proofs, and copy OptimalGain.lean for the site
+#   make lean-deps               list what the probabilities goal rests on, into a .tsv to commit
 #
 # Books live in sites/<book>/. `make dev` serves them at the same URLs as production.
 
 BOOKS ?=
 PORT ?= 8000
 
-.PHONY: help dev build serve clean check diagrams
+.PHONY: help dev build serve clean check diagrams lean-check lean-deps
 
 help:
-	@sed -n '3,11p' Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '3,13p' Makefile | sed 's/^# \{0,1\}//'
 
 dev:
 	PORT=$(PORT) uv run scripts/dev.py $(BOOKS)
@@ -38,3 +40,8 @@ diagrams:
 
 lean-check:
 	cd lean_proofs && lake build --wfail
+	cp lean_proofs/LeanProofs/OptimalGain.lean static/data/math/OptimalGain.lean
+
+# Writes static/data/math/probabilities-dependencies.tsv.
+lean-deps:
+	cd lean_proofs && lake env lean scripts/DependencyList.lean

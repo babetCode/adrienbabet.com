@@ -5,7 +5,11 @@
 %% its statement or definiens uses, -.-> to the lemmas and theorems that justify it.
 %% Nothing is assumed beyond the four kernel primitives: each inductive type's recursor is
 %% part of its node, since the kernel generates it with the type, and no axiom is used.
-%% Core definitions follow `#print` in Lean v4.36.0; Mathlib's follow mathlib4 master.
+%% Core definitions follow `#print` in Lean v4.36.0; Mathlib's follow Mathlib v4.36.0,
+%% the release that lean_proofs/ builds against.
+%% ℚ's construction uses Mathlib's ring on ℤ (Rat.commRing's natCast_succ rewrites by mul_one
+%% at ℤ) but not its order instances, so it contains the ℤ diagram without those two nodes:
+%% contains: integers.mmd except ZINST_ORD THM_ZSOR
 flowchart TB
 
   %% ───────── Goal ─────────
@@ -27,6 +31,11 @@ flowchart TB
     LINORD["class LinearOrder α (built from Preorder, PartialOrder, Min, Max, Ord)<br/>≤ and #lt; with a ≤ a, a ≤ b → b ≤ c → a ≤ c, a ≤ b → b ≤ a → a = b,<br/>a #lt; b ↔ a ≤ b ∧ ¬(b ≤ a), a ≤ b ∨ b ≤ a,<br/>Decidable (a ≤ b), Decidable (a #lt; b), Decidable (a = b),<br/>min a b := if a ≤ b then a else b, max a b := if a ≤ b then b else a,<br/>compare a b := compareOfLessAndEq a b"]
     ISOR["class IsStrictOrderedRing α : Prop, for a semiring with a partial order<br/>a ≤ b → c + a ≤ c + b, c + a ≤ c + b → a ≤ b, 0 ≤ 1, ∃ a b, a ≠ b,<br/>0 #lt; a → b #lt; c → a · b #lt; a · c, 0 #lt; a → b #lt; c → b · a #lt; c · a"]
     LEM_OFMULPOS(["Lemma (IsStrictOrderedRing.of_mul_pos): a ring with a partial order<br/>in which a ≤ b → c + a ≤ c + b, 0 ≤ 1, ∃ a b, a ≠ b,<br/>and 0 #lt; a → 0 #lt; b → 0 #lt; a · b is IsStrictOrderedRing"])
+  end
+
+  %% ───────── Mathlib: the instances on ℤ ─────────
+  subgraph MZ["Mathlib: instances on ℤ"]
+    ZINST_RING["instance CommRing ℤ (Int.instCommRing)<br/>0, 1, +, ·, −, a − b from Int<br/>nsmul n a := ofNat n · a, zsmul m a := m · a<br/>npow n a := a ^ n, natCast := ofNat, intCast z := z"]
   end
 
   %% ───────── ℚ: core Lean's Rat ─────────
@@ -79,7 +88,7 @@ flowchart TB
     THM_ZRING(["Theorem: + and · on Int are associative and commutative,<br/>a + 0 = 0 + a = a, −a + a = 0, a − b = a + −b,<br/>a · 1 = 1 · a = a, a · 0 = 0 · a = 0, · distributes over + on both sides"])
     LEM_ZPOW(["Lemma: a ^ zero = 1, a ^ succ n = a ^ n · a"])
     THM_ZORD(["Theorem: ≤ on Int is reflexive, transitive, antisymmetric and total,<br/>a #lt; b ↔ a ≤ b ∧ ¬(b ≤ a), a ≤ b → c + a ≤ c + b,<br/>0 ≤ 1, ¬(0 = 1), 0 #lt; a → 0 #lt; b → 0 #lt; a · b"])
-    LEM_ZDIV(["Lemma: b ∣ a → a / b · b = a, ofNat n ∣ a ↔ n ∣ natAbs a,<br/>natAbs (a · b) = natAbs a · natAbs b, natAbs (−a) = natAbs a,<br/>natAbs (a / ofNat n) = natAbs a / n, natAbs a = zero → a = 0"])
+    LEM_ZDIV(["Lemma: b ∣ a → a / b · b = a, ofNat n ∣ a ↔ n ∣ natAbs a,<br/>natAbs (a · b) = natAbs a · natAbs b, natAbs (−a) = natAbs a,<br/>ofNat n ∣ a → natAbs (a / ofNat n) = natAbs a / n, natAbs a = zero → a = 0"])
     LEM_POWCOP(["Lemma: natAbs (a ^ n) = natAbs a ^ n, d ≠ zero → d ^ n ≠ zero,<br/>Nat.Coprime m d → Nat.Coprime (m ^ n) (d ^ n)"])
   end
 
@@ -133,7 +142,7 @@ flowchart TB
     DECIDABLE["class Decidable (p : Prop) : Type<br/>decide : Bool, reflects_decide : Bool.Reflects decide p"]
     ISTRUE["isTrue (h : p) := ⟨true, h⟩, isFalse (h : ¬p) := ⟨false, h⟩"]
     ITE["dite c t e := Bool.rec on decide c, applied to reflects_decide<br/>if c then a else b := dite c (fun _ ↦ a) (fun _ ↦ b)"]
-    LEM_ITE(["Lemma: c → (if c then a else b) = a,<br/>¬c → (if c then a else b) = b"])
+    LEM_ITE(["Lemma (dite_eq_left, dite_eq_right, ite_eq_left, ite_eq_right):<br/>(h : c) → dite c t e = t h, (h : ¬c) → dite c t e = e h,<br/>c → (if c then a else b) = a, ¬c → (if c then a else b) = b"])
     ORDERING["inductive Ordering : Type<br/>lt, eq, gt"]
     CMPLE["compareOfLessAndEq x y :=<br/>if x #lt; y then lt else if x = y then eq else gt"]
   end
@@ -153,8 +162,10 @@ flowchart TB
   Q -.-> THM_QSOR
 
   %% Mathlib: instances on ℚ
-  INST_RING --> COMMRING & RAT & RNUM & RADD & RMUL & RNEG & RSUB & RPOW
+  INST_RING --> COMMRING & RAT & RNUM & RADD & RMUL & RNEG & RSUB & RPOW & ZINST_RING
   INST_RING -.-> THM_QRING
+  ZINST_RING --> COMMRING & INT & ZNUM & ZADD & ZMUL & ZNEG & ZSUB & ZPOW
+  ZINST_RING -.-> THM_ZRING & LEM_ZPOW
   INST_FIELD --> FIELD & INST_RING & RAT & RINV & RDIV & RPOW & RMUL & NNRAT
   INST_FIELD -.-> THM_QFIELD & THM_QRING
   INST_ORD --> LINORD & RAT & RLE & RDEC
@@ -176,7 +187,7 @@ flowchart TB
   LEM_RATEXT --> RAT & EQ & PI
   LEM_RATEXT -.-> LEM_EQ
   NORMALIZE --> RAT & ZEDIV & NDIV & NGCD & NATABS & INT & NAT & NOT & EQ & ITE & DECEQN & PI
-  NORMALIZE -.-> LEM_GCDFACTS & LEM_ZDIV & LEM_DIVMOD
+  NORMALIZE -.-> LEM_GCDFACTS & LEM_ZDIV & LEM_DIVMOD & LEM_GCD
   RNUM --> RAT & INT & ZNUM & NAT
   RNUM -.-> LEM_GCD
   RADD --> RAT & ZADD & ZMUL & NMUL & NDIV & NGCD & NATABS & NORMALIZE & ITE & DECEQN & INT & NAT & PI
@@ -197,15 +208,15 @@ flowchart TB
   RDEC --> DECIDABLE & RLE & BOOL & EQ & RAT & DECEQZ & DECEQN & ITE
   RDEC -.-> LEM_RATEXT & LEM_EQ
   LEM_NORMEQ --> NORMALIZE & RAT & ZMUL & IFF & EQ & NCOPRIME & NATABS & INT & PI
-  LEM_NORMEQ -.-> LEM_RATEXT & LEM_GCD & LEM_GCDFACTS & LEM_ZDIV & THM_ZRING & LEM_ITE & LEM_EQ
+  LEM_NORMEQ -.-> LEM_RATEXT & LEM_GCD & LEM_GCDFACTS & LEM_ZDIV & THM_ZRING & LEM_ITE & LEM_EQ & LEM_DIVMOD & LEM_NATINJ & THM_NARITH
   LEM_RDEF --> RADD & RSUB & RMUL & NORMALIZE & ZADD & ZSUB & ZMUL & NMUL & EQ & PI
-  LEM_RDEF -.-> LEM_NORMEQ & LEM_GCD & LEM_GCDFACTS & LEM_ZDIV & THM_ZRING & THM_NARITH & LEM_ITE
+  LEM_RDEF -.-> LEM_NORMEQ & LEM_GCD & LEM_ZDIV & THM_ZRING & THM_NARITH & LEM_ITE
   LEM_RBLT --> RBLT & RLE & RSUB & NORMALIZE & ZLT & ZLE & ZMUL & ZNUM & BOOL & EQ & IFF & PI
   LEM_RBLT -.-> LEM_RDEF & LEM_ZDIV & THM_ZORD & THM_ZRING & LEM_ITE & LEM_EQ
   THM_QRING --> RAT & RADD & RMUL & RNEG & RSUB & RNUM & RPOW & ZADD & ZNEG & EQ & PI
   THM_QRING -.-> LEM_RDEF & LEM_NORMEQ & THM_ZRING & LEM_ZPOW & LEM_NEGOFNAT & LEM_RATEXT & LEM_EQ
   THM_QFIELD --> RAT & RNUM & RMUL & RINV & RDIV & EQ & NOT & PI
-  THM_QFIELD -.-> LEM_RDEF & LEM_NORMEQ & THM_QRING & LEM_INTINJ & LEM_NATINJ & THM_ZORD & LEM_ZDIV & LEM_ITE & LEM_EQ
+  THM_QFIELD -.-> LEM_RDEF & LEM_NORMEQ & THM_QRING & LEM_INTINJ & LEM_NATINJ & THM_ZORD & LEM_ITE & LEM_EQ & THM_ZRING
   THM_QORD --> RAT & RLE & RADD & RMUL & RNUM & EQ & OR & AND & NOT & IFF & PI
   THM_QORD -.-> LEM_RBLT & LEM_RDEF & THM_QRING & THM_ZORD & THM_ZRING & LEM_NORMEQ & LEM_EQ
 
@@ -244,9 +255,9 @@ flowchart TB
   THM_ZORD --> INT & ZLE & ZLT & ZADD & ZMUL & ZNUM & EQ & OR & AND & NOT & IFF & PI
   THM_ZORD -.-> THM_ZRING & LEM_NEGOFNAT & LEM_NONNEG & LEM_INTINJ & LEM_NATINJ & THM_NARITH & LEM_EQ
   LEM_ZDIV --> ZEDIV & ZDVD & ZMUL & ZNEG & ZNUM & NATABS & NDVD & NDIV & NMUL & INT & IFF & EQ & PI
-  LEM_ZDIV -.-> LEM_DIVMOD & THM_ZRING & LEM_NEGOFNAT & LEM_INTINJ & THM_NARITH & LEM_EQ
+  LEM_ZDIV -.-> LEM_DIVMOD & THM_ZRING & LEM_NEGOFNAT & THM_NARITH & LEM_NATINJ & LEM_MODEQ & LEM_EQ
   LEM_POWCOP --> ZPOW & NATABS & NPOW & NCOPRIME & EQ & NOT & PI
-  LEM_POWCOP -.-> LEM_ZPOW & LEM_ZDIV & LEM_ITE & LEM_GCDFACTS & THM_NARITH & THM_NIND & LEM_EQ
+  LEM_POWCOP -.-> LEM_ZPOW & LEM_ZDIV & LEM_GCD & LEM_GCDFACTS & THM_NARITH & THM_NIND & LEM_NATINJ & LEM_EQ
 
   %% ℕ
   NAT --> INDT & SORT & PI & DEFEQ
@@ -291,9 +302,9 @@ flowchart TB
   LEM_DIVMOD --> NMOD & NDIV & NADD & NMUL & NDVD & NLT & NAT & EQ & NOT & PI
   LEM_DIVMOD -.-> LEM_MODEQ & THM_SIND & THM_NORD & THM_NARITH & LEM_EQ
   LEM_GCD --> NGCD & NMOD & NDVD & NAT & EQ & PI
-  LEM_GCD -.-> THM_SIND & THM_NIND & LEM_DIVMOD & THM_NORD & THM_NARITH & LEM_ITE & LEM_EQ
+  LEM_GCD -.-> THM_SIND & THM_NIND & LEM_DIVMOD & THM_NORD & THM_NARITH & LEM_NATINJ & LEM_ITE & LEM_EQ
   LEM_GCDFACTS --> NGCD & NCOPRIME & NDIV & NMUL & NDVD & NAT & EQ & NOT & PI
-  LEM_GCDFACTS -.-> LEM_GCD & LEM_DIVMOD & THM_SIND & THM_NARITH & LEM_EQ
+  LEM_GCDFACTS -.-> LEM_GCD & LEM_DIVMOD & THM_SIND & THM_NORD & THM_NARITH & LEM_NATINJ & LEM_EQ
 
   %% Logic and core types
   EQ --> INDT & SORT & PI & DEFEQ
@@ -312,7 +323,6 @@ flowchart TB
   ISTRUE --> DECIDABLE & BOOL & NOT & PI
   ITE --> DECIDABLE & REFLECTS & BOOL & NOT & PI & SORT
   LEM_ITE --> ITE & EQ & NOT & PI
-  LEM_ITE -.-> LEM_EQ
   ORDERING --> INDT & SORT
   CMPLE --> ITE & ORDERING & EQ & DECIDABLE & PI
 
@@ -322,8 +332,7 @@ flowchart TB
   classDef thm fill:#e6f4ea,stroke:#2e7d32,color:#111
   classDef axiom fill:#fde7ef,stroke:#ad1457,color:#111
   classDef goal fill:#ffe082,stroke:#b26a00,stroke-width:3px,color:#111
-
   class SORT,PI,INDT,DEFEQ prim
-  class INST_RING,INST_FIELD,INST_ORD,COMMRING,FIELD,NNRAT,LINORD,ISOR,RAT,NORMALIZE,RNUM,RADD,RSUB,RNEG,RMUL,RINV,RDIV,RPOW,RBLT,RLE,RDEC,INT,ZNUM,NEGOFNAT,ZNEG,SUBNATNAT,ZADD,ZMUL,ZSUB,NATABS,ZPOW,ZEDIV,ZDVD,NONNEG,ZLE,ZLT,DECLE,DECEQZ,NAT,NADD,NMUL,NPRED,NSUB,NPOW,NLE,NLT,NBEQ,NBLE,DECEQN,DECLEN,NMOD,NDIV,NDVD,NGCD,NCOPRIME,EQ,FALSE,NOT,AND,OR,IFF,EXISTS,SUBTYPE,BOOL,BAND,REFLECTS,DECIDABLE,ISTRUE,ITE,ORDERING,CMPLE defn
+  class INST_RING,INST_FIELD,INST_ORD,COMMRING,FIELD,NNRAT,LINORD,ISOR,ZINST_RING,RAT,NORMALIZE,RNUM,RADD,RSUB,RNEG,RMUL,RINV,RDIV,RPOW,RBLT,RLE,RDEC,INT,ZNUM,NEGOFNAT,ZNEG,SUBNATNAT,ZADD,ZMUL,ZSUB,NATABS,ZPOW,ZEDIV,ZDVD,NONNEG,ZLE,ZLT,DECLE,DECEQZ,NAT,NADD,NMUL,NPRED,NSUB,NPOW,NLE,NLT,NBEQ,NBLE,DECEQN,DECLEN,NMOD,NDIV,NDVD,NGCD,NCOPRIME,EQ,FALSE,NOT,AND,OR,IFF,EXISTS,SUBTYPE,BOOL,BAND,REFLECTS,DECIDABLE,ISTRUE,ITE,ORDERING,CMPLE defn
   class THM_QSOR,LEM_OFMULPOS,LEM_RATEXT,LEM_NORMEQ,LEM_RDEF,LEM_RBLT,THM_QRING,THM_QFIELD,THM_QORD,LEM_INTINJ,LEM_NONNEG,LEM_SUBNATNAT,LEM_NEGOFNAT,THM_ZRING,LEM_ZPOW,THM_ZORD,LEM_ZDIV,LEM_POWCOP,THM_NIND,THM_SIND,LEM_NATINJ,THM_NARITH,THM_NORD,LEM_BEQ,LEM_BLE,LEM_MODEQ,LEM_PARITY,LEM_DIVMOD,LEM_GCD,LEM_GCDFACTS,LEM_EQ,LEM_ITE thm
   class Q goal

@@ -30,6 +30,8 @@ scripts/
   dev.py            Live-reloads every book (`make dev`)
   serve.py          Serves the built _site/ (`make serve`)
   render_diagrams.mjs  Lays out each Mermaid diagram into a .svg (`make diagrams`)
+tests/check.mjs     End-to-end checks in headless Chrome (`make check`)
+lean_proofs/        A Lake project of Lean proofs (`make lean-check`)
 Makefile            Shortcuts (see below)
 netlify.toml        Netlify runs `make build` and publishes _site/
 netlify/functions/  Serverless functions (used by /msu-menu/)
@@ -53,8 +55,9 @@ Each book folder contains:
 | `make clean` | Delete all build output |
 | `make check` | Test `make dev` and `make serve` end to end in a headless browser |
 | `make diagrams` | Lay out every `.mmd` diagram under `static/data/` into a `.svg` next to it, to commit |
+| `make lean-check` | Build `lean_proofs/`, treating warnings as errors |
 
-`make dev` serves every book at the same URLs as production, so links between books work while writing.
+`make check` starts its own `make dev` and `make serve`, so stop yours first. It needs internet, because widgets load libraries from jsDelivr.
 
 ## Writing a new page
 
@@ -140,6 +143,47 @@ Readers drag to pan, pinch or Ctrl/⌘-scroll to zoom, and can go full screen. N
 
 A small diagram can stay a plain ```` ```mermaid ```` block in the page.
 
+### Definitions, theorems and proofs
+
+A definition is a glossary term shown in a box with a dictionary icon. Leave out the admonition's title, because the icon stands in for it:
+
+```markdown
+:::{admonition}
+:class: dictionary
+![](#term-setoid)
+:::
+```
+
+- **Embed a term whose name has a space with the `embed` directive,** naming the term as it is spelled, in lowercase. MyST keeps the space in the term's identifier, so `![](#term-natural-number)` finds nothing, shows an empty box, and gives no warning:
+
+  ````markdown
+  ```{embed} #term-natural number
+  ```
+  ````
+- **To link to a definition box, wrap it in a `div` with a label above:** `(def-setoid)=`, then `::::{div}` around the admonition. A label on the admonition itself doesn't become an HTML id. Link to it with text, as in `[setoids](#def-setoid)`, since an empty link shows nothing useful.
+
+Lemmas, theorems and axioms use MyST's [proof directives](https://mystmd.org/guide/proofs-and-theorems), with the proof folded inside:
+
+```markdown
+(lem-qeq)=
+::::{prf:lemma} Quotient.eq
+:enumerated: false
+
+The statement.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+The proof.
+:::
+::::
+```
+
+- **Put `:enumerated: false` on every `prf` directive,** the proof included. Pages aren't numbered, and mystmd 1.15 ignores the `proof:*` keys under `numbering` in `myst.yml`.
+- **Label each one with `(label)=` above it,** and link with text: `[Quotient.eq](#lem-qeq)`.
+- **The outer directive needs more colons than the proof inside it.**
+
 ### Data files
 
 Files a page fetches at runtime go in `static/data/<book>/`, named for what they hold, such as `static/data/math/integers.mmd`. They're served at `/data/<book>/...` in `make dev`, `make serve` and production. A hand-written source a widget reads, such as a diagram's `.mmd` file, goes here too, and so does the `.svg` that `make diagrams` generates from it. Generated data should come from a script under `scripts/` and a `make` target, with the output committed, so the Netlify build doesn't download or compute anything.
@@ -154,14 +198,16 @@ A {term}`well-founded` structure has no infinite chain of {term}`definitions <de
 
 The link goes to the glossary page of the book the reader is in.
 
-To add a term, append it to `shared/glossary.md`:
+To add a term, put it in `shared/glossary.md`, in alphabetical order:
 
 ```markdown
 Qubit
 : The unit of quantum information.
 ```
 
-Don't define a term inside a page with its own `{glossary}` block. That page's book already has the term from the shared glossary, so the term would be defined twice.
+- **Names are unique and use only letters, digits, spaces and hyphens.** Qualify a name that would clash, as in "Integer addition" and "Rational addition". Put symbols and Lean names in the definition, not the name.
+- **An entry links only to other terms,** with `{term}`. Every book includes the glossary, so a link to a label on one book's page breaks in the others. A sentence that needs such a link goes on the page, next to where the term is shown (see "Definitions, theorems and proofs").
+- Don't define a term inside a page with its own `{glossary}` block. That page's book already has the term from the shared glossary, so the term would be defined twice.
 
 ## Adding a book
 

@@ -18,6 +18,12 @@
 //         buttons and Ctrl+scroll (not plain scroll), pans by dragging, refits, and
 //         recolours for dark mode without losing the view, and opens dark on a dark page
 //       - every `:class: dictionary` admonition shows the dictionary icon by its term
+//   - every diagram under static/data/ that says `%% contains: other.mmd` contains that
+//     diagram: its nodes (but its goal and any listed after `except`), with the same
+//     labels, classes and arrows
+//   - every Lean file a page links to is served as an exact copy of the file Lean checks,
+//     and a page whose diagram is cut links to the list of what its goal rests on, which
+//     has every Lean name the diagram cites
 //   - dev only: edits a page and styles.css and times the open tab's live
 //     reload, checks only the edited book rebuilds, runs `make dev BOOKS=<one>`,
 //     and checks Ctrl+C-style shutdown leaves nothing running
@@ -820,6 +826,9 @@ async function checkDiagram(mode, tab, report, { page, base, index, src }) {
     report(`${name} opens in the dark theme on a dark page`, darkProblems.length === 0, darkProblems.join('; '));
   } finally {
     await tab.send('Emulation.setEmulatedMedia', { features: [] });
+    // The dark page may have saved "dark" meanwhile: put back the "light" the earlier checks
+    // left, or the next diagram page opens dark, and its dark-mode check switches it to light.
+    await tab.eval(`localStorage.setItem('myst:theme', 'light')`);
   }
 }
 
@@ -848,12 +857,132 @@ async function checkDictionaryIcons(mode, tab, report, { page, base }) {
     problems.join('; ') || icons.map((icon) => icon.term).join(', '));
 }
 
+// ------------------------------------------------------------ nested diagrams
+
+/** A diagram's nodes (id → shape and label), classes (id → class) and arrows (id → set of 'type>to'). */
+function parseMmd(text) {
+  const nodes = new Map();
+  const classes = new Map();
+  const out = new Map();
+  for (const raw of text.split('\n')) {
+    const line = raw.replace(/%%.*$/, '');
+    const node = line.match(/^\s+([A-Z][A-Z0-9_]*)\s*(\(\(|\(\[|\[\/|\{\{|\[|\()"(.*)"/);
+    if (node) { nodes.set(node[1], `${node[2]}${node[3]}`); continue; }
+    const edge = line.match(/^\s*([A-Z][A-Z0-9_]*)\s*(-->|-\.->)\s*(.+)$/);
+    if (edge) {
+      if (!out.has(edge[1])) out.set(edge[1], new Set());
+      for (const to of edge[3].split('&')) out.get(edge[1]).add(`${edge[2]}${to.trim()}`);
+      continue;
+    }
+    const cls = line.match(/^\s*class\s+([A-Z0-9_,]+)\s+(\w+)\s*$/);
+    if (cls) for (const id of cls[1].split(',')) classes.set(id, cls[2]);
+  }
+  return { nodes, classes, out };
+}
+
+// Mathlib builds each layer once, on top of the one below, so each diagram that is drawn as
+// Mathlib builds it contains the diagram of what it is built on. A diagram declares this with
+// a comment line `%% contains: other.mmd` (a file in the same folder). Every node of the
+// contained diagram, except its goal, must then appear in the containing one with the same
+// shape, label and class, and with exactly the same arrows out of it, of the same kinds.
+// `%% contains: other.mmd except ID ID …` leaves out nodes the containing construction does
+// not use (the diagram says why); those must then be absent from it.
+function checkNestedDiagrams() {
+  const data = join(ROOT, 'static', 'data');
+  const files = readdirSync(data, { recursive: true }).filter((f) => f.endsWith('.mmd'));
+  for (const file of files) {
+    const text = readFileSync(join(data, file), 'utf8');
+    for (const [, inner, except = ''] of text.matchAll(/^%%\s*contains:\s*(\S+\.mmd)(?:\s+except\s+([A-Z0-9_ ]+?))?\s*$/gm)) {
+      const left = new Set(except.split(/\s+/).filter(Boolean));
+      const name = `diagram ${file} contains ${inner}`;
+      const innerPath = join(data, dirname(file), inner);
+      if (!existsSync(innerPath)) { record(name, false, `${inner} not found`); continue; }
+      const big = parseMmd(text);
+      const small = parseMmd(readFileSync(innerPath, 'utf8'));
+      const problems = [];
+      for (const [id, label] of small.nodes) {
+        if (small.classes.get(id) === 'goal') continue;
+        if (left.has(id)) { if (big.nodes.has(id)) problems.push(`${id} is left out but present`); continue; }
+        if (!big.nodes.has(id)) { problems.push(`${id} missing`); continue; }
+        if (big.nodes.get(id) !== label) problems.push(`${id} label differs`);
+        if (big.classes.get(id) !== small.classes.get(id)) problems.push(`${id} class differs`);
+        const a = small.out.get(id) || new Set();
+        const b = big.out.get(id) || new Set();
+        const only = (x, y) => [...x].filter((e) => !y.has(e)).map((e) => e.replace(/^(-->|-\.->)/, '$1 '));
+        const lost = only(a, b);
+        const added = only(b, a);
+        if (lost.length) problems.push(`${id} lacks ${lost.join(', ')}`);
+        if (added.length) problems.push(`${id} adds ${added.join(', ')}`);
+      }
+      record(name, !problems.length, problems.slice(0, 12).join('; ') + (problems.length > 12 ? `; and ${problems.length - 12} more` : ''));
+    }
+  }
+}
+
+// A page that a Lean file proves links to a copy of that file under static/data/, which the
+// site serves. Each copy must be the file that `make lean-check` checks, byte for byte
+// (`make lean-check` copies it).
+const LEAN_COPIES = [
+  { copy: 'static/data/math/OptimalGain.lean', source: 'lean_proofs/LeanProofs/OptimalGain.lean', page: 'sites/math/optimal-gain.md' },
+];
+// A diagram that is cut at boundaries comes with the complete list of the Lean constants its
+// goal rests on, which `make lean-deps` generates. The page must link to the list, and every
+// Lean name that the diagram's own lemma and theorem nodes cite, as in `Lemma (name, name):`,
+// must be in it: the diagram must not cite what the goal doesn't use.
+const DEPENDENCY_LISTS = [
+  { list: 'static/data/math/probabilities-dependencies.tsv', mmd: 'static/data/math/probabilities.mmd', page: 'sites/math/probabilities.md' },
+];
+// How a page links to a file under static/: with two `../`, as in STYLEGUIDE.md.
+const linksTo = (page, file) => readFileSync(join(ROOT, page), 'utf8').includes(`](../../${file})`);
+
+function checkLeanCopies() {
+  for (const { copy, source, page } of LEAN_COPIES) {
+    const same = existsSync(join(ROOT, copy)) && readFileSync(join(ROOT, copy)).equals(readFileSync(join(ROOT, source)));
+    record(`${copy} is ${source}`, same, same ? '' : 'missing or different: run make lean-check');
+    record(`${page} links to ${copy}`, linksTo(page, copy));
+  }
+}
+
+function checkDependencyLists() {
+  for (const { list, mmd, page } of DEPENDENCY_LISTS) {
+    const name = `${list} has every Lean name that ${mmd} cites`;
+    record(`${page} links to ${list}`, linksTo(page, list));
+    if (!existsSync(join(ROOT, list))) { record(name, false, 'missing: run make lean-deps'); continue; }
+    // Each constant, and each of its dotted suffixes, since the diagram may leave out
+    // namespaces: ProbabilityTheory.IndepFun.comp is cited as IndepFun.comp.
+    const known = new Set();
+    for (const line of readFileSync(join(ROOT, list), 'utf8').split('\n')) {
+      if (!line || line.startsWith('#')) continue;
+      const parts = line.split('\t')[0].split('.');
+      for (let i = 0; i < parts.length; i++) known.add(parts.slice(i).join('.'));
+    }
+    // Only the nodes this diagram adds: those of a diagram it contains are cited from Lean
+    // core and Mathlib's construction of ℝ, which the list includes but whose names those
+    // diagrams don't spell out.
+    const text = readFileSync(join(ROOT, mmd), 'utf8');
+    const inner = [...text.matchAll(/^%%\s*contains:\s*(\S+\.mmd)/gm)]
+      .flatMap(([, file]) => [...parseMmd(readFileSync(join(ROOT, dirname(mmd), file), 'utf8')).nodes.keys()]);
+    const missing = [];
+    for (const [id, label] of parseMmd(text).nodes) {
+      if (inner.includes(id)) continue;
+      const cited = label.replace(/<br\/>/g, ' ').match(/^\(\[(?:Lemma|Theorem) \(([^)]*)\)/);
+      if (!cited) continue;
+      for (const lean of cited[1].split(',').map((s) => s.trim())) if (!known.has(lean)) missing.push(`${id}: ${lean}`);
+    }
+    record(name, !missing.length, missing.slice(0, 12).join('; '));
+  }
+}
+
 // --------------------------------------------------------------------- main
 
 async function main() {
   const modes = process.argv.slice(2).length ? process.argv.slice(2) : ['dev', 'serve'];
   const unknown = modes.filter((mode) => !['dev', 'serve'].includes(mode));
   if (unknown.length) throw new Error(`Unknown mode(s): ${unknown.join(' ')}. Use dev and/or serve.`);
+
+  checkNestedDiagrams();
+  checkLeanCopies();
+  checkDependencyLists();
 
   const busy = await busyPorts();
   if (busy.length) throw new Error(`Port(s) ${busy.join(', ')} in use. Stop make dev / make serve first.`);

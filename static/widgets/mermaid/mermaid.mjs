@@ -75,11 +75,16 @@ function enlargeTitles(svg, g, layer) {
   const titles = [];
   const scale = svg.getScreenCTM().a; // screen px per diagram unit, to measure in diagram units
   const clusters = [...svg.querySelectorAll('g.cluster')];
-  const obstacles = [...svg.querySelectorAll('g.node'), ...clusters.map((c) => c.querySelector(':scope > rect'))]
+  // Each node by its shape, not the whole node: once the diagram is fitted, its text is set
+  // far below 1px, and the browser measures such text up to a pixel off, past its shape.
+  const shapes = [...svg.querySelectorAll('g.node')].map((n) => n.querySelector('.label-container') || n);
+  const obstacles = [...shapes, ...clusters.map((c) => c.querySelector(':scope > rect'))]
     .filter(Boolean).map((el) => el.getBoundingClientRect());
   // Free height above a box on screen: up to the nearest obstacle overlapping it sideways.
+  // An obstacle must start above the box: once fitted, 1px is many diagram units, and a
+  // short node at the top of the box itself can end within that pixel of its top.
   const room = (r) => {
-    const above = obstacles.filter((o) => o.bottom <= r.top + 1 && o.left < r.right && r.left < o.right
+    const above = obstacles.filter((o) => o.top < r.top && o.bottom <= r.top + 1 && o.left < r.right && r.left < o.right
       && !(o.left <= r.left && o.right >= r.right && o.top <= r.top)); // not a box around this one
     return above.length ? (r.top - Math.max(...above.map((o) => o.bottom))) / scale : Infinity;
   };
@@ -223,6 +228,7 @@ function render({ model, el }) {
   let auto = true;   // still showing the fitted view, so refit when the viewport resizes
   let quiet = false; // true while the widget moves the view itself, not the reader
   let dark = isDark();
+  let recoloured = false; // whether restyle has recoloured the shown SVG yet
   let disposed = false;
 
   const isFull = () => root.getRootNode().fullscreenElement === root;
@@ -313,9 +319,12 @@ function render({ model, el }) {
   async function restyle() {
     const mini = swatch(source);
     if (!mini || !g) return draw(auto || !pz ? undefined : { ...pz.getTransform() });
+    const theme = isDark();
     const fresh = parseSvg(await toSvg(mini));
     const svg = view.querySelector('svg');
-    if (disposed || !svg || !fresh) return;
+    // The theme changed meanwhile, as when the page sets it while loading: the newer
+    // restyle applies it, and this older one, which may finish last, must not undo it.
+    if (disposed || !svg || !fresh || theme !== isDark()) return;
     const rename = (text) => text.split(fresh.id).join(svg.id);
     svg.querySelector('style').textContent = rename(fresh.querySelector('style').textContent);
     const themed = (defs) => defs.querySelector('filter, linearGradient, radialGradient');
@@ -324,6 +333,7 @@ function render({ model, el }) {
       g.prepend(parseSvg(`<svg xmlns="http://www.w3.org/2000/svg">${rename(defs.outerHTML)}</svg>`).firstElementChild);
     }
     for (const t of titles) t.el.style.fill = getComputedStyle(t.label).fill;
+    recoloured = true;
   }
 
   (async () => {
@@ -378,10 +388,17 @@ function render({ model, el }) {
   resizes.observe(view);
 
   // The theme's dark-mode switch toggles html.dark: recolour in the matching theme.
+  // While the prerendered SVG is still in its light theme, as when the page turns dark only
+  // after the diagram shows, hide it until it's recoloured, as on a page that opens dark.
   const themes = new MutationObserver(() => {
     if (isDark() === dark || !source) return;
     dark = isDark();
-    restyle().catch((error) => console.error('mermaid widget:', error));
+    const svg = view.querySelector('svg');
+    const hide = dark && !recoloured && root.dataset.prerendered === 'true' && svg;
+    if (hide) svg.style.visibility = 'hidden';
+    restyle()
+      .catch((error) => console.error('mermaid widget:', error))
+      .finally(() => { if (hide && (recoloured || !isDark())) svg.style.visibility = ''; });
   });
   themes.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 

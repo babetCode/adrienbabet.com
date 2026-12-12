@@ -11,10 +11,10 @@ title: Reals
 { "src": "/data/math/reals.mmd", "label": "Dependency graph building the real numbers as Mathlib does, as Cauchy sequences of rationals up to equivalence, from the Lean kernel's universes, dependent function types, inductive types, definitional equality and quotients, with three axioms" }
 ```
 
-Building $\mathbb R$ as Mathlib does. Mathlib defines `Real` as a structure around the Cauchy completion of $\mathbb Q$: Cauchy sequences of rationals, where two sequences are identified when their difference tends to zero. It makes `Real` a field, a linear order, a strict ordered ring and a conditionally complete linear order, in which every nonempty set with an upper bound has a least upper bound. That completeness is what $\mathbb Q$ lacks. The sequences need $\mathbb Q$ as an ordered field with an absolute value, so the whole diagram for the [rationals](rationals.md) sits beneath this one. All of it is built from what the Lean kernel provides: universes (`Sort u`), dependent function types, inductive types, definitional equality ($\equiv$) and quotient types (`Quot`). Each inductive type's node includes its recursor, which the kernel generates along with the type. The recursor is what makes definition by recursion and proof by induction possible. Unlike $\mathbb Z$ and $\mathbb Q$, $\mathbb R$ needs axioms, and it uses exactly three. `Quot.sound` makes related elements of a quotient equal, which every law on $\mathbb R$ needs. It also proves function extensionality. `propext` makes equivalent propositions equal, which lets the order on Cauchy sequences pass to $\mathbb R$. `Classical.choice` gives the law of excluded middle. It also decides whether a sequence tends to zero, for the inverse, decides the order, for `LinearOrder`, and picks least upper bounds, for `sSup`. Each arrow points from a node to something it depends on: solid arrows go to the {term}`definitions <definition>` its statement uses, and dashed arrows go to the lemmas, theorems and axioms that justify it. Drag to pan, pinch or hold Ctrl/⌘ and scroll to zoom, and press Fit to see the whole graph again.
+Building $\mathbb R$ as Mathlib does. Mathlib defines `Real` as a structure around the Cauchy completion of $\mathbb Q$: Cauchy sequences of rationals, where two sequences are identified when their difference tends to zero. It makes `Real` a field, a linear order, a strict ordered ring, an Archimedean floor ring and a conditionally complete linear order, in which every nonempty set with an upper bound has a least upper bound. That completeness is what $\mathbb Q$ lacks. The sequences need $\mathbb Q$ as an ordered field with an absolute value, so the construction of $\mathbb Q$, from the natural numbers and the integers up, is part of this diagram. All of it is built from what the Lean kernel provides: universes (`Sort u`), dependent function types, inductive types, definitional equality ($\equiv$) and quotient types (`Quot`). Each inductive type's node includes its recursor, which the kernel generates along with the type. The recursor is what makes definition by recursion and proof by induction possible. Unlike $\mathbb Z$ and $\mathbb Q$, $\mathbb R$ needs axioms, and it uses exactly three. `Quot.sound` makes related elements of a quotient equal, which every law on $\mathbb R$ needs. It also proves function extensionality. `propext` makes equivalent propositions equal, which lets the order on Cauchy sequences pass to $\mathbb R$. `Classical.choice` gives the law of excluded middle. It also decides whether a sequence tends to zero, for the inverse, decides the order, for `LinearOrder`, and picks floors, for $\lfloor x\rfloor$, and least upper bounds, for `sSup`. Each node is a definition, lemma, theorem or axiom as Mathlib or Lean's core library states it, and each arrow points from a node to something it depends on: solid arrows go to the {term}`definitions <definition>` that its statement, its definition or its proof uses, and dashed arrows go to the lemmas, theorems and axioms that its proof uses. A generic Mathlib lemma that a proof uses at $\mathbb Q$, $\mathbb Z$ or $\mathbb R$, such as `half_pos`, has no node of its own: the arrow goes to the theorems that prove that type's class laws, from which Mathlib derives it. Drag to pan, pinch or hold Ctrl/⌘ and scroll to zoom, and press Fit to see the whole graph again.
 :::
 
-This chapter turns the diagram into prose, from the bottom up. Each section below is one of the diagram's layers, starting with the kernel and ending with the instances that make `Real` a field, a linear order, a strict ordered ring and a conditionally complete linear order. Every definition is shown in a box with the dictionary icon, and every lemma and theorem is stated with its proof folded underneath: select **Proof** to open it. A proof uses exactly the results that its node in the diagram points to with dashed arrows. The sections follow the diagram's layers from the bottom, with one exception: the algebra and order classes come before the instances on $\mathbb Q$, because those instances are instances of the classes.
+This chapter turns the diagram into prose, from the bottom up. Each section below is one of the diagram's layers, starting with the kernel and ending with the instances that make `Real` a field, a linear order, a strict ordered ring and a conditionally complete linear order. Every definition is shown in a box with the dictionary icon, and every lemma and theorem is stated with its proof folded underneath: select **Proof** to open it. A proof uses exactly the results that its node in the diagram points to with dashed arrows. The sections follow the diagram's layers from the bottom: after Lean's core library come Mathlib's classes, then its instances on $\mathbb N$, $\mathbb Z$ and $\mathbb Q$, the Cauchy sequences, $\mathbb R$, the instances on $\mathbb R$, and finally its completeness. The proofs in the Mathlib sections follow Mathlib's own, and name the Mathlib lemmas they use in `code font`.
 
 ## Primitives: the Lean kernel
 
@@ -126,6 +126,14 @@ Part 4 is the recursor `Eq.rec` of {term}`equality <Equality>`, applied with $C 
 :::
 ::::
 
+(def-acc)=
+::::{div}
+:::{admonition}
+:class: dictionary
+![](#term-accessibility)
+:::
+::::
+
 (def-subtype)=
 ::::{div}
 :::{admonition}
@@ -189,22 +197,22 @@ Propositions record whether something holds, but a program cannot branch on a pr
 ::::
 
 (lem-ite)=
-::::{prf:lemma} Evaluating if-then-else
+::::{prf:lemma} dite_eq_left, dite_eq_right, ite_eq_left, ite_eq_right
 :enumerated: false
 
-For every {term}`decidable proposition <Decidable proposition>` $c$ and all $t : c \to \alpha$ and $e : \lnot c \to \alpha$: for every proof $h$ of $c$, `dite c t e` $= t\,h$, and for every proof $h$ of $\lnot c$, `dite c t e` $= e\,h$. In particular, for all $a, b : \alpha$, $c$ implies (`if c then a else b`) $= a$, and $\lnot c$ implies (`if c then a else b`) $= b$.
+For every {term}`decidable proposition <Decidable proposition>` $c$ and all $t : c \to \alpha$ and $e : \lnot c \to \alpha$: for every proof $h$ of $c$, `dite c t e` $= t\,h$ (`dite_eq_left`), and for every proof $h$ of $\lnot c$, `dite c t e` $= e\,h$ (`dite_eq_right`). For all $a, b : \alpha$, $c$ implies (`if c then a else b`) $= a$ (`ite_eq_left`), and $\lnot c$ implies (`if c then a else b`) $= b$ (`ite_eq_right`).
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-By the definition of {term}`if-then-else <If-then-else>`, `dite c t e` is $G\,d\,r$ for the {term}`Boolean` $d :=$ `decide c` and the proof $r :=$ `reflects_decide`, where $G$ is the function `Bool.rec` defines. We prove the two equations for every Boolean $d$ and every proof $r$ of `Bool.Reflects d c`, by `Bool.rec` on $d$.
+Lean proves each equation by cases on the instance of {term}`Decidable <Decidable proposition>` $c$, which is `⟨d, r⟩` for a {term}`Boolean` $d$ and a proof $r$ of `Bool.Reflects d c`. By the definition of {term}`if-then-else <If-then-else>`, `dite c t e` is then `Bool.rec` on $d$, applied to $r$. We split on $d$, by `Bool.rec`.
 
-If $d$ is `true`, then $r$ is a proof of $c$, and $G\,\mathtt{true}\,r \equiv t\,r$ by the computation rule of `Bool.rec`. For a proof $h$ of $c$, $t\,r \equiv t\,h$, because $r$ and $h$ are proofs of the same proposition, so $G\,\mathtt{true}\,r = t\,h$ by `Eq.refl`. For a proof $h$ of $\lnot c$, $h\,r$ is a proof of {term}`False`, and `False.rec` turns it into a proof of $G\,\mathtt{true}\,r = e\,h$.
+If $d$ is `true`, then $r$ is a proof of $c$, and `dite c t e` $\equiv t\,r$ by the computation rule of `Bool.rec`. For a proof $h$ of $c$, $t\,r \equiv t\,h$, because $r$ and $h$ are proofs of the same proposition, so `dite c t e` $= t\,h$ by `Eq.refl`. For a proof $h$ of $\lnot c$ ({term}`negation <Negation>`), $h\,r$ is a proof of {term}`False`, and `False.rec` turns it into a proof of `dite c t e` $= e\,h$.
 
-If $d$ is `false`, then $r$ is a proof of $\lnot c$, and $G\,\mathtt{false}\,r \equiv e\,r$. The same two arguments, with $c$ and $\lnot c$ exchanged, give $G\,\mathtt{false}\,r = e\,h$ for a proof $h$ of $\lnot c$, and the equation with $t\,h$ for a proof $h$ of $c$, since then $r\,h$ is a proof of `False`.
+If $d$ is `false`, then $r$ is a proof of $\lnot c$, and `dite c t e` $\equiv e\,r$. The same two arguments, with $c$ and $\lnot c$ exchanged, give `dite c t e` $= e\,h$ for a proof $h$ of $\lnot c$, and the equation with $t\,h$ for a proof $h$ of $c$, since then $r\,h$ is a proof of `False`.
 
-The statements about `if c then a else b` are the case $t := (\_ \mapsto a)$ and $e := (\_ \mapsto b)$.
+The equations for `if c then a else b` are the case $t := (\_ \mapsto a)$ and $e := (\_ \mapsto b)$, because `if c then a else b` is defined as `dite c (fun _ ↦ a) (fun _ ↦ b)`. Each equation is a proof of an {term}`equality <Equality>`.
 :::
 ::::
 
@@ -336,35 +344,7 @@ The third axiom picks an element of a type that is known to have one.
 For every type $\alpha$, `Classical.choice : Nonempty α → α`.
 :::
 
-The Classical.choice axiom above turns a proof that $\alpha$ has an element, which carries no data, into an element of $\alpha$. The chapter uses it for three things: the law of excluded middle below, deciding propositions that no program can decide (whether a Cauchy sequence tends to zero, for the inverse on $\mathbb R$, and how two real numbers compare, for the linear order on $\mathbb R$), and picking least upper bounds, for `sSup` on $\mathbb R$. Together with [propext](#ax-propext) and [funext](#thm-funext), it proves the law of excluded middle.
-
-(thm-em)=
-::::{prf:theorem} Classical.em
-:enumerated: false
-
-For every proposition $p$, $p \lor \lnot p$. Hence $\lnot\lnot p \to p$.
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-This is Diaconescu's argument. For a predicate $P : \mathrm{Prop} \to \mathrm{Prop}$ with a proof $n_P$ that the {term}`subtype <Subtype>` `{x : Prop // P x}` is a {term}`nonempty type <Nonempty type>`, let $\mathrm{pick}\,P\,n_P$ be the proposition `(Classical.choice n_P).val`, given by [Classical.choice](#ax-choice). Let
-
-$$U\,x := (x = \mathtt{True} \lor p), \qquad V\,x := (x = \mathtt{False} \lor p),$$
-
-using {term}`True`, {term}`False`, {term}`equality <Equality>` and {term}`disjunction <Disjunction>`. Both subtypes are nonempty: `⟨True, Or.inl (Eq.refl True)⟩` is an element of `{x // U x}`, and `⟨False, Or.inl (Eq.refl False)⟩` is an element of `{x // V x}`. Let $u := \mathrm{pick}\,U\,n_U$ and $v := \mathrm{pick}\,V\,n_V$. The `property` fields give $U\,u$ and $V\,v$.
-
-First, $u \ne v \lor p$. By cases on $U\,u$ and $V\,v$: if either is a proof of $p$, then $p$ holds. Otherwise $u = \mathtt{True}$ and $v = \mathtt{False}$. Then $u \ne v$: if $u = v$, then $\mathtt{True} = \mathtt{False}$ by parts 1 and 2 of the [equality laws](#lem-eq), and part 4 turns `True.intro` into a proof of `False`.
-
-Second, $p \to u = v$. Suppose $p$. For every proposition $x$, both $U\,x$ and $V\,x$ hold, by `Or.inr`, so $U\,x \leftrightarrow V\,x$, and [propext](#ax-propext) gives $U\,x = V\,x$. By [funext](#thm-funext), $U = V$. Now we show $\mathrm{pick}\,P\,n = \mathrm{pick}\,P'\,n'$ for all predicates $P = P'$ and all proofs $n$ and $n'$. By part 4 of the equality laws, applied along $P = P'$, it suffices to show it when $P'$ is $P$. Then $n$ and $n'$ are proofs of the same proposition, so they are definitionally equal, and the two sides are definitionally equal too. Applied to $U = V$, this gives $u = v$.
-
-Finally, by cases on $u \ne v \lor p$. If $p$, then $p \lor \lnot p$. If $u \ne v$, then $\lnot p$, because $p$ would give $u = v$ by the second step. So $p \lor \lnot p$ in both cases.
-
-For the second statement, suppose $\lnot\lnot p$. By the first, $p$ or $\lnot p$. If $p$, we are done. If $\lnot p$, then $\lnot\lnot p$ applied to it is a proof of `False`, and `False.rec` gives $p$.
-:::
-::::
-
-The axiom of choice also turns a proof of $\exists x, p\,x$ into a witness, and every proposition into a decidable one.
+The Classical.choice axiom above turns a proof that $\alpha$ has an element, which carries no data, into an element of $\alpha$. The chapter uses it in two forms, both defined below. `Classical.choose` turns a proof of $\exists x, p\,x$ into a witness. It proves the law of excluded middle, together with [propext](#ax-propext) and [funext](#thm-funext), and it picks the floor of a real number and the least upper bound of a set of real numbers, for `⌊x⌋` and `sSup` on $\mathbb R$. Classical decidability decides propositions that no program can decide: whether a Cauchy sequence tends to zero, for the inverse on $\mathbb R$, and how two real numbers compare, for the linear order on $\mathbb R$.
 
 (def-choose)=
 ::::{div}
@@ -373,9 +353,35 @@ The axiom of choice also turns a proof of $\exists x, p\,x$ into a witness, and 
 ```{embed} #term-classical choose
 ```
 
-The proof that `{x // p x}` is a nonempty type comes from $h$ by the recursor of the {term}`existential quantifier <Existential quantifier>`, which may produce it because `Nonempty {x // p x}` is a proposition. The element itself comes from [Classical.choice](#ax-choice).
+The proof that `{x // p x}` is a nonempty type comes from $h$ by the recursor of the {term}`existential quantifier <Existential quantifier>`, which may produce it because `Nonempty {x // p x}` is a proposition. The element itself comes from [Classical.choice](#ax-choice). Lean names the subtype element `Classical.indefiniteDescription p h`, and the floor function on $\mathbb R$, below, uses it under that name.
 :::
 ::::
+
+(thm-em)=
+::::{prf:theorem} Classical.em
+:enumerated: false
+
+For every proposition $p$, $p \lor \lnot p$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+This is Diaconescu's argument, as Lean's core library gives it. Let
+
+$$U\,x := (x = \mathtt{True} \lor p), \qquad V\,x := (x = \mathtt{False} \lor p),$$
+
+for propositions $x$, using {term}`True`, {term}`False`, {term}`equality <Equality>` and {term}`disjunction <Disjunction>`. Both predicates hold somewhere ({term}`existential quantifier <Existential quantifier>`): `Or.inl (Eq.refl True)` proves $U\,\mathtt{True}$, and `Or.inl (Eq.refl False)` proves $V\,\mathtt{False}$. Let $u :=$ `Classical.choose` of the first and $v :=$ `Classical.choose` of the second ({term}`classical choose <Classical choose>`). `Classical.choose_spec` gives $U\,u$ and $V\,v$.
+
+First, $u \ne v \lor p$, with {term}`negation <Negation>`. By cases on $U\,u$ and $V\,v$: if either is a proof of $p$, then $p$ holds. Otherwise $u = \mathtt{True}$ and $v = \mathtt{False}$. Then $u \ne v$: if $u = v$, then $\mathtt{True} = \mathtt{False}$ by parts 1 and 2 of the [equality laws](#lem-eq), and part 4 turns `True.intro` into a proof of `False`.
+
+Second, $p \to u = v$. Suppose $p$. For every proposition $x$, both $U\,x$ and $V\,x$ hold, by `Or.inr`, so $U\,x \leftrightarrow V\,x$, and [propext](#ax-propext) gives $U\,x = V\,x$. By [funext](#thm-funext), $U = V$. Rewriting along $U = V$ (part 4 of the equality laws) turns the claim `choose` $e_U$ $=$ `choose` $e_V$, for all proofs $e_U$ that $U$ holds somewhere and $e_V$ that $V$ does, into `choose` $e_V'$ $=$ `choose` $e_V$ with both proofs about $V$. These two proofs are proofs of the same proposition, so they are definitionally equal, and `Eq.refl` proves the equation. So $u = v$.
+
+Finally, by cases on $u \ne v \lor p$. If $p$, then $p \lor \lnot p$. If $u \ne v$, then $\lnot p$, because $p$ would give $u = v$ by the second step. So $p \lor \lnot p$ in both cases.
+:::
+::::
+
+The axiom of choice also turns every proposition into a decidable one.
 
 (def-propdec)=
 ::::{div}
@@ -519,8 +525,7 @@ For all $m, n : \mathbb N$:
 
 1. $\le$ is reflexive, transitive and total, and $\mathrm{zero} \le n$;
 2. $\mathrm{succ}\,m \le \mathrm{succ}\,n$ if and only if $m \le n$, and $\lnot(\mathrm{succ}\,n \le \mathrm{zero})$;
-3. $m \le n$ implies $m = n \lor m < n$;
-4. $m \le n$ implies $n = m + (n - m)$, and $\mathrm{zero} < m$ and $m \le n$ imply $n - m < n$.
+3. $m \le n$ implies $n = m + (n - m)$, and $\mathrm{zero} < m$ and $m \le n$ imply $n - m < n$.
 
 :::{prf:proof}
 :enumerated: false
@@ -528,15 +533,15 @@ For all $m, n : \mathbb N$:
 
 The recursor of the {term}`order <Natural number order>`, `Nat.le.rec`, proves a property of every $m$ with $n \le m$ from the property of $n$ (the case `refl`) and a step from $m$ to $\mathrm{succ}\,m$ (the case `step`). We call that induction on the proof of $n \le m$.
 
-*Part 1.* Reflexivity is `Nat.le.refl`. For transitivity, let $a \le b$; we show $b \le c \to a \le c$ by induction on the proof of $b \le c$: the case `refl` is $a \le b$ itself, and `step` turns $a \le c$ into $a \le \mathrm{succ}\,c$. $\mathrm{zero} \le n$ holds by [induction](#thm-nind) on $n$, using `refl` and `step`. Totality comes after part 3.
+*Part 1.* Reflexivity is `Nat.le.refl`. For transitivity, let $a \le b$; we show $b \le c \to a \le c$ by induction on the proof of $b \le c$: the case `refl` is $a \le b$ itself, and `step` turns $a \le c$ into $a \le \mathrm{succ}\,c$. $\mathrm{zero} \le n$ holds by [induction](#thm-nind) on $n$, using `refl` and `step`. Totality comes after part 2.
 
 *Part 2.* If $m \le n$, then $\mathrm{succ}\,m \le \mathrm{succ}\,n$, by induction on the proof of $m \le n$. For the converse, first $\mathrm{pred}\,k \le k$ for every $k$: $\mathrm{pred}\,\mathrm{zero} \equiv \mathrm{zero}$, and $\mathrm{pred}\,(\mathrm{succ}\,j) \equiv j \le \mathrm{succ}\,j$ by `step` ({term}`predecessor <Predecessor>`). Then $\mathrm{succ}\,m \le k$ implies $m \le \mathrm{pred}\,k$, by induction on the proof: for `refl`, $\mathrm{pred}\,(\mathrm{succ}\,m) \equiv m$; for `step`, $m \le \mathrm{pred}\,k \le k \equiv \mathrm{pred}\,(\mathrm{succ}\,k)$. Taking $k := \mathrm{succ}\,n$ gives $m \le n$. Finally, $\mathrm{succ}\,n \le k$ implies $k \ne \mathrm{zero}$, by induction on the proof, because both $\mathrm{succ}\,n$ and $\mathrm{succ}\,k$ differ from zero ([succ is injective](#lem-natinj)). So $\lnot(\mathrm{succ}\,n \le \mathrm{zero})$.
 
-*Part 3.* By induction on the proof of $m \le n$. For `refl`, $m = m$. For `step`, we have $m \le n$ with $m = n$ or $\mathrm{succ}\,m \le n$, and we show $\mathrm{succ}\,m \le \mathrm{succ}\,n$, which is $m < \mathrm{succ}\,n$ by the definition of the {term}`strict order <Natural number strict order>`. If $m = n$, it is `refl` rewritten with the [equality laws](#lem-eq). If $\mathrm{succ}\,m \le n$, it is `step`.
+*Totality.* We first show that $m \le n$ implies $m = n \lor m < n$, by induction on the proof of $m \le n$. For `refl`, $m = m$. For `step`, we have $m \le n$ with $m = n$ or $\mathrm{succ}\,m \le n$, and we show $\mathrm{succ}\,m \le \mathrm{succ}\,n$, which is $m < \mathrm{succ}\,n$ by the definition of the {term}`strict order <Natural number strict order>`. If $m = n$, it is `refl` rewritten with the [equality laws](#lem-eq). If $\mathrm{succ}\,m \le n$, it is `step`.
 
-*Totality.* We show $m \le n \lor n \le m$ for every $n$, by induction on $m$. For zero, $\mathrm{zero} \le n$. For $\mathrm{succ}\,m$: if $n \le m$, then $n \le \mathrm{succ}\,m$ by `step`. If $m \le n$, then by part 3 either $m = n$, and $n \le \mathrm{succ}\,m$ by `step` and `refl`, or $\mathrm{succ}\,m \le n$.
+Now we show $m \le n \lor n \le m$ for every $n$, by induction on $m$. For zero, $\mathrm{zero} \le n$. For $\mathrm{succ}\,m$: if $n \le m$, then $n \le \mathrm{succ}\,m$ by `step`. If $m \le n$, then by the first step either $m = n$, and $n \le \mathrm{succ}\,m$ by `step` and `refl`, or $\mathrm{succ}\,m \le n$.
 
-*Part 4.* First, $m \le n$ implies $m - n = \mathrm{zero}$, by induction on the proof: $m - m = \mathrm{zero}$ by [arithmetic on ℕ](#thm-narith), and $m - \mathrm{succ}\,n \equiv \mathrm{pred}\,(m - n) = \mathrm{pred}\,\mathrm{zero} \equiv \mathrm{zero}$. Then part 4 of arithmetic on ℕ, with $m$ and $n$ exchanged, gives $n = m + (n - m)$.
+*Part 3.* First, $m \le n$ implies $m - n = \mathrm{zero}$, by induction on the proof: $m - m = \mathrm{zero}$ by [arithmetic on ℕ](#thm-narith), and $m - \mathrm{succ}\,n \equiv \mathrm{pred}\,(m - n) = \mathrm{pred}\,\mathrm{zero} \equiv \mathrm{zero}$. Then part 4 of arithmetic on ℕ, with $m$ and $n$ exchanged, gives $n = m + (n - m)$.
 
 For the last claim, $\mathrm{zero} < m$ is $\mathrm{succ}\,\mathrm{zero} \le m$, so $m \ne \mathrm{zero}$ by part 2, and $m = \mathrm{succ}\,m'$. In the same way $n = \mathrm{succ}\,n'$, and $m' \le n'$ by part 2. Now $n - m = (n' + 1) - (m' + 1) = n' - m'$ by arithmetic on ℕ, since $k + 1 \equiv \mathrm{succ}\,k$. Next, $k - j \le k$ for all $j, k$, by induction on $j$: $k - \mathrm{succ}\,j \equiv \mathrm{pred}\,(k - j) \le k - j \le k$. So $n' - m' \le n'$, and part 2 gives $\mathrm{succ}\,(n' - m') \le \mathrm{succ}\,n' = n$, which says $n - m < n$.
 :::
@@ -774,7 +779,7 @@ For all $k, m, n : \mathbb N$:
 :enumerated: false
 :class: dropdown
 
-*Part 1.* As for the remainder in the proof of [Nat.mod_eq](#lem-modeq), the recursion on a bound does not depend on the bound, by [induction](#thm-nind) on it, because $n \% m < m$ when $m \ne \mathrm{zero}$ ([division with remainder](#lem-divmod) and the [order on ℕ](#thm-nord)). So $\gcd\,m\,n =$ `if m = zero then n else gcd (n % m) m` for all $m, n$. For $m = \mathrm{zero}$ the condition holds by `Eq.refl`, and for $\mathrm{succ}\,m$ it fails because [succ is injective](#lem-natinj), so [evaluating if-then-else](#lem-ite) gives part 1.
+*Part 1.* The recursion on a bound gives the same value for every bound that is large enough, by [induction](#thm-nind) on the bound, because $n \% m < m$ when $m \ne \mathrm{zero}$ ([division with remainder](#lem-divmod) and the [order on ℕ](#thm-nord)). So $\gcd\,m\,n =$ `if m = zero then n else gcd (n % m) m` for all $m, n$. For $m = \mathrm{zero}$ the condition holds by `Eq.refl`, and for $\mathrm{succ}\,m$ it fails because [succ is injective](#lem-natinj), so [evaluating if-then-else](#lem-ite) gives part 1.
 
 *Part 2,* by [strong induction](#thm-sind) on $m$. For $m = \mathrm{zero}$, $\gcd = n$, and $n \mid \mathrm{zero}$ and $n \mid n$, since $\mathrm{zero} = n \cdot \mathrm{zero}$ and $n = n \cdot 1$. For $m = \mathrm{succ}\,m'$, let $g := \gcd\,(n \% m)\,m$, which is $\gcd\,m\,n$ by part 1. Since $n \% m < m$, the induction hypothesis gives $n \% m = g \cdot a$ and $m = g \cdot b$. By division with remainder, $n = n \% m + m \cdot (n / m) = g \cdot (a + b \cdot (n / m))$, using [arithmetic on ℕ](#thm-narith). So $g$ divides $m$ and $n$.
 
@@ -782,7 +787,7 @@ For all $k, m, n : \mathbb N$:
 
 Now we prove part 3 by strong induction on $m$. For $m = \mathrm{zero}$, $\gcd = n$, and $k \mid n$. For $m = \mathrm{succ}\,m'$, let $m = k \cdot e$. Then $k$ divides $m \cdot (n / m) = k \cdot (e \cdot (n / m))$ and $n = n \% m + m \cdot (n / m)$, so $k \mid n \% m$ by the claim above. The induction hypothesis for $n \% m < m$ gives $k \mid \gcd\,(n \% m)\,m$, which is $\gcd\,m\,n$ by part 1.
 
-*Part 4.* By totality and part 3 of the order on ℕ, $m = n$, $m < n$ or $n < m$. If $m = n$, there is nothing to prove. If $m < n$, then $n \ne \mathrm{zero}$ (the order on ℕ), so part 1 and Nat.mod_eq give $\gcd\,n\,m = \gcd\,(m \% n)\,n = \gcd\,m\,n$, since $m \% n = m$. The case $n < m$ is the same with $m$ and $n$ exchanged. For the second claim, $\gcd\,n\,1 = \gcd\,1\,n = \gcd\,(n \% 1)\,1$. Since $n \% 1 < 1$ by division with remainder, $n \% 1 = \mathrm{zero}$: a successor $\mathrm{succ}\,j < 1$ would give $\mathrm{succ}\,j \le \mathrm{zero}$ by the order on ℕ. So $\gcd\,n\,1 = \gcd\,\mathrm{zero}\,1 = 1$ by part 1.
+*Part 4.* By parts 2 and 3, $\gcd\,m\,n$ divides $\gcd\,n\,m$, and $\gcd\,n\,m$ divides $\gcd\,m\,n$. Two natural numbers $a$ and $b$ that divide each other are equal, as Lean's `Nat.dvd_antisymm` shows. If $b = \mathrm{zero}$, then $a = b \cdot c = \mathrm{zero}$ by arithmetic on ℕ, and likewise if $a = \mathrm{zero}$. Otherwise $b = a \cdot c$ with $c \ne \mathrm{zero}$, since $a \cdot \mathrm{zero} \equiv \mathrm{zero}$ and $b \ne \mathrm{zero}$, so $c = \mathrm{succ}\,c'$ and $b \equiv a \cdot c' + a = a + a \cdot c'$. Then $a \le b$, since $a \le a + k$ for every $k$ by induction on $k$, using `step`. In the same way $b \le a$. So $b = a + (b - a)$ and $a = b + (a - b)$ by the order on ℕ, hence $a + \mathrm{zero} = a + ((b - a) + (a - b))$, and cancelling $a$ (arithmetic on ℕ) gives $(b - a) + (a - b) = \mathrm{zero}$, so $b - a = \mathrm{zero}$ and $b = a + \mathrm{zero} \equiv a$. For the second claim, $\gcd\,n\,1 = \gcd\,1\,n = \gcd\,(n \% 1)\,1$ by the first claim and part 1. Since $n \% 1 < 1$ by division with remainder, $n \% 1 = \mathrm{zero}$: a successor $\mathrm{succ}\,j < 1$ would give $\mathrm{succ}\,j \le \mathrm{zero}$ by the order on ℕ. So $\gcd\,n\,1 = \gcd\,\mathrm{zero}\,1 = 1$ by part 1.
 
 *Part 5.* By part 2, $m = \gcd\,m\,n \cdot c = \mathrm{zero} \cdot c$, which is zero by arithmetic on ℕ. Rewriting steps throughout use the [equality laws](#lem-eq).
 :::
@@ -812,7 +817,7 @@ We use five facts. Rewriting uses the [equality laws](#lem-eq), and the algebra 
 
 (iv) If $c \ne \mathrm{zero}$ and $c \cdot h \mid c \cdot a$, then $h \mid a$: from $c \cdot a = (c \cdot h) \cdot e = c \cdot (h \cdot e)$, (i) gives $a = h \cdot e$.
 
-(v) If $c \ne \mathrm{zero}$, then $\gcd\,(c \cdot a)\,(c \cdot b) = c \cdot \gcd\,a\,b$. Let $g := \gcd\,a\,b$ and $G := \gcd\,(c \cdot a)\,(c \cdot b)$. Since $g$ divides $a$ and $b$ ([GCD laws](#lem-gcd)), $c \cdot g$ divides $c \cdot a$ and $c \cdot b$, so $c \cdot g \mid G$ by the GCD laws. Since $c$ divides $c \cdot a$ and $c \cdot b$, also $c \mid G$, say $G = c \cdot h$. Then $c \cdot h$ divides $c \cdot a$ and $c \cdot b$, so $h$ divides $a$ and $b$ by (iv), so $h \mid g$, and $G = c \cdot h$ divides $c \cdot g$. By (iii), $G = c \cdot g$.
+(v) If $c \ne \mathrm{zero}$, then $\gcd\,(c \cdot a)\,(c \cdot b) = c \cdot \gcd\,a\,b$. Lean proves this as `Nat.gcd_mul_left`, by `Nat.gcd.induction`, which is [strong induction](#thm-sind) on $a$ for all $b$ at once. For $a = \mathrm{zero}$, both sides are $c \cdot b$ by part 1 of the [GCD laws](#lem-gcd), since $c \cdot \mathrm{zero} \equiv \mathrm{zero}$. For $a \ne \mathrm{zero}$, part 1 of the GCD laws gives $\gcd\,(c \cdot a)\,(c \cdot b) = \gcd\,((c \cdot b) \% (c \cdot a))\,(c \cdot a)$ and $\gcd\,a\,b = \gcd\,(b \% a)\,a$, with $b \% a < a$. The remainder $(c \cdot b) \% (c \cdot a)$ is $c \cdot (b \% a)$: by division with remainder, $c \cdot b = c \cdot (b \% a) + (c \cdot a) \cdot (b / a)$ with $c \cdot (b \% a) < c \cdot a$ because $b \% a < a$ and $c \ne \mathrm{zero}$ ([order on ℕ](#thm-nord)), and also $c \cdot b = (c \cdot b) \% (c \cdot a) + (c \cdot a) \cdot ((c \cdot b) / (c \cdot a))$ with the remainder below $c \cdot a$, and a remainder below $c \cdot a$ that leaves a multiple of $c \cdot a$ is determined by $c \cdot b$, since two multiples of $c \cdot a$ that differ by less than $c \cdot a$ are equal (the order on ℕ and arithmetic on ℕ). So the induction hypothesis for $b \% a < a$ gives $\gcd\,(c \cdot (b \% a))\,(c \cdot a) = c \cdot \gcd\,(b \% a)\,a$, which is the claim.
 
 *Part 1.* Let $g := \gcd\,m\,n \ne \mathrm{zero}$, and write $m = g \cdot a$ and $n = g \cdot b$ (GCD laws). Then $m / g = a$ and $n / g = b$ by division with remainder, and $g \cdot 1 = g = \gcd\,(g \cdot a)\,(g \cdot b) = g \cdot \gcd\,a\,b$ by (v), so $\gcd\,a\,b = 1$ by (i).
 
@@ -920,6 +925,24 @@ An integer is a natural number $n$, or the negative number $-(n + 1)$. Lean's `I
 :::{admonition}
 :class: dictionary
 ```{embed} #term-integer division
+```
+:::
+::::
+
+(def-zemod)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-integer remainder
+```
+:::
+::::
+
+(def-ztonat)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-integer to natural number
 ```
 :::
 ::::
@@ -1187,6 +1210,53 @@ For the third, first $m$ and $d^n$ are coprime, by induction on $n$: $\gcd\,m\,1
 :::
 ::::
 
+The floor function on $\mathbb Q$, below, divides a numerator by a denominator, so it needs to know how far the {term}`integer division` lands below the quotient. Lean's core library proves that through the {term}`integer remainder`.
+
+(lem-zdivle)=
+::::{prf:lemma} Int.emod_def, Int.emod_nonneg, Int.emod_lt_of_pos, Int.ediv_mul_le, Int.ediv_le_iff_le_mul
+:enumerated: false
+
+For all $a, b, k, x, y : \mathbb Z$:
+
+1. $a \% b = a - b \cdot (a / b)$;
+2. if $b \ne 0$, then $0 \le a \% b$, and if $0 < b$, then $a \% b < b$;
+3. if $b \ne 0$, then $(a / b) \cdot b \le a$;
+4. if $0 < k$, then $x / k \le y$ if and only if $x < y \cdot k + k$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Algebra on integers uses [ℤ as a commutative ring](#thm-zring), algebra on natural numbers uses [arithmetic on ℕ](#thm-narith), rewriting uses the [equality laws](#lem-eq), and order facts on integers come from the [order on ℤ](#thm-zord).
+
+*Part 1.* Lean first proves $a \% b + b \cdot (a / b) = a$, by cases on $a$ and $b$, from the definitions of the {term}`integer remainder` and the {term}`integer division`. With $n := \mathtt{natAbs}\,b$ ({term}`integer absolute value`), $r := m \% n$ and $q := m / n$, we have $r + n \cdot q = m$ by [division with remainder](#lem-divmod). For $a = \mathtt{ofNat}\,m$ and $b = \mathtt{ofNat}\,n$, the sum is $\mathtt{ofNat}\,(r + n \cdot q) = \mathtt{ofNat}\,m$. For $a = \mathtt{ofNat}\,m$ and $b = \mathtt{negSucc}\,k$, $a / b = -\mathtt{ofNat}\,q$, and $b \cdot (-\mathtt{ofNat}\,q) = \mathtt{ofNat}\,(n \cdot q)$ by the [negation laws](#lem-negofnat), so the sum is again $\mathtt{ofNat}\,m$. For $a = \mathtt{negSucc}\,m$ and $b = \mathtt{ofNat}\,n$ with $n \ne \mathrm{zero}$, the remainder is $\mathtt{subNatNat}\,n\,(\mathrm{succ}\,r)$ and $b \cdot (a / b) = \mathtt{ofNat}\,n \cdot \mathtt{negSucc}\,q = \mathtt{negOfNat}\,(n \cdot \mathrm{succ}\,q)$, and the [subNatNat laws](#lem-subnatnat) add these to $\mathtt{subNatNat}\,\mathrm{zero}\,(\mathrm{succ}\,(r + n \cdot q)) = \mathtt{negSucc}\,m$. The case $b = 0$ and the case of two negative integers are the same computations. Subtracting $b \cdot (a / b)$ from both sides gives part 1.
+
+*Part 2.* For $a = \mathtt{ofNat}\,m$, the remainder $\mathtt{ofNat}\,r$ is nonnegative by `NonNeg.mk`, and for $0 < b$ it is below $b = \mathtt{ofNat}\,n$ because $r < n$ by division with remainder, since $n \ne \mathrm{zero}$. For $a = \mathtt{negSucc}\,m$, the remainder is $\mathtt{subNatNat}\,n\,(\mathrm{succ}\,r)$ with $\mathrm{succ}\,r \le n$, because $r < n$. By the definition of the {term}`integer difference of naturals`, it is $\mathtt{ofNat}\,(n - \mathrm{succ}\,r)$, since $\mathrm{succ}\,r - n = \mathrm{zero}$ by the [order on ℕ](#thm-nord). That integer is nonnegative, and below $\mathtt{ofNat}\,n$ because $n - \mathrm{succ}\,r < n$ by part 3 of the order on ℕ.
+
+*Part 3.* $a - (a / b) \cdot b = a \% b$ by part 1, and $0 \le a \% b$ by part 2. By the definition of the {term}`integer order`, $0 \le a - (a / b) \cdot b$ says $(a / b) \cdot b \le a$.
+
+*Part 4.* Write $x = k \cdot (x / k) + x \% k$ with $0 \le x \% k < k$, by parts 1 and 2. If $x / k \le y$, then $x < k \cdot (x / k) + k \le k \cdot y + k$, since multiplying by $0 < k$ keeps $\le$ (the order on ℤ: $k \cdot y - k \cdot (x / k) = k \cdot (y - x / k)$ is a product of a positive and a nonnegative integer). Conversely, if $x < y \cdot k + k$ and not $x / k \le y$, then $y + 1 \le x / k$ by totality, since $y < x / k$ means $y + 1 \le x / k$ by the definition of the {term}`integer strict order`. Then $x \ge k \cdot (x / k) \ge k \cdot (y + 1) = y \cdot k + k$, which contradicts $x < y \cdot k + k$.
+:::
+::::
+
+(lem-tonat)=
+::::{prf:lemma} Int.toNat_le
+:enumerated: false
+
+For every integer $a$ and every $n : \mathbb N$, $\mathtt{toNat}\,a \le n$ if and only if $a \le \mathtt{ofNat}\,n$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+By cases on $a$, with the definitions of {term}`toNat <Integer to natural number>`, the {term}`integer order`, {term}`integer subtraction` and the {term}`integer difference of naturals`, and with the [equality laws](#lem-eq) for rewriting.
+
+If $a = \mathtt{negSucc}\,m$, then $\mathtt{toNat}\,a = \mathrm{zero} \le n$ by the [order on ℕ](#thm-nord), and $a \le \mathtt{ofNat}\,n$ because $\mathtt{ofNat}\,n - \mathtt{negSucc}\,m = \mathtt{ofNat}\,(n + \mathrm{succ}\,m)$ is nonnegative by `NonNeg.mk`. So both sides hold.
+
+If $a = \mathtt{ofNat}\,m$, then $\mathtt{toNat}\,a = m$, and $\mathtt{ofNat}\,n - \mathtt{ofNat}\,m = \mathtt{subNatNat}\,n\,m$. If $m \le n$, then $m - n = \mathrm{zero}$ (order on ℕ), so $\mathtt{subNatNat}\,n\,m = \mathtt{ofNat}\,(n - m)$, which is nonnegative, and both sides hold. Otherwise $n < m$ by totality, so $m - n = \mathrm{succ}\,k$ for some $k$ (it is not zero, since $m = n + (m - n)$ by the order on ℕ), and $\mathtt{subNatNat}\,n\,m = \mathtt{negSucc}\,k$, which is [not nonnegative](#lem-nonneg). So both sides fail.
+:::
+::::
+
 ## ℚ: Rat (Lean core)
 
 A rational number in Lean is a fraction in lowest terms: an integer numerator, a nonzero natural denominator, and a proof that the two share no factor. Every operation computes a numerator and a denominator and then reduces the fraction, so the proofs about $\mathbb Q$ rest on one fact, [Rat.normalize_eq_iff](#lem-normeq): two fractions reduce to the same rational exactly when their cross products agree.
@@ -1342,6 +1412,15 @@ For equality, the decision is correct by [Rat.ext](#lem-ratext) when both fields
 :::
 ::::
 
+(def-qfloorfn)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-rational floor
+```
+:::
+::::
+
 (lem-normeq)=
 ::::{prf:lemma} Rat.normalize_eq_iff
 :enumerated: false
@@ -1435,11 +1514,11 @@ We write $[n, d]$ for `normalize n d`. Rewriting uses the [equality laws](#lem-e
 
 *The operations on representatives.* If $q = [n, d]$ and $r = [m, e]$, then $q + r = [n e + m d, d e]$. Indeed, $q + r = [q.\mathrm{num} \cdot r.\mathrm{den} + r.\mathrm{num} \cdot q.\mathrm{den},\ q.\mathrm{den} \cdot r.\mathrm{den}]$ by [the operations of ℚ by normalize](#lem-rdef), and the cross products of the two fractions agree once $q.\mathrm{num} \cdot d = n \cdot q.\mathrm{den}$ and $r.\mathrm{num} \cdot e = m \cdot r.\mathrm{den}$ are used, so Rat.normalize_eq_iff gives the claim. In the same way $q \cdot r = [n m, d e]$, $q - r = [n e - m d, d e]$, and $-q = [-n, d]$, since $-q = \langle -q.\mathrm{num}, q.\mathrm{den}\rangle$.
 
-*The ring laws.* Write $a = [a.\mathrm{num}, a.\mathrm{den}]$ and so on. Each side of each law is then $[N, D]$ for integer expressions $N$ and $D$ computed by the rules above, and by Rat.normalize_eq_iff the law holds once the two cross products $N \cdot D' = N' \cdot D$ agree, which is an identity in ℤ. For example, $(a + b) + c$ and $a + (b + c)$ are both $[a_n b_d c_d + b_n a_d c_d + c_n a_d b_d,\ a_d b_d c_d]$, with $a_n := a.\mathrm{num}$ and $a_d := a.\mathrm{den}$. For $-a + a = 0$: $-a + a = [-a_n a_d + a_n a_d, a_d a_d] = [0, a_d a_d] = [0, 1] = 0$, since $0 \cdot 1 = 0 \cdot (a_d a_d)$. The laws with $0 = [0, 1]$ and $1 = [1, 1]$ are the same, and $a - b = a + -b$ holds because both are $[a_n b_d - b_n a_d, a_d b_d]$.
+*The ring laws.* Write $a = [a.\mathrm{num}, a.\mathrm{den}]$ and so on. Each side of each law is then $[N, D]$ for integer expressions $N$ and $D$ computed by the rules above, and by Rat.normalize_eq_iff the law holds once the two cross products $N \cdot D' = N' \cdot D$ agree, which is an identity in ℤ. For example, $(a + b) + c$ and $a + (b + c)$ are both $[a_n b_d c_d + b_n a_d c_d + c_n a_d b_d,\ a_d b_d c_d]$, with $a_n := a.\mathrm{num}$ and $a_d := a.\mathrm{den}$. For $-a + a = 0$: $-a + a = [(-a_n) a_d + a_n a_d, a_d a_d] = [0, a_d a_d] = [0, 1] = 0$, since $(-a_n) a_d = -(a_n a_d)$ by the [negation laws](#lem-negofnat) and $0 \cdot 1 = 0 \cdot (a_d a_d)$. The laws with $0 = [0, 1]$ and $1 = [1, 1]$ are the same, and $a - b = a + -b$ holds because both are $[a_n b_d - b_n a_d, a_d b_d]$.
 
 *ofInt.* $\mathtt{ofInt}\,x = \langle x, 1\rangle = [x, 1]$, so $\mathtt{ofInt}\,x + \mathtt{ofInt}\,y = [x \cdot 1 + y \cdot 1, 1 \cdot 1] = [x + y, 1] = \mathtt{ofInt}\,(x + y)$. $-\mathtt{ofInt}\,x = \langle -x, 1\rangle = \mathtt{ofInt}\,(-x)$, and $\mathtt{ofInt}\,1 = 1$ by the definition of the {term}`numerals <Rational numerals>`.
 
-*Powers.* $q^{\mathrm{zero}} = \langle q_n^{\mathrm{zero}}, q_d^{\mathrm{zero}}\rangle = \langle 1, 1\rangle = 1$, by [powers on ℤ](#lem-zpow) and Rat.normalize_eq_iff. $q^{\mathrm{succ}\,n} = \langle q_n^n \cdot q_n,\ q_d^n \cdot q_d\rangle$ by powers on ℤ, and $q^n \cdot q = [q_n^n \cdot q_n,\ q_d^n \cdot q_d]$ by the operations of ℚ by normalize, which is the same rational by the second part of Rat.normalize_eq_iff, because $q^{\mathrm{succ}\,n}$ is in lowest terms.
+*Powers.* $q^{\mathrm{zero}} = \langle q_n^{\mathrm{zero}}, q_d^{\mathrm{zero}}\rangle$ has numerator $1$ by [powers on ℤ](#lem-zpow) and denominator $1$ by the definition of {term}`powers on ℕ <Natural number power>`, so it is $1$ by [Rat.ext](#lem-ratext). $q^{\mathrm{succ}\,n} = \langle q_n^n \cdot q_n,\ q_d^n \cdot q_d\rangle$ by powers on ℤ, and $q^n \cdot q = [q_n^n \cdot q_n,\ q_d^n \cdot q_d]$ by the operations of ℚ by normalize, which is the same rational by the second part of Rat.normalize_eq_iff, because $q^{\mathrm{succ}\,n}$ is in lowest terms.
 :::
 ::::
 
@@ -1491,9 +1570,29 @@ In ℤ, multiplying by a positive integer keeps $\le$, and cancelling a positive
 :::
 ::::
 
-## Algebra and order classes (Mathlib)
+(lem-qfloor)=
+::::{prf:lemma} Rat.le_floor_iff
+:enumerated: false
 
-Mathlib states "$\alpha$ is a commutative ring" or "$\alpha$ is a linear order" as a class: a structure whose fields are the operations and the proofs of their laws. In Mathlib each class is assembled from many small classes, such as `AddCommGroup` and `CommMonoid` for a ring, and the definitions below list only the fields that the assembled class ends up with. A type becomes a ring or an order by an instance of the class, and the next section gives the instances for $\mathbb Q$.
+For every integer $z$ and every $q : \mathbb Q$, $z \le$ `Rat.floor q` if and only if $\mathtt{ofInt}\,z \le q$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Rewriting uses the [equality laws](#lem-eq), algebra uses [ℤ as a commutative ring](#thm-zring) and [arithmetic on ℕ](#thm-narith), and order facts on integers come from the [order on ℤ](#thm-zord). Let $d := \mathtt{ofNat}\,q.\mathrm{den}$, which is positive since $q.\mathrm{den} \ne \mathrm{zero}$.
+
+First, `Rat.floor q` $= q.\mathrm{num} / d$ (`Rat.floor_def`). If $q.\mathrm{den} = 1$, the {term}`rational floor` is $q.\mathrm{num}$ by [evaluating if-then-else](#lem-ite), and $x / \mathtt{ofNat}\,1 = x$ for every integer $x$, by the definition of {term}`integer division` and $m / 1 = m$ ([division with remainder](#lem-divmod), with $1 \cdot m = m$). Otherwise the rational floor is $q.\mathrm{num} / d$ by evaluating if-then-else.
+
+Next, $\mathtt{ofInt}\,z = \langle z, 1\rangle$, and by [Rat.blt](#lem-rblt) a comparison $r \le s$ of rationals holds exactly when $r.\mathrm{num} \cdot s.\mathrm{den} \le s.\mathrm{num} \cdot r.\mathrm{den}$ (`Rat.le_iff`). So $\mathtt{ofInt}\,z \le q$ says $z \cdot d \le q.\mathrm{num}$.
+
+If $z \le q.\mathrm{num} / d$, then $z \cdot d \le (q.\mathrm{num} / d) \cdot d \le q.\mathrm{num}$, by multiplying by $d > 0$ and by part 3 of [Int.ediv_mul_le](#lem-zdivle). Conversely, if $z \cdot d \le q.\mathrm{num}$ but not $z \le q.\mathrm{num} / d$, then $q.\mathrm{num} / d \le z - 1$ by totality, so $q.\mathrm{num} < (z - 1) \cdot d + d = z \cdot d$ by part 4 of Int.ediv_le_iff_le_mul, which contradicts $z \cdot d \le q.\mathrm{num}$.
+:::
+::::
+
+## Algebra, order and completeness classes (Mathlib)
+
+Mathlib states "$\alpha$ is a commutative ring" or "$\alpha$ is a linear order" as a class: a structure whose fields are the operations and the proofs of their laws. In Mathlib each class is assembled from many small classes, such as `AddCommGroup` and `CommMonoid` for a ring, and the definitions below list only the fields that the assembled class ends up with. A type becomes a ring or an order by an instance of the class, and the next sections give the instances for $\mathbb N$, $\mathbb Z$ and $\mathbb Q$. The lemmas of this section hold in every type with the stated classes, and their proofs use only the laws that the classes provide.
 
 (def-commring)=
 ::::{div}
@@ -1581,10 +1680,10 @@ Three of the six laws of a strict ordered ring are among the hypotheses. Algebra
 A linear order is a lattice, with the maximum as join and the minimum as meet, by the lemma below.
 
 (lem-maxmin)=
-::::{prf:lemma} max and min in a linear order
+::::{prf:lemma} le_max_left, le_max_right, max_le, max_lt, min_le_left, min_le_right, le_min, max_min_distrib_left
 :enumerated: false
 
-In a {term}`linear order`, for all $a, b, c$: $a \le \max a\,b$, $b \le \max a\,b$, $a \le c \to b \le c \to \max a\,b \le c$, $\min a\,b \le a$, $\min a\,b \le b$, and $a \le b \to a \le c \to a \le \min b\,c$.
+In a {term}`linear order`, for all $a, b, c$: $a \le \max a\,b$, $b \le \max a\,b$, $a \le c \to b \le c \to \max a\,b \le c$, $a < c \to b < c \to \max a\,b < c$, $\min a\,b \le a$, $\min a\,b \le b$, $a \le b \to a \le c \to a \le \min b\,c$, and $\max a\,(\min b\,c) = \min\,(\max a\,b)\,(\max a\,c)$.
 
 :::{prf:proof}
 :enumerated: false
@@ -1592,11 +1691,29 @@ In a {term}`linear order`, for all $a, b, c$: $a \le \max a\,b$, $b \le \max a\,
 
 By the definition of a linear order, $\max a\,b$ is `if a ≤ b then b else a`, and $\min a\,b$ is `if a ≤ b then a else b`. We argue by cases on whether $a \le b$, and use [evaluating if-then-else](#lem-ite) to replace $\max$ and $\min$ by one of their arguments, rewriting with the [equality laws](#lem-eq).
 
-If $a \le b$, then $\max a\,b = b$ and $\min a\,b = a$. So $a \le \max a\,b$ is $a \le b$, $b \le \max a\,b$ is reflexivity, and $\max a\,b \le c$ is the hypothesis $b \le c$. Also $\min a\,b \le a$ is reflexivity, and $\min a\,b \le b$ is $a \le b$.
+If $a \le b$, then $\max a\,b = b$ and $\min a\,b = a$. So $a \le \max a\,b$ is $a \le b$, $b \le \max a\,b$ is reflexivity, and $\max a\,b \le c$ and $\max a\,b < c$ are the hypotheses on $b$. Also $\min a\,b \le a$ is reflexivity, and $\min a\,b \le b$ is $a \le b$.
 
-If $\lnot(a \le b)$, then $b \le a$ by totality, $\max a\,b = a$ and $\min a\,b = b$. So $a \le \max a\,b$ is reflexivity, $b \le \max a\,b$ is $b \le a$, and $\max a\,b \le c$ is the hypothesis $a \le c$. Also $\min a\,b \le a$ is $b \le a$, and $\min a\,b \le b$ is reflexivity.
+If $\lnot(a \le b)$, then $b \le a$ by totality, $\max a\,b = a$ and $\min a\,b = b$. So $a \le \max a\,b$ is reflexivity, $b \le \max a\,b$ is $b \le a$, and $\max a\,b \le c$ and $\max a\,b < c$ are the hypotheses on $a$. Also $\min a\,b \le a$ is $b \le a$, and $\min a\,b \le b$ is reflexivity.
 
-For the last claim, $\min b\,c$ is $b$ or $c$, by the same two cases applied to $b$ and $c$, and $a$ is below both.
+For `le_min`, $\min b\,c$ is $b$ or $c$, by the same two cases applied to $b$ and $c$, and $a$ is below both.
+
+For `max_min_distrib_left`, take the cases $b \le c$ and $c \le b$ given by totality. If $b \le c$, then $\min b\,c = b$, and $\max a\,b \le \max a\,c$, since $a \le \max a\,c$ and $b \le c \le \max a\,c$; so both sides are $\max a\,b$. The case $c \le b$ is the same with $b$ and $c$ exchanged.
+:::
+::::
+
+(lem-dense)=
+::::{prf:lemma} le_of_forall_gt_imp_ge_of_dense, le_of_forall_lt_imp_le_of_dense, eq_of_le_of_forall_lt_imp_le_of_dense
+:enumerated: false
+
+Let $\alpha$ be a {term}`field` with a {term}`linear order` that is a {term}`strict ordered ring`. For all $a, b : \alpha$: if $a \le c$ for every $c$ with $b < c$, then $a \le b$; if $c \le b$ for every $c$ with $c < a$, then $a \le b$; and if $b \le a$ and $a \le c$ for every $c$ with $b < c$, then $a = b$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Rewriting uses the {term}`equality <Equality>` laws of the kernel. Mathlib proves the three in every densely ordered linear order. A field with these classes is densely ordered: if $b < a$, then $c := (a + b) / 2$, with $2 := 1 + 1 > 0$, has $b < c < a$, since translation gives $b + b < a + b < a + a$, that is, $2 \cdot b < a + b < 2 \cdot a$, and multiplying by $2^{-1} > 0$ keeps $<$.
+
+*The first.* Suppose that $\lnot(a \le b)$. Then $b < a$ by totality, and $c$ as above has $b < c < a$. The hypothesis gives $a \le c$, which contradicts $c < a$. *The second* is the same with the order reversed: if $b < a$, then $c$ has $c < a$, so $c \le b$, which contradicts $b < c$. *The third:* $a \le b$ by the first, and $b \le a$, so $a = b$ by antisymmetry.
 :::
 ::::
 
@@ -1651,6 +1768,63 @@ The definition of a linear order asks that $\max$ and $\min$ be the if-then-else
 :::
 ::::
 
+(lem-abv)=
+::::{prf:lemma} abv_zero, abv_neg, abv_sub, abv_sub_le, abv_pos, abv_inv
+:enumerated: false
+
+Let $f$ be an {term}`absolute value` on a {term}`commutative ring` $R$, with values in a {term}`field` with a {term}`linear order` that is a {term}`strict ordered ring`. For all $a, b, c : R$: $f\,0 = 0$, $f\,(-a) = f\,a$, $f\,(a - b) = f\,(b - a)$, $f\,(a - c) \le f\,(a - b) + f\,(b - c)$, and $0 < f\,a \leftrightarrow a \ne 0$. If $R$ is a field, then also $f\,(a^{-1}) = (f\,a)^{-1}$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Each part uses the four laws of an absolute value, the laws of the commutative rings and the order, and rewriting with {term}`equality <Equality>`.
+
+*$f\,0 = 0$* is the law $f\,x = 0 \leftrightarrow x = 0$ at $x = 0$.
+
+*$f\,(-a) = f\,a$.* $f\,(-a) \cdot f\,(-a) = f\,((-a) \cdot (-a)) = f\,(a \cdot a) = f\,a \cdot f\,a$, by multiplicativity and $(-a)(-a) = a a$. Two nonnegative elements with equal squares are equal: if $x < y$ with $0 \le x$, then $x x \le x y < y y$. So $f\,(-a) = f\,a$, since both are nonnegative.
+
+*$f\,(a - b) = f\,(b - a)$*, since $a - b = -(b - a)$.
+
+*$f\,(a - c) \le f\,(a - b) + f\,(b - c)$*, since $a - c = (a - b) + (b - c)$ and $f$ satisfies the triangle inequality.
+
+*$0 < f\,a \leftrightarrow a \ne 0$.* $0 \le f\,a$, and $0 < f\,a$ holds exactly when $f\,a \ne 0$, that is, by the second law, when $a \ne 0$.
+
+*$f\,(a^{-1}) = (f\,a)^{-1}$.* First $f\,1 = 1$: $f\,1 \cdot f\,1 = f\,1$, and $f\,1 \ne 0$ because $1 \ne 0$, so dividing by $f\,1$ gives $f\,1 = 1$. If $a = 0$, both sides are $0$, since $0^{-1} = 0$ in both fields. Otherwise $f\,(a^{-1}) \cdot f\,a = f\,(a^{-1} \cdot a) = f\,1 = 1$, and $f\,a \ne 0$, so $f\,(a^{-1}) = (f\,a)^{-1}$.
+:::
+::::
+
+(def-arch)=
+::::{div}
+:::{admonition}
+:class: dictionary
+![](#term-archimedean)
+:::
+::::
+
+(lem-exnat)=
+::::{prf:lemma} exists_nat_ge, exists_nat_gt, exists_int_gt, exists_int_lt
+:enumerated: false
+
+Let $\alpha$ be a {term}`commutative ring` with a {term}`partial order` that is {term}`Archimedean` and a {term}`strict ordered ring`. For every $x : \alpha$ there are natural numbers $n$ and $m$ with $x \le \mathtt{natCast}\,n$ and $x < \mathtt{natCast}\,m$, and integers $z$ and $w$ with $x < \mathtt{intCast}\,z$ and $\mathtt{intCast}\,w < x$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+The proof uses the laws of the commutative ring and the order, and rewriting with {term}`equality <Equality>`. Since $0 < 1$, the Archimedean property with $y := 1$ gives $n$ with $x \le n \bullet 1$, and $n \bullet 1 = \mathtt{natCast}\,n$ by induction on $n$ (`nsmul_one`). For $m := n + 1$, $\mathtt{natCast}\,(n + 1) = \mathtt{natCast}\,n + 1 > \mathtt{natCast}\,n \ge x$. For $z := \mathtt{ofNat}\,m$, $\mathtt{intCast}\,z = \mathtt{natCast}\,m > x$. Finally, take an integer $z'$ with $-x < \mathtt{intCast}\,z'$, and let $w := -z'$. Then $\mathtt{intCast}\,w = -\mathtt{intCast}\,z' < x$.
+:::
+::::
+
+(def-floorring)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-floor ring
+```
+:::
+::::
+
 The completeness of $\mathbb R$ is a statement about sets, so the last class needs sets and their bounds.
 
 (def-setdefs)=
@@ -1676,6 +1850,149 @@ The completeness of $\mathbb R$ is a statement about sets, so the last class nee
 :class: dictionary
 ```{embed} #term-conditionally complete linear order
 ```
+:::
+::::
+
+## Instances on ℕ and ℤ (Mathlib)
+
+Mathlib makes $\mathbb N$ a linear order and $\mathbb Z$ a commutative ring, a linear order and a strict ordered ring, from the operations and theorems of Lean core. The rest of this section uses these instances. Mathlib finds the least natural number and the greatest integer with a property, and from them builds the floor $\lfloor x\rfloor$, the greatest integer below $x$, in every ordered ring that has one. Its proof that $\mathbb R$ is complete computes with floors.
+
+(def-ninst-ord)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-natural number linear order
+```
+:::
+::::
+
+(lem-forallge)=
+::::{prf:lemma} exists_forall_ge_and
+:enumerated: false
+
+For predicates $p$ and $q$ on $\mathbb N$, ordered by the {term}`natural number linear order`: if $\exists i, \forall j \ge i, p\,j$ and $\exists i, \forall j \ge i, q\,j$, then $\exists i, \forall j \ge i, p\,j \land q\,j$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Let $i_1$ and $i_2$ be the two indices. By the field `le_total` of the linear order, $i_1 \le i_2$ or $i_2 \le i_1$; let $i$ be $i_2$ in the first case and $i_1$ in the second. Then $i_1 \le i$ and $i_2 \le i$, by the hypothesis of the case and the field `le_refl`. Every $j \ge i$ has $j \ge i_1$ and $j \ge i_2$, by the field `le_trans`, so $p\,j$ and $q\,j$ hold ({term}`conjunction`). Mathlib states the lemma in every directed order, and this chapter uses it on $\mathbb N$, where it combines two "eventually" statements about a sequence.
+:::
+::::
+
+(def-zinst-ring)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-integer commutative ring
+```
+:::
+::::
+
+(def-zinst-ord)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-integer linear order
+```
+:::
+::::
+
+(thm-zsor)=
+::::{prf:theorem} Int.instIsStrictOrderedRing
+:enumerated: false
+
+$\mathbb Z$, with the {term}`integer commutative ring` and the {term}`integer linear order`, is a {term}`strict ordered ring`.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Mathlib applies [IsStrictOrderedRing.of_mul_pos](#lem-ofmulpos) to `Int.mul_pos`. The laws of a commutative ring hold by [ℤ as a commutative ring](#thm-zring). The laws of a linear order, translation, $0 \le 1$, $0 \ne 1$ and $0 < a \to 0 < b \to 0 < a \cdot b$ are all part of the [order on ℤ](#thm-zord).
+:::
+::::
+
+(def-nfind)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-least natural number with a property
+```
+:::
+::::
+
+(lem-nfind)=
+::::{prf:lemma} Nat.find_spec, Nat.find_min′
+:enumerated: false
+
+For a decidable predicate $p$ on $\mathbb N$ and a proof $h$ of $\exists n, p\,n$: $p\,(\mathtt{Nat.find}\,h)$ holds, and $\mathtt{Nat.find}\,h \le m$ for every $m$ with $p\,m$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+`Nat.find h` is the value of `Nat.findX h`, whose property says that $p\,(\mathtt{Nat.find}\,h)$ holds and that $\lnot p\,m$ for every $m < \mathtt{Nat.find}\,h$. The first is `Nat.find_spec`. For the second, let $p\,m$. Then $\lnot(m < \mathtt{Nat.find}\,h)$, so $\mathtt{Nat.find}\,h \le m$ by totality in the [order on ℕ](#thm-nord).
+:::
+::::
+
+(def-zgreatest)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-greatest integer with a property
+```
+:::
+::::
+
+(lem-intgreatest)=
+::::{prf:lemma} Int.exists_greatest_of_bdd
+:enumerated: false
+
+For every predicate $P : \mathbb Z \to \mathrm{Prop}$: if there is $b$ with $z \le b$ for every $z$ with $P\,z$, and there is $z$ with $P\,z$, then there is $m$ with $P\,m$ and $z \le m$ for every $z$ with $P\,z$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+$P$ is decidable at each integer by {term}`classical decidability <Classical decidability>`. Let $b$ be the bound. Then the {term}`greatest integer with a property` `Int.greatestOfBdd b _ _` is an integer $m$ with $P\,m$ and $z \le m$ for every $z$ with $P\,z$, by its property.
+:::
+::::
+
+(lem-floor)=
+::::{prf:lemma} Int.floor_le, Int.sub_one_lt_floor, Nat.le_ceil
+:enumerated: false
+
+In a {term}`floor ring` $\alpha$, for every $a : \alpha$: $\mathtt{intCast}\,\lfloor a\rfloor \le a$, $a - 1 < \mathtt{intCast}\,\lfloor a\rfloor$, and $a \le \mathtt{natCast}\,\lceil a\rceil_+$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Order facts on integers are from [ℤ is a strict ordered ring](#thm-zsor).
+
+*`Int.floor_le`.* The law $z \le \lfloor a\rfloor \leftrightarrow \mathtt{intCast}\,z \le a$ at $z := \lfloor a\rfloor$, with $\lfloor a\rfloor \le \lfloor a\rfloor$.
+
+*`Int.sub_one_lt_floor`.* $\lfloor a\rfloor + 1 \le \lfloor a\rfloor$ fails, since $\lfloor a\rfloor < \lfloor a\rfloor + 1$. So by the same law $\mathtt{intCast}\,(\lfloor a\rfloor + 1) \le a$ fails, and $a < \mathtt{intCast}\,\lfloor a\rfloor + 1$ by totality, since `intCast` maps $+$ and $1$ to $+$ and $1$. Subtracting $1$ gives the claim.
+
+*`Nat.le_ceil`.* Let $n := \lceil a\rceil_+ = \mathtt{toNat}\,\lceil a\rceil$. Since $\mathtt{toNat}\,\lceil a\rceil \le n$, [Int.toNat_le](#lem-tonat) gives $\lceil a\rceil \le \mathtt{ofNat}\,n$, and the law of the ceiling gives $a \le \mathtt{intCast}\,(\mathtt{ofNat}\,n) = \mathtt{natCast}\,n$.
+:::
+::::
+
+(lem-exfloor)=
+::::{prf:lemma} exists_floor′
+:enumerated: false
+
+Let $\alpha$ be a nontrivial {term}`commutative ring` with a {term}`partial order`, with the order laws of an ordered ring, and let $x : \alpha$. If there are integers $n$ and $m$ with $\mathtt{intCast}\,n \le x$ and $x \le \mathtt{intCast}\,m$, then there is an integer $f$ with $z \le f \leftrightarrow \mathtt{intCast}\,z \le x$ for every integer $z$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Order facts and algebra on integers are from the [order on ℤ](#thm-zord) and [ℤ is a strict ordered ring](#thm-zsor). Mathlib picks the upper bound $m$ with `Classical.indefiniteDescription` ({term}`Classical choose`), and decides $\mathtt{intCast}\,z \le x$ by {term}`classical decidability <Classical decidability>`.
+
+Let $P\,z :\Leftrightarrow \mathtt{intCast}\,z \le x$. Then $P\,n$ holds, and $P\,z \to z \le m$: otherwise $m < z$, so $m + 1 \le z$, and `intCast` keeps $\le$ (it maps $z - (m + 1) = \mathtt{ofNat}\,k$ to $\mathtt{natCast}\,k$, which is nonnegative because $0 \le 1$), so $\mathtt{intCast}\,m + 1 \le \mathtt{intCast}\,z \le x \le \mathtt{intCast}\,m$, which gives $1 \le 0$; with $0 \le 1$ that makes $0 = 1$, but $\alpha$ is nontrivial. Let $f$ be the {term}`greatest integer with a property` `Int.greatestOfBdd m _ _` for $P$.
+
+If $P\,z$, then $z \le f$ by the property of $f$. Conversely, if $z \le f$, then $\mathtt{intCast}\,z \le \mathtt{intCast}\,f$, because `intCast` keeps $\le$, and $\mathtt{intCast}\,f \le x$ since $P\,f$.
 :::
 ::::
 
@@ -1741,27 +2058,74 @@ Let $0 < a$ and $0 < b$. Then $0 \le a$ and $0 \le b$, so $0 \le a \cdot b$ by t
 :::
 ::::
 
-(thm-absabv)=
-::::{prf:theorem} abs_isAbsoluteValue
+(lem-abs)=
+::::{prf:lemma} abs_lt, abs_of_nonneg, abs_of_nonpos, abs_max_sub_max_le_max, abs_min_sub_min_le_max
 :enumerated: false
 
-For all $x, y : \mathbb Q$: $x \le \mathrm{abs}\,x$, $-x \le \mathrm{abs}\,x$, $\mathrm{abs}\,x = x \lor \mathrm{abs}\,x = -x$, and $\mathrm{abs}\,(-x) = \mathrm{abs}\,x$. The function $\mathrm{abs} : \mathbb Q \to \mathbb Q$ is an {term}`absolute value`: $0 \le \mathrm{abs}\,x$, $\mathrm{abs}\,x = 0 \leftrightarrow x = 0$, $\mathrm{abs}\,(x + y) \le \mathrm{abs}\,x + \mathrm{abs}\,y$, and $\mathrm{abs}\,(x \cdot y) = \mathrm{abs}\,x \cdot \mathrm{abs}\,y$.
+For all $a, b, c, d : \mathbb Q$: $\mathrm{abs}\,a < b \leftrightarrow -b < a \land a < b$; $0 \le a \to \mathrm{abs}\,a = a$; $a \le 0 \to \mathrm{abs}\,a = -a$; $\mathrm{abs}\,(\max a\,b - \max c\,d) \le \max\,(\mathrm{abs}\,(a - c))\,(\mathrm{abs}\,(b - d))$, and the same with $\min$ in place of $\max$ on the left.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-On $\mathbb Q$, $\mathrm{abs}\,x = \max x\,(-x)$. Order facts are from the [order on ℚ](#thm-qord) and algebra is from [ℚ as a commutative ring](#thm-qring). In particular, for all $u$ and $v$, $u \le v$ holds exactly when $-v \le -u$, adding $-u + -v$ to both sides.
+On $\mathbb Q$, $\mathrm{abs}\,a = \max a\,(-a)$ ({term}`lattice absolute value`). Order facts are from the [order on ℚ](#thm-qord), algebra from [ℚ as a commutative ring](#thm-qring), and adding inequalities ($x \le y$ and $u \le v$ give $x + u \le y + v$, and the same with one $<$) from [ℚ is a strict ordered ring](#thm-qsor). The facts about $\max$ and $\min$ are [le_max_left, max_le and the others](#lem-maxmin). In particular $x \le y$ holds exactly when $-y \le -x$, and $x < y$ exactly when $-y < -x$, by adding $-x + -y$ to both sides.
 
-*The four facts.* $x \le \mathrm{abs}\,x$ and $-x \le \mathrm{abs}\,x$ are [max and min in a linear order](#lem-maxmin). By [evaluating if-then-else](#lem-ite), $\mathrm{abs}\,x$ is $-x$ if $x \le -x$, and $x$ otherwise. For the fourth, $-x \le \mathrm{abs}\,x$ and $-(-x) = x \le \mathrm{abs}\,x$, so $\mathrm{abs}\,(-x) = \max\,(-x)\,(-(-x)) \le \mathrm{abs}\,x$ by max and min in a linear order. The same argument with $-x$ in place of $x$ gives $\mathrm{abs}\,x \le \mathrm{abs}\,(-x)$, and antisymmetry gives equality.
+*`abs_of_nonneg`.* If $0 \le a$, then $-a \le 0 \le a$, so $\max a\,(-a) \le a$ by `max_le`, and $a \le \max a\,(-a)$ by `le_max_left`. Antisymmetry gives $\mathrm{abs}\,a = a$. *`abs_of_nonpos`* is the same with $-a$ in place of $a$, since $a \le 0 \le -a$.
 
-*$0 \le \mathrm{abs}\,x$.* By totality, $0 \le x$ or $x \le 0$. In the first case $0 \le x \le \mathrm{abs}\,x$. In the second, $0 = -0 \le -x \le \mathrm{abs}\,x$.
+*`abs_lt`.* If $\mathrm{abs}\,a < b$, then $a \le \mathrm{abs}\,a < b$ and $-a \le \mathrm{abs}\,a < b$, by `le_max_left` and `le_max_right`, and $-a < b$ gives $-b < a$. Conversely, $a < b$ and $-a < b$ give $\max a\,(-a) < b$ by `max_lt`.
 
-*$\mathrm{abs}\,x = 0 \leftrightarrow x = 0$.* $\mathrm{abs}\,0 = \max 0\,(-0) = \max 0\,0 = 0$, by the first three facts. Conversely, if $\mathrm{abs}\,x = 0$, then $x \le 0$ and $-x \le 0$, so $0 \le x$, and $x = 0$ by antisymmetry.
+*`abs_max_sub_max_le_max`.* Let $M := \max\,(\mathrm{abs}\,(a - c))\,(\mathrm{abs}\,(b - d))$. Then $a - c \le M$ and $b - d \le M$, by `le_max_left` and `le_max_right`, so $a = (a - c) + c \le M + \max c\,d$ and $b \le M + \max c\,d$, and `max_le` gives $\max a\,b \le M + \max c\,d$, that is, $\max a\,b - \max c\,d \le M$. Since $\mathrm{abs}\,(c - a) = \mathrm{abs}\,(a - c)$ and $\mathrm{abs}\,(d - b) = \mathrm{abs}\,(b - d)$ (the absolute value of a number and of its negative are the same $\max$), the same argument with $a, b$ and $c, d$ exchanged gives $-(\max a\,b - \max c\,d) \le M$. So $\mathrm{abs}\,(\max a\,b - \max c\,d) \le M$, by `max_le`. *`abs_min_sub_min_le_max`* is the same with $\min$. Since $c - a \le M$ and $d - b \le M$, we get $\min c\,d - M \le c - M \le a$ and $\min c\,d - M \le d - M \le b$, by `min_le_left` and `min_le_right`, so `le_min` gives $\min c\,d - M \le \min a\,b$, that is, $\min c\,d - \min a\,b \le M$. Exchanging the pairs gives $\min a\,b - \min c\,d \le M$.
+:::
+::::
 
-*Triangle inequality.* From $x \le \mathrm{abs}\,x$ and $y \le \mathrm{abs}\,y$, translation gives $x + y \le \mathrm{abs}\,x + y \le \mathrm{abs}\,x + \mathrm{abs}\,y$. In the same way, $-(x + y) = -x + -y \le \mathrm{abs}\,x + \mathrm{abs}\,y$. So $\max\,(x + y)\,(-(x + y)) \le \mathrm{abs}\,x + \mathrm{abs}\,y$, by max and min in a linear order.
+(thm-absabv)=
+::::{prf:theorem} abs_isAbsoluteValue
+:enumerated: false
 
-*Products.* By the first three facts, $\mathrm{abs}\,x \cdot \mathrm{abs}\,y$ is $x y$ or $-(x y)$, and so is $\mathrm{abs}\,(x y)$. Both are nonnegative, by the order on ℚ applied to $0 \le \mathrm{abs}\,x$ and $0 \le \mathrm{abs}\,y$. If they are not the same one of $x y$ and $-(x y)$, then $0 \le x y$ and $0 \le -(x y)$, so $x y = 0 = -(x y)$, and they are equal anyway.
+The function $\mathrm{abs} : \mathbb Q \to \mathbb Q$ is an {term}`absolute value`: for all $x, y : \mathbb Q$, $0 \le \mathrm{abs}\,x$, $\mathrm{abs}\,x = 0 \leftrightarrow x = 0$, $\mathrm{abs}\,(x + y) \le \mathrm{abs}\,x + \mathrm{abs}\,y$, and $\mathrm{abs}\,(x \cdot y) = \mathrm{abs}\,x \cdot \mathrm{abs}\,y$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Mathlib proves the four laws in every linearly ordered field, as `abs_nonneg`, `abs_eq_zero`, `abs_add_le` and `abs_mul`; here they are at $\mathbb Q$. Order facts are from the [order on ℚ](#thm-qord), algebra from [ℚ as a commutative ring](#thm-qring), and adding and multiplying inequalities from [ℚ is a strict ordered ring](#thm-qsor). By totality, $0 \le x$ or $x \le 0$, and then $\mathrm{abs}\,x = x$ or $\mathrm{abs}\,x = -x$ by [abs_of_nonneg and abs_of_nonpos](#lem-abs).
+
+*`abs_nonneg`.* If $0 \le x$, then $\mathrm{abs}\,x = x \ge 0$. If $x \le 0$, then $\mathrm{abs}\,x = -x \ge 0$.
+
+*`abs_eq_zero`.* $\mathrm{abs}\,0 = \max 0\,(-0) = \max 0\,0 = 0$, by [evaluating if-then-else](#lem-ite). Conversely, if $\mathrm{abs}\,x = 0$, then $x = 0$ or $-x = 0$ in the two cases, so $x = 0$.
+
+*`abs_add_le`.* $x \le \mathrm{abs}\,x$ and $-x \le \mathrm{abs}\,x$ by [le_max_left and le_max_right](#lem-maxmin), and likewise for $y$. Adding gives $x + y \le \mathrm{abs}\,x + \mathrm{abs}\,y$ and $-(x + y) = -x + -y \le \mathrm{abs}\,x + \mathrm{abs}\,y$, so $\max\,(x + y)\,(-(x + y)) \le \mathrm{abs}\,x + \mathrm{abs}\,y$ by `max_le`.
+
+*`abs_mul`.* In each of the four cases for the signs of $x$ and $y$, the product $x y$ has the sign that the cases give it, since a product of two nonnegative elements is nonnegative and $(-x) y = -(x y)$. For example, if $x \le 0 \le y$, then $0 \le (-x) y = -(x y)$, so $x y \le 0$, and $\mathrm{abs}\,(x y) = -(x y) = (-x) \cdot y = \mathrm{abs}\,x \cdot \mathrm{abs}\,y$. The other cases are the same.
+:::
+::::
+
+(def-qfloor)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-rational floor ring
+```
+:::
+::::
+
+(lem-archiff)=
+::::{prf:lemma} archimedean_iff_nat_lt, archimedean_iff_rat_lt, archimedean_iff_rat_le
+:enumerated: false
+
+Let $K$ be a {term}`field` with a {term}`linear order` that is a {term}`strict ordered ring`. These are equivalent: $K$ is {term}`Archimedean`; for every $x : K$ there is $n : \mathbb N$ with $x < \mathtt{natCast}\,n$; for every $x : K$ there is $q : \mathbb Q$ with $x < \mathtt{ratCast}\,q$; for every $x : K$ there is $q : \mathbb Q$ with $x \le \mathtt{ratCast}\,q$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Manipulations in $K$ use the laws of its classes. The cast $\mathbb Q \to K$ keeps $\le$ (`Rat.cast_le`): $\mathtt{ratCast}\,q = \mathtt{intCast}\,q.\mathrm{num} / \mathtt{natCast}\,q.\mathrm{den}$, and comparing two such quotients in $K$ comes down to comparing cross products of integers, as the [order on ℚ](#thm-qord) does in $\mathbb Q$, with [ℚ is a strict ordered ring](#thm-qsor) for the algebra of inequalities.
+
+*Archimedean gives natural numbers* by [exists_nat_gt](#lem-exnat). *Natural numbers give Archimedean.* Let $0 < y$, and take $n$ with $x / y < \mathtt{natCast}\,n$. Multiplying by $y > 0$ gives $x < \mathtt{natCast}\,n \cdot y = n \bullet y$, so $x \le n \bullet y$.
+
+*Natural numbers give rationals*, since $\mathtt{natCast}\,n = \mathtt{ratCast}\,(\mathtt{natCast}\,n)$. *Rationals give natural numbers.* Take $q$ with $x < \mathtt{ratCast}\,q$, and let $n := \lceil q\rceil_+$, the natural ceiling for the {term}`rational floor ring`. By [Nat.le_ceil](#lem-floor), $q \le \mathtt{natCast}\,n$ in $\mathbb Q$, so $\mathtt{ratCast}\,q \le \mathtt{natCast}\,n$ by `Rat.cast_le`, and $x < \mathtt{natCast}\,n$.
+
+*Rationals with $<$ give rationals with $\le$*, since $<$ implies $\le$. *Conversely*, take $q$ with $x + 1 \le \mathtt{ratCast}\,q$. Then $x < x + 1 \le \mathtt{ratCast}\,q$.
 :::
 ::::
 
@@ -1769,13 +2133,7 @@ On $\mathbb Q$, $\mathrm{abs}\,x = \max x\,(-x)$. Order facts are from the [orde
 
 A real number will be a Cauchy sequence of rationals, up to sequences whose difference tends to zero. This section builds the sequences, their arithmetic, their order and their inverses, and then the quotient, which Mathlib calls the Cauchy completion. We write $|x|$ for $\mathrm{abs}\,x$ on $\mathbb Q$.
 
-The proofs in this section use the same few manipulations of inequalities on $\mathbb Q$ again and again. They come from the [order on ℚ](#thm-qord), [ℚ is a strict ordered ring](#thm-qsor) and [ℚ is a field](#thm-qfield), and each proof that uses them cites those three theorems:
-
-- $a < b$ and $c \le d$ give $a + c < b + d$, and $a \le b$ and $c \le d$ give $a + c \le b + d$, by translation, transitivity, and the reverse translation law $c + a \le c + b \to a \le b$ of a {term}`strict ordered ring`;
-- $0 \le a < b$ and $0 \le c < d$ give $a \cdot c < b \cdot d$: $a \cdot c \le b \cdot c$ (an equality if $c = 0$, and strict by the strict ordered ring if $0 < c$), and $b \cdot c < b \cdot d$ since $0 < b$;
-- $0 < a$ gives $0 < a^{-1}$: $a \cdot a^{-1} = 1 > 0$, while $a^{-1} \le 0$ would give $a \cdot a^{-1} \le 0$; so for $0 < \varepsilon$ also $0 < \varepsilon / 2$ and $\varepsilon/2 + \varepsilon/2 = \varepsilon$, since $0 < 1 < 1 + 1 = 2$.
-
-Also, two indices $i_1, i_2 : \mathbb N$ have a larger one, $i_2$ if $i_1 \le i_2$ and $i_1$ otherwise, by totality in the [order on ℕ](#thm-nord), and every $j$ above it is above both, by transitivity. We call it "the larger of $i_1$ and $i_2$".
+Mathlib proves the facts of this section for sequences with values in a ring with an absolute value, which itself takes values in a field with a linear order that is a strict ordered ring. We state them for $\mathbb Q$ and $\mathrm{abs}$. Mathlib's proofs use generic lemmas about such fields, such as `half_pos` ($0 < \varepsilon \to 0 < \varepsilon/2$), `add_halves` ($\varepsilon/2 + \varepsilon/2 = \varepsilon$) and `add_lt_add` ($a < b \to c < d \to a + c < b + d$). At $\mathbb Q$ these follow from the laws of its instances, so each proof cites the theorems that prove those laws. It cites the [lemmas on absolute values](#lem-abv) and [abs_isAbsoluteValue](#thm-absabv) for $|\cdot|$. Indices are combined with [exists_forall_ge_and](#lem-forallge).
 
 (def-iscau)=
 ::::{div}
@@ -1806,31 +2164,33 @@ The next lemma is the arithmetic of approximation: if $a_1$ and $a_2$ are close 
 Let $\varepsilon > 0$ in $\mathbb Q$.
 
 1. There is $\delta > 0$ such that $|a_1 - b_1| < \delta$ and $|a_2 - b_2| < \delta$ imply $|a_1 + a_2 - (b_1 + b_2)| < \varepsilon$.
-2. For $K_1, K_2 > 0$, there is $\delta > 0$ such that $|a_1| < K_1$, $|b_2| < K_2$, $|a_1 - b_1| < \delta$ and $|a_2 - b_2| < \delta$ imply $|a_1 \cdot a_2 - b_1 \cdot b_2| < \varepsilon$.
+2. For all $K_1, K_2$, there is $\delta > 0$ such that $|a_1| < K_1$, $|b_2| < K_2$, $|a_1 - b_1| < \delta$ and $|a_2 - b_2| < \delta$ imply $|a_1 \cdot a_2 - b_1 \cdot b_2| < \varepsilon$.
 3. For $K > 0$, there is $\delta > 0$ such that $K \le |a|$, $K \le |b|$ and $|a - b| < \delta$ imply $|a^{-1} - b^{-1}| < \varepsilon$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Inequalities are handled with the [order on ℚ](#thm-qord), [ℚ is a strict ordered ring](#thm-qsor) and [ℚ is a field](#thm-qfield), as described at the start of this section, and algebra with [ℚ is a commutative ring](#thm-qring). The properties of $|\cdot|$ are [abs_isAbsoluteValue](#thm-absabv): the triangle inequality, $|x \cdot y| = |x| \cdot |y|$, and $|x| = 0 \leftrightarrow x = 0$.
+Algebra is [ℚ is a commutative ring](#thm-qring) and [ℚ is a field](#thm-qfield), and inequalities are the [order on ℚ](#thm-qord) and [ℚ is a strict ordered ring](#thm-qsor). The triangle inequality and $|x \cdot y| = |x| \cdot |y|$ are [abs_isAbsoluteValue](#thm-absabv).
 
-*Part 1.* Let $\delta := \varepsilon/2$. Since $a_1 + a_2 - (b_1 + b_2) = (a_1 - b_1) + (a_2 - b_2)$, the triangle inequality gives $|a_1 + a_2 - (b_1 + b_2)| \le |a_1 - b_1| + |a_2 - b_2| < \varepsilon/2 + \varepsilon/2 = \varepsilon$.
+*Part 1.* Let $\delta := \varepsilon/2$, which is positive (`half_pos`). Since $a_1 + a_2 - (b_1 + b_2) = (a_1 - b_1) + (a_2 - b_2)$ (`add_sub_add_comm`), the triangle inequality gives $|a_1 + a_2 - (b_1 + b_2)| \le |a_1 - b_1| + |a_2 - b_2| < \varepsilon/2 + \varepsilon/2 = \varepsilon$.
 
-*Part 2.* Let $\delta := \varepsilon / (K_1 + K_2)$, which is positive. Since $a_1 a_2 - b_1 b_2 = a_1 (a_2 - b_2) + (a_1 - b_1) b_2$, the triangle inequality and multiplicativity give $|a_1 a_2 - b_1 b_2| \le |a_1| \cdot |a_2 - b_2| + |a_1 - b_1| \cdot |b_2|$. All four factors are nonnegative, so the first product is below $K_1 \delta$ and the second is below $\delta K_2$. The sum is below $\delta (K_1 + K_2) = \varepsilon$.
+*Part 2.* Let $M := \max 1\,(\max K_1\,K_2)$, which is positive since $0 < 1 \le M$, and $\delta := (\varepsilon/2)/M$. By [le_max_left and le_max_right](#lem-maxmin), $K_1 \le M$ and $K_2 \le M$, so $|a_1| < M$ and $|b_2| < M$. Since $a_1 a_2 - b_1 b_2 = (a_1 - b_1) b_2 + a_1 (a_2 - b_2)$, the triangle inequality and multiplicativity give
+$$|a_1 a_2 - b_1 b_2| \le |a_1 - b_1| \cdot |b_2| + |a_1| \cdot |a_2 - b_2| \le \delta M + M \delta,$$
+and the second inequality is strict, since $|a_1| < M$ and $0 < \delta$. Then $\delta M = \varepsilon/2$ (`div_mul_cancel₀`), and the sum is $\varepsilon$.
 
-*Part 3.* Let $\delta := \varepsilon \cdot K \cdot K$, which is positive. Since $0 < K \le |a|$, $|a| \ne 0$, so $a \ne 0$, and in the same way $b \ne 0$. Then $a^{-1} - b^{-1} = (b - a) \cdot a^{-1} \cdot b^{-1}$, because $a^{-1} \cdot a = 1$ and $b \cdot b^{-1} = 1$. Also $|a^{-1}| \cdot |a| = |a^{-1} \cdot a| = 1$, so $|a^{-1}| \cdot K \le 1$, and multiplying by $K^{-1} > 0$ gives $|a^{-1}| \le K^{-1}$. In the same way $|b^{-1}| \le K^{-1}$. So $|a^{-1} - b^{-1}| = |b - a| \cdot |a^{-1}| \cdot |b^{-1}|$, where $|b - a| = |a - b| < \delta$ and $0 < |a^{-1}| \cdot |b^{-1}| \le K^{-1} K^{-1}$. The product is below $\delta \cdot K^{-1} \cdot K^{-1} = \varepsilon$.
+*Part 3.* Let $\delta := K \cdot \varepsilon \cdot K$, which is positive. Since $0 < K \le |a|$, $a \ne 0$ by [abv_pos](#lem-abv), and in the same way $b \ne 0$. Then $a^{-1} - b^{-1} = a^{-1} \cdot (b - a) \cdot b^{-1}$ (`inv_sub_inv'`), so by multiplicativity, `abv_inv` and `abv_sub` (the lemmas on absolute values), $|a^{-1} - b^{-1}| = |a|^{-1} \cdot |a - b| \cdot |b|^{-1}$. This is at most $K^{-1} \cdot |a - b| \cdot K^{-1}$, since $K \le |a|$ and $K \le |b|$, and so below $K^{-1} \cdot K \varepsilon K \cdot K^{-1} = \varepsilon$.
 :::
 ::::
 
 (lem-csclosed)=
-::::{prf:lemma} Closure properties of Cauchy sequences
+::::{prf:lemma} IsCauSeq.cauchy₂, cauchy₃, bounded, bounded′, const, add, mul, neg
 :enumerated: false
 
 For all {term}`Cauchy sequences <Cauchy sequence>` $f, g : \mathbb N \to \mathbb Q$ and all $x : \mathbb Q$:
 
-1. for every $\varepsilon > 0$ there is $i$ with $|f\,j - f\,k| < \varepsilon$ for all $j, k \ge i$;
-2. there is $r$ with $|f\,i| < r$ for all $i$, so $f$ is bounded;
+1. for every $\varepsilon > 0$ there is $i$ with $|f\,j - f\,k| < \varepsilon$ for all $j, k \ge i$ (`cauchy₂`), and there is $i$ with $|f\,k - f\,j| < \varepsilon$ for all $j \ge i$ and $k \ge j$ (`cauchy₃`);
+2. there is $r$ with $|f\,i| < r$ for all $i$ (`bounded`), and there is such an $r$ with $r > x$ (`bounded′`);
 3. the constant sequence $n \mapsto x$ is Cauchy;
 4. $n \mapsto f\,n + g\,n$, $n \mapsto f\,n \cdot g\,n$ and $n \mapsto -f\,n$ are Cauchy.
 
@@ -1838,15 +2198,17 @@ For all {term}`Cauchy sequences <Cauchy sequence>` $f, g : \mathbb N \to \mathbb
 :enumerated: false
 :class: dropdown
 
-Inequalities are handled with the [order on ℚ](#thm-qord), [ℚ is a strict ordered ring](#thm-qsor) and [ℚ is a field](#thm-qfield), and indices are combined with the [order on ℕ](#thm-nord), as described at the start of this section. Algebra uses [ℚ is a commutative ring](#thm-qring), and $|\cdot|$ is handled with [abs_isAbsoluteValue](#thm-absabv), which includes $|-x| = |x|$.
+Algebra is [ℚ is a commutative ring](#thm-qring) and [ℚ is a field](#thm-qfield), and inequalities are the [order on ℚ](#thm-qord) and [ℚ is a strict ordered ring](#thm-qsor). For $|\cdot|$ we use [abs_isAbsoluteValue](#thm-absabv) and the [lemmas on absolute values](#lem-abv).
 
-*Part 1.* Since $f$ is Cauchy, there is $i$ with $|f\,j - f\,i| < \varepsilon/2$ for all $j \ge i$. For $j, k \ge i$, $f\,j - f\,k = (f\,j - f\,i) + -(f\,k - f\,i)$, so $|f\,j - f\,k| < \varepsilon/2 + \varepsilon/2 = \varepsilon$ by the triangle inequality.
+*`cauchy₂`.* Since $f$ is Cauchy, there is $i$ with $|f\,j - f\,i| < \varepsilon/2$ for all $j \ge i$. For $j, k \ge i$, `abv_sub_le` gives $|f\,j - f\,k| \le |f\,j - f\,i| + |f\,i - f\,k|$, and $|f\,i - f\,k| = |f\,k - f\,i|$ by `abv_sub`, so $|f\,j - f\,k| < \varepsilon/2 + \varepsilon/2 = \varepsilon$. *`cauchy₃`* takes the same $i$: if $j \ge i$ and $k \ge j$, then $k \ge i$.
 
-*Part 2.* Let $M\,n$ be the largest of $|f\,0|, \ldots, |f\,n|$, defined by recursion on $n$: $M\,0 := |f\,0|$ and $M\,(\mathrm{succ}\,n) := \max\,(M\,n)\,|f\,(\mathrm{succ}\,n)|$. By [induction](#thm-nind) on $n$, using [max and min in a linear order](#lem-maxmin), $|f\,k| \le M\,n$ for every $k \le n$: a $k \le \mathrm{succ}\,n$ is $\mathrm{succ}\,n$ or is $\le n$, by parts 2 and 3 of the order on ℕ. Now take $i$ with $|f\,j - f\,i| < 1$ for all $j \ge i$, and let $r := M\,i + 1$. For $j \ge i$, $|f\,j| \le |f\,j - f\,i| + |f\,i| < 1 + M\,i$. For $j \le i$, $|f\,j| \le M\,i < M\,i + 1$. By totality on $\mathbb N$, every $j$ is in one of the two cases.
+*`bounded`.* Let $R\,n$ be defined by `Nat.rec`: $R\,0 := |f\,0|$ and $R\,(\mathrm{succ}\,n) := \max\,(R\,n)\,|f\,(\mathrm{succ}\,n)|$. By [induction](#thm-nind) on $n$, $|f\,j| \le R\,n$ for every $j \le n$: a $j \le \mathrm{succ}\,n$ is $\mathrm{succ}\,n$, and then [le_max_right](#lem-maxmin) applies, or satisfies $j \le n$, by cases on the proof of $j \le \mathrm{succ}\,n$, and then the induction hypothesis and `le_max_left` apply. Now take $i$ with $|f\,j - f\,i| < 1$ for all $j \ge i$, and let $r := R\,i + 1$. By the field `le_total` of the {term}`natural number linear order`, $j \le i$ or $i \le j$. If $j \le i$, then $|f\,j| \le R\,i < R\,i + 1$. If $i \le j$, then $|f\,j| \le |f\,i| + |f\,j - f\,i| < R\,i + 1$, by the triangle inequality, since $f\,j = f\,i + (f\,j - f\,i)$.
 
-*Part 3.* $|x - x| = |0| = 0 < \varepsilon$ for every $\varepsilon > 0$, with $i := 0$.
+*`bounded′`.* Take $r$ from `bounded`, and let $r' := \max r\,(x + 1)$. Then $x < x + 1 \le r'$ and $|f\,i| < r \le r'$, by `le_max_left` and `le_max_right`.
 
-*Part 4.* Let $\varepsilon > 0$. For the sum, take $\delta$ from part 1 of the [continuity lemma](#lem-ratcont), and use part 1 above to get $i_1$ for $f$ and $i_2$ for $g$, both with $\delta$. Let $i$ be the larger of $i_1$ and $i_2$. For $j \ge i$, $|f\,j - f\,i| < \delta$ and $|g\,j - g\,i| < \delta$, so $|(f\,j + g\,j) - (f\,i + g\,i)| < \varepsilon$. For the product, take bounds $r_f$ for $f$ and $r_g$ for $g$ from part 2, which are positive because $0 \le |f\,0| < r_f$. Then take $\delta$ from part 2 of the continuity lemma with $K_1 := r_f$ and $K_2 := r_g$, and argue as for the sum, with $a_1 := f\,j$, $a_2 := g\,j$, $b_1 := f\,i$ and $b_2 := g\,i$. For the negation, $|-f\,j - (-f\,i)| = |-(f\,j - f\,i)| = |f\,j - f\,i|$, so the index for $f$ works.
+*Part 3.* $|x - x| = |0| = 0 < \varepsilon$, by `abv_zero`, for every $\varepsilon > 0$, with $i := 0$.
+
+*Part 4.* Let $\varepsilon > 0$. For the sum, take $\delta$ from part 1 of the [continuity lemma](#lem-ratcont). By `cauchy₃` for $f$ and for $g$ with $\delta$, and [exists_forall_ge_and](#lem-forallge), there is $i$ such that for all $j \ge i$ and $k \ge j$, $|f\,k - f\,j| < \delta$ and $|g\,k - g\,j| < \delta$. At $j := i$, this gives $|(f\,k + g\,k) - (f\,i + g\,i)| < \varepsilon$ for all $k \ge i$. For the product, take $F$ with $|f\,j| < F$ for all $j$ and $G$ with $|g\,j| < G$ for all $j$, from `bounded′`, take $\delta$ from part 2 of the continuity lemma with $K_1 := F$ and $K_2 := G$, and argue as for the sum, with $a_1 := f\,k$, $a_2 := g\,k$, $b_1 := f\,i$ and $b_2 := g\,i$. For the negation, $|-f\,j - (-f\,i)| = |-(f\,j - f\,i)| = |f\,j - f\,i|$ by `abv_neg`, so the index for $f$ works.
 :::
 ::::
 
@@ -1887,26 +2249,26 @@ A sequence that tends to zero is one whose terms are eventually as small as we l
 ::::
 
 (lem-limzero)=
-::::{prf:lemma} Sequences that tend to zero
+::::{prf:lemma} zero_limZero, add_limZero, sub_limZero, mul_limZero_right, mul_limZero_left, neg_limZero, const_limZero
 :enumerated: false
 
-For all $f, g$ in `CauSeq ℚ abs` and $x : \mathbb Q$: `LimZero 0`; `LimZero f → LimZero g → LimZero (f + g)`; `LimZero g → LimZero (f · g)`; `LimZero f → LimZero (−f)`; and `LimZero (const x) ↔ x = 0`.
+For all $f, g$ in `CauSeq ℚ abs` and $x : \mathbb Q$: `LimZero 0`; `LimZero f → LimZero g → LimZero (f + g)` and `LimZero (f − g)`; `LimZero g → LimZero (f · g)`; `LimZero f → LimZero (f · g)`; `LimZero f → LimZero (−f)`; and `LimZero (const x) ↔ x = 0`.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Inequalities are handled with the [order on ℚ](#thm-qord), [ℚ is a strict ordered ring](#thm-qsor) and [ℚ is a field](#thm-qfield), and indices are combined with the [order on ℕ](#thm-nord), as described at the start of this section. $|\cdot|$ is handled with [abs_isAbsoluteValue](#thm-absabv). Let $\varepsilon > 0$.
+Algebra is [ℚ is a commutative ring](#thm-qring) and [ℚ is a field](#thm-qfield), inequalities are the [order on ℚ](#thm-qord) and [ℚ is a strict ordered ring](#thm-qsor), and $|\cdot|$ is [abs_isAbsoluteValue](#thm-absabv) and the [lemmas on absolute values](#lem-abv). Let $\varepsilon > 0$.
 
-*`LimZero 0`:* $|0| = 0 < \varepsilon$ for every index.
+*`zero_limZero`:* $|0| = 0 < \varepsilon$ for every index, by `abv_zero`.
 
-*Sum:* take $i_1$ for $f$ and $i_2$ for $g$, both with $\varepsilon/2$, and let $i$ be the larger. For $j \ge i$, $|f\,j + g\,j| \le |f\,j| + |g\,j| < \varepsilon$.
+*`add_limZero`:* the indices for $f$ and $g$ with $\varepsilon/2$ combine, by [exists_forall_ge_and](#lem-forallge), into one $i$ with $|f\,j| < \varepsilon/2$ and $|g\,j| < \varepsilon/2$ for $j \ge i$. Then $|f\,j + g\,j| \le |f\,j| + |g\,j| < \varepsilon$.
 
-*Product:* by part 2 of the [closure properties of Cauchy sequences](#lem-csclosed), $|f\,j| < r$ for all $j$, and $r > 0$ since $0 \le |f\,0|$. Take $i$ for $g$ with $\varepsilon / r$. For $j \ge i$, $|f\,j \cdot g\,j| = |f\,j| \cdot |g\,j| < r \cdot (\varepsilon / r) = \varepsilon$.
+*`mul_limZero_right`:* by `bounded′` in the [closure lemma](#lem-csclosed), there is $F > 0$ with $|f\,j| < F$ for all $j$. Take $i$ for $g$ with $\varepsilon / F$. For $j \ge i$, $|f\,j \cdot g\,j| = |f\,j| \cdot |g\,j| < F \cdot (\varepsilon / F) = \varepsilon$ (`mul_lt_mul'`, `div_mul_cancel₀`). *`mul_limZero_left`* is the same with a bound $G > 0$ for $g$.
 
-*Negation:* $|-f\,j| = |f\,j|$, so the index for $f$ works.
+*`neg_limZero`:* $-f = (-1) \cdot f$, by [Cauchy sequences form a commutative ring](#thm-csring), and `mul_limZero_right` applies. *`sub_limZero`:* $f - g = f + -g$, so `add_limZero` and `neg_limZero` apply.
 
-*Constants:* if $x = 0$, `const x` is `0`, the first case. Conversely, suppose that `LimZero (const x)`. The {term}`rational linear order` decides whether $|x| \le 0$. If it is, then $|x| = 0$ by antisymmetry, since $0 \le |x|$, so $x = 0$. If not, then $0 < |x|$, and `LimZero (const x)` with $\varepsilon := |x|$ gives an index $j$ with $|x| < |x|$, which is impossible.
+*`const_limZero`:* if $x = 0$, `const x` is `0`, the first case. Conversely, suppose that `LimZero (const x)`. We have $0 \le |x|$, and $|x| \le \varepsilon$ for every $\varepsilon > 0$, since `LimZero (const x)` gives an index $i$ with $|x| < \varepsilon$. So $|x| = 0$ by `eq_of_le_of_forall_lt_imp_le_of_dense` in the [density lemmas](#lem-dense), and $x = 0$ by abs_isAbsoluteValue.
 :::
 ::::
 
@@ -1931,24 +2293,24 @@ This is an equivalence relation, by [sequences that tend to zero](#lem-limzero) 
 ::::
 
 (lem-pos)=
-::::{prf:lemma} Positive sequences
+::::{prf:lemma} not_limZero_of_pos, const_pos, add_pos, pos_add_limZero, CauSeq.mul_pos
 :enumerated: false
 
-For all $f, g$ in `CauSeq ℚ abs` and $x : \mathbb Q$: `Pos f → Pos g → Pos (f + g)`; `Pos f → Pos g → Pos (f · g)`; `Pos f → LimZero g → Pos (f + g)`; `Pos f → ¬LimZero f`; and `Pos (const x) ↔ 0 < x`.
+For all $f, g$ in `CauSeq ℚ abs` and $x : \mathbb Q$: `Pos f → ¬LimZero f`; `Pos (const x) ↔ 0 < x`; `Pos f → Pos g → Pos (f + g)`; `Pos f → LimZero g → Pos (f + g)`; and `Pos f → Pos g → Pos (f · g)`.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Inequalities are handled with the [order on ℚ](#thm-qord), [ℚ is a strict ordered ring](#thm-qsor) and [ℚ is a field](#thm-qfield), and indices are combined with the [order on ℕ](#thm-nord), as described at the start of this section. $|\cdot|$ is handled with [abs_isAbsoluteValue](#thm-absabv). Let `Pos f` hold with $K_1 > 0$ and $i_1$, so that $K_1 \le f\,j$ for $j \ge i_1$.
+Inequalities are the [order on ℚ](#thm-qord) and [ℚ is a strict ordered ring](#thm-qsor), and algebra is [ℚ is a commutative ring](#thm-qring) and [ℚ is a field](#thm-qfield). Two "from some index on" statements combine into one by [exists_forall_ge_and](#lem-forallge). Let `Pos f` hold with $K_1 > 0$, so that $K_1 \le f\,j$ from some index on.
 
-*Sum and product:* let `Pos g` hold with $K_2$ and $i_2$, and let $i$ be the larger of $i_1$ and $i_2$. For $j \ge i$, $K_1 + K_2 \le f\,j + g\,j$ and $K_1 K_2 \le f\,j \cdot g\,j$, and $K_1 + K_2$ and $K_1 K_2$ are positive.
+*`not_limZero_of_pos`:* if `LimZero f`, then from some index on also $|f\,j| < K_1$. At such an index $j$, `abs_lt` in the [lemmas on abs](#lem-abs) gives $f\,j < K_1$, which contradicts $K_1 \le f\,j$.
 
-*Adding a sequence that tends to zero:* take $i_2$ with $|g\,j| < K_1/2$ for $j \ge i_2$, and let $i$ be the larger of $i_1$ and $i_2$. For $j \ge i$, $-g\,j \le |g\,j| < K_1/2$, so $K_1/2 = K_1 - K_1/2 < f\,j + g\,j$. So `Pos (f + g)` holds with $K_1/2$ and $i$.
+*`const_pos`:* if `Pos (const x)` holds with $K$, then $0 < K \le x$. Conversely, if $0 < x$, then `Pos (const x)` holds with $K := x$ and index $0$.
 
-*Not tending to zero:* if `LimZero f`, take $i_2$ with $|f\,j| < K_1$ for $j \ge i_2$, and let $j$ be the larger of $i_1$ and $i_2$. Then $K_1 \le f\,j \le |f\,j| < K_1$, which is impossible.
+*`add_pos` and `CauSeq.mul_pos`:* let `Pos g` hold with $K_2$. From some index on, $K_1 \le f\,j$ and $K_2 \le g\,j$, so $K_1 + K_2 \le f\,j + g\,j$ and $K_1 K_2 \le f\,j \cdot g\,j$ (`add_le_add`, `mul_le_mul`), and $K_1 + K_2$ and $K_1 K_2$ are positive.
 
-*Constants:* if `Pos (const x)` holds with $K$ and $i$, then $0 < K \le x$. Conversely, if $0 < x$, then `Pos (const x)` holds with $K := x$ and $i := 0$.
+*`pos_add_limZero`:* from some index on, $K_1 \le f\,j$ and $|g\,j| < K_1/2$, so $-K_1/2 < g\,j$ by `abs_lt`. Adding gives $K_1 - K_1/2 \le f\,j + g\,j$, and $K_1 - K_1/2 = K_1/2$ (`sub_self_div_two`). So `Pos (f + g)` holds with $K_1/2$.
 :::
 ::::
 
@@ -1964,11 +2326,11 @@ For every $f$ in `CauSeq ℚ abs`, if $\lnot$`LimZero f`, then there are $K > 0$
 :enumerated: false
 :class: dropdown
 
-Inequalities are handled with the [order on ℚ](#thm-qord) and [ℚ is a field](#thm-qfield), as described at the start of this section, and $|\cdot|$ with [abs_isAbsoluteValue](#thm-absabv).
+Inequalities are the [order on ℚ](#thm-qord), [ℚ is a strict ordered ring](#thm-qsor) and [ℚ is a field](#thm-qfield), and $|\cdot|$ is [abs_isAbsoluteValue](#thm-absabv) and the [lemmas on absolute values](#lem-abv).
 
-*Step 1: there is $\varepsilon > 0$ such that for every $i$ some $j \ge i$ has $\varepsilon \le |f\,j|$.* By the [law of excluded middle](#thm-em), this statement holds or fails. Suppose it fails; we show `LimZero f`, which contradicts the hypothesis. Let $\varepsilon > 0$. By excluded middle again, some $i$ has $|f\,j| < \varepsilon$ for all $j \ge i$, which is what `LimZero f` asks, or no $i$ has. In the second case, every $i$ has some $j \ge i$ with $\varepsilon \le |f\,j|$: by excluded middle once more, either such a $j$ exists, or every $j \ge i$ has $\lnot(\varepsilon \le |f\,j|)$, hence $|f\,j| < \varepsilon$ by totality. That contradicts the choice of $i$. So $\varepsilon$ has the property of step 1, which we supposed fails.
+The proof is by contradiction (`by_contra`), which rests on the [law of excluded middle](#thm-em). Suppose that no such $K$ and $i$ exist. Pushing the negation inside (`not_exists`, `not_forall`, `not_le`, also by excluded middle) gives: for every $K > 0$ and every $i$ there is $j \ge i$ with $|f\,j| < K$. We show `LimZero f`, which contradicts the hypothesis.
 
-*Step 2.* Take $\varepsilon$ from step 1, and by part 1 of the [closure properties of Cauchy sequences](#lem-csclosed), $i$ with $|f\,j - f\,k| < \varepsilon/2$ for all $j, k \ge i$. Step 1 gives $j \ge i$ with $\varepsilon \le |f\,j|$. For every $k \ge i$, the triangle inequality gives $|f\,j| \le |f\,j - f\,k| + |f\,k|$, so $|f\,k| \ge \varepsilon - |f\,j - f\,k| > \varepsilon - \varepsilon/2 = \varepsilon/2$. So $K := \varepsilon/2$ and $i$ work.
+Let $\varepsilon > 0$. By `cauchy₃` in the [closure lemma](#lem-csclosed), there is $i$ with $|f\,k - f\,j| < \varepsilon/2$ for all $j \ge i$ and $k \ge j$. The supposition with $K := \varepsilon/2$ gives $j \ge i$ with $|f\,j| < \varepsilon/2$. For every $k \ge j$, $f\,k = (f\,k - f\,j) + f\,j$, so $|f\,k| \le |f\,k - f\,j| + |f\,j| < \varepsilon/2 + \varepsilon/2 = \varepsilon$. So $j$ is an index for $\varepsilon$.
 :::
 ::::
 
@@ -1982,33 +2344,37 @@ For every $f$ in `CauSeq ℚ abs`: `Pos f ∨ LimZero f ∨ Pos (−f)`.
 :enumerated: false
 :class: dropdown
 
-Inequalities are handled with the [order on ℚ](#thm-qord) and [ℚ is a field](#thm-qfield), and indices are combined with the [order on ℕ](#thm-nord), as described at the start of this section. By the [law of excluded middle](#thm-em), `LimZero f` holds or fails. If it holds, we are done. If it fails, [abv_pos_of_not_limZero](#lem-abvpos) gives $K > 0$ and $i_1$ with $K \le |f\,j|$ for $j \ge i_1$. By part 1 of the [closure properties of Cauchy sequences](#lem-csclosed), there is $i_2$ with $|f\,j - f\,k| < K/2$ for all $j, k \ge i_2$. Let $n$ be the larger of $i_1$ and $i_2$. By [abs_isAbsoluteValue](#thm-absabv), $|f\,n|$ is $f\,n$ or $-f\,n$.
+Inequalities are the [order on ℚ](#thm-qord) and [ℚ is a strict ordered ring](#thm-qsor), and algebra is [ℚ is a commutative ring](#thm-qring). By the [law of excluded middle](#thm-em) (`Classical.em`), `LimZero f` holds or fails. If it holds, we are done. If it fails, [abv_pos_of_not_limZero](#lem-abvpos) gives $K > 0$ with $K \le |f\,j|$ from some index on, and `cauchy₃` in the [closure lemma](#lem-csclosed) gives an index from which $|f\,k - f\,j| < K$ for $k \ge j$. By [exists_forall_ge_and](#lem-forallge), there is $i$ from which both hold. By totality, $0 \le f\,i$ or $f\,i \le 0$. Let $j \ge i$.
 
-If $|f\,n| = f\,n$, then $K \le f\,n$, and for $j \ge n$, $f\,j \ge f\,n - |f\,j - f\,n| > K - K/2 = K/2$, using $f\,n - f\,j \le |f\,j - f\,n|$. So `Pos f` holds with $K/2$ and $n$. If $|f\,n| = -f\,n$, the same argument gives $-f\,j > K/2$ for $j \ge n$, and since $(-f)\,j \equiv -f\,j$, `Pos (−f)` holds.
+If $0 \le f\,i$, then $K \le |f\,i| = f\,i$ by `abs_of_nonneg` in the [lemmas on abs](#lem-abs), and $|f\,j - f\,i| < K$ gives $-K < f\,j - f\,i$ by `abs_lt`. Together, $K \le f\,i < f\,j + K$, so $0 \le f\,j$. Then $|f\,j| = f\,j$ by `abs_of_nonneg`, so $K \le f\,j$, and `Pos f` holds with $K$ and $i$.
+
+If $f\,i \le 0$, then $K \le |f\,i| = -f\,i$ by `abs_of_nonpos`, and $f\,j - f\,i < K$ by `abs_lt`, so $f\,j < f\,i + K \le 0$. Then $|f\,j| = -f\,j$, so $K \le -f\,j \equiv (-f)\,j$, and `Pos (−f)` holds with $K$ and $i$.
 :::
 ::::
 
 (thm-csord)=
-::::{prf:theorem} Order on Cauchy sequences
+::::{prf:theorem} lt_of_lt_of_eq, lt_of_eq_of_lt, lt_trans, lt_irrefl, the Preorder on CauSeq, le_antisymm, lt_total, le_total, const_lt, const_le, le_of_exists
 :enumerated: false
 
-For all $f, g, h$ in `CauSeq ℚ abs` and $x, y : \mathbb Q$: $<$ is transitive and irreflexive; $f < g \to g \approx h \to f < h$ and $f \approx g \to g < h \to f < h$; $\le$ is reflexive and transitive; $f \le g \to g \le f \to f \approx g$; $f \le g \lor g \le f$; $f < g \leftrightarrow f \le g \land \lnot(g \le f)$; and `const x < const y ↔ x < y`.
+For all $f, g, h$ in `CauSeq ℚ abs` and $x, y : \mathbb Q$: $<$ is transitive and irreflexive; $f < g \to g \approx h \to f < h$ and $f \approx g \to g < h \to f < h$; $\le$ is reflexive and transitive; $f \le g \to g \le f \to f \approx g$; $f < g \lor f \approx g \lor g < f$; $f \le g \lor g \le f$; $f < g \leftrightarrow f \le g \land \lnot(g \le f)$; `const x < const y ↔ x < y`; `const x ≤ const y ↔ x ≤ y`; and if $f\,j \le g\,j$ for all $j$ from some index on, then $f \le g$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-By the definition of the {term}`order <Cauchy sequence order>`, $f < g$ is `Pos (g − f)` and $f \le g$ is $f < g \lor f \approx g$. Algebra uses [Cauchy sequences form a commutative ring](#thm-csring), and the facts about `Pos` and `LimZero` are [positive sequences](#lem-pos) and [sequences that tend to zero](#lem-limzero).
+By the definition of the {term}`order <Cauchy sequence order>`, $f < g$ is `Pos (g − f)` and $f \le g$ is $f < g \lor f \approx g$. Algebra on sequences uses [Cauchy sequences form a commutative ring](#thm-csring), and the facts about `Pos` and `LimZero` are [not_limZero_of_pos and the others](#lem-pos) and [add_limZero and the others](#lem-limzero).
 
-*$<$:* if `Pos (g − f)` and `Pos (h − g)`, then `Pos (h − f)`, since $h - f = (h - g) + (g - f)$. `Pos (f − f)` is `Pos 0`, which fails because `LimZero 0`. If `Pos (g − f)` and `LimZero (g − h)`, then `LimZero (h − g)`, and $h - f = (g - f) + (h - g)$ is positive. If `LimZero (f − g)` and `Pos (h − g)`, then $h - f = (h - g) + -(f - g)$ is positive.
+*`lt_of_lt_of_eq`:* if `Pos (g − f)` and `LimZero (g − h)`, then $h - f = (g - f) + -(g - h)$ is positive by `pos_add_limZero` and `neg_limZero`. *`lt_of_eq_of_lt`:* if `LimZero (f − g)` and `Pos (h − g)`, then $h - f = (h - g) + -(f - g)$ is positive in the same way. *`lt_trans`:* $h - f = (g - f) + (h - g)$, so `add_pos` applies. *`lt_irrefl`:* `Pos (f − f)` is `Pos 0`, which would contradict `zero_limZero` by `not_limZero_of_pos`.
 
-*$\le$:* reflexivity is $f \approx f$. For transitivity, combine the cases: two $<$ give $<$, $<$ and $\approx$ in either order give $<$ by the previous step, and two $\approx$ give $\approx$ by transitivity of the {term}`equivalence <Cauchy sequence equivalence>`. For antisymmetry, if $f \approx g$ or $g \approx f$ we are done, and $f < g$ with $g < f$ would give $f < f$.
+*The Preorder.* Reflexivity is $f \approx f$. For transitivity, combine the cases: two $<$ give $<$ by `lt_trans`, $<$ and $\approx$ in either order give $<$ by the two previous laws, and two $\approx$ give $\approx$ by transitivity of the {term}`equivalence <Cauchy sequence equivalence>`. For $f < g \leftrightarrow f \le g \land \lnot(g \le f)$: if $f < g$, then $g < f$ would give $f < f$ by `lt_trans`, and $g \approx f$ would make $f - g$ tend to zero, which `not_limZero_of_pos` excludes. Conversely, if $f \le g$ and $\lnot(g \le f)$, then $f \approx g$ is excluded, since it would give $g \approx f$ and so $g \le f$.
 
-*Totality:* by [CauSeq.trichotomy](#thm-trich) applied to $g - f$: `Pos (g − f)` is $f < g$; `LimZero (g − f)` is $g \approx f$, so $g \le f$; and `Pos (−(g − f))` is `Pos (f − g)`, which is $g < f$.
+*`le_antisymm`:* if $f \le g$ and $g \le f$, then $f < g$ is excluded, by the previous law, so $f \approx g$.
 
-*$<$ and $\le$:* if $f < g$, then $f \le g$, and $g \le f$ would give $f < f$ in both of its cases, by the transitivity laws above. Conversely, if $f \le g$ and $\lnot(g \le f)$, then $f \approx g$ is excluded, since it would give $g \approx f$ and so $g \le f$. So $f < g$.
+*`lt_total`:* by [CauSeq.trichotomy](#thm-trich) applied to $g - f$: `Pos (g − f)` is $f < g$; `LimZero (g − f)` is $g \approx f$, so $f \approx g$; and `Pos (−(g − f))` is `Pos (f − g)`, which is $g < f$. *`le_total`* follows.
 
-*Constants:* `const y − const x` has the value $y + -x$ at every $n$, so `Pos (const y − const x)` unfolds to the same statement as `Pos (const (y + −x))`, which holds exactly when $0 < y + -x$, by positive sequences. By translation in the [order on ℚ](#thm-qord) and [ℚ is a commutative ring](#thm-qring), that holds exactly when $x < y$.
+*`const_lt`:* `const y − const x = const (y − x)`, so `Pos (const y − const x)` holds exactly when $0 < y - x$ by `const_pos`, that is, when $x < y$, by the [order on ℚ](#thm-qord) and [ℚ is a strict ordered ring](#thm-qsor) (`sub_pos`). *`const_le`:* $x \le y$ holds exactly when $x < y$ or $x = y$ (`le_iff_lt_or_eq`, from the order on ℚ), and `const x ≈ const y` holds exactly when $x = y$: $x - y = 0$ by `const_limZero`, and so $x = y$ by [ℚ is a commutative ring](#thm-qring).
+
+*`le_of_exists`:* let $f\,j \le g\,j$ for $j \ge i$. By `lt_total`, $f < g$ or $f \approx g$, and then $f \le g$, or $g < f$. In the last case `Pos (f − g)` gives $K > 0$ and $j_0$ with $K \le f\,j - g\,j$ for $j \ge j_0$. At $j := \max i\,j_0$, which is above both by [le_max_left and le_max_right](#lem-maxmin), $0 < K \le f\,j - g\,j$, so $g\,j < f\,j$, which contradicts $f\,j \le g\,j$.
 :::
 ::::
 
@@ -2018,23 +2384,13 @@ Joins and meets of sequences are taken pointwise. The next lemma shows that this
 ::::{prf:lemma} rat_sup_continuous_lemma, rat_inf_continuous_lemma
 :enumerated: false
 
-For all $a_1, a_2, b_1, b_2 : \mathbb Q$ and $\varepsilon > 0$, if $|a_1 - b_1| < \varepsilon$ and $|a_2 - b_2| < \varepsilon$, then $|a_1 \sqcup a_2 - (b_1 \sqcup b_2)| < \varepsilon$ and $|a_1 \sqcap a_2 - (b_1 \sqcap b_2)| < \varepsilon$. So for {term}`Cauchy sequences <Cauchy sequence>` $f$ and $g$, $n \mapsto f\,n \sqcup g\,n$ and $n \mapsto f\,n \sqcap g\,n$ are Cauchy.
+For all $a_1, a_2, b_1, b_2, \varepsilon : \mathbb Q$, if $|a_1 - b_1| < \varepsilon$ and $|a_2 - b_2| < \varepsilon$, then $|a_1 \sqcup a_2 - b_1 \sqcup b_2| < \varepsilon$ and $|a_1 \sqcap a_2 - b_1 \sqcap b_2| < \varepsilon$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-On $\mathbb Q$, $\sqcup$ is $\max$ and $\sqcap$ is $\min$, by the {term}`lattice of a linear order`. Order facts are from the [order on ℚ](#thm-qord), and $|\cdot|$ is handled with [abs_isAbsoluteValue](#thm-absabv).
-
-*$\max u\,v$ is $u$ or $v$.* By totality, $u \le v$ or $v \le u$. If $u \le v$, then $\max u\,v \le v$ and $v \le \max u\,v$ by [max and min in a linear order](#lem-maxmin), so $\max u\,v = v$ by antisymmetry. If $v \le u$, then $\max u\,v = u$ in the same way. Likewise $\min u\,v$ is $u$ or $v$.
-
-*Closeness.* $|u - v| < \varepsilon$ gives $u < v + \varepsilon$ and $v < u + \varepsilon$, since $u - v$ and $v - u = -(u - v)$ are at most $|u - v|$. Conversely, if $u < v + \varepsilon$ and $v < u + \varepsilon$, then $|u - v| < \varepsilon$, because $|u - v|$ is $u - v$ or $v - u$.
-
-*Join.* $a_1 \sqcup a_2$ is $a_1$ or $a_2$. If it is $a_1$, then $a_1 < b_1 + \varepsilon \le (b_1 \sqcup b_2) + \varepsilon$, and in the same way if it is $a_2$. Exchanging the roles of the $a$s and the $b$s gives $b_1 \sqcup b_2 < (a_1 \sqcup a_2) + \varepsilon$, and closeness gives the claim.
-
-*Meet.* $b_1 \sqcap b_2$ is $b_1$ or $b_2$. If it is $b_1$, then $a_1 \sqcap a_2 \le a_1 < b_1 + \varepsilon$, and in the same way if it is $b_2$. Exchanging the roles gives the other inequality.
-
-*Cauchy sequences.* Let $\varepsilon > 0$. By part 1 of the [closure properties of Cauchy sequences](#lem-csclosed), there are $i_1$ and $i_2$ with $|f\,j - f\,k| < \varepsilon$ for $j, k \ge i_1$ and $|g\,j - g\,k| < \varepsilon$ for $j, k \ge i_2$. Let $i$ be the larger of the two, by totality in the [order on ℕ](#thm-nord). For $j \ge i$, the first part with $a_1 := f\,j$, $a_2 := g\,j$, $b_1 := f\,i$ and $b_2 := g\,i$ gives $|(f\,j \sqcup g\,j) - (f\,i \sqcup g\,i)| < \varepsilon$, and the same for $\sqcap$.
+On $\mathbb Q$, $\sqcup$ is $\max$ and $\sqcap$ is $\min$, by the {term}`lattice of a linear order`. By `abs_max_sub_max_le_max` in the [lemmas on abs](#lem-abs), $|\max a_1\,a_2 - \max b_1\,b_2| \le \max\,|a_1 - b_1|\,|a_2 - b_2|$, and the right side is below $\varepsilon$ by [max_lt](#lem-maxmin). The same argument with `abs_min_sub_min_le_max` gives the claim for $\min$.
 :::
 ::::
 
@@ -2050,7 +2406,7 @@ The results are Cauchy sequences by the [sup and inf continuity lemma](#lem-supc
 ::::
 
 (thm-cslat)=
-::::{prf:theorem} Lattice laws for Cauchy sequences
+::::{prf:theorem} le_sup_left, le_sup_right, sup_le, inf_le_left, inf_le_right, le_inf, sup_inf_distrib_left
 :enumerated: false
 
 For all $f, g, h$ in `CauSeq ℚ abs`: $f \le f \sqcup g$, $g \le f \sqcup g$, and $f \le h \to g \le h \to f \sqcup g \le h$; $f \sqcap g \le f$, $f \sqcap g \le g$, and $f \le g \to f \le h \to f \le g \sqcap h$; and $f \sqcup (g \sqcap h) = (f \sqcup g) \sqcap (f \sqcup h)$.
@@ -2059,43 +2415,39 @@ For all $f, g, h$ in `CauSeq ℚ abs`: $f \le f \sqcup g$, $g \le f \sqcup g$, a
 :enumerated: false
 :class: dropdown
 
-On $\mathbb Q$, $\sqcup$ is $\max$ and $\sqcap$ is $\min$, and facts about them are [max and min in a linear order](#lem-maxmin), with the [order on ℚ](#thm-qord) for the order on $\mathbb Q$. Facts about $<$ and $\le$ on sequences are the [order on Cauchy sequences](#thm-csord).
+On $\mathbb Q$, $\sqcup$ is $\max$ and $\sqcap$ is $\min$, and the facts about them are [le_max_left and the others](#lem-maxmin). Facts about $<$, $\le$ and $\approx$ on sequences are the [order on Cauchy sequences](#thm-csord). Inequalities on $\mathbb Q$ are the [order on ℚ](#thm-qord) and [ℚ is a strict ordered ring](#thm-qsor), and algebra is [ℚ is a commutative ring](#thm-qring).
 
-*Pointwise inequalities.* If $f\,j \le g\,j$ for all $j$, then $f \le g$. Indeed, by totality $f \le g$ or $g \le f$. In the second case, $g \approx f$ gives $f \approx g$, so $f \le g$; and $g < f$ is impossible, since `Pos (f − g)` would give $K > 0$ and a $j$ with $K \le f\,j - g\,j \le 0$.
+*Bounds.* $f\,j \le \max\,(f\,j)\,(g\,j)$ for every $j$, so $f \le f \sqcup g$ by `le_of_exists`, and the same for the other three bounds.
 
-*Upper and lower bounds.* $f\,j \le f\,j \sqcup g\,j$ for every $j$, so $f \le f \sqcup g$ by the previous step, and the same for the other three bounds.
+*`sup_lt`: $f < h \to g < h \to f \sqcup g < h$.* Let `Pos (h − f)` hold with $\varepsilon_f$ from $i_f$ on and `Pos (h − g)` with $\varepsilon_g$ from $i_g$ on. For $j \ge \max i_f\,i_g$, $\min \varepsilon_f\,\varepsilon_g \le \min\,(h\,j - f\,j)\,(h\,j - g\,j) = h\,j - \max\,(f\,j)\,(g\,j)$ (`min_le_min`, `min_sub_sub_left`). So `Pos (h − f ⊔ g)` holds with $\min \varepsilon_f\,\varepsilon_g > 0$. *`lt_inf`* is the same with $\min$.
 
-*Least upper bound.* Let $f \le h$ and $g \le h$, and let $a := h - f$ and $b := h - g$. At every $n$, $h\,n - \max\,(f\,n)\,(g\,n) = \min\,(h\,n - f\,n)\,(h\,n - g\,n)$, by cases on whether $f\,n \le g\,n$, since $u \le v$ exactly when $h\,n - v \le h\,n - u$. So $h - (f \sqcup g) = a \sqcap b$, by [funext](#thm-funext), as in the proof that [Cauchy sequences form a commutative ring](#thm-csring). By the definition of the {term}`order <Cauchy sequence order>`, each of $a$ and $b$ is positive or tends to zero, and we show that $a \sqcap b$ is positive or tends to zero:
+*`sup_eq_right`: $f \le g \to f \sqcup g \approx g$.* If $f < g$, `Pos (g − f)` gives $\varepsilon > 0$ with $\varepsilon \le g\,j - f\,j$ from some $i$ on. For $j \ge i$, $f\,j - g\,j \le 0$, so $\max\,(f\,j)\,(g\,j) - g\,j = \max\,(f\,j - g\,j)\,0 = 0$ (`max_sub_sub_right`), whose absolute value is $0$ by `abs_of_nonneg` in the [lemmas on abs](#lem-abs). So `LimZero (f ⊔ g − g)`. If $f \approx g$, then $f \sqcup g \approx g \sqcup g$ by `sup_equiv_sup` in [add_equiv_add and the others](#lem-equivops), and $g \sqcup g = g$ because $\max x\,x = x$ at every $n$, by [funext](#thm-funext). *`inf_eq_right`: $g \le f \to f \sqcap g \approx g$* is the same with $\min$.
 
-- If `Pos a` with $K_1$ and `Pos b` with $K_2$, then from the larger index on, $\min\,(a\,j)\,(b\,j) \ge \min K_1\,K_2 > 0$, since $\min$ is one of its arguments. So `Pos (a ⊓ b)`.
-- If `LimZero a` and `LimZero b`, then for $\varepsilon > 0$, from the larger index on, $|\min\,(a\,j)\,(b\,j)| < \varepsilon$, since $\min$ is one of its arguments. So `LimZero (a ⊓ b)`.
-- If `LimZero a` and `Pos b` with $K$, then from the larger of the indices for $K$ and for $\varepsilon \le K$, $a\,j < K \le b\,j$, so $\min\,(a\,j)\,(b\,j) = a\,j$ and $|a\,j| < \varepsilon$. So `LimZero (a ⊓ b)`. The case `Pos a` and `LimZero b` is the same.
+*`sup_le`.* Let $f \le h$ and $g \le h$. If $f < h$ and $g < h$, then $f \sqcup g < h$ by `sup_lt`. If $f < h$ and $g \approx h$, then $f \le g$ (`le_of_le_of_eq`), so $f \sqcup g \approx g \approx h$ by `sup_eq_right`. If $f \approx h$, then $g \le f$ in the same way, and $f \sqcup g \approx f \approx h$ (`sup_eq_left`, which is `sup_eq_right` after $f \sqcup g = g \sqcup f$). In every case $f \sqcup g \le h$. *`le_inf`* is the same, with `lt_inf` and `inf_eq_right`.
 
-In every case $f \sqcup g \le h$, using $h - (f \sqcup g) = a \sqcap b$.
-
-*Greatest lower bound.* The same argument applies to $(g \sqcap h) - f = (g - f) \sqcap (h - f)$.
-
-*Distributivity.* At every $n$, $\max x\,(\min y\,z) = \min\,(\max x\,y)\,(\max x\,z)$ for $x := f\,n$, $y := g\,n$ and $z := h\,n$. If $y \le z$, then $\min y\,z = y$ and $\max x\,y \le \max x\,z$, so both sides are $\max x\,y$. If $z \le y$, both sides are $\max x\,z$. So the two sequences are equal, by funext as above.
+*`sup_inf_distrib_left`.* At every $n$, $\max\,(f\,n)\,(\min\,(g\,n)\,(h\,n)) = \min\,(\max\,(f\,n)\,(g\,n))\,(\max\,(f\,n)\,(h\,n))$ by `max_min_distrib_left`. Two sequences with equal values are equal (`CauSeq.ext`), by funext and proof irrelevance.
 :::
 ::::
 
 The operations respect the equivalence of sequences, which is what lets them pass to the quotient.
 
 (lem-equivops)=
-::::{prf:lemma} The operations respect equivalence
+::::{prf:lemma} add_equiv_add, neg_equiv_neg, sub_equiv_sub, mul_equiv_mul, smul_equiv_smul, pow_equiv_pow, sup_equiv_sup, inf_equiv_inf, limZero_congr
 :enumerated: false
 
-For all $f, f', g, g'$ in `CauSeq ℚ abs` with $f \approx f'$ and $g \approx g'$: $f + g \approx f' + g'$, $f \cdot g \approx f' \cdot g'$, $f - g \approx f' - g'$, $-f \approx -f'$, $f \sqcup g \approx f' \sqcup g'$ and $f \sqcap g \approx f' \sqcap g'$.
+For all $f, f', g, g'$ in `CauSeq ℚ abs` with $f \approx f'$ and $g \approx g'$, every scalar $c$ and every $n : \mathbb N$: $f + g \approx f' + g'$, $-f \approx -f'$, $f - g \approx f' - g'$, $f \cdot g \approx f' \cdot g'$, $c \bullet f \approx c \bullet f'$, $f^n \approx f'^n$, $f \sqcup g \approx f' \sqcup g'$, $f \sqcap g \approx f' \sqcap g'$, and `LimZero f ↔ LimZero f′`.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-$f \approx f'$ means `LimZero (f − f′)`. Algebra uses [Cauchy sequences form a commutative ring](#thm-csring), and the facts about `LimZero` are [sequences that tend to zero](#lem-limzero).
+$f \approx f'$ means `LimZero (f − f′)`. Algebra on sequences uses [Cauchy sequences form a commutative ring](#thm-csring), and the facts about `LimZero` are [add_limZero and the others](#lem-limzero).
 
-$(f + g) - (f' + g') = (f - f') + (g - g')$, which tends to zero. $f g - f' g' = f \cdot (g - g') + g' \cdot (f - f')$, which tends to zero. $-f - (-f') = -(f - f')$, which tends to zero. $f - g$ is $f + -g$, so that case combines the cases of the sum and the negation.
+*Ring operations.* $(f + g) - (f' + g') = (f - f') + (g - g')$, so `add_limZero` applies. $-f - (-f') = -(f - f')$, so `neg_limZero` applies. $f - g = f + -g$, so `sub_equiv_sub` combines the two. $f g - f' g' = (f - f') \cdot g + f' \cdot (g - g')$, so `mul_limZero_left`, `mul_limZero_right` and `add_limZero` apply. $c \bullet f = \mathrm{const}\,(c \bullet 1) \cdot f$, since $c \bullet x = (c \bullet 1) \cdot x$ in $\mathbb Q$ by [ℚ is a commutative ring](#thm-qring), and `const (c • 1) ≈ const (c • 1)`, so `mul_equiv_mul` applies. For powers, by [induction](#thm-nind) on $n$: $f^0 = 1 = f'^0$, and $f^{n+1} = f \cdot f^n \approx f' \cdot f'^n = f'^{n+1}$ by `mul_equiv_mul`.
 
-For $\sqcup$, let $\varepsilon > 0$, and take $i$ from the larger of the indices with $|f\,j - f'\,j| < \varepsilon$ and $|g\,j - g'\,j| < \varepsilon$ (combined with totality in the [order on ℕ](#thm-nord)). For $j \ge i$, the [sup and inf continuity lemma](#lem-supcont) gives $|(f\,j \sqcup g\,j) - (f'\,j \sqcup g'\,j)| < \varepsilon$, so `LimZero (f ⊔ g − (f′ ⊔ g′))`. The same holds for $\sqcap$.
+*`sup_equiv_sup`.* Let $\varepsilon > 0$, with $|f\,i - f'\,i| < \varepsilon$ for $i \ge a$ and $|g\,i - g'\,i| < \varepsilon$ for $i \ge b$. For $i \ge \max a\,b$, which means $i \ge a$ and $i \ge b$ by [max_le and le_max_left](#lem-maxmin), `abs_max_sub_max_le_max` in the [lemmas on abs](#lem-abs) and `max_lt` give $|\max\,(f\,i)\,(g\,i) - \max\,(f'\,i)\,(g'\,i)| \le \max\,|f\,i - f'\,i|\,|g\,i - g'\,i| < \varepsilon$, using the [order on ℚ](#thm-qord). *`inf_equiv_inf`* is the same with `abs_min_sub_min_le_max`.
+
+*`limZero_congr`.* $f' = (f' - f) + f$ and $f = (f - f') + f'$, and both differences tend to zero (the first by `neg_limZero`), so `add_limZero` passes `LimZero` from one to the other.
 :::
 ::::
 
@@ -2109,7 +2461,7 @@ For every $f$ in `CauSeq ℚ abs`, if $\lnot$`LimZero f`, then $n \mapsto (f\,n)
 :enumerated: false
 :class: dropdown
 
-By [abv_pos_of_not_limZero](#lem-abvpos), there are $K > 0$ and $i_1$ with $K \le |f\,j|$ for $j \ge i_1$. Let $\varepsilon > 0$, and take $\delta$ from part 3 of the [continuity lemma](#lem-ratcont) with this $K$. By part 1 of the [closure properties of Cauchy sequences](#lem-csclosed), there is $i_2$ with $|f\,j - f\,k| < \delta$ for $j, k \ge i_2$. Let $i$ be the larger of $i_1$ and $i_2$, by totality in the [order on ℕ](#thm-nord). For $j \ge i$, $K \le |f\,j|$, $K \le |f\,i|$ and $|f\,j - f\,i| < \delta$, so $|(f\,j)^{-1} - (f\,i)^{-1}| < \varepsilon$.
+By [abv_pos_of_not_limZero](#lem-abvpos), there is $K > 0$ with $K \le |f\,j|$ from some index on. Let $\varepsilon > 0$, and take $\delta$ from part 3 of the [continuity lemma](#lem-ratcont) with this $K$. By `cauchy₃` in the [closure lemma](#lem-csclosed) and [exists_forall_ge_and](#lem-forallge), there is $i$ such that for every $j \ge i$, $K \le |f\,j|$ and $|f\,k - f\,j| < \delta$ for all $k \ge j$. For $j \ge i$, then, $K \le |f\,j|$, $K \le |f\,i|$ and $|f\,j - f\,i| < \delta$, so $|(f\,j)^{-1} - (f\,i)^{-1}| < \varepsilon$.
 :::
 ::::
 
@@ -2125,7 +2477,7 @@ The result is a Cauchy sequence by [inv_aux](#lem-invaux).
 ::::
 
 (lem-csinv)=
-::::{prf:lemma} Inverses of sequences
+::::{prf:lemma} CauSeq.inv_mul_cancel, CauSeq.mul_inv_cancel
 :enumerated: false
 
 For every $f$ in `CauSeq ℚ abs` and every proof $h_f$ of $\lnot$`LimZero f`: `inv f h_f · f ≈ 1` and `f · inv f h_f ≈ 1`.
@@ -2134,7 +2486,7 @@ For every $f$ in `CauSeq ℚ abs` and every proof $h_f$ of $\lnot$`LimZero f`: `
 :enumerated: false
 :class: dropdown
 
-By [abv_pos_of_not_limZero](#lem-abvpos), there are $K > 0$ and $i$ with $K \le |f\,j|$ for $j \ge i$, so $f\,j \ne 0$ for those $j$, since $|0| = 0$. By [ℚ is a field](#thm-qfield), $(f\,j)^{-1} \cdot f\,j - 1 = 0$ for $j \ge i$. So $|(\mathtt{inv}\,f\,h_f \cdot f - 1)\,j| = 0 < \varepsilon$ for every $\varepsilon > 0$ and $j \ge i$, which is `LimZero (inv f h_f · f − 1)`. The second claim follows by commutativity, from [Cauchy sequences form a commutative ring](#thm-csring).
+By [abv_pos_of_not_limZero](#lem-abvpos), there are $K > 0$ and $i$ with $K \le |f\,j|$ for $j \ge i$. For $j \ge i$, $0 < |f\,j|$ by the [order on ℚ](#thm-qord), so $f\,j \ne 0$ by `abv_pos` in the [lemmas on absolute values](#lem-abv), which apply because $\mathrm{abs}$ is an absolute value ([abs_isAbsoluteValue](#thm-absabv)). Then $(\mathtt{inv}\,f\,h_f \cdot f - 1)\,j = (f\,j)^{-1} \cdot f\,j - 1 = 0$ by [ℚ is a field](#thm-qfield), and $|0| = 0 < \varepsilon$ by `abv_zero`, for every $\varepsilon > 0$. So `LimZero (inv f h_f · f − 1)`. The second claim is the same, with $f\,j \cdot (f\,j)^{-1} = 1$.
 :::
 ::::
 
@@ -2182,9 +2534,9 @@ The inverse needs a case split on whether a sequence tends to zero, which no pro
 ::::{prf:lemma} The inverse is well defined
 :enumerated: false
 
-For all $f, g$ in `CauSeq ℚ abs` with $f \approx g$: $\mathrm{LimZero}\,f \leftrightarrow \mathrm{LimZero}\,g$, and
+For all $f, g$ in `CauSeq ℚ abs` with $f \approx g$,
 
-$$(\text{if } h : \mathrm{LimZero}\,f \text{ then } 0 \text{ else } \mathtt{mk}\,(\mathtt{inv}\,f\,h)) = (\text{if } h : \mathrm{LimZero}\,g \text{ then } 0 \text{ else } \mathtt{mk}\,(\mathtt{inv}\,g\,h)),$$
+$$\mathtt{mk}\,(\text{if } h : \mathrm{LimZero}\,f \text{ then } 0 \text{ else } \mathtt{inv}\,f\,h) = \mathtt{mk}\,(\text{if } h : \mathrm{LimZero}\,g \text{ then } 0 \text{ else } \mathtt{inv}\,g\,h),$$
 
 where the conditions are decided by {term}`classical decidability <Classical decidability>`.
 
@@ -2192,15 +2544,13 @@ where the conditions are decided by {term}`classical decidability <Classical dec
 :enumerated: false
 :class: dropdown
 
-Algebra uses [Cauchy sequences form a commutative ring](#thm-csring), and the facts about `LimZero` are [sequences that tend to zero](#lem-limzero).
+This is the proof obligation of `Quotient.liftOn` in Mathlib's definition of the {term}`inverse <Cauchy completion inverse>`. By `limZero_congr` in [add_equiv_add and the others](#lem-equivops), `LimZero f ↔ LimZero g`.
 
-*The equivalence.* $g = f - (f - g)$ and $f = g + (f - g)$, and $f - g$ tends to zero. So if one of $f$ and $g$ tends to zero, so does the other.
+If `LimZero f`, then `LimZero g`, and both sides are `mk 0` by [evaluating if-then-else](#lem-ite) (`dite_eq_left`).
 
-*The equation.* If `LimZero f`, then `LimZero g`, and both sides are $0$ by [evaluating if-then-else](#lem-ite). Otherwise neither tends to zero, and evaluating if-then-else turns the equation into `mk (inv f h_f) = mk (inv g h_g)`. By [Quotient.eq](#lem-qeq), it suffices that $\mathtt{inv}\,f\,h_f \approx \mathtt{inv}\,g\,h_g$. Write $F := \mathtt{inv}\,f\,h_f$ and $G := \mathtt{inv}\,g\,h_g$, and let $u := F \cdot f - 1$ and $v := g \cdot G - 1$, which tend to zero by [inverses of sequences](#lem-csinv). Expanding $F \cdot G \cdot (g - f) = F \cdot (g \cdot G) - (F \cdot f) \cdot G = F \cdot (1 + v) - (1 + u) \cdot G$ gives
+Otherwise neither tends to zero, and evaluating if-then-else turns the equation into `mk (inv f h_f) = mk (inv g h_g)`. Write $F := \mathtt{mk}\,(\mathtt{inv}\,f\,h_f)$ and $G := \mathtt{mk}\,(\mathtt{inv}\,g\,h_g)$. By [CauSeq.inv_mul_cancel and CauSeq.mul_inv_cancel](#lem-csinv) and [Quotient.eq](#lem-qeq) (`mk_eq`), $F \cdot \mathtt{mk}\,f = 1$, $G \cdot \mathtt{mk}\,g = 1$ and $\mathtt{mk}\,g \cdot G = 1$, since `mk f · mk g ≡ mk (f · g)`. Also $\mathtt{mk}\,f = \mathtt{mk}\,g$ by Quotient.eq, so $F \cdot \mathtt{mk}\,g = G \cdot \mathtt{mk}\,g$. Then, by [Cauchy.commRing](#thm-cauring),
 
-$$F - G = F \cdot G \cdot (g - f) - F \cdot v + u \cdot G.$$
-
-Each of the three terms is a product with a factor that tends to zero, so $F - G$ tends to zero.
+$$F = F \cdot (\mathtt{mk}\,g \cdot G) = (F \cdot \mathtt{mk}\,g) \cdot G = (G \cdot \mathtt{mk}\,g) \cdot G = G \cdot (\mathtt{mk}\,g \cdot G) = G.$$
 :::
 ::::
 
@@ -2216,28 +2566,32 @@ Each of the three terms is a product with a factor that tends to zero, so $F - G
 ::::
 
 (thm-caufield)=
-::::{prf:theorem} The Cauchy completion is a field
+::::{prf:theorem} Cauchy.inv_zero, inv_mul_cancel, mul_inv_cancel, zero_ne_one, ofRat_inv, Cauchy.field
 :enumerated: false
 
-For every $x$ in `Cauchy abs`: $x \ne 0 \to x^{-1} \cdot x = 1$, $0^{-1} = 0$, and $0 \ne 1$.
+For all $x$ in `Cauchy abs` and $y : \mathbb Q$: $0^{-1} = 0$; $x \ne 0 \to x^{-1} \cdot x = 1$ and $x \cdot x^{-1} = 1$; $0 \ne 1$; and $\mathtt{ofRat}\,(y^{-1}) = (\mathtt{ofRat}\,y)^{-1}$. So `Cauchy abs` is a {term}`field`, with `ratCast q := ofRat q` and $\mathtt{ratCast}\,q = \mathtt{intCast}\,q.\mathrm{num} / \mathtt{natCast}\,q.\mathrm{den}$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-By the definitions, $0$ is `mk (const 0)` and $1$ is `mk (const 1)`. The facts about `LimZero` are [sequences that tend to zero](#lem-limzero).
+The facts about `LimZero` are [zero_limZero and the others](#lem-limzero). Mathlib states them for every absolute value, and at $\mathbb Q$ they apply because $\mathrm{abs}$ is one ([abs_isAbsoluteValue](#thm-absabv)). By the {term}`Cauchy completion operations`, $0$ is `mk 0`, $1$ is `mk 1`, and `mk f · mk g ≡ mk (f · g)`.
 
-*$0^{-1} = 0$.* `LimZero (const 0)`, so $0^{-1} = 0$ by [evaluating if-then-else](#lem-ite).
+*`inv_zero`.* `LimZero 0` by `zero_limZero`, so $0^{-1} = \mathtt{mk}\,0 = 0$ by [evaluating if-then-else](#lem-ite) (`dite_eq_left`). In the same way, if $\lnot$`LimZero f`, then $(\mathtt{mk}\,f)^{-1} = \mathtt{mk}\,(\mathtt{inv}\,f\,h)$ (`inv_mk`, by `dite_eq_right`).
 
-*$x^{-1} \cdot x = 1$.* Let $x = \mathtt{mk}\,f$, by `Quotient.ind`, with $x \ne 0$. If `LimZero f`, then `LimZero (f − const 0)`, since $f - \mathrm{const}\,0 = f + -\mathrm{const}\,0$ and `−const 0` tends to zero. So $f \approx \mathrm{const}\,0$, and $x = 0$ by [Quotient.eq](#lem-qeq), which is excluded. So $\lnot$`LimZero f`, and $x^{-1} = \mathtt{mk}\,(\mathtt{inv}\,f\,h)$ by evaluating if-then-else. Then $x^{-1} \cdot x \equiv \mathtt{mk}\,(\mathtt{inv}\,f\,h \cdot f)$, which is $\mathtt{mk}\,1$ by [inverses of sequences](#lem-csinv) and Quotient.eq.
+*`inv_mul_cancel` and `mul_inv_cancel`.* Let $x = \mathtt{mk}\,f$, by `Quotient.inductionOn`, with $x \ne 0$. By [Quotient.eq](#lem-qeq), $\mathtt{mk}\,f = 0$ holds exactly when `LimZero (f − 0)`, that is, `LimZero f` (`mk_eq_zero`). So $\lnot$`LimZero f`, and $x^{-1} \cdot x = \mathtt{mk}\,(\mathtt{inv}\,f\,h \cdot f)$ by `inv_mk`. This is $\mathtt{mk}\,1$ by [CauSeq.inv_mul_cancel](#lem-csinv) and Quotient.eq (`Quotient.sound`). The other order is the same, with CauSeq.mul_inv_cancel.
 
-*$0 \ne 1$.* If $\mathtt{mk}\,(\mathrm{const}\,0) = \mathtt{mk}\,(\mathrm{const}\,1)$, then `LimZero (const 0 − const 1)` by Quotient.eq. That sequence has the value $0 + -1$ at every $n$, so this unfolds to the same statement as `LimZero (const (0 + −1))`, and so $0 + -1 = 0$. Then $1 = 0$ in $\mathbb Q$, which contradicts [ℚ is a field](#thm-qfield).
+*`zero_ne_one`.* If $\mathtt{mk}\,0 = \mathtt{mk}\,1$, then $0 \approx 1$ by Quotient.eq, so $1 \approx 0$, and `LimZero (1 − 0)`, that is, `LimZero (const 1)`. By `const_limZero`, $1 = 0$ in $\mathbb Q$, which contradicts [ℚ is a field](#thm-qfield).
+
+*`ofRat_inv`.* $(\mathtt{ofRat}\,y)^{-1} = \mathtt{mk}\,(\text{if } h : \mathrm{LimZero}\,(\mathrm{const}\,y) \text{ then } 0 \text{ else } \mathtt{inv}\,(\mathrm{const}\,y)\,h)$. If `LimZero (const y)`, then $y = 0$ by `const_limZero`, so $y^{-1} = 0$ in $\mathbb Q$ by ℚ is a field, and both sides are `mk 0`. Otherwise `inv (const y) h` is the sequence with every value $y^{-1}$, which is `const (y⁻¹)` by definition, and both sides are equal by evaluating if-then-else.
+
+*`Cauchy.field`.* Mathlib defines division as $x / y := x \cdot y^{-1}$. Then $\mathtt{ofRat}\,(a / b) = \mathtt{ofRat}\,a / \mathtt{ofRat}\,b$, by `ofRat_inv` and $\mathtt{ofRat}\,(a \cdot b) = \mathtt{ofRat}\,a \cdot \mathtt{ofRat}\,b$ (`ofRat_div`). Since $q = q.\mathrm{num} / q.\mathrm{den}$ in $\mathbb Q$ by ℚ is a field, $\mathtt{ratCast}\,q = \mathtt{ofRat}\,q.\mathrm{num} / \mathtt{ofRat}\,q.\mathrm{den} = \mathtt{intCast}\,q.\mathrm{num} / \mathtt{natCast}\,q.\mathrm{den}$, because the casts of the completion are those of the constant sequences. With the laws of [Cauchy.commRing](#thm-cauring), these are the fields of `Field (Cauchy abs)`.
 :::
 ::::
 
 ## ℝ: Real (Mathlib)
 
-Mathlib wraps the Cauchy completion in a structure, so that $\mathbb R$ is a type of its own, and defines the operations on it through the completion. This section proves the facts about $\mathbb R$ that its instances need. The last of them, [Real.exists_isLUB](#thm-lub), is the completeness of $\mathbb R$.
+Mathlib wraps the Cauchy completion in a structure, so that $\mathbb R$ is a type of its own, and defines the operations on it through the completion. This section proves the facts about $\mathbb R$ that its instances need: its ring laws, its order and its field laws.
 
 (def-real)=
 ::::{div}
@@ -2332,28 +2686,24 @@ If $f < g$, then $f' \approx f$ (by symmetry of the {term}`equivalence <Cauchy s
 ::::
 
 (thm-rring)=
-::::{prf:theorem} $\mathbb R$ is a commutative ring
+::::{prf:theorem} The laws in Real.commRing
 :enumerated: false
 
-For all $a, b, c : \mathbb R$, $x, y : \mathbb Q$, $z, w : \mathbb Z$ and $n : \mathbb N$: $+$ and $\cdot$ are associative and commutative, $a + 0 = 0 + a = a$, $-a + a = 0$, $a \cdot 1 = 1 \cdot a = a$, $a \cdot 0 = 0 \cdot a = 0$, and $\cdot$ distributes over $+$ on both sides. Also `natCast (succ n) = natCast n + 1`, `intCast (ofNat n) = natCast n`, `intCast (negSucc n) = −natCast (succ n)`, `intCast (z + w) = intCast z + intCast w`, `ratCast (x + y) = ratCast x + ratCast y`, `ratCast (x · y) = ratCast x · ratCast y` and `ratCast (−x) = −ratCast x`.
+For all $a, b, c : \mathbb R$, $n : \mathbb N$: $+$ and $\cdot$ are associative and commutative, $a + 0 = 0 + a = a$, $-a + a = 0$, $a \cdot 1 = 1 \cdot a = a$, $a \cdot 0 = 0 \cdot a = 0$, and $\cdot$ distributes over $+$ on both sides. Also `natCast 0 = 0`, `natCast (succ n) = natCast n + 1` and `intCast (negSucc n) = −natCast (succ n)`.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-*Ring laws.* Every real number is $\langle u\rangle$ with $u := x.\mathrm{cauchy}$, by the $\eta$ rule, and the {term}`operations <Real arithmetic>` compute on such elements: $\langle u\rangle + \langle v\rangle \equiv \langle u + v\rangle$, and likewise for the others. So each law becomes the same law in the Cauchy completion, which holds by [Cauchy.commRing](#thm-cauring), wrapped by $\langle\cdot\rangle$. By [Real.ext_cauchy](#lem-rext), it suffices to compare the `cauchy` fields, and these are equal by Cauchy.commRing. Rewriting uses the [equality laws](#lem-eq).
-
-*Rational casts.* `ratCast x + ratCast y` is $\langle \mathtt{mk}\,(\mathrm{const}\,x) + \mathtt{mk}\,(\mathrm{const}\,y)\rangle \equiv \langle \mathtt{mk}\,(\mathrm{const}\,x + \mathrm{const}\,y)\rangle$. The sequence $\mathrm{const}\,x + \mathrm{const}\,y$ has the function $n \mapsto x + y$, as does $\mathrm{const}\,(x + y)$, and their proofs of being Cauchy are definitionally equal (proof irrelevance), so `ratCast x + ratCast y ≡ ratCast (x + y)`. The same holds for $\cdot$ and $-$.
-
-*Other casts.* By the definitions of the {term}`real arithmetic` and of the {term}`rational commutative ring`, `natCast n ≡ ratCast (ofInt (ofNat n))` and `intCast z ≡ ratCast (ofInt z)`. So `intCast (ofNat n) ≡ natCast n`. The other laws come from laws in $\mathbb Q$ about `ofInt`, which hold by [ℚ is a commutative ring](#thm-qring), combined with the rational casts. $\mathtt{ofNat}\,(\mathrm{succ}\,n) \equiv \mathtt{ofNat}\,n + \mathtt{ofNat}\,1$, by the definition of {term}`integer addition`, so $\mathtt{ofInt}\,(\mathtt{ofNat}\,(\mathrm{succ}\,n)) = \mathtt{ofInt}\,(\mathtt{ofNat}\,n) + 1$, which gives the first law. $\mathtt{negSucc}\,n \equiv -\mathtt{ofNat}\,(\mathrm{succ}\,n)$, by the definition of {term}`integer negation`, so $\mathtt{ofInt}\,(\mathtt{negSucc}\,n) = -\mathtt{ofInt}\,(\mathtt{ofNat}\,(\mathrm{succ}\,n))$, which gives the third. And $\mathtt{ofInt}\,(z + w) = \mathtt{ofInt}\,z + \mathtt{ofInt}\,w$ gives the fourth.
+Mathlib proves each law the same way: `apply ext_cauchy; simp [cauchy_add, …]`. By [Real.ext_cauchy](#lem-rext), it suffices that both sides have equal `cauchy` fields. The {term}`operations <Real arithmetic>` compute on those fields: $(a + b).\mathrm{cauchy} \equiv a.\mathrm{cauchy} + b.\mathrm{cauchy}$ (`cauchy_add`), and likewise for $0$, $1$, $\cdot$, $-$ and the casts, where $(\mathtt{natCast}\,n).\mathrm{cauchy} \equiv \mathtt{natCast}\,n$ in the completion. So each law becomes the same law in the Cauchy completion, which holds by [Cauchy.commRing](#thm-cauring). Rewriting uses the [equality laws](#lem-eq).
 :::
 ::::
 
 (thm-rord)=
-::::{prf:theorem} Order on $\mathbb R$
+::::{prf:theorem} Real.mk_lt, Real.mk_le, Real.partialOrder, le_total, Real.ratCast_lt
 :enumerated: false
 
-For all $a, b, c : \mathbb R$, $f, g$ in `CauSeq ℚ abs` and $x, y : \mathbb Q$: $\le$ is reflexive, transitive, antisymmetric and total; $a < b \leftrightarrow a \le b \land \lnot(b \le a)$; $\mathtt{Real.mk}\,f < \mathtt{Real.mk}\,g \leftrightarrow f < g$ and $\mathtt{Real.mk}\,f \le \mathtt{Real.mk}\,g \leftrightarrow f \le g$; and $\mathtt{ratCast}\,x < \mathtt{ratCast}\,y \leftrightarrow x < y$ and $\mathtt{ratCast}\,x \le \mathtt{ratCast}\,y \leftrightarrow x \le y$.
+For all $a, b : \mathbb R$, $f, g$ in `CauSeq ℚ abs` and $x, y : \mathbb Q$: $\mathtt{Real.mk}\,f < \mathtt{Real.mk}\,g \leftrightarrow f < g$ and $\mathtt{Real.mk}\,f \le \mathtt{Real.mk}\,g \leftrightarrow f \le g$; $\le$ is reflexive, transitive, antisymmetric and total; $a < b \leftrightarrow a \le b \land \lnot(b \le a)$; and $\mathtt{ratCast}\,x < \mathtt{ratCast}\,y \leftrightarrow x < y$.
 
 :::{prf:proof}
 :enumerated: false
@@ -2361,11 +2711,11 @@ For all $a, b, c : \mathbb R$, $f, g$ in `CauSeq ℚ abs` and $x, y : \mathbb Q$
 
 Facts about the order on sequences are the [order on Cauchy sequences](#thm-csord). Rewriting uses the [equality laws](#lem-eq).
 
-*Real.mk.* $\mathtt{Real.mk}\,f < \mathtt{Real.mk}\,g$ is `Quotient.liftOn₂ ⟦f⟧ ⟦g⟧ (· < ·) _`, which is definitionally $f < g$. And $\mathtt{Real.mk}\,f \le \mathtt{Real.mk}\,g$ is $f < g \lor \mathtt{Real.mk}\,f = \mathtt{Real.mk}\,g$, which holds exactly when $f < g \lor f \approx g$ by [Real.mk_eq](#lem-rext), and that is $f \le g$.
+*`Real.mk_lt`.* $\mathtt{Real.mk}\,f < \mathtt{Real.mk}\,g$ is `Quotient.liftOn₂ ⟦f⟧ ⟦g⟧ (· < ·) _`, which is definitionally $f < g$. *`Real.mk_le`.* $\mathtt{Real.mk}\,f \le \mathtt{Real.mk}\,g$ is $\mathtt{Real.mk}\,f < \mathtt{Real.mk}\,g \lor \mathtt{Real.mk}\,f = \mathtt{Real.mk}\,g$, which holds exactly when $f < g \lor f \approx g$ by `Real.mk_eq` in [Real.ext_cauchy and the others](#lem-rext), and that is $f \le g$.
 
-*The laws.* By [Real.ind_mk](#lem-rext), every real number is $\mathtt{Real.mk}$ of a sequence, so each law becomes, by the previous step, the same law for sequences. Antisymmetry gives $f \approx g$, which turns into $\mathtt{Real.mk}\,f = \mathtt{Real.mk}\,g$ by Real.mk_eq.
+*`Real.partialOrder` and `le_total`.* By `Real.ind_mk`, every real number is $\mathtt{Real.mk}$ of a sequence, so each law becomes, by `mk_lt` and `mk_le`, the same law for sequences: `lt_iff_le_not_ge`, `le_refl` and `le_trans` of the Preorder on sequences, and `CauSeq.le_total`. Antisymmetry is `CauSeq.le_antisymm`, which gives $f \approx g$, and so $\mathtt{Real.mk}\,f = \mathtt{Real.mk}\,g$ by `Real.mk_eq`.
 
-*Rational casts.* $\mathtt{ratCast}\,x \equiv \mathtt{Real.mk}\,(\mathrm{const}\,x)$, so $\mathtt{ratCast}\,x < \mathtt{ratCast}\,y$ holds exactly when `const x < const y`, which holds exactly when $x < y$. For $\le$: $\mathrm{const}\,x \approx \mathrm{const}\,y$ means `LimZero (const x − const y)`. That sequence has the value $x + -y$ at every $n$, so this unfolds to the same statement as `LimZero (const (x + −y))`, which holds exactly when $x + -y = 0$, by [sequences that tend to zero](#lem-limzero), that is, when $x = y$, by [ℚ is a commutative ring](#thm-qring). So $\mathtt{ratCast}\,x \le \mathtt{ratCast}\,y$ holds exactly when $x < y \lor x = y$. By the [order on ℚ](#thm-qord), that holds exactly when $x \le y$: from $x \le y$, if $y \le x$ (which the {term}`rational linear order` decides) then $x = y$ by antisymmetry, and otherwise $x < y$.
+*`Real.ratCast_lt`.* $\mathtt{ratCast}\,x \equiv \mathtt{Real.mk}\,(\mathrm{const}\,x)$ (`mk_const`), so by `mk_lt` it is `const_lt`.
 :::
 ::::
 
@@ -2384,175 +2734,50 @@ By [Real.ind_mk](#lem-rext), write $a$, $b$ and $c$ as $\mathtt{Real.mk}$ of seq
 ::::
 
 (thm-rsor)=
-::::{prf:theorem} $\mathbb R$ is an ordered ring
+::::{prf:theorem} Real.zero_lt_one, Real.instIsOrderedAddMonoid, Real.mk_pos
 :enumerated: false
 
-For all $a, b, c : \mathbb R$: $0 < 1$; $a \le b \to c + a \le c + b$; and $0 < a \to 0 < b \to 0 < a \cdot b$.
+For all $a, b, c : \mathbb R$ and $f$ in `CauSeq ℚ abs`: $0 < 1$; $a \le b \to c + a \le c + b$; and $0 < \mathtt{Real.mk}\,f \leftrightarrow \mathrm{Pos}\,f$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-By [Real.ind_mk](#lem-rext), write $a$, $b$ and $c$ as $\mathtt{Real.mk}$ of sequences $f$, $g$ and $h$, and use the [order on ℝ](#thm-rord) to turn each inequality into one between sequences. Algebra on sequences uses [Cauchy sequences form a commutative ring](#thm-csring).
+Facts about the order on $\mathbb R$ are the [order on ℝ](#thm-rord), and algebra on sequences uses [Cauchy sequences form a commutative ring](#thm-csring). Rewriting uses the [equality laws](#lem-eq).
 
-*$0 < 1$.* $0 \equiv \mathtt{ratCast}\,0$ and $1 \equiv \mathtt{ratCast}\,1$, so by the order on ℝ it suffices that $0 < 1$ in $\mathbb Q$. That holds because $0 \le 1$ by the [order on ℚ](#thm-qord), and $1 \le 0$ would give $0 = 1$ by antisymmetry, which [ℚ is a field](#thm-qfield) excludes.
+*`Real.zero_lt_one`.* $0 \equiv \mathtt{ratCast}\,0$ and $1 \equiv \mathtt{ratCast}\,1$, so by `Real.ratCast_lt` it suffices that $0 < 1$ in $\mathbb Q$, which is part of [ℚ is a strict ordered ring](#thm-qsor). From it Mathlib gets the instances `Nontrivial ℝ` ($0 \ne 1$) and `ZeroLEOneClass ℝ` ($0 \le 1$).
 
-*Translation.* Let $f \le g$. If $f < g$, that is, `Pos (g − f)`, then $(h + g) - (h + f) = g - f$, so $h + f < h + g$. If $f \approx g$, then $(h + f) - (h + g) = f - g$ tends to zero, so $h + f \approx h + g$. In both cases $h + f \le h + g$, and $\mathtt{Real.mk}\,h + \mathtt{Real.mk}\,f \equiv \mathtt{Real.mk}\,(h + f)$.
+*`Real.instIsOrderedAddMonoid`.* Let $a \le b$, so $a = b$ or $a < b$. If $a = b$, there is nothing to prove. If $a < b$, write $a$, $b$ and $c$ as $\mathtt{Real.mk}$ of $f$, $g$ and $h$, by `Real.ind_mk` in [Real.ext_cauchy and the others](#lem-rext). Then `Pos (g − f)`, and $(h + g) - (h + f) = g - f$ (`add_sub_add_right_eq_sub`), so $h + f < h + g$, and $\mathtt{Real.mk}\,h + \mathtt{Real.mk}\,f \equiv \mathtt{Real.mk}\,(h + f)$.
 
-*Products.* $0 < \mathtt{Real.mk}\,f$ means $\mathrm{const}\,0 < f$, that is, `Pos (f − const 0)`, and $f - \mathrm{const}\,0 = f$. So `Pos f` and `Pos g`, hence `Pos (f · g)` by [positive sequences](#lem-pos), which is $0 < \mathtt{Real.mk}\,(f \cdot g) \equiv \mathtt{Real.mk}\,f \cdot \mathtt{Real.mk}\,g$.
+*`Real.mk_pos`.* $0 \equiv \mathtt{Real.mk}\,0$, so $0 < \mathtt{Real.mk}\,f$ is `Pos (f − 0)` by `Real.mk_lt`, and $f - 0 = f$.
 :::
 ::::
 
 (thm-rfield)=
-::::{prf:theorem} $\mathbb R$ is a field
+::::{prf:theorem} The laws in Real.instField
 :enumerated: false
 
-For all $a : \mathbb R$ and $q : \mathbb Q$: $a \ne 0 \to a \cdot a^{-1} = 1$; $0^{-1} = 0$; if $q \ne 0$, then `ratCast (q⁻¹) = (ratCast q)⁻¹`; and `ratCast q = intCast q.num · (natCast q.den)⁻¹`.
+For all $a : \mathbb R$, every rational $q$ and every nonnegative rational $p$: $a \ne 0 \to a \cdot a^{-1} = 1$; $0^{-1} = 0$; $\mathtt{ratCast}\,q = \mathtt{intCast}\,q.\mathrm{num} / \mathtt{natCast}\,q.\mathrm{den}$; and $\mathtt{nnratCast}\,p = \mathtt{natCast}\,p.\mathrm{num} / \mathtt{natCast}\,p.\mathrm{den}$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Algebra uses [ℝ is a commutative ring](#thm-rring), and rewriting uses the [equality laws](#lem-eq).
+Rewriting uses the [equality laws](#lem-eq). Every real number is $\langle u\rangle$ for $u := a.\mathrm{cauchy}$, by the $\eta$ rule, and $\langle u\rangle^{-1} \equiv \langle u^{-1}\rangle$, $\langle u\rangle \cdot \langle v\rangle \equiv \langle u \cdot v\rangle$, by the definitions of the {term}`real inverse` and the {term}`real arithmetic`.
 
-*Inverses.* Write $a = \langle u\rangle$, by the $\eta$ rule, so that $a^{-1} \equiv \langle u^{-1}\rangle$ by the definition of the {term}`real inverse`. If $a \ne 0$, then $u \ne 0$, since $u = 0$ would give $a = \langle 0\rangle \equiv 0$. So $u^{-1} \cdot u = 1$ by [the Cauchy completion is a field](#thm-caufield), and $a \cdot a^{-1} = a^{-1} \cdot a \equiv \langle u^{-1} \cdot u\rangle = \langle 1\rangle \equiv 1$. Also $0^{-1} \equiv \langle 0^{-1}\rangle = \langle 0\rangle \equiv 0$. And $0 \ne 1$ in $\mathbb R$: if $\langle 0\rangle = \langle 1\rangle$, then their `cauchy` fields would be equal by part 3 of the equality laws, which the Cauchy completion is a field excludes.
+*`mul_inv_cancel`.* Let $\langle u\rangle \ne 0$. By commutativity ([the laws in Real.commRing](#thm-rring)), it suffices that $\langle u\rangle^{-1} \cdot \langle u\rangle = \langle u^{-1} \cdot u\rangle$ is $1 \equiv \langle 1\rangle$. Since $\langle\cdot\rangle$ is injective ([Real.ext_cauchy](#lem-rext)), $u \ne 0$, and $u^{-1} \cdot u = 1$ by `inv_mul_cancel` in [the Cauchy completion is a field](#thm-caufield).
 
-*Uniqueness.* If $a \cdot b = 1$, then $a \ne 0$, since otherwise $1 = 0 \cdot b = 0$. So $b = b \cdot (a \cdot a^{-1}) = (b \cdot a) \cdot a^{-1} = a^{-1}$.
+*`inv_zero`.* $0^{-1} \equiv \langle 0^{-1}\rangle = \langle 0\rangle \equiv 0$, by `Cauchy.inv_zero`.
 
-*Casts.* For $q \ne 0$, $\mathtt{ratCast}\,q \cdot \mathtt{ratCast}\,(q^{-1}) = \mathtt{ratCast}\,(q \cdot q^{-1}) = \mathtt{ratCast}\,1 \equiv 1$, by [ℚ is a field](#thm-qfield). So `ratCast (q⁻¹) = (ratCast q)⁻¹` by uniqueness. Now $q = \mathtt{ofInt}\,q.\mathrm{num} \cdot (\mathtt{natCast}\,q.\mathrm{den})^{-1}$ by ℚ is a field, where $\mathtt{natCast}\,q.\mathrm{den} \ne 0$: it is $\langle \mathtt{ofNat}\,q.\mathrm{den}, 1\rangle$, and $0$ is $\langle \mathtt{ofNat}\,\mathrm{zero}, 1\rangle$, and $\mathtt{ofNat}\,q.\mathrm{den} \ne \mathtt{ofNat}\,\mathrm{zero}$ because $q.\mathrm{den} \ne \mathrm{zero}$ and [the constructors of ℤ are injective](#lem-intinj). Applying `ratCast` and the cast laws of ℝ is a commutative ring gives `ratCast q = intCast q.num · (natCast q.den)⁻¹`, since `intCast z ≡ ratCast (ofInt z)` and `natCast n ≡ ratCast (natCast n)`.
+*`ratCast_def`.* $\mathtt{ratCast}\,q \equiv \langle \mathtt{ratCast}\,q\rangle$, and in the completion $\mathtt{ratCast}\,q = \mathtt{intCast}\,q.\mathrm{num} / \mathtt{natCast}\,q.\mathrm{den}$ by `Cauchy.field`. Division is $x / y := x \cdot y^{-1}$ on both sides, so $\langle u / v\rangle = \langle u\rangle / \langle v\rangle$ (`ofCauchy_div`), and the casts of $\mathbb R$ wrap those of the completion. *`nnratCast_def`* is the same.
 :::
 ::::
 
 The last steps compare real numbers with the terms of a sequence. The lemma below says that a real number that is eventually below the terms of a sequence is below its limit.
 
-(lem-mkle)=
-::::{prf:lemma} le_mk_of_forall_le, mk_le_of_forall_le
-:enumerated: false
-
-For all $x : \mathbb R$ and $f$ in `CauSeq ℚ abs`: if there is $i$ with $x \le \mathtt{ratCast}\,(f\,j)$ for all $j \ge i$, then $x \le \mathtt{Real.mk}\,f$; and if there is $i$ with $\mathtt{ratCast}\,(f\,j) \le x$ for all $j \ge i$, then $\mathtt{Real.mk}\,f \le x$.
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-Inequalities on $\mathbb Q$ are handled with the [order on ℚ](#thm-qord) and [ℚ is a field](#thm-qfield), and indices are combined with the [order on ℕ](#thm-nord), as described at the start of the section on Cauchy sequences. $|\cdot|$ is handled with [abs_isAbsoluteValue](#thm-absabv).
-
-By [Real.ind_mk](#lem-rext), $x = \mathtt{Real.mk}\,g$ for some $g$. Since $\mathtt{ratCast}\,(f\,j) \equiv \mathtt{Real.mk}\,(\mathrm{const}\,(f\,j))$, the [order on ℝ](#thm-rord) turns the hypothesis of the first claim into $g \le \mathrm{const}\,(f\,j)$ for $j \ge i$, and the claim into $g \le f$. By totality in the order on ℝ, $\mathtt{Real.mk}\,g \le \mathtt{Real.mk}\,f$ or $\mathtt{Real.mk}\,f \le \mathtt{Real.mk}\,g$, and in the second case we are done if the two are equal. So it remains to exclude $f < g$.
-
-Suppose `Pos (g − f)`, with $K > 0$ and $i_1$, so that $f\,k + K \le g\,k$ for $k \ge i_1$. By part 1 of the [closure properties of Cauchy sequences](#lem-csclosed), there is $i_2$ with $|f\,k - f\,n| < K/2$ for $k, n \ge i_2$. Let $n$ be the largest of $i$, $i_1$ and $i_2$. The hypothesis at $n$ is $g \le \mathrm{const}\,(f\,n)$, and in both of its cases $g\,k < f\,n + K/2$ for all $k$ from some index $i_3$ on:
-
-- if $g < \mathrm{const}\,(f\,n)$, then `Pos (const (f n) − g)` gives $K' > 0$ and $i_3$ with $K' \le f\,n - g\,k$, so $g\,k < f\,n$, for $k \ge i_3$;
-- if $g \approx \mathrm{const}\,(f\,n)$, then `LimZero (g − const (f n))` gives $i_3$ with $|g\,k - f\,n| < K/2$, so $g\,k < f\,n + K/2$, for $k \ge i_3$.
-
-Now take $k$ above $n$ and $i_3$. Then $g\,k \ge f\,k + K$ and $f\,k > f\,n - K/2$, so $g\,k > f\,n + K/2$, which contradicts the previous paragraph.
-
-The second claim is the same argument with the order reversed: it excludes $g < f$ for $x = \mathtt{Real.mk}\,g$.
-:::
-::::
-
-(thm-arch)=
-::::{prf:theorem} Real.instArchimedean
-:enumerated: false
-
-For every $x : \mathbb R$ there is $n : \mathbb N$ with $x \le \mathtt{natCast}\,n$.
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-By [Real.ind_mk](#lem-rext), $x = \mathtt{Real.mk}\,f$. By part 2 of the [closure properties of Cauchy sequences](#lem-csclosed), there is $r : \mathbb Q$ with $|f\,j| < r$ for all $j$.
-
-*A natural number above $r$.* Let $n := \mathtt{natAbs}\,r.\mathrm{num}$ and $d := r.\mathrm{den}$, which is $\mathrm{succ}\,d'$ for some $d'$. Then $r.\mathrm{num} \le \mathtt{ofNat}\,n$: it is $\mathtt{ofNat}\,n$, or it is negative, below $0 \le \mathtt{ofNat}\,n$, by the [order on ℤ](#thm-zord). And $\mathtt{ofNat}\,n \le \mathtt{ofNat}\,n \cdot \mathtt{ofNat}\,d$, since the difference is $\mathtt{ofNat}\,(n \cdot d')$, by [ℤ is a commutative ring](#thm-zring) and $n \cdot \mathrm{succ}\,d' \equiv n \cdot d' + n$. So $r.\mathrm{num} \cdot 1 \le \mathtt{ofNat}\,n \cdot \mathtt{ofNat}\,d$, and by the order on ℤ, $\lnot(\mathtt{ofNat}\,n \cdot \mathtt{ofNat}\,d < r.\mathrm{num} \cdot 1)$. The rational $\mathtt{natCast}\,n$ is $\langle \mathtt{ofNat}\,n, 1\rangle$, so by [Rat.blt compares cross products](#lem-rblt), `Rat.blt (natCast n) r = false`, which is $r \le \mathtt{natCast}\,n$.
-
-*Conclusion.* For every $j$, $f\,j \le |f\,j| < r \le \mathtt{natCast}\,n$ by [abs_isAbsoluteValue](#thm-absabv) and the [order on ℚ](#thm-qord). So $\mathtt{ratCast}\,(f\,j) \le \mathtt{ratCast}\,(\mathtt{natCast}\,n) \equiv \mathtt{natCast}\,n$ by the [order on ℝ](#thm-rord), and $\mathtt{Real.mk}\,f \le \mathtt{natCast}\,n$ by [mk_le_of_forall_le](#lem-mkle).
-:::
-::::
-
-(lem-intgreatest)=
-::::{prf:lemma} Int.exists_greatest_of_bdd
-:enumerated: false
-
-For every predicate $P : \mathbb Z \to \mathrm{Prop}$: if there is $b$ with $z \le b$ for every $z$ with $P\,z$, and there is $z$ with $P\,z$, then there is $m$ with $P\,m$ and $z \le m$ for every $z$ with $P\,z$.
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-Order facts are from the [order on ℤ](#thm-zord) and algebra from [ℤ is a commutative ring](#thm-zring). Let $P\,z_0$ and let $b$ be the bound. Then $z_0 \le b$, so $b - z_0 = \mathtt{ofNat}\,n$ for some $n$, by the definition of the {term}`integer order`. We show by [induction](#thm-nind) on $n$: for every $n$, if $z \le z_0 + \mathtt{ofNat}\,n$ for every $z$ with $P\,z$, then $P$ has a greatest element. Applied to our $n$, with $z_0 + \mathtt{ofNat}\,n = b$, this proves the lemma.
-
-For $n = \mathrm{zero}$, $z_0$ is greatest, since $z_0 + 0 = z_0$. For $\mathrm{succ}\,n$, let $t := z_0 + \mathtt{ofNat}\,(\mathrm{succ}\,n) = z_0 + \mathtt{ofNat}\,n + 1$. By the [law of excluded middle](#thm-em), $P\,t$ holds or fails. If it holds, $t$ is greatest. If it fails, every $z$ with $P\,z$ has $z \le t$ and $z \ne t$, so $z < t$ by antisymmetry and the description of $<$. That is $z + 1 \le z_0 + \mathtt{ofNat}\,n + 1$, so $z \le z_0 + \mathtt{ofNat}\,n$, adding $-1$. Then the induction hypothesis applies.
-:::
-::::
-
-(thm-lub)=
-::::{prf:theorem} Real.exists_isLUB
-:enumerated: false
-
-For every set $s$ of real numbers, if $s$ is nonempty and bounded above, then there is $x$ with `IsLUB s x`.
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-Algebra on $\mathbb R$ uses [ℝ is a commutative ring](#thm-rring) and [ℝ is a field](#thm-rfield), and inequalities on $\mathbb R$ use the [order on ℝ](#thm-rord) and [ℝ is an ordered ring](#thm-rsor), as in the manipulations listed at the start of the section on Cauchy sequences. In particular, multiplying both sides of $u < v$ or $u \le v$ by a positive real keeps the inequality, and cancelling a positive factor does too. Also $0 < a$ implies $0 < a^{-1}$, so for $0 < a \le b$, $b^{-1} \le a^{-1}$, multiplying by $a^{-1} b^{-1}$.
-
-*Natural and integer casts.* By [induction](#thm-nind), $0 \le \mathtt{natCast}\,n$ for every $n$: $\mathtt{natCast}\,0 \equiv 0$, and $\mathtt{natCast}\,(\mathrm{succ}\,n) = \mathtt{natCast}\,n + 1$. So $\mathtt{natCast}\,n < \mathtt{natCast}\,(\mathrm{succ}\,n)$, and by `Nat.le.rec`, $d \le e$ implies $\mathtt{natCast}\,d \le \mathtt{natCast}\,e$. Write $N_d := \mathtt{natCast}\,(\mathrm{succ}\,d)$, which is positive. For integers, `intCast` adds, and `intCast (ofNat n) = natCast n`. So if $\mathtt{ofNat}\,k < m$ in $\mathbb Z$, that is, $m = (\mathtt{ofNat}\,k + 1) + \mathtt{ofNat}\,c$ for some $c$ (by the definition of the {term}`integer strict order` and [ℤ is a commutative ring](#thm-zring)), then $\mathtt{intCast}\,m = \mathtt{natCast}\,k + 1 + \mathtt{natCast}\,c > \mathtt{natCast}\,k$.
-
-*Small inverses.* For every $\varepsilon > 0$ in $\mathbb R$ there is $d$ with $N_e^{-1} < \varepsilon$ for all $e \ge d$. By [Real.instArchimedean](#thm-arch) there is $d$ with $\varepsilon^{-1} \le \mathtt{natCast}\,d < N_d$, so $N_d^{-1} < \varepsilon$, and $N_e^{-1} \le N_d^{-1}$ for $e \ge d$.
-
-*The greatest integers.* Let $x_0 \in s$, and let $U$ be an upper bound of $s$. For each $d$, let $P_d\,m$ be $\exists y \in s, \mathtt{intCast}\,m \le y \cdot N_d$. Then:
-
-- $P_d$ is bounded above. Real.instArchimedean gives $k$ with $U \cdot N_d \le \mathtt{natCast}\,k$, and if $P_d\,m$ with $y$, then $\mathtt{intCast}\,m \le y \cdot N_d \le U \cdot N_d \le \mathtt{natCast}\,k$. So $\lnot(\mathtt{ofNat}\,k < m)$ by the previous paragraph, and $m \le \mathtt{ofNat}\,k$ by totality in the [order on ℤ](#thm-zord).
-- $P_d$ holds for some $m$. Real.instArchimedean gives $k$ with $-(x_0 \cdot N_d) \le \mathtt{natCast}\,k$, and $m := -\mathtt{ofNat}\,k$ has $\mathtt{intCast}\,m = -\mathtt{natCast}\,k \le x_0 \cdot N_d$.
-
-So [Int.exists_greatest_of_bdd](#lem-intgreatest) gives a greatest $m$ with $P_d\,m$, and the [axiom of choice](#ax-choice), through `Classical.choose`, picks one, $m_d$, for every $d$.
-
-*The sequence.* Let $g\,d := \mathtt{ofInt}\,m_d / \mathtt{natCast}\,(\mathrm{succ}\,d)$ in $\mathbb Q$. By the cast laws of ℝ is a commutative ring and ℝ is a field, $\mathtt{ratCast}\,(g\,d) = \mathtt{intCast}\,m_d \cdot N_d^{-1}$, so $\mathtt{ratCast}\,(g\,d) \cdot N_d = \mathtt{intCast}\,m_d$. ($\mathtt{natCast}\,(\mathrm{succ}\,d) \ne 0$ in $\mathbb Q$, since its cast $N_d$ is positive.) Two inequalities follow.
-
-- Since $P_d\,m_d$, there is $y_d \in s$ with $\mathtt{ratCast}\,(g\,d) \cdot N_d \le y_d \cdot N_d$, so $\mathtt{ratCast}\,(g\,d) \le y_d$.
-- Since $m_d + 1 > m_d$, $P_d\,(m_d + 1)$ fails. So for every $y \in s$, $y \cdot N_d < \mathtt{intCast}\,(m_d + 1) = (\mathtt{ratCast}\,(g\,d) + N_d^{-1}) \cdot N_d$, by totality, and so $y < \mathtt{ratCast}\,(g\,d) + N_d^{-1}$.
-
-*$g$ is Cauchy.* Let $\varepsilon > 0$ in $\mathbb Q$, and take $i$ with $N_j^{-1} < \mathtt{ratCast}\,\varepsilon$ for $j \ge i$. For $j \ge i$, $\mathtt{ratCast}\,(g\,j) \le y_j < \mathtt{ratCast}\,(g\,i) + N_i^{-1}$, and $\mathtt{ratCast}\,(g\,i) \le y_i < \mathtt{ratCast}\,(g\,j) + N_j^{-1}$. So $\mathtt{ratCast}\,(g\,j - g\,i)$ and $\mathtt{ratCast}\,(g\,i - g\,j)$ are below $\mathtt{ratCast}\,\varepsilon$, and by the order on ℝ, $g\,j - g\,i < \varepsilon$ and $-(g\,j - g\,i) < \varepsilon$ in $\mathbb Q$. By [abs_isAbsoluteValue](#thm-absabv), $|g\,j - g\,i|$ is one of these two, so it is below $\varepsilon$.
-
-*The least upper bound.* Let $x := \mathtt{Real.mk}\,g$.
-
-- $x$ is an upper bound. Let $y \in s$, and suppose that $x < y$. Let $\delta := y - x > 0$, and take $i$ with $N_j^{-1} < \delta/2$ for $j \ge i$. For $j \ge i$, $y - \delta/2 < y - N_j^{-1} < \mathtt{ratCast}\,(g\,j)$. So $y - \delta/2 \le x = y - \delta$ by [le_mk_of_forall_le](#lem-mkle), and $\delta \le \delta/2$, which is impossible. So $y \le x$, by totality.
-- $x$ is below every upper bound $b$. For every $j$, $\mathtt{ratCast}\,(g\,j) \le y_j \le b$, so $x \le b$ by mk_le_of_forall_le.
-:::
-::::
-
-(def-rssup)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-real supremum and infimum
-```
-
-The definition uses the proof that a least upper bound exists, [Real.exists_isLUB](#thm-lub).
-:::
-::::
-
-(thm-csup)=
-::::{prf:theorem} sSup and sInf on $\mathbb R$
-:enumerated: false
-
-For every set $s$ of real numbers: if $s$ is nonempty and bounded above, then `IsLUB s (sSup s)`; if $s$ is nonempty and bounded below, then `IsGLB s (sInf s)`; if $s$ is not bounded above, then `sSup s = sSup ∅`; and if $s$ is not bounded below, then `sInf s = sInf ∅`.
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-Order facts use the [order on ℝ](#thm-rord) and [ℝ is an ordered ring](#thm-rsor), and algebra uses [ℝ is a commutative ring](#thm-rring). In particular $u \le v$ holds exactly when $-v \le -u$, adding $-u + -v$. Rewriting uses the [equality laws](#lem-eq).
-
-*Suprema.* If $s$ is nonempty and bounded above, then by [evaluating if-then-else](#lem-ite), `sSup s` is `Classical.choose` of [Real.exists_isLUB](#thm-lub), which is a least upper bound by `Classical.choose_spec`. If $s$ is not bounded above, then neither $s$ nor $\emptyset$ is both nonempty and bounded above, since $\emptyset$ has no element, so both `sSup s` and `sSup ∅` are $0$.
-
-*Infima.* `sInf s` is `−sSup (−s)`, and $a \in -s$ exactly when $-a \in s$. Let $s$ be nonempty, with $x_0 \in s$, and bounded below by $L$. Then $-x_0 \in -s$, since $-(-x_0) = x_0$, and $-L$ is an upper bound of $-s$: if $-a \in s$, then $L \le -a$, so $a \le -L$. So $u := \mathtt{sSup}\,(-s)$ is a least upper bound of $-s$. For $a \in s$, $-a \in -s$, so $-a \le u$ and $-u \le a$: $-u$ is a lower bound of $s$. For every lower bound $L'$ of $s$, $-L'$ is an upper bound of $-s$, so $u \le -L'$ and $L' \le -u$. So `IsGLB s (−u)`. If $s$ is not bounded below, then $-s$ is not bounded above (an upper bound $b$ of $-s$ would make $-b$ a lower bound of $s$), so `sSup (−s) = 0`. The set $-\emptyset$ has no element either, so `sSup (−∅) = 0`. Both `sInf s` and `sInf ∅` are then $-0$.
-:::
-::::
-
 ## Instances on ℝ (Mathlib)
 
-The last step fills in the classes for $\mathbb R$. As for $\mathbb Q$, each instance takes the operations defined on `Real` and the theorems proved about them.
+The last step fills in the classes for $\mathbb R$. As for $\mathbb Q$, each instance takes the operations defined on `Real` and the theorems proved about them. Once $\mathbb R$ is a strict ordered ring, Mathlib proves that it is Archimedean, by comparing real numbers with the rationals in their sequences, and so gives it a floor function.
 
 (def-rinst-ring)=
 ::::{div}
@@ -2609,19 +2834,8 @@ The laws are [ℝ is a field](#thm-rfield) and the algebra of [ℝ is a commutat
 :::
 ::::
 
-(def-rinst-cclo)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-real conditionally complete linear order
-```
-
-The laws for `sSup` and `sInf` on bounded sets, and on unbounded ones, are [sSup and sInf on ℝ](#thm-csup), and the existence of least upper bounds is [Real.exists_isLUB](#thm-lub). Greatest lower bounds exist because `sInf s` is one. The law `IsLUB s a → IsLUB s (sSup s)` follows from sSup and sInf on ℝ when $s$ is nonempty, since $a$ is an upper bound. When $s$ is empty, `IsLUB s a` can't hold: every real number is an upper bound of $s$, so $a \le a - 1$, which [ℝ is an ordered ring](#thm-rsor) excludes. Whether $s$ is empty is decided by {term}`classical decidability <Classical decidability>`. The dual law is the same.
-:::
-::::
-
 (thm-rsori)=
-::::{prf:theorem} $\mathbb R$ is a strict ordered ring
+::::{prf:theorem} Real.instIsStrictOrderedRing
 :enumerated: false
 
 $\mathbb R$, with the instances `CommRing ℝ` and `PartialOrder ℝ`, is a {term}`strict ordered ring`.
@@ -2630,7 +2844,119 @@ $\mathbb R$, with the instances `CommRing ℝ` and `PartialOrder ℝ`, is a {ter
 :enumerated: false
 :class: dropdown
 
-We check the hypotheses of [IsStrictOrderedRing.of_mul_pos](#lem-ofmulpos). The order on $\mathbb R$ satisfies the laws of a linear order, by the [order on ℝ](#thm-rord), and the ring laws are [ℝ is a commutative ring](#thm-rring). Translation, $0 < 1$ and "$0 < a$ and $0 < b$ imply $0 < a \cdot b$" are [ℝ is an ordered ring](#thm-rsor). From $0 < 1$, the order on ℝ gives $0 \le 1$, and also $0 \ne 1$, since $0 = 1$ would give $0 < 0$.
+Mathlib applies [IsStrictOrderedRing.of_mul_pos](#lem-ofmulpos). The ring laws are [the laws in Real.commRing](#thm-rring), and the laws of the order are the [order on ℝ](#thm-rord). Translation, $0 \le 1$ and $0 \ne 1$ are the instances of [Real.zero_lt_one and the others](#thm-rsor). For $0 < a \to 0 < b \to 0 < a \cdot b$, write $a$ and $b$ as $\mathtt{Real.mk}$ of $f$ and $g$, by `Real.ind_mk` in [Real.ext_cauchy and the others](#lem-rext). By `Real.mk_pos`, the hypotheses say `Pos f` and `Pos g`, so `Pos (f · g)` by `CauSeq.mul_pos` in [not_limZero_of_pos and the others](#lem-pos), and that is $0 < \mathtt{Real.mk}\,(f \cdot g) \equiv a \cdot b$.
+:::
+::::
+
+(lem-mkle)=
+::::{prf:lemma} le_mk_of_forall_le, mk_le_of_forall_le
+:enumerated: false
+
+For every $x : \mathbb R$ and every $f$ in `CauSeq ℚ abs`: if $x \le \mathtt{ratCast}\,(f\,j)$ for all $j$ from some index on, then $x \le \mathtt{Real.mk}\,f$; and if $\mathtt{ratCast}\,(f\,j) \le x$ for all $j$ from some index on, then $\mathtt{Real.mk}\,f \le x$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Facts about the order on $\mathbb R$ are the [order on ℝ](#thm-rord), and inequalities on $\mathbb Q$ are the [order on ℚ](#thm-qord), [ℚ is a strict ordered ring](#thm-qsor), [ℚ is a field](#thm-qfield) and [ℚ is a commutative ring](#thm-qring).
+
+*`le_mk_of_forall_le`.* Write $x = \mathtt{Real.mk}\,h$, by `Real.ind_mk` in [Real.ext_cauchy and the others](#lem-rext). By totality (`le_of_not_gt`), it suffices to refute $\mathtt{Real.mk}\,f < \mathtt{Real.mk}\,h$, that is, $f < h$ by `Real.mk_lt`. So suppose that `Pos (h − f)` holds with $K > 0$. By [exists_forall_ge_and](#lem-forallge), applied twice, there is $i$ such that for every $j \ge i$: $x \le \mathtt{ratCast}\,(f\,j)$; $K \le h\,j - f\,j$; and $|f\,k - f\,j| < K/2$ for all $k \ge j$, by `cauchy₃` in the [closure lemma](#lem-csclosed). We show $\mathtt{ratCast}\,(f\,i) < x$, which contradicts $x \le \mathtt{ratCast}\,(f\,i)$. Since $\mathtt{ratCast}\,(f\,i) \equiv \mathtt{Real.mk}\,(\mathrm{const}\,(f\,i))$, by `Real.mk_lt` it is `Pos (h − const (f i))`. For $j \ge i$, `abs_lt` in the [lemmas on abs](#lem-abs) gives $-K/2 < f\,j - f\,i$, and adding $K \le h\,j - f\,j$ gives $K - K/2 \le h\,j - f\,i$ (`add_le_add`, `sub_add_sub_cancel`). Since $K - K/2 = K/2 > 0$ (`sub_self_div_two`, `half_pos`), `Pos (h − const (f i))` holds with $K/2$.
+
+*`mk_le_of_forall_le`.* $\mathtt{Real.mk}\,f \le x$ holds exactly when $-x \le -\mathtt{Real.mk}\,f$ (`neg_le_neg_iff`, by [Real.instIsStrictOrderedRing](#thm-rsori) and [the laws in Real.commRing](#thm-rring)), and $-\mathtt{Real.mk}\,f \equiv \mathtt{Real.mk}\,(-f)$. From some index on, $-x \le -\mathtt{ratCast}\,(f\,j) = \mathtt{ratCast}\,((-f)\,j)$, since the cast keeps negation ([the laws in Real.instField](#thm-rfield)). So `le_mk_of_forall_le` applies to $-f$.
+:::
+::::
+
+(thm-arch)=
+::::{prf:theorem} Real.instArchimedean
+:enumerated: false
+
+$\mathbb R$ is {term}`Archimedean`.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+$\mathbb R$ is a field with a linear order that is a strict ordered ring, by [the laws in Real.instField](#thm-rfield) and [Real.instIsStrictOrderedRing](#thm-rsori). So by `archimedean_iff_rat_le` in the [Archimedean criteria](#lem-archiff), it suffices that every $x : \mathbb R$ is below some $\mathtt{ratCast}\,M$. Write $x = \mathtt{Real.mk}\,f$, by `Real.ind_mk` in [Real.ext_cauchy and the others](#lem-rext). By `bounded′` in the [closure lemma](#lem-csclosed), there is $M$ with $|f\,i| < M$ for all $i$, so $f\,i < M$ by `abs_lt` in the [lemmas on abs](#lem-abs), and $\mathtt{ratCast}\,(f\,i) \le \mathtt{ratCast}\,M$, because the cast keeps $\le$ (`Rat.cast_le`, from the [order on ℚ](#thm-qord) and the order laws of $\mathbb R$). Then $\mathtt{Real.mk}\,f \le \mathtt{ratCast}\,M$ by [mk_le_of_forall_le](#lem-mkle), with index $0$.
+:::
+::::
+
+(def-rfloor)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-real floor
+```
+:::
+::::
+
+## Completeness of ℝ (Mathlib)
+
+Every nonempty set of real numbers with an upper bound has a least upper bound. Mathlib proves it, [Real.exists_isLUB](#thm-lub), by computing with floors, defines `sSup` and `sInf` from it, and so makes $\mathbb R$ a {term}`conditionally complete linear order`.
+
+(thm-lub)=
+::::{prf:theorem} Real.exists_isLUB
+:enumerated: false
+
+Every nonempty set $s$ of real numbers that is bounded above has a least upper bound: there is $x$ with `IsLUB s x`.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Let $L \in s$, and let $U$ be an upper bound of $s$. Order and algebra in $\mathbb R$ use [Real.instIsStrictOrderedRing](#thm-rsori), [the laws in Real.instField](#thm-rfield), [the laws in Real.commRing](#thm-rring) and the [order on ℝ](#thm-rord), and in $\mathbb Q$ they use [ℚ is a field](#thm-qfield), [ℚ is a strict ordered ring](#thm-qsor) and the [order on ℚ](#thm-qord). The casts $\mathbb Z \to \mathbb R$ and $\mathbb Q \to \mathbb R$ keep and reflect $\le$ and $<$ (`Int.cast_le`, `Rat.cast_lt`), using also [ℤ is a strict ordered ring](#thm-zsor), and they keep the operations.
+
+*Greatest integers.* For $d : \mathbb N$, let $S_d$ be the set of integers $m$ with $\mathtt{intCast}\,m \le y \cdot d$ for some $y \in s$. Since $\mathbb R$ is [Archimedean](#thm-arch), `exists_int_gt` in the [Archimedean lemmas](#lem-exnat) gives an integer $k > U$. Every $m \in S_d$ has $m \le k \cdot d$, since $\mathtt{intCast}\,m \le y \cdot d \le k \cdot d$ for $y \le U < k$ and $0 \le d$. Also $\lfloor L \cdot d\rfloor \in S_d$, with $y := L$, by `Int.floor_le` in the [floor lemmas](#lem-floor), for the {term}`real floor`. So [Int.exists_greatest_of_bdd](#lem-intgreatest) gives a greatest element of $S_d$, and Mathlib's `choose` tactic picks one for each $d$ ({term}`Classical choose`). This defines $f : \mathbb N \to \mathbb Z$.
+
+*Two bounds.* Let $n > 0$, and write $f\,n / n$ for the rational $\mathtt{intCast}\,(f\,n) / \mathtt{natCast}\,n$ and its cast to $\mathbb R$.
+
+1. Some $y \in s$ has $f\,n / n \le y$: $f\,n \in S_n$ gives $y$ with $\mathtt{intCast}\,(f\,n) \le y \cdot n$, and dividing by $n > 0$ keeps $\le$ (`div_le_iff₀`).
+2. Every $y \in s$ has $y - n^{-1} < f\,n / n$: $y \cdot n - 1 < \lfloor y \cdot n\rfloor$ by `Int.sub_one_lt_floor`, and $\lfloor y \cdot n\rfloor \le f\,n$ because $\lfloor y \cdot n\rfloor \in S_n$ by `Int.floor_le`. Dividing by $n$ gives the claim (`lt_div_iff₀`, `sub_mul`, `inv_mul_cancel₀`).
+
+*A Cauchy sequence.* Let $g\,n := f\,n / n$ in $\mathbb Q$, and let $\varepsilon > 0$ in $\mathbb Q$. Let $N := \lceil \varepsilon^{-1}\rceil_+$, the natural ceiling for the {term}`rational floor ring`. For $j, k \ge N$, `Nat.le_ceil` gives $\varepsilon^{-1} \le N \le j$, so $0 < j$ because $0 < \varepsilon^{-1}$, and likewise $\varepsilon^{-1} \le k$ and $0 < k$. Take $y \in s$ with $g\,j \le y$ by bound 1. By bound 2 for $k$, $y - k^{-1} < g\,k$, so $g\,j - g\,k < k^{-1}$ in $\mathbb R$, hence in $\mathbb Q$ by `Rat.cast_lt`, and $k^{-1} \le \varepsilon$ because $\varepsilon^{-1} \le k$ (`inv_le_comm₀`). So $g\,j - g\,k < \varepsilon$ for all $j, k \ge N$. Exchanging $j$ and $k$, $-\varepsilon < g\,j - g\,N$, and `abs_lt` in the [lemmas on abs](#lem-abs) gives $|g\,j - g\,N| < \varepsilon$ for $j \ge N$.
+
+*The least upper bound* is $x := \mathtt{Real.mk}\,g$. It is an upper bound: let $a \in s$. By `le_of_forall_lt_imp_le_of_dense` in the [density lemmas](#lem-dense), it suffices that $z \le x$ for every $z < a$. `exists_nat_gt` gives $K : \mathbb N$ with $(a - z)^{-1} < K$. For $n \ge K$, $0 < n$ and $n^{-1} \le a - z$, so $z \le a - n^{-1} < g\,n$ by bound 2, and [le_mk_of_forall_le](#lem-mkle) gives $z \le x$. It is below every upper bound $y$: for $n \ge 1$, bound 1 gives an element of $s$ above $g\,n$, which is at most $y$, so $x \le y$ by `mk_le_of_forall_le`.
+:::
+::::
+
+(def-rssup)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-real supremum and infimum
+```
+
+The definition uses the proof that a least upper bound exists, [Real.exists_isLUB](#thm-lub).
+:::
+::::
+
+(thm-csup)=
+::::{prf:theorem} Real.isLUB_sSup, Real.isGLB_sInf, and the two unbounded cases
+:enumerated: false
+
+For every set $s$ of real numbers: if $s$ is nonempty and bounded above, then `IsLUB s (sSup s)`; if $s$ is nonempty and bounded below, then `IsGLB s (sInf s)`; if $s$ is not bounded above, then `sSup s = sSup ∅`; and if $s$ is not bounded below, then `sInf s = sInf ∅`.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Rewriting uses the [equality laws](#lem-eq).
+
+*`Real.isLUB_sSup`.* The condition of the {term}`supremum <Real supremum and infimum>` holds, so `sSup s` is `Classical.choose (Real.exists_isLUB _ _)` by [evaluating if-then-else](#lem-ite) (`dite_eq_left`), and `Classical.choose_spec` says that it is a least upper bound, by [Real.exists_isLUB](#thm-lub).
+
+*`Real.isGLB_sInf`.* `sInf s` is $-$`sSup (−s)`. If $s$ is nonempty and bounded below, then $-s$ is nonempty and bounded above, so `sSup (−s)` is a least upper bound of $-s$. Negation reverses $\le$ (by [Real.instIsStrictOrderedRing](#thm-rsori) and [the laws in Real.commRing](#thm-rring)), so its negative is a greatest lower bound of $s$ (`isLUB_neg'`).
+
+*The unbounded cases.* If $s$ is not bounded above, the condition fails, so `sSup s` $= 0$ by evaluating if-then-else; and $\emptyset$ is not nonempty, so `sSup ∅` $= 0$ as well. If $s$ is not bounded below, then $-s$ is not bounded above, so `sInf s` $= -0$, and `sInf ∅` $= -$`sSup ∅` $= -0$ in the same way.
+:::
+::::
+
+(def-rinst-cclo)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-real conditionally complete linear order
+```
+
+The laws for `sSup` and `sInf` on bounded sets, and on unbounded ones, are [sSup and sInf on ℝ](#thm-csup), and the existence of least upper bounds is [Real.exists_isLUB](#thm-lub). Greatest lower bounds exist because `sInf s` is one. The law `IsLUB s a → IsLUB s (sSup s)` follows from sSup and sInf on ℝ when $s$ is nonempty, since $a$ is an upper bound. When $s$ is empty, `IsLUB s a` can't hold: every real number is an upper bound of $s$, so $a \le a - 1$, which [ℝ is an ordered ring](#thm-rsor) excludes. Whether $s$ is empty is decided by {term}`classical decidability <Classical decidability>`. The dual law is the same.
 :::
 ::::
 
