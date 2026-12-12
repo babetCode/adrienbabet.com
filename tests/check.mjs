@@ -805,6 +805,10 @@ async function checkDiagram(mode, tab, report, { page, base, index, src }) {
   // recoloured, in the same dark theme as switching to dark mode gives.
   await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
   try {
+    // The theme script prefers a saved `myst:theme` to the colour scheme, and the earlier
+    // checks leave "light" saved. Clear it, as for a reader who never picked a theme; the open
+    // page can't be relied on to save "dark" before the reload (a long page often doesn't).
+    await tab.eval(`localStorage.removeItem('myst:theme')`);
     const darkPage = await tab.goto(ORIGIN + page);
     const shown = await tab.waitFor(`(() => { const s = ${diagramState(index)}; return s && s.nodes === ${expected.length} && s.visible; })()`, 30000);
     const opened = (await tab.eval(diagramState(index))) || {};

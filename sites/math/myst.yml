@@ -12,8 +12,6 @@ project:
     subequation: false
   toc:
     - file: index.md
-    - file: integers.md
-    - file: rationals.md
     - file: reals.md
     - file: glossary.md
 site:
