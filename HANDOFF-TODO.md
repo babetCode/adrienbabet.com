@@ -1,242 +1,191 @@
-# TODO: build ℝ as Mathlib does, on `sites/math/reals.md`
+# TODO: write the chapter under the ℝ diagram on `sites/math/reals.md`
 
-Your task: make a new page, `sites/math/reals.md`, with a dependency graph (a DAG) that builds the real numbers ℝ **the way Mathlib does**. Start from the Lean 4 kernel and go up to Mathlib's `Real` with its instances. Use no Mathlib results and no tactics as black boxes. The graph should show *how you would get to where Mathlib is*. It continues a series: two finished diagrams already do this for ℤ and ℚ. Copy them closely.
+Your task: write a chapter in `sites/math/reals.md`, below the figure that is already there. The chapter turns the dependency diagram `static/data/math/reals.mmd` into prose. Every definition, lemma, theorem and axiom in the diagram gets stated in the chapter, and every lemma and theorem gets a proof. The diagram is the specification: the chapter says in words what the diagram's nodes and arrows say.
 
-- ℤ: `static/data/math/integers.mmd`, shown on `sites/math/integers.md`
-- ℚ: `static/data/math/rationals.mmd`, shown on `sites/math/rationals.md`
-- Widget: `static/widgets/mermaid/`, which draws a `.mmd` file with zoom, pan, Fit and dark mode.
+Read these before you start:
 
-Read `CLAUDE.md`, `STYLEGUIDE.md` (especially "Big diagrams" and "Data files"), both finished `.mmd` files and both pages before you start.
+- `CLAUDE.md`
+- `STYLEGUIDE.md`, especially "Glossary terms", "Precise Language", "Voice" and "Spelling and Terminology"
+- `sites/math/reals.md`: the page, and its caption, which you keep
+- `static/data/math/reals.mmd`: all of it, including the header comment
+- `sites/math/index.md` and `shared/glossary.md`: how definitions are shown
 
-## Where it goes
+## The shape of the chapter
 
-Write the diagram to `static/data/math/reals.mmd`. Data files are organised by book, so every math diagram lives in `static/data/math/`.
+### One `##` section per subgraph
 
-Don't confuse it with `static/data/math/reals-zfc.mmd`. That's an older ℝ diagram, built from ¬, ∧, ∃ and ∈ in ZF set theory. It's shown on `sites/math/diagram.md`, which isn't in the table of contents, so it isn't built. Leave both files as they are.
+The diagram has 11 subgraphs. Each one becomes a `##` heading, with the subgraph's title as the heading text.
 
-## What the user wants
+**Order the sections from the bottom of the diagram up**, from the primitives to the instances on ℝ. The `.mmd` file lists its layers top-down, goal first. A chapter has to define a thing before it uses it, so the sections run in reverse:
 
-These rules come from the user's feedback on the ℤ and ℚ diagrams:
+1. Primitives: the Lean kernel
+2. Logic and core types (Lean core)
+3. Quotients and classical logic (Lean core)
+4. ℕ: Nat (Lean core)
+5. ℤ: Int (Lean core)
+6. ℚ: Rat (Lean core)
+7. Mathlib: instances on ℚ
+8. Mathlib: algebra, order and completeness classes
+9. Cauchy sequences and their completion (Mathlib)
+10. ℝ: Real (Mathlib)
+11. Mathlib: instances on ℝ
 
-- **The caption says "Building $\mathbb R$ as Mathlib does."** Then say what Mathlib does to `Real`. Give the same primitives and arrow legend as `integers.md` and `rationals.md`, and link back to the [rationals](rationals.md) page.
-- **The only nodes accepted without a definition or proof are true primitives and axioms.** Recursors aren't nodes. Each inductive type's kernel-generated recursor, with its ι-rules, goes inside the type's own `defn` node ("the kernel adds X.rec, with …"). Proofs follow our own route, not Lean's simp-based proofs.
-- **Every node must be wide enough for its text.** The widget never wraps a label, so break long lines yourself with `<br/>`. The test measures this.
-- **Subgraph titles must be readable**, both at subgraph scale and from the whole-diagram view. The widget sizes and places them, and the test checks them. You shouldn't need to touch the widget. If a check fails, fix the widget generally, as was done for title collisions, not this one diagram.
+Some nodes depend on nodes in a later section. For example, the instances on ℚ use classes from section 8, and `ABS` uses `LATTICE`. Where that happens, order the items so each one comes after everything it depends on. You may move a node to an earlier section, and the diagram's subgraph with it, so the chapter reads in order. Keep the diagram and the chapter in step.
 
-## The foundation, and where ℝ differs from ℤ and ℚ
+Inside a section, order the items so each one comes after everything it points to in the diagram. A topological order of the subgraph's nodes works.
 
-**The primitives so far** are the Lean kernel: `Sort u`, `(x : α) → β x`, `inductive`, and `≡` (definitional equality, including proof irrelevance). ℤ and ℚ needed **no axioms**.
+End with a short final section, or a closing paragraph in section 11, for the goal node `R`. It says what "ℝ in Mathlib" is: `Real` with the four instances.
 
-**ℝ will need more.** Verify every one of these points yourself; don't take them on trust.
+### What each kind of node becomes
 
-- **`Quot` is built into the kernel.** `Quot`, `Quot.mk`, `Quot.lift` and `Quot.ind` are not an inductive type, so `Quot` is probably a fifth primitive, along with its computation rule `Quot.lift f h (Quot.mk r a) ≡ f a`.
-- **`Setoid` and `Quotient`** are core definitions on top of `Quot`.
-- **Mathlib's ℝ is noncomputable.** Expect these axiom nodes (`[/"…"/]`, class `axiom`):
-  - **`Quot.sound`**: equal values in a quotient. Needed for every law proved on ℝ.
-  - **`propext`**, and **`Classical.choice`**: `Classical.em` follows from these and `funext`, which is itself a theorem from `Quot.sound`. Classical reasoning enters through:
-    - the inverse on the Cauchy completion (`if h : LimZero f then 0 else …`)
-    - the decidability fields of `LinearOrder ℝ`
-    - `sSup` in the completeness instance
-- **Use only the axioms that are needed, and say which.** If one turns out to be unnecessary, leave it out. Say in the caption that these are the only axioms, and what each one is for.
+| diagram node | in the chapter |
+|---|---|
+| `prim` (circle) | prose only. A primitive is accepted without definition, so it gets neither a definition nor a proof. Say what each one gives you, including `Quot` and its computation rule. |
+| `defn` (rectangle) | a definition admonition: a glossary term embedded in a `dictionary` admonition (see below) |
+| `thm` (rounded), labelled "Lemma …" | a `{prf:lemma}` directive with a collapsed proof inside |
+| `thm` (rounded), labelled "Theorem …" | a `{prf:theorem}` directive with a collapsed proof inside |
+| a result that follows in a line or two from the one before | a `{prf:corollary}` directive with a collapsed proof inside, if you split it out of a bigger node. You may split a node that lists several facts into a lemma and corollaries. |
+| `axiom` (slanted) | a `{prf:axiom}` directive, with no proof. Say what the axiom is used for. The caption already does this briefly. |
+| `goal` (hexagon) | the closing paragraph |
 
-**A sketch of Mathlib's route, from memory. Check each line against mathlib4 master:**
+Prose between items is welcome. Use it to say why something is needed, and where it is used. Keep it short.
 
-- `structure Real where ofCauchy :: cauchy : CauSeq.Completion.Cauchy (abs : ℚ → ℚ)`, in `Mathlib/Data/Real/Basic.lean`.
-- `CauSeq.Completion.Cauchy abv := Quotient (CauSeq.equiv)`, in `Mathlib/Algebra/Order/CauSeq/Completion.lean`. Here `f ≈ g ↔ LimZero (f − g)`.
-- `CauSeq β abv := {f : ℕ → β // IsCauSeq abv f}`, with `IsCauSeq abv f := ∀ ε > 0, ∃ i, ∀ j ≥ i, abv (f j − f i) < ε`. Both are in `Mathlib/Algebra/Order/CauSeq/Basic.lean`, along with:
-  - `LimZero`, `Pos` (`∃ K > 0, ∃ i, ∀ j ≥ i, K ≤ f j`) and `<`
-  - the class `IsAbsoluteValue`
-- `|a|` on ℚ, from the lattice structure that `LinearOrder ℚ` gives (`a ⊔ −a`).
-- The operations on ℝ are `private irreducible_def`s that lift the operations on the completion.
-  - The order is defined as `x < y` lifted from `CauSeq.lt`, and `x ≤ y :⇔ x < y ∨ x = y`.
-- The instances on ℝ: `Real.commRing`, the partial and linear orders, `IsStrictOrderedRing ℝ`, the field (or division ring) instance, and `ConditionallyCompleteLinearOrder ℝ` in `Mathlib/Data/Real/Archimedean.lean`.
+## Definitions: glossary terms in a `dictionary` admonition
 
-**A suggested goal.** Completeness is what separates ℝ from ℚ, so include it. Change the goal if Mathlib's current instance names differ:
+`sites/math/index.md` shows a definition like this:
 
-`R{{"ℝ in Mathlib := Real with instances<br/>Field ℝ, LinearOrder ℝ, IsStrictOrderedRing ℝ,<br/>ConditionallyCompleteLinearOrder ℝ"}}`
+```markdown
+:::{admonition}
+:class: dictionary
+![](#term-definition)
+:::
+```
 
-**Reuse the ℚ diagram whole.** `IsCauSeq` needs ℚ as an ordered field, so the instance nodes of `rationals.mmd` become dependencies here: `INST_RING`, `INST_FIELD`, `INST_ORD` and `THM_QSOR`. Keep those and everything beneath them, and drop the `Q` goal node.
+The term itself lives in `shared/glossary.md`, the one glossary every book includes:
 
-New layers go above the ℚ layers, from the top down:
+```markdown
+Quotient
+: For a setoid $s$ on a type $\alpha$, the quotient type `Quotient s` is `Quot s.r`, ...
+```
 
-1. Mathlib: instances on ℝ
-2. Mathlib: algebra, order and completeness classes, adding `ConditionallyCompleteLinearOrder`, `sSup`/`sInf`, bounds, `Set`, and lattice `⊔`/`⊓` as needed
-3. ℝ: Real
-4. Cauchy sequences and their completion
-5. the ℚ layers as they are now
-6. Quotients and classical logic, which holds `Quot`-based definitions plus the axioms (or fold these into the existing logic layer)
-7. Primitives
+Do the same for every `defn` node:
 
-Expect roughly 150 nodes and 1000 edges. That's fine: the widget's limit is 5000 edges, and the ℚ diagram's 108 nodes and 767 edges draw well.
+1. **Add a term to `shared/glossary.md`**, inside its `{glossary}` block. The term's text is the definiens from the node's label, written as prose and math.
+2. **Embed the term in a `dictionary` admonition** on `reals.md`, at the point where the definition belongs. Leave out the admonition's title, because the icon stands in for it (see the comment in `static/css/styles.css`).
 
-## How to check facts
+Rules for the terms:
 
-- **Lean core:** Lean v4.36.0 is installed at `~/.elan/bin/lean`.
-  - Write a scratch `.lean` file and run `#print Name` and `#print axioms Name`.
-  - Core lemma proofs often show `propext`, `Classical.choice` and `Quot.sound` under `#print axioms` only because they use `simp`. That doesn't mean our route needs those axioms.
-- **Mathlib** is not installed locally. The user offered to install it, but fetching the source has been enough.
-  - Read files from `https://raw.githubusercontent.com/leanprover-community/mathlib4/master/…` with the `web-fetch` agent.
-  - Ask it for the exact definitions you need, verbatim.
-- **Never put the user's name, email or other personal details in a request to an outside service.**
+- **Names must be unique across the whole glossary,** including the existing `Definition` and `Well-Founded`.
+  - Operations that exist on several types need a qualified name, such as "Natural number addition", "Integer addition", "Rational addition" and "Real addition".
+- **Keep names to letters, digits, spaces and hyphens.** The term's anchor comes from its name, lowercased with spaces turned into hyphens: `Well-Founded` becomes `#term-well-founded`. Put symbols and Lean names such as `Nat.add` in the definition's text, not in its name.
+  - Check each anchor in the built page before you rely on it.
+- **A glossary entry may link only to other terms, with `{term}`.** The glossary is included in every book, and a link to a lemma's label on `reals.md` doesn't resolve in the kinesiology or snowboarding glossary.
+  - When a definition needs a lemma, such as a quotient operation that needs well-definedness, put that sentence on `reals.md`. Add it as a paragraph inside the admonition, below the embed.
+- **Some nodes hold several definitions,** such as `CSOPS`, the pointwise operations on Cauchy sequences. One term with all of them is fine, as long as its name covers them all, such as "Cauchy sequence operations".
+  - Split a node into several terms when the parts are referred to separately.
+- **Inductive types and structures include their recursor,** as the node labels do: "the kernel adds `Nat.rec`, with …". The recursor is part of the type's definition, not a separate term.
 
-## The graph's rules
+Adding about 110 terms makes every book's glossary page long. That is expected.
 
-### Node kinds
+## Lemmas and theorems: `prf` directives with a collapsed proof inside
 
-Every node gets exactly one `class`:
+Use MyST's proof directives (https://mystmd.org/guide/proofs-and-theorems). Each lemma, theorem or corollary is one directive with a label. Its proof goes inside it, at the bottom, as a `{prf:proof}` with `:class: dropdown`, so it starts collapsed. The outer directive needs more colons than the inner one:
 
-| class | shape | what it is |
-|---|---|---|
-| `goal` | `{{"…"}}` hexagon | the concept being built; exactly one |
-| `defn` | `["…"]` rectangle | a definition: its label shows the definiens |
-| `thm` | `(["…"])` rounded | a theorem or lemma |
-| `axiom` | `[/"…"/]` slanted | an unproved premise |
-| `prim` | `(("…"))` circle | a primitive; has no outgoing edges |
+```markdown
+::::{prf:lemma} Quotient.eq
+:label: lem-qeq
 
-### Edge kinds
+For every setoid $s$ on $\alpha$ and all $a, b : \alpha$, $[a] = [b]$ if and only if $a \approx b$.
 
-Edges point from a node to what it depends on.
+:::{prf:proof}
+:class: dropdown
 
-- **Definitional, `-->`**: to every `defn` or `prim` that appears in the node's statement or definiens.
-  - A definition by recursion takes a solid edge to its type's node, which holds the recursor.
-  - A theorem whose proof uses only the recursor (induction) has solid edges only.
-- **Justificational, `-.->`**: to every `thm` or `axiom` that makes the node legitimate (existence, uniqueness, well-definedness), or that its proof uses.
-  - A term used only inside a proof is not a dependency. Link the lemma or axiom the proof invokes instead.
+From right to left, this is [Quot.sound](#ax-sound). ...
+:::
+::::
+```
 
-### Invariants
+- **The title** in the directive's argument is the node's name, as its label gives it, such as "Quotient.eq" or "CauSeq.trichotomy". Where a node has no Lean name, give it a short descriptive title.
+- **Labels follow the diagram's node ids,** lowercased, with `_` turned into `-`:
+  - lemmas and theorems: `LEM_QEQ` becomes `lem-qeq` and `THM_RRING` becomes `thm-rring`
+  - axioms: `AX_SOUND` becomes `ax-sound`
+  - corollaries split out of a node: the node's label plus a suffix, such as `thm-csord-total`
 
-The validator below checks all of these:
+  This makes every directive traceable to its node.
+- **Nesting a `prf:proof` inside another `prf` directive isn't documented.** Check in the dev preview that it renders, collapses and expands. If it doesn't, find a form that does on https://mystmd.org/guide before you write all 70 of them.
 
-- one goal, and every node reachable from it
-- no cycles
-- primitives have no outgoing edges, and every other node has at least one
-- solid edges go only to `defn` or `prim` nodes, and dashed edges only to `thm` or `axiom` nodes
-- no duplicate edges, and every edge's endpoints are defined
+### What a proof may use
 
-### Traps
+**A proof uses exactly what its node points to,** and nothing else:
 
-- **A justification must not mention what it justifies.** If definition `D` is justified by lemma `L`, and `L` states something about `D`, you get the cycle `D -.-> L --> D`. State `L` in terms of `D`'s definiens instead.
-  - Lifting an operation to a quotient is exactly this case. Write "f ≈ f′ → g ≈ g′ → f + g ≈ f′ + g′ on Cauchy sequences", not "+ on ℝ is well defined".
-- **A Mathlib class can mention the type you're building.** For example, `Field` has `ratCast : ℚ → K`, so the class depends on core `Rat`. That's fine as long as no cycle results.
-- **Keep every direct edge.** Hubs like `EQ`, `PI` and `INT` make many edges. Don't reduce them away.
+- **Dashed arrows** lead to the lemmas, theorems and axioms the proof cites.
+- **Solid arrows** lead to the definitions its statement uses.
+- **Proof by induction** uses the type's recursor, which is part of the type's definition.
 
-## Mermaid conventions
+If a proof needs something its node doesn't point to, the diagram is wrong. Add the edge to `reals.mmd` and rerun the validator from the old handoff (see "Checking your work"). Don't let the chapter and the diagram disagree.
 
-- **Header:** start with `%%` comment lines saying what the diagram is, what the two arrow styles mean, and which axioms it uses. Then `flowchart TB`.
-- **IDs:** uppercase letters and `_` only, no digits.
-  - Define each node on its own indented line inside a `subgraph ID["Title"] … end`.
-  - List the layers from the goal down to the primitives.
-- **Edges:** group by source with `&`, with solid and dashed edges on separate lines and a `%%` comment per layer.
-- **Labels:** always in double quotes, in Unicode, not LaTeX.
-  - Write `#lt;` and `#gt;` for < and >, and `<br/>` for a line break.
-  - No `|`, `;` or `"` inside a label.
-- **Styling:** end with the same `classDef` block as the other `.mmd` files, then one `class ID1,ID2,… kind` line per kind.
-- **Layout:** leave Mermaid's default ELK layout alone.
+Write proofs at the level of a careful textbook, not as Lean code. Follow the route the diagram records, not Mathlib's tactic proofs:
 
-## Steps
+- `Quotient.eq` lifts `x ↦ (a ≈ x)` to `Prop`, using `propext`.
+- `Classical.em` is Diaconescu's argument.
+- `CauSeq.trichotomy` splits into cases on `Classical.em (LimZero f)`.
+- `Real.exists_isLUB` builds the sequence `n ↦ m / n`, from the greatest integer `m` with `m ≤ y · n` for some `y ∈ s`.
 
-1. **Gather the facts:** fetch Mathlib's definitions of `Real`, `CauSeq` and its completion, the ℝ instances, and the classes they fill in. Check the core `Quot`/`Quotient` facts with `#print`.
-2. **Draft from the top down.** For each node, list what its statement uses and what justifies it, then repeat until everything ends at the primitives and axioms.
-3. **Write the `.mmd` file** and run the validator until it prints `OK`.
-4. **Create `sites/math/reals.md`.** Use the same figure markup as `rationals.md`: `:label: fig-reals-dag`, the anywidget directive with `src` and a one-sentence `label` for screen readers, then the caption. Add `- file: reals.md` after `rationals.md` in `sites/math/myst.yml`.
-5. **Preview it.** Start your own `make dev BOOKS=math` in the background, and stop only that process when you're done.
-   - The site is at http://localhost:8000/math/reals.
-   - Zoom into some nodes in light and dark mode.
-6. **Run `make check`** with `make dev` and `make serve` stopped. It needs internet, because the widget loads Mermaid and panzoom from jsDelivr.
-   - Nothing needs wiring up. `tests/check.mjs` finds every page in the crawl and checks every Mermaid widget it meets against the `.mmd` file that widget loads.
-   - Report the pass/fail summary. The last run gave 127 passed, 0 failed.
-7. **Commit only if the user asks.**
+The Mathlib sources are in mathlib4 master. `Real` is in `Mathlib/Basic/Real/Basic.lean`, and completeness is in `Mathlib/Algebra/Order/Archimedean/Real/Basic.lean`. Cauchy sequences are in `Mathlib/Algebra/Order/CauSeq/Basic.lean` and `Completion.lean`. Fetch a file with `curl` from `https://raw.githubusercontent.com/leanprover-community/mathlib4/master/<path>` when you need a proof idea. Check core Lean facts with `#print` in a scratch `.lean` file. Lean v4.36.0 is at `~/.elan/bin/lean`.
+
+## Cross-references
+
+**Within each paragraph, and within each directive, the first mention of every defined term or proven result is a link.** Later mentions in the same paragraph or directive are plain text.
+
+- **Defined terms:** `` {term}`Quotient` ``, or `` {term}`quotients <Quotient>` `` to fit the sentence. The text after `<` must match the glossary name exactly, in the same case and spacing.
+- **Lemmas, theorems, corollaries and axioms:** `[](#lem-qeq)` shows "Lemma 3". `[Quotient.eq](#lem-qeq)` shows the given text. The MyST docs recommend this link syntax over `{prf:ref}`.
+- **Glossary entries count too:** inside a term's text, link the first mention of every other term with `{term}`.
+- **A proof is its own directive.** Its first mentions are linked again, even if the statement above it already linked them.
+- **Primitives aren't defined terms.** Mention them in plain text, or add glossary terms for them and say in the term that they are primitive.
+
+## Writing
+
+Follow `STYLEGUIDE.md`:
+
+- **Precise Language, every rule.** In particular:
+  - "every" and "some", never "any"
+  - name every result you use, and link it
+  - no "clearly" or "obviously": give the one-line reason instead
+  - "so", "hence" and "conversely" only in their logical sense
+  - only a definition may look like a definition
+- **Voice:** reasoning uses "we".
+- **American spelling.**
+
+Notation:
+
+- **Math goes in `$…$`,** as in the caption: $\mathbb R$, $\le$, $\approx$.
+- **Lean names go in backticks,** such as `Quot.sound`, `CauSeq.Completion.Cauchy` and `Real.mk`. Use Unicode Lean syntax inside backticks only where it quotes Lean.
+- **Explain each piece of Lean notation the first time it appears,** such as `{x : α // p x}` and `⟦a⟧`. Explain where the chapter uses a convention a math reader might not expect: truncated subtraction, `0⁻¹ = 0`, and `x / 0 = 0` from `Int.ediv` and `Nat.div`. "Answer the obvious question" (Precise Language, rule 11) applies.
+- **Keep the caption and figure as they are.** Write below the closing `:::` of the figure.
+
+## Checking your work
+
+1. **Check coverage with a script.** Write a scratch script, kept out of the repo, that checks every node in `reals.mmd` against the chapter:
+   - each `defn` has a glossary term embedded on `reals.md`
+   - each `thm` and `axiom` has a directive whose label follows the scheme above
+   - every `{term}` and `[](#…)` in the page and the glossary resolves
+
+   If you change the diagram, rerun the DAG validator. It is in the git history of this file: `git show HEAD:HANDOFF-TODO.md`, under "Validator". It must still print `OK`.
+2. **Preview it.**
+   - Start your own `make dev BOOKS=math` in the background, and stop only that process when you're done. If a `make dev` the user started is already running on port 8000, use it, and don't stop it.
+   - The page is at http://localhost:8000/math/reals.
+   - Expand some proofs, follow some links, and check the dictionary icons in light and dark mode.
+   - Watch the `myst` output for warnings about unresolved references or duplicate labels, and fix every one.
+3. **Run `make check`** with `make dev` and `make serve` stopped.
+   - If the user's `make dev` is running, ask them to stop it. Don't stop it yourself.
+   - It needs internet, because the widget loads Mermaid and panzoom from jsDelivr.
+   - Run it in the background with output to a log, since it takes several minutes.
+   - It already checks every dictionary admonition's icon and the diagram. Report its pass/fail summary.
+4. **Commit only if the user asks.**
 
 ## Environment notes
 
-- **Node is not on PATH.** Run `export PATH=/home/goper/.local/share/myst/24.0.0/bin:$PATH` before `make check`, `make dev` or the validator.
-- **The Bash tool runs zsh**, so `/dev/tcp` port tests don't work. Probe a port with Node's `net.connect`.
-- **`make check` takes several minutes.** Run it in the background and write its output to a log.
-
-## Validator
-
-Save this to a scratch file, not the repo. Run it as `node check-dag.mjs path/to/diagram.mmd`. On `rationals.mmd` it prints:
-
-```
-108 nodes (4 prim, 71 defn, 32 thm, 0 axiom, 1 goal), 767 edges (600 definitional, 167 justificational)
-OK: a well-founded DAG from the goal down to the primitives
-```
-
-```js
-#!/usr/bin/env node
-// Checks a dependency-diagram .mmd file: node check-dag.mjs path/to/diagram.mmd
-import { readFileSync } from 'node:fs';
-
-const text = readFileSync(process.argv[2], 'utf8');
-const lines = text.split('\n').map((l) => l.replace(/%%.*$/, ''));
-const nodes = new Map();                    // id -> label
-const kind = new Map();                     // id -> class (prim, defn, thm, axiom, goal)
-const edges = [];                           // { from, to, type: 'def' | 'just' }
-const errors = [];
-
-for (const line of lines) {
-  const def = line.match(/^\s+([A-Z][A-Z0-9_]*)\s*(\(\(|\(\[|\[\/|\{\{|\[|\()"(.*)"/);
-  if (def) {
-    if (nodes.has(def[1])) errors.push(`node ${def[1]} defined twice`);
-    nodes.set(def[1], def[3]);
-    continue;
-  }
-  const edge = line.match(/^\s*([A-Z][A-Z0-9_]*)\s*(-->|-\.->)\s*(.+)$/);
-  if (edge) {
-    for (const to of edge[3].split('&').map((s) => s.trim())) edges.push({ from: edge[1], to, type: edge[2] === '-->' ? 'def' : 'just' });
-    continue;
-  }
-  const cls = line.match(/^\s*class\s+([A-Z0-9_,]+)\s+(\w+)\s*$/);
-  if (cls) for (const id of cls[1].split(',')) kind.set(id, cls[2]);
-}
-
-const KINDS = ['prim', 'defn', 'thm', 'axiom', 'goal'];
-for (const id of nodes.keys()) if (!KINDS.includes(kind.get(id))) errors.push(`node ${id} has no class (one of ${KINDS.join(', ')})`);
-for (const id of kind.keys()) if (!nodes.has(id)) errors.push(`class names undefined node ${id}`);
-const seen = new Set();
-for (const e of edges) {
-  for (const end of [e.from, e.to]) if (!nodes.has(end)) errors.push(`edge ${e.from} → ${e.to} uses undefined node ${end}`);
-  const key = `${e.from}>${e.to}`;
-  if (seen.has(key)) errors.push(`duplicate edge ${e.from} → ${e.to}`);
-  seen.add(key);
-  if (e.from === e.to) errors.push(`self-loop on ${e.from}`);
-  if (e.type === 'just' && !['thm', 'axiom'].includes(kind.get(e.to))) errors.push(`dashed edge ${e.from} -.-> ${e.to}: justifications must be theorems, lemmas or axioms`);
-  if (e.type === 'def' && !['defn', 'prim'].includes(kind.get(e.to))) errors.push(`solid edge ${e.from} --> ${e.to}: definitional dependencies must be definitions or primitives`);
-}
-
-const out = new Map([...nodes.keys()].map((id) => [id, []]));
-for (const e of edges) if (out.has(e.from)) out.get(e.from).push(e.to);
-for (const [id, deps] of out) {
-  if (kind.get(id) === 'prim' && deps.length) errors.push(`primitive ${id} depends on ${deps.join(', ')}`);
-  if (kind.get(id) !== 'prim' && !deps.length) errors.push(`${id} depends on nothing but is not a primitive`);
-}
-
-// Acyclic: depth-first search, reporting the first cycle found (fix it, then rerun).
-const state = new Map(); // 1 visiting, 2 done
-const stack = [];
-let cycle = false;
-const visit = (id) => {
-  if (state.get(id) === 2 || cycle) return;
-  if (state.get(id) === 1) return (cycle = true), errors.push(`cycle: ${[...stack.slice(stack.indexOf(id)), id].join(' → ')}`);
-  state.set(id, 1); stack.push(id);
-  for (const to of out.get(id) || []) visit(to);
-  stack.pop(); state.set(id, 2);
-};
-for (const id of nodes.keys()) visit(id);
-
-// One goal, and everything is reachable from it.
-const goals = [...nodes.keys()].filter((id) => kind.get(id) === 'goal');
-if (goals.length !== 1) errors.push(`expected exactly one goal node, found ${goals.length}`);
-const reach = new Set();
-const walk = (id) => { if (reach.has(id)) return; reach.add(id); for (const to of out.get(id) || []) walk(to); };
-goals.forEach(walk);
-const orphans = [...nodes.keys()].filter((id) => !reach.has(id));
-if (orphans.length) errors.push(`not reachable from the goal: ${orphans.join(', ')}`);
-
-const counts = KINDS.map((k) => `${[...kind.values()].filter((v) => v === k).length} ${k}`).join(', ');
-console.log(`${nodes.size} nodes (${counts}), ${edges.length} edges (${edges.filter((e) => e.type === 'def').length} definitional, ${edges.filter((e) => e.type === 'just').length} justificational)`);
-if (edges.length > 5000) errors.push(`${edges.length} edges is over the widget's maxEdges of 5000`);
-for (const e of errors) console.log(`ERROR  ${e}`);
-console.log(errors.length ? `${errors.length} problem(s)` : 'OK: a well-founded DAG from the goal down to the primitives');
-process.exit(errors.length ? 1 : 0);
-```
+- **Node is not on PATH.** Run `export PATH=/home/goper/.local/share/myst/24.0.0/bin:$PATH` before `make check`, `make dev` or a Node script.
+- **The Bash tool runs zsh,** so `/dev/tcp` port tests don't work. Probe a port with Node's `net.connect`.
+- **The diagram takes about 16 s to lay out** in the browser. That is Mermaid's ELK layout, and it's expected. Switching between light and dark mode recolours the diagram without laying it out again.
+- **Never put the user's name, email or other personal details in a request to an outside service.**

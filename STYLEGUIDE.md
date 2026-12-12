@@ -29,6 +29,7 @@ scripts/
   build.py          Builds every book and assembles _site/
   dev.py            Live-reloads every book (`make dev`)
   serve.py          Serves the built _site/ (`make serve`)
+  render_diagrams.mjs  Lays out each Mermaid diagram into a .svg (`make diagrams`)
 Makefile            Shortcuts (see below)
 netlify.toml        Netlify runs `make build` and publishes _site/
 netlify/functions/  Serverless functions (used by /msu-menu/)
@@ -51,6 +52,7 @@ Each book folder contains:
 | `make serve` | Build, then preview the whole site at http://localhost:8000 |
 | `make clean` | Delete all build output |
 | `make check` | Test `make dev` and `make serve` end to end in a headless browser |
+| `make diagrams` | Lay out every `.mmd` diagram under `static/data/` into a `.svg` next to it, to commit |
 
 `make dev` serves every book at the same URLs as production, so links between books work while writing.
 
@@ -132,13 +134,15 @@ A Mermaid diagram too big to read at page width goes in the zoomable Mermaid wid
 ```
 ````
 
-Readers drag to pan, pinch or Ctrl/⌘-scroll to zoom, and can go full screen. Node labels never wrap, so each box is as wide as its longest line: break long labels with `<br/>`. Each subgraph's title is sized to its subgraph and never drops below 16px on screen, so the layers can be read from the whole-diagram view. A plain mouse wheel still scrolls the page. The widget loads Mermaid and [panzoom](https://github.com/anvaka/panzoom) from jsDelivr, pinned to exact versions at the top of `mermaid.mjs`. `height` is optional and is any CSS length.
+Readers drag to pan, pinch or Ctrl/⌘-scroll to zoom, and can go full screen. Node labels never wrap, so each box is as wide as its longest line: break long labels with `<br/>`. Each subgraph's title is sized to its subgraph and never drops below 16px on screen, so the layers can be read from the whole-diagram view. A plain mouse wheel still scrolls the page. The widget loads [panzoom](https://github.com/anvaka/panzoom), and Mermaid when it needs it, from jsDelivr, pinned to exact versions at the top of `mermaid.mjs`. `height` is optional and is any CSS length.
+
+**Run `make diagrams` after editing a `.mmd`, and commit the `.svg` it writes.** Mermaid takes many seconds to lay out a big diagram, and the page can't scroll or follow a link meanwhile. So `scripts/render_diagrams.mjs` lays each diagram out ahead of time in headless Chrome, with the widget's own settings, into a `.svg` of the same name. The widget shows that SVG if it's stamped for the `.mmd` as it is now (and for the same Mermaid version and settings), and only then skips loading Mermaid. Otherwise it lays the diagram out in the browser and logs a warning, and `make check` fails. Mermaid sizes each box to its label as the browser measures it, so on Linux "Times New Roman" must resolve to Liberation Serif (`fc-match "Times New Roman"`); the script stops if it doesn't. If you change Mermaid's settings in `renderSvg()`, bump `RENDER_VERSION` next to it.
 
 A small diagram can stay a plain ```` ```mermaid ```` block in the page.
 
 ### Data files
 
-Files a page fetches at runtime go in `static/data/<book>/`, named for what they hold, such as `static/data/math/integers.mmd`. They're served at `/data/<book>/...` in `make dev`, `make serve` and production. A hand-written source a widget reads, such as a diagram's `.mmd` file, goes here too. Generated data should come from a script under `scripts/` and a `make` target, with the output committed, so the Netlify build doesn't download or compute anything.
+Files a page fetches at runtime go in `static/data/<book>/`, named for what they hold, such as `static/data/math/integers.mmd`. They're served at `/data/<book>/...` in `make dev`, `make serve` and production. A hand-written source a widget reads, such as a diagram's `.mmd` file, goes here too, and so does the `.svg` that `make diagrams` generates from it. Generated data should come from a script under `scripts/` and a `make` target, with the output committed, so the Netlify build doesn't download or compute anything.
 
 ## Glossary terms
 

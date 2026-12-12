@@ -13,9 +13,10 @@
 //   - surveys every page it finds for content with checks of its own, and checks it
 //     wherever it is, so moving, renaming or adding pages needs no change here:
 //       - every Mermaid diagram widget draws every node of the .mmd file it loads,
-//         sizes nodes and subgraph titles to be read, opens fitted, zooms with its
+//         from an up-to-date prerendered .svg (`make diagrams`) without freezing the
+//         page, sizes nodes and subgraph titles to be read, opens fitted, zooms with its
 //         buttons and Ctrl+scroll (not plain scroll), pans by dragging, refits, and
-//         recolours for dark mode without losing the view
+//         recolours for dark mode without losing the view, and opens dark on a dark page
 //       - every `:class: dictionary` admonition shows the dictionary icon by its term
 //   - dev only: edits a page and styles.css and times the open tab's live
 //     reload, checks only the edited book rebuilds, runs `make dev BOOKS=<one>`,
@@ -37,6 +38,7 @@ import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stamp, stampOf } from '../static/widgets/mermaid/mermaid.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'http://localhost:8000';
@@ -53,6 +55,13 @@ const BROWSERS = [
 ];
 // Live reload should feel instant; anything slower than this fails.
 const RELOAD_LIMIT_MS = 3000;
+// A page that runs a script longer than this is frozen: it can't scroll or follow a link.
+const LONG_TASK_LIMIT_MS = 500;
+// Records the main thread's long tasks (over 50 ms) in window.__longTasks, from the very
+// start of every page the tabs load.
+const WATCH_LONG_TASKS = `window.__longTasks = [];
+new PerformanceObserver((list) => { for (const e of list.getEntries()) window.__longTasks.push({ start: e.startTime, duration: e.duration }); })
+  .observe({ type: 'longtask', buffered: true });`;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const cleanups = []; // run on exit, newest first: restore files, stop servers, close browser
@@ -244,6 +253,7 @@ class Tab {
     await tab.send('Runtime.enable');
     await tab.send('Network.enable');
     await tab.send('Page.enable');
+    await tab.send('Page.addScriptToEvaluateOnNewDocument', { source: WATCH_LONG_TASKS });
     return tab;
   }
 
@@ -587,7 +597,9 @@ const MMD_HOST = (index) => `[...document.querySelectorAll('.myst-anywidget')].f
 // so scrolling the page doesn't move it). `view`, `box`: the
 // widget's viewport and the diagram's on-screen bounds. `theme`: a fingerprint of the SVG's
 // styles, to tell the themes apart (minus the SVG's id, which Mermaid puts in every rule
-// and changes on each render).
+// and changes on each render). `prerendered`: whether it shows the .svg `make diagrams`
+// wrote rather than laying the diagram out itself. `visible`: false while the widget
+// hides it to recolour it.
 const diagramState = (index) => `(() => {
   const rect = (r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height });
   const host = ${MMD_HOST(index)};
@@ -602,6 +614,7 @@ const diagramState = (index) => `(() => {
     nodes: ids.length, ids,
     scale: m.a, x: m.e - v.left, y: m.f - v.top, view: rect(v), box: rect(g.getBoundingClientRect()),
     theme, text: root.innerText,
+    prerendered: root.dataset.prerendered === 'true', visible: getComputedStyle(svg).visibility !== 'hidden',
   };
 })()`;
 /** Click a toolbar button of the `index`th diagram widget by its data-act. */
@@ -686,6 +699,9 @@ async function checkDiagram(mode, tab, report, { page, base, index, src }) {
   const expected = Object.keys(lines);
   const state = await tab.goto(ORIGIN + page);
   const drawn = await tab.waitFor(`(${diagramState(index)})?.nodes === ${expected.length}`, 30000);
+  // Every task the main thread ran from navigation until the nodes appeared, including the
+  // one that drew them (the check above can only run once that one has finished).
+  const tasks = (await tab.eval('window.__longTasks')) || [];
   // Centre it in the window, so the mouse checks below reach it wherever it is on the page.
   const centre = async () => (await tab.eval(`${MMD_HOST(index)}?.scrollIntoView({ block: 'center' })`), await sleep(150));
   await centre();
@@ -695,6 +711,22 @@ async function checkDiagram(mode, tab, report, { page, base, index, src }) {
   if (!drawn) problems.push(s0.text ? `${s0.nodes} of ${expected.length} nodes; widget shows: ${s0.text.replace(/\s+/g, ' ').slice(0, 120)}` : 'no diagram widget');
   else if (missing.length) problems.push(`nodes missing: ${missing.slice(0, 8).join(', ')}`);
   report(`${name} draws in a zoomable widget`, drawn && problems.length === 0, problems.length ? problems.join('; ') : `all ${s0.nodes} nodes`);
+
+  // The page can still scroll and follow links while the diagram loads: no script runs long.
+  const longest = tasks.reduce((most, t) => (t.duration > most.duration ? t : most), { start: 0, duration: 0 });
+  report(`${name} page stays responsive while it loads`, drawn && longest.duration <= LONG_TASK_LIMIT_MS,
+    `longest main-thread task ${Math.round(longest.duration)} ms${longest.duration ? ` at ${(longest.start / 1000).toFixed(1)} s` : ''}`
+    + `${longest.duration > LONG_TASK_LIMIT_MS ? ` (limit ${LONG_TASK_LIMIT_MS} ms)` : ''}`);
+  // That's because `make diagrams` laid it out ahead of time, into a .svg stamped for this .mmd.
+  const svgSrc = src.replace(/\.mmd$/, '.svg');
+  const svgResponse = await fetch(ORIGIN + svgSrc).catch(() => null);
+  const svgStamp = svgResponse?.ok ? stampOf(await svgResponse.text()) : undefined;
+  const wantStamp = await stamp(text);
+  report(`${name} prerendered SVG is up to date`, svgStamp === wantStamp,
+    svgStamp === wantStamp ? svgSrc
+      : `${svgSrc} ${svgStamp === undefined ? `is missing (${svgResponse ? svgResponse.status : 'no response'})`
+        : `is stamped ${svgStamp}, not ${wantStamp}`}: run \`make diagrams\` and commit the .svg`);
+  report(`${name} shows the prerendered SVG`, drawn && s0.prerendered === true, s0.prerendered ? '' : 'it laid the diagram out in the browser instead');
   if (!drawn) return;
 
   // Labels aren't wrapped or cut off: every node is as wide as its longest source line.
@@ -768,6 +800,23 @@ async function checkDiagram(mode, tab, report, { page, base, index, src }) {
     !rethemed ? 'never recoloured' : !restored ? 'never went back to the light theme' : `scale ${before.scale.toFixed(3)} → ${dark.scale?.toFixed(3)}`);
   const leftover = [...tab.problems];
   report(`${name} logs no errors`, leftover.length === 0, leftover.join('; '));
+
+  // On a page that is dark when it opens, the light prerendered SVG shows only once it's
+  // recoloured, in the same dark theme as switching to dark mode gives.
+  await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
+  try {
+    const darkPage = await tab.goto(ORIGIN + page);
+    const shown = await tab.waitFor(`(() => { const s = ${diagramState(index)}; return s && s.nodes === ${expected.length} && s.visible; })()`, 30000);
+    const opened = (await tab.eval(diagramState(index))) || {};
+    const isDark = await tab.eval(`document.documentElement.classList.contains('dark')`);
+    const darkProblems = pageProblems(darkPage, tab, base);
+    if (!isDark) darkProblems.push('the page did not open dark');
+    if (!shown) darkProblems.push(opened.nodes === expected.length ? 'the diagram stayed hidden' : `${opened.nodes ?? 0} of ${expected.length} nodes`);
+    else if (opened.theme !== dark.theme) darkProblems.push('it is not in the dark theme');
+    report(`${name} opens in the dark theme on a dark page`, darkProblems.length === 0, darkProblems.join('; '));
+  } finally {
+    await tab.send('Emulation.setEmulatedMedia', { features: [] });
+  }
 }
 
 // --------------- admonitions with `:class: dictionary` show a dictionary icon by their term

@@ -14,9 +14,15 @@
  * mouse wheel still scrolls the page; Ctrl/⌘+wheel or a trackpad pinch zooms, as
  * does the wheel in full screen. Dark mode recolours it in Mermaid's dark theme and
  * keeps the reader's view.
+ *
+ * Laying out a big diagram takes Mermaid many seconds on the main thread, freezing the
+ * page. So `make diagrams` (scripts/render_diagrams.mjs) renders each .mmd ahead of time
+ * with renderSvg() below, into a .svg next to it stamped with stamp(). The widget shows
+ * that SVG if its stamp matches the .mmd it fetched, and only then skips loading
+ * Mermaid; otherwise it warns and renders the diagram live.
  */
 
-const MERMAID = 'https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.esm.min.mjs';
+export const MERMAID = 'https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.esm.min.mjs';
 const PANZOOM = 'https://cdn.jsdelivr.net/npm/panzoom@9.4.4/+esm';
 const FONT = '"Times New Roman", Times, serif'; // the site's retro font, as in styles.css
 const STEP = 1.5;      // zoom factor of the + and − buttons
@@ -26,12 +32,32 @@ const TITLE_WIDTH = 20; // a subgraph's title is 1/20 of its width high, so it r
 const TITLE_MIN = 32;   // but at least twice the node labels' 16px
 const TITLE_SCREEN = 16; // and never under 16px on screen, so titles read from the whole-diagram view
 
-let libs; // both libraries, loaded once for every widget on the page
-const loadLibs = () => (libs ??= Promise.all([import(MERMAID), import(PANZOOM)])
-  .then(([m, p]) => ({ mermaid: m.default, panzoom: p.default })));
+// Bump when renderSvg()'s settings change, so every prerendered .svg reads as stale.
+export const RENDER_VERSION = '1';
+export const MERMAID_VERSION = MERMAID.match(/mermaid@([^/]+)/)[1];
+// The id prerendered SVGs are stored with; the widget renames it to a page-unique one.
+export const PRERENDER_ID = 'mmd-prerendered-svg';
+
+// Each library loads once for every widget on the page, and only when it's needed.
+let mermaidLib, panzoomLib;
+const loadMermaid = () => (mermaidLib ??= import(MERMAID).then((m) => m.default));
+const loadPanzoom = () => (panzoomLib ??= import(PANZOOM).then((m) => m.default));
 
 let renders = 0; // Mermaid needs a page-unique id for each render
 const isDark = () => document.documentElement.classList.contains('dark');
+
+/**
+ * What a prerendered SVG of `source` must be stamped with to be shown: the SHA-256 of the
+ * source, the Mermaid version and RENDER_VERSION. Runs in the browser and in Node.
+ */
+export async function stamp(source) {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(source));
+  const hex = [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `sha256=${hex};mermaid=${MERMAID_VERSION};render=${RENDER_VERSION}`;
+}
+
+/** The stamp on a prerendered SVG's root element, or null. */
+export const stampOf = (markup) => (markup.match(/^\s*<svg\b[^>]*?\sdata-stamp="([^"]*)"/) || [])[1] ?? null;
 
 /**
  * Give each subgraph a title that scales with it: TITLE_WIDTH times smaller than the
@@ -143,11 +169,15 @@ function parseSvg(markup) {
   return template.content.querySelector('svg');
 }
 
-/** Mermaid's SVG markup for `source`, in the theme matching the page. */
-async function toSvg(mermaid, source) {
+/**
+ * Mermaid's SVG markup for `source` in `theme` ('default' or 'dark'), as the SVG element
+ * `id`. The one place the widget's Mermaid settings live: scripts/render_diagrams.mjs
+ * prerenders with it too. Changing a setting here means bumping RENDER_VERSION.
+ */
+export async function renderSvg(mermaid, source, theme, id = `mmd-${++renders}`) {
   mermaid.initialize({
     startOnLoad: false,
-    theme: isDark() ? 'dark' : 'default',
+    theme,
     fontFamily: FONT,
     themeVariables: { fontFamily: FONT },
     // Labels are SVG text, never wrapped, so each node is as wide as its longest line.
@@ -158,9 +188,15 @@ async function toSvg(mermaid, source) {
     flowchart: { useMaxWidth: false, htmlLabels: false, wrappingWidth: 100000 },
     maxEdges: 5000,
     maxTextSize: 500000,
+    // Some shapes are drawn with random control points; a fixed seed draws them the same
+    // way every time, so re-rendering an unchanged diagram gives the same SVG.
+    handDrawnSeed: 1,
   });
-  return (await mermaid.render(`mmd-${++renders}`, source)).svg;
+  return (await mermaid.render(id, source)).svg;
 }
+
+/** Mermaid's SVG markup for `source`, in the theme matching the page. */
+const toSvg = async (source) => renderSvg(await loadMermaid(), source, isDark() ? 'dark' : 'default');
 
 function render({ model, el }) {
   const src = model.get('src');
@@ -182,7 +218,7 @@ function render({ model, el }) {
   const fullButton = root.querySelector('[data-act="full"]');
   const label = model.get('label') || 'Diagram';
 
-  let lib, source, pz, g;
+  let panzoom, source, pz, g;
   let titles = [], bounds; // subgraph titles, and the diagram's extent with them at natural size
   let auto = true;   // still showing the fitted view, so refit when the viewport resizes
   let quiet = false; // true while the widget moves the view itself, not the reader
@@ -229,7 +265,7 @@ function render({ model, el }) {
     layer.style.display = '';
     placeTitles(titles, Infinity, diagram); // natural size
     bounds = g.getBBox();
-    pz = lib.panzoom(g, {
+    pz = panzoom(g, {
       smoothScroll: false,  // retro look: no easing, as in styles.css
       maxZoom: MAX_ZOOM,
       zoomDoubleClickSpeed: STEP,
@@ -250,8 +286,22 @@ function render({ model, el }) {
   }
 
   async function draw(keep) {
-    const markup = await toSvg(lib.mermaid, source);
+    const markup = await toSvg(source);
     if (!disposed) show(markup, keep);
+  }
+
+  /**
+   * The prerendered SVG markup of `text`, renamed to a page-unique id, if `svgResponse`
+   * (fetched from `svgSrc`) holds one stamped for `text`; otherwise null, with a warning.
+   * Mermaid keys its CSS rules and marker ids by the SVG's id, so two widgets on a page
+   * must not share one.
+   */
+  async function prerendered(text, svgSrc, svgResponse) {
+    const markup = svgResponse?.ok ? await svgResponse.text() : null;
+    if (markup && stampOf(markup) === await stamp(text)) return markup.split(PRERENDER_ID).join(`mmd-${++renders}`);
+    console.warn(`mermaid widget: ${markup ? `${svgSrc} is out of date` : `no prerendered ${svgSrc || 'SVG'}`},`
+      + ` so ${src} is laid out in the browser, which freezes the page for a big diagram. Run \`make diagrams\`.`);
+    return null;
   }
 
   /**
@@ -263,7 +313,7 @@ function render({ model, el }) {
   async function restyle() {
     const mini = swatch(source);
     if (!mini || !g) return draw(auto || !pz ? undefined : { ...pz.getTransform() });
-    const fresh = parseSvg(await toSvg(lib.mermaid, mini));
+    const fresh = parseSvg(await toSvg(mini));
     const svg = view.querySelector('svg');
     if (disposed || !svg || !fresh) return;
     const rename = (text) => text.split(fresh.id).join(svg.id);
@@ -278,11 +328,26 @@ function render({ model, el }) {
 
   (async () => {
     try {
-      const [loaded, response] = await Promise.all([loadLibs(), fetch(src)]);
+      const svgSrc = /\.mmd$/.test(src) ? src.replace(/\.mmd$/, '.svg') : null;
+      const [response, svgResponse, loaded] = await Promise.all([
+        fetch(src), svgSrc && fetch(svgSrc).catch(() => null), loadPanzoom()]);
       if (!response.ok) throw new Error(`${src}: ${response.status} ${response.statusText}`);
-      lib = loaded;
-      source = await response.text();
-      if (!disposed) await draw();
+      panzoom = loaded;
+      const text = await response.text();
+      const markup = await prerendered(text, svgSrc, svgResponse);
+      if (disposed) return;
+      source = text; // from here on, a theme switch recolours the diagram
+      dark = isDark();
+      if (!markup) return await draw();
+      // The prerendered SVG is in the light theme: on a dark page, hide it until it's recoloured.
+      const svgStyle = () => view.querySelector('svg').style;
+      show(markup);
+      root.dataset.prerendered = 'true'; // for tests/check.mjs
+      if (dark) {
+        svgStyle().visibility = 'hidden';
+        await restyle();
+        if (!disposed) svgStyle().visibility = '';
+      }
     } catch (error) {
       if (disposed) return;
       view.innerHTML = '<p class="status err"></p>';
