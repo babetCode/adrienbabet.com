@@ -13,6 +13,8 @@ Here is a favorite definition, both because of its utility, and because of my pe
 ![](#term-definition)
 :::
 
+Because of this, writing about math is one of the most satisfying way to feed my urge to try and make a well-founded model of the (likely not so well-founded) world.
+
 :::{admonition}
 :class: dictionary
 ![](#term-well-founded)

@@ -181,3 +181,55 @@ To remove a book, delete its folder and its line in `BOOKS`.
 - Don't edit or commit `shared/site-url.yml`. `scripts/build.py` rewrites it on every build, pointing it at localhost, the deploy preview or the live domain.
 - Don't add a `myst.yml` at the repo root or run `myst` there. Run MyST inside a book folder, or use `make`.
 - Don't put a book in a nested folder like `sites/math/advanced/`. Shared paths only resolve two levels deep. Use TOC `children:` for sections instead.
+
+### Precise Language
+
+The examples are from earlier drafts.
+
+1. **Use quantifier words that cannot be misread.** Write "every" or "each" for "for all", and "some" or "at least one" for "there exists". Do not use "any", which can be read either way.
+   - Unclear: "pairwise disjoint if any two distinct members of $\mathcal A$ are disjoint"
+   - Clear: "pairwise disjoint if every two distinct members of $\mathcal A$ are disjoint"
+2. **Name every axiom and result you refer to.** Unless continuing a thought from the previous sentence, do not write "the lemma", "the next theorem", "the result above", or "this". Write the axiom's or result's name, and link it: "by [Extensionality](#link-to-extensionality)".
+   - Unclear: "the next theorem does this once for all models of this kind"
+   - Clear: "the Discrete Probability Measures theorem below does this once for all models of this kind"
+3. **Give every pronoun and abstract noun a clear antecedent.** "It", "this", "the connection", or "the result" must refer to something named in the same sentence or the one before. When a sentence asserts a relationship, it names both sides.
+   - Unclear: "Chapter 6 proves the connection."
+   - Clear: "Chapter 6 proves that, as the number $n$ of independent trials grows, the probability that an event's relative frequency differs from its probability by more than any fixed amount tends to $0$ (the weak law of large numbers)."
+4. **Keep types straight.** Do not say that an object *is* something of a different kind: a question is not a set, and a function is not a number. Say what corresponds to what.
+   - Unclear: "A question about its value, 'is $X$ in $B$?', is the set of outcomes $X^{-1}[B]$."
+   - Clear: "The question 'is $X$ in $B$?' has the answer *yes* exactly for the outcomes in $X^{-1}[B]$."
+5. **Only a definition may look like a definition.** A sentence of the form "*X* is a *Y*: ..." or "a *Y* is ..." reads as a definition of *Y*. When the sentence only describes a property of *X*, rephrase it so it cannot be read as defining *Y*. Italics in running text mark a word being defined in that sentence.
+   - Unclear: "Every filter in this book is a *recursion*: it computes the estimate $\hat x_k$ from the previous estimate $\hat x_{k-1}$ and the newest measurement $z_k$."
+   - Clear: "Every filter in this book computes the estimate $\hat x_k$ from the previous estimate $\hat x_{k-1}$ and the newest measurement $z_k$. A rule of this kind, which defines each term of a sequence from the one before, is called a recursion (made precise by the Recursion Theorem below)."
+6. **Never leave the reader in suspense.** Every forward reference says what is coming and where.
+   - Unclear: "Not every subset of $\mathbb R$ is a Borel set; we meet one below."
+   - Clear: "Not every subset of $\mathbb R$ is a Borel set (the [Vitali set](#link-to-vitali) is an example)."
+7. **Use the imperative only for mathematical steps and thought experiments.** "Choose $p \in [0, 1]$", "Let $A \subseteq \Omega$", and "Imagine that you step on the scale" are fine. A way of thinking about something is described, not commanded.
+   - Unclear: "Think of $p_n$ as a mass placed at the outcome $\omega_n$."
+   - Clear: "$p_n$ can be thought of as a mass placed at the outcome $\omega_n$."
+8. **Use logical connectives only in their logical sense.** "Conversely" introduces the converse of the statement just made, and the sentence says which statement that is. "So", "hence", and "therefore" introduce a consequence of what precedes them. "Similarly" means the same argument works with named changes.
+   - Unclear: "Conversely, every probability measure on $(\Omega, \mathcal P(\Omega))$ with $\Omega$ countable arises this way."
+   - Clear: "The converse of the Discrete Probability Measures theorem also holds: every probability measure on $(\Omega, \mathcal P(\Omega))$ with $\Omega$ countable arises this way."
+9. **Do not claim that a step is obvious.** Do not use "clearly", "obviously", "trivially", or "it is easy to see" in place of a justification; give the one-line reason instead. (Describing the size of an observed effect, as in "the error is clearly larger", is fine.)
+   - Unclear: "Axioms 1 and 2 clearly hold."
+   - Clear: "Axiom 1 holds because each assigned value ($0$, $p$, $1 - p$, $1$) is nonnegative, and axiom 2 holds because $\mathbb P(\Omega) = 1$ was assigned directly."
+10. **Explain unexpected generality on the spot.** When a statement is more general or weaker than the reader expects at that point, say why in the same place. For example, if a sum of probabilities is said to lie in $[0, \infty]$, say why the range is not yet known to be $[0, 1]$, and which fact narrows it.
+11. **Answer the obvious question.** If a careful reader would stop and ask "why not just...?" or "is this the same as ...?", answer it where it arises, briefly, or link to where it is answered.
+
+### Voice
+
+- **Reasoning uses "we".** Derivations, proofs, claims, and choices are made by the author and reader together: "we choose", "we can confirm by substitution", "what we know before the data arrive".
+  - Unclear: "You can confirm by substitution that these satisfy relations 1 and 2."
+  - Clear: "Substituting them confirms that these satisfy relations 1 and 2."
+- **"You" is for the reader's own situation.** A thought experiment or running example may use "you" when the second person motivates it better, because the reader is the person in it: "Imagine you step on the scale", "While bulking you might plan to put on 0.1 kg per day".
+- "You" is also fine in directions about using the book itself: how to read an appendix, or what to do with an interactive element ("Move the slider to ...").
+
+### Units and Numbers
+
+- **SI units everywhere:** kg, m, s, m/s^2, rad/s, \muT, and so on, together with units accepted for use with SI (minutes, hours, days, and degrees for angles). The one exception is food energy, which is in kcal, as on food labels. Never use pounds, feet, miles, or other non-SI units; `make check` reports them.
+- Put a space between a number and its unit: "0.5 kg" in prose, `0.5\ \text{kg}` inside math.
+- Separate thousands with commas: "20,000" in prose, `20{,}000` in math.
+
+### Spelling and Terminology
+
+- American spelling. Spell-check every page.

@@ -12,7 +12,7 @@
  * Mermaid draws it and panzoom (github.com/anvaka/panzoom) zooms and pans it; both
  * load from jsDelivr on first use, because MyST copies only this one file. A plain
  * mouse wheel still scrolls the page; Ctrl/⌘+wheel or a trackpad pinch zooms, as
- * does the wheel in full screen. Dark mode re-renders in Mermaid's dark theme and
+ * does the wheel in full screen. Dark mode recolours it in Mermaid's dark theme and
  * keeps the reader's view.
  */
 
@@ -83,7 +83,7 @@ function enlargeTitles(svg, g, layer) {
     // The band's top centre, from the rect's units into g's.
     const at = new DOMPoint(x + w / 2, y - band).matrixTransform(g.getCTM().inverse().multiply(rect.getCTM()));
     title.dataset.base = size;
-    titles.push({ el: title, base: size, cx: at.x, top: at.y });
+    titles.push({ el: title, label: old, base: size, cx: at.x, top: at.y });
   }
   return titles;
 }
@@ -121,6 +121,26 @@ function placeTitles(titles, scale, bounds) {
     t.el.setAttribute('y', y);
     placed.push(box());
   }
+}
+
+/**
+ * A flowchart of one subgraph and node, with `source`'s classDef lines; null if `source`
+ * isn't a flowchart. Mermaid gives it the same <style> and <defs> as the whole diagram in
+ * the same theme, since a theme changes only those, not the layout. Rendering it takes a
+ * moment where a big diagram's layout takes many seconds, so a theme switch restyles the
+ * diagram instead of laying it out again.
+ */
+function swatch(source) {
+  const lines = source.split('\n').filter((line) => line.trim() && !line.trim().startsWith('%%'));
+  if (!/^\s*(flowchart|graph)\b/.test(lines[0] || '')) return null;
+  return ['flowchart TB', '  subgraph S["S"]', '    N["N"]', '  end', ...lines.filter((line) => /^\s*classDef\s/.test(line))].join('\n');
+}
+
+/** The <svg> element of Mermaid's markup, parsed. */
+function parseSvg(markup) {
+  const template = document.createElement('template');
+  template.innerHTML = markup;
+  return template.content.querySelector('svg');
 }
 
 /** Mermaid's SVG markup for `source`, in the theme matching the page. */
@@ -234,6 +254,28 @@ function render({ model, el }) {
     if (!disposed) show(markup, keep);
   }
 
+  /**
+   * Recolour the drawn diagram for the page's theme: take the <style> and the filter and
+   * gradient <defs> from a swatch() rendered in that theme, renamed to this SVG's id, and
+   * recolour the titles to match. The layout and the reader's view stay as they are.
+   * Diagrams other than flowcharts are drawn again instead.
+   */
+  async function restyle() {
+    const mini = swatch(source);
+    if (!mini || !g) return draw(auto || !pz ? undefined : { ...pz.getTransform() });
+    const fresh = parseSvg(await toSvg(lib.mermaid, mini));
+    const svg = view.querySelector('svg');
+    if (disposed || !svg || !fresh) return;
+    const rename = (text) => text.split(fresh.id).join(svg.id);
+    svg.querySelector('style').textContent = rename(fresh.querySelector('style').textContent);
+    const themed = (defs) => defs.querySelector('filter, linearGradient, radialGradient');
+    for (const defs of [...svg.querySelectorAll('defs')].filter(themed)) defs.remove();
+    for (const defs of [...fresh.querySelectorAll('defs')].filter(themed)) {
+      g.prepend(parseSvg(`<svg xmlns="http://www.w3.org/2000/svg">${rename(defs.outerHTML)}</svg>`).firstElementChild);
+    }
+    for (const t of titles) t.el.style.fill = getComputedStyle(t.label).fill;
+  }
+
   (async () => {
     try {
       const [loaded, response] = await Promise.all([loadLibs(), fetch(src)]);
@@ -270,12 +312,11 @@ function render({ model, el }) {
   const resizes = new ResizeObserver(() => { if (auto) fit(); });
   resizes.observe(view);
 
-  // The theme's dark-mode switch toggles html.dark: redraw in the matching theme.
+  // The theme's dark-mode switch toggles html.dark: recolour in the matching theme.
   const themes = new MutationObserver(() => {
     if (isDark() === dark || !source) return;
     dark = isDark();
-    const keep = pz && pz.getTransform();
-    draw(auto ? undefined : { ...keep }).catch((error) => console.error('mermaid widget:', error));
+    restyle().catch((error) => console.error('mermaid widget:', error));
   });
   themes.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 

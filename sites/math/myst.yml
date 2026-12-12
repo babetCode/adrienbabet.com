@@ -8,6 +8,7 @@ project:
     - file: index.md
     - file: integers.md
     - file: rationals.md
+    - file: reals.md
     - file: glossary.md
 site:
   title: Math

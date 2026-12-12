@@ -15,7 +15,7 @@
 //       - every Mermaid diagram widget draws every node of the .mmd file it loads,
 //         sizes nodes and subgraph titles to be read, opens fitted, zooms with its
 //         buttons and Ctrl+scroll (not plain scroll), pans by dragging, refits, and
-//         re-renders for dark mode without losing the view
+//         recolours for dark mode without losing the view
 //       - every `:class: dictionary` admonition shows the dictionary icon by its term
 //   - dev only: edits a page and styles.css and times the open tab's live
 //     reload, checks only the edited book rebuilds, runs `make dev BOOKS=<one>`,
@@ -653,8 +653,10 @@ const diagramLayout = (lines, index) => `(() => {
     const titles = [...svg.querySelectorAll('g.cluster')].map((cluster) => {
       const r = box(cluster.querySelector('rect'));
       const title = titleEls.find((t) => t.dataset.cluster === cluster.id);
+      // A node's shape, not the whole node: once the diagram is fitted, its text is set far
+      // below 1px, and the browser measures such text up to a pixel off, past its shape.
       const covers = nodes.filter(({ node }) => {
-        const b = box(node);
+        const b = box(node.querySelector('.label-container') || node);
         return hit(b, r) && !(b.left >= r.left && b.right <= r.right && b.top >= r.top && b.bottom <= r.bottom);
       }).map(({ id }) => id);
       if (!title) return { name: cluster.id, ratio: 0, px: 0, out: false, covers, overlaps: [] };
@@ -754,7 +756,7 @@ async function checkDiagram(mode, tab, report, { page, base, index, src }) {
   report(`${name} Fit shows the whole diagram again`, Math.abs(refit.scale / s0.scale - 1) < 0.01 && Math.abs(refit.x - s0.x) < 2 && Math.abs(refit.y - s0.y) < 2,
     `scale ${refit.scale?.toFixed(3)} vs ${s0.scale.toFixed(3)}`);
 
-  // Dark mode re-renders the diagram in Mermaid's dark theme, keeping the reader's zoom and position.
+  // Dark mode recolours the diagram in Mermaid's dark theme, keeping the reader's zoom and position.
   await tab.eval(diagramButton('in', index));
   const before = await now();
   await tab.eval(`document.documentElement.classList.toggle('dark')`);
@@ -763,7 +765,7 @@ async function checkDiagram(mode, tab, report, { page, base, index, src }) {
   await tab.eval(`document.documentElement.classList.toggle('dark')`);
   const restored = await tab.waitFor(`(${diagramState(index)})?.theme === ${before.theme}`, 10000);
   report(`${name} follows dark mode and keeps the view`, rethemed && restored && Math.abs(dark.scale / before.scale - 1) < 0.01 && Math.abs(dark.x - before.x) < 2,
-    !rethemed ? 'never re-rendered' : !restored ? 'never went back to the light theme' : `scale ${before.scale.toFixed(3)} → ${dark.scale?.toFixed(3)}`);
+    !rethemed ? 'never recoloured' : !restored ? 'never went back to the light theme' : `scale ${before.scale.toFixed(3)} → ${dark.scale?.toFixed(3)}`);
   const leftover = [...tab.problems];
   report(`${name} logs no errors`, leftover.length === 0, leftover.join('; '));
 }
