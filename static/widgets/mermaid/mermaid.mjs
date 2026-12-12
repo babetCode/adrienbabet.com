@@ -6,7 +6,7 @@
  *
  *   ```{anywidget} ../../static/widgets/mermaid/mermaid.mjs
  *   :css: ../../static/widgets/mermaid/mermaid.css
- *   { "src": "/data/reals/reals.mmd", "label": "What the diagram shows", "height": "75vh" }
+ *   { "src": "/data/math/reals-zfc.mmd", "label": "What the diagram shows", "height": "75vh" }
  *   ```
  *
  * Mermaid draws it and panzoom (github.com/anvaka/panzoom) zooms and pans it; both

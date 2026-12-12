@@ -123,12 +123,12 @@ Interactive figures are [MyST anywidgets](https://mystmd.org/guide/widgets): ES 
 
 #### Big diagrams
 
-A Mermaid diagram too big to read at page width goes in the zoomable Mermaid widget, `static/widgets/mermaid/`, as `math/index.md` does. Put the diagram's source in a `.mmd` file under `static/data/<page>/`, and name it in the directive:
+A Mermaid diagram too big to read at page width goes in the zoomable Mermaid widget, `static/widgets/mermaid/`, as `math/integers.md` does. Put the diagram's source in a `.mmd` file under `static/data/<book>/`, and name it in the directive:
 
 ````markdown
 ```{anywidget} ../../static/widgets/mermaid/mermaid.mjs
 :css: ../../static/widgets/mermaid/mermaid.css
-{ "src": "/data/reals/reals.mmd", "label": "What the diagram shows, for screen readers", "height": "75vh" }
+{ "src": "/data/math/reals-zfc.mmd", "label": "What the diagram shows, for screen readers", "height": "75vh" }
 ```
 ````
 
@@ -138,7 +138,7 @@ A small diagram can stay a plain ```` ```mermaid ```` block in the page.
 
 ### Data files
 
-Files a page fetches at runtime go in `static/data/<page>/`. They're served at `/data/<page>/...` in `make dev`, `make serve` and production. A hand-written source a widget reads, such as a diagram's `.mmd` file, goes here too. Generated data should come from a script under `scripts/` and a `make` target, with the output committed, so the Netlify build doesn't download or compute anything.
+Files a page fetches at runtime go in `static/data/<book>/`, named for what they hold, such as `static/data/math/integers.mmd`. They're served at `/data/<book>/...` in `make dev`, `make serve` and production. A hand-written source a widget reads, such as a diagram's `.mmd` file, goes here too. Generated data should come from a script under `scripts/` and a `make` target, with the output committed, so the Netlify build doesn't download or compute anything.
 
 ## Glossary terms
 
