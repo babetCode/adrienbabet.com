@@ -951,6 +951,7 @@ function checkNestedDiagrams() {
 // (`make lean-check` copies it).
 const LEAN_COPIES = [
   { copy: 'static/data/math/OptimalGain.lean', source: 'lean_proofs/LeanProofs/OptimalGain.lean', page: 'sites/math/optimal-gain.md' },
+  { copy: 'static/data/math/SchurComplement.lean', source: 'lean_proofs/LeanProofs/SchurComplement.lean', page: 'sites/math/linalg.md' },
 ];
 // A diagram that is cut at boundaries comes with the complete list of the Lean constants its
 // goal rests on, which `make lean-deps` generates. The page must link to the list, and every
@@ -1005,7 +1006,7 @@ function checkDependencyLists() {
 // The tags a glossary term may carry, as STYLEGUIDE.md lists them.
 const GLOSSARY_TAGS = [
   'math', 'kinesiology', 'snowboarding', 'lean-lang', 'logic', 'set theory',
-  'number systems', 'measure theory', 'probability theory', 'kalman filtering',
+  'number systems', 'measure theory', 'probability theory', 'kalman filtering', 'linear algebra',
 ];
 
 /** Every term in shared/glossary.md has at least one tag, and only tags from GLOSSARY_TAGS. */

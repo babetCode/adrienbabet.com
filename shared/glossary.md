@@ -24,6 +24,9 @@ Archimedean {tags}`math`
 Blended variance {tags}`math, probability theory, kalman filtering`
 : For {term}`real numbers <Real number>` $P$, $R$ and $a$, `blendVar P R a := (1 − a) ^ 2 · P + a ^ 2 · R` ({term}`real commutative ring`). It is the variance of the blended estimate $(1 - a) X + a Y$ of two estimates whose independent errors have variances $P$ and $R$, and $a$ is the gain.
 
+Block matrix {tags}`math, linear algebra`
+: For {term}`matrices <Matrix>` $A$ : `Matrix n l α`, $B$ : `Matrix n m α`, $C$ : `Matrix o l α` and $D$ : `Matrix o m α`, the block matrix `fromBlocks A B C D` : `Matrix (n ⊕ o) (l ⊕ m) α` is `of ((fun i ↦ A i ⊕ᵥ B i) ⊕ᵥ (fun i ↦ C i ⊕ᵥ D i))`, with rows and columns indexed by {term}`sum types <Sum type>`. Its entry at `(inl i, inl j)` is $A\,i\,j$, at `(inl i, inr j)` it is $B\,i\,j$, at `(inr i, inl j)` it is $C\,i\,j$, and at `(inr i, inr j)` it is $D\,i\,j$, by the computation rule of `Sum.rec`. So it is the matrix $\begin{pmatrix} A & B \\ C & D \end{pmatrix}$.
+
 Bochner integral {tags}`math, measure theory`
 : For a {term}`measure` $\mu$ and a function $f$ to a real normed space $G$, `∫ x, f x ∂μ` is `if CompleteSpace G then (if hf : Integrable f μ then L1.integral (hf.toL1 f) else 0) else 0` ({term}`if-then-else <If-then-else>`, {term}`classical decidability <Classical decidability>`, {term}`integrable function`, {term}`integral on L1`, {term}`Lp space`, {term}`completeness of the reals`). A function that is not integrable has integral $0$. For a random variable $X$, `μ[X]` is `∫ ω, X ω ∂μ`, its expectation.
 
@@ -76,7 +79,7 @@ Classical decidability {tags}`math, lean-lang, logic`
 : For every proposition $p$, `Classical.propDecidable p : Decidable p` is `Classical.choice _`, where the proof `_` that `Decidable p` is a {term}`nonempty type <Nonempty type>` is built by cases on the law of excluded middle, $p \lor \lnot p$: from a proof $h$ of $p$ it is `⟨isTrue h⟩`, and from a proof $h$ of $\lnot p$ it is `⟨isFalse h⟩` ({term}`decisions from proofs <Decision from a proof>`). The command `open scoped Classical` makes it an instance, so that every proposition counts as a {term}`decidable proposition <Decidable proposition>` and {term}`if-then-else <If-then-else>` can branch on it. No program computes it, so Lean marks definitions that use it `noncomputable`.
 
 Commutative ring {tags}`math`
-: For a type $\alpha$, an instance of the class `CommRing α` provides $0, 1 : \alpha$, the operations $+$, $\cdot$, $-a$ and $a - b$, scalar multiples `nsmul : ℕ → α → α` and `zsmul : ℤ → α → α`, powers `npow : ℕ → α → α`, and casts `natCast : ℕ → α` and `intCast : ℤ → α` from the {term}`natural numbers <Natural number>` and the {term}`integers <Integer>`. Its laws, stated with {term}`equality <Equality>`, are: $+$ is associative and commutative, $0 + a = a + 0 = a$, $-a + a = 0$, and $a - b = a + -b$; $\cdot$ is associative and commutative, $1 \cdot a = a \cdot 1 = a$, $0 \cdot a = a \cdot 0 = 0$, and $\cdot$ distributes over $+$; `nsmul 0 a = 0`, `nsmul (succ n) a = nsmul n a + a`, `zsmul (ofNat n) a = nsmul n a`, and `zsmul (negSucc n) a = −nsmul (succ n) a`; `npow 0 a = 1` and `npow (succ n) a = npow n a · a`; `natCast 0 = 0` and `natCast (succ n) = natCast n + 1`; and `intCast (ofNat n) = natCast n` and `intCast (negSucc n) = −natCast (succ n)`.
+: For a type $\alpha$, an instance of the class `CommRing α` provides $0, 1 : \alpha$, the operations $+$, $\cdot$, $-a$ and $a - b$, scalar multiples `nsmul : ℕ → α → α` and `zsmul : ℤ → α → α`, powers `npow : ℕ → α → α`, and casts `natCast : ℕ → α` and `intCast : ℤ → α` from the {term}`natural numbers <Natural number>` and the {term}`integers <Integer>`. Its laws, stated with {term}`equality <Equality>`, are: $+$ is associative and commutative, $0 + a = a + 0 = a$, $-a + a = 0$, and $a - b = a + -b$; $\cdot$ is associative and commutative, $1 \cdot a = a \cdot 1 = a$, $0 \cdot a = a \cdot 0 = 0$, and $\cdot$ distributes over $+$; `nsmul 0 a = 0` and `nsmul (succ n) a = nsmul n a + a`; `zsmul 0 a = 0`, `zsmul (ofNat (succ n)) a = zsmul (ofNat n) a + a`, and `zsmul (negSucc n) a = −zsmul (ofNat (succ n)) a`; `npow 0 a = 1` and `npow (succ n) a = npow n a · a`; `natCast 0 = 0` and `natCast (succ n) = natCast n + 1`; and `intCast (ofNat n) = natCast n` and `intCast (negSucc n) = −natCast (succ n)`.
 
 Comparison by less and equal {tags}`math, lean-lang`
 : For a type with $<$ and $=$ both {term}`decidable <Decidable proposition>`, `compareOfLessAndEq x y` is the {term}`ordering <Ordering>` `if x < y then lt else if x = y then eq else gt`, using {term}`if-then-else <If-then-else>`.
@@ -120,8 +123,11 @@ Dirac measure {tags}`math, measure theory`
 Disjunction {tags}`math, lean-lang, logic`
 : For propositions $a$ and $b$, the disjunction $a \lor b$ (Lean's `Or a b`) is the inductive type with the constructors `Or.inl : a → a ∨ b` and `Or.inr : b → a ∨ b`. Its recursor is proof by cases: for every proposition $c$, if $a \to c$ and $b \to c$, then $a \lor b \to c$.
 
+Dot product {tags}`math, linear algebra`
+: For a {term}`finite type` $m$ and vectors $v, w : m \to \alpha$ over a {term}`commutative ring` $\alpha$ ({term}`matrix <Matrix>`), the dot product is $v \dotv w := \sum_i v\,i \cdot w\,i$ ({term}`sum over a finite set`). Mathlib asks only that $\alpha$ have a multiplication and be an additive commutative monoid.
+
 Equality {tags}`math, lean-lang, logic`
-: For a type $\alpha$ and $a, b : \alpha$, the proposition $a = b$ (Lean's `Eq a b`) is the inductive type with the single constructor `Eq.refl a : a = a`. The kernel adds the recursor `Eq.rec`, which turns an element $c$ of $C\,a$ and a proof of $a = b$ into an element of $C\,b$, for every type $C\,x$ given for each $x : \alpha$, with the computation rule `Eq.rec c (Eq.refl a) ≡ c`.
+: For a type $\alpha$ and $a, b : \alpha$, the proposition $a = b$ (Lean's `Eq a b`) is the inductive type with the single constructor `Eq.refl a : a = a`. The kernel adds the recursor `Eq.rec`: for every type $C\,x\,h$ given for each $x : \alpha$ and each proof $h$ of $a = x$, it turns an element $c$ of $C\,a\,(\texttt{Eq.refl}\ a)$ and a proof $h$ of $a = b$ into an element of $C\,b\,h$, with the computation rule `Eq.rec c (Eq.refl a) ≡ c`. When $C$ does not depend on the proof, this is `Eq.ndrec`, which turns an element of $C\,a$ and a proof of $a = b$ into an element of $C\,b$.
 
 Existential quantifier {tags}`math, lean-lang, logic`
 : For a predicate $p : \alpha \to \mathrm{Prop}$, the proposition $\exists x, p\,x$ (Lean's `Exists p`) is the inductive type with the single constructor `Exists.intro (w : α) : p w → ∃ x, p x`. Its recursor proves a proposition $c$ from $\exists x, p\,x$, given a proof of $c$ from every $w$ with $p\,w$. Because $\exists x, p\,x$ is a proposition, its recursor only produces proofs: it never hands out the witness $w$ as data.
@@ -136,7 +142,7 @@ Extended variance {tags}`math, probability theory`
 : For a real random variable $X$ and a {term}`measure` $\mu$, `evariance X μ := ∫⁻ ω, ‖X ω − μ[X]‖ₑ ^ 2 ∂μ`, written `eVar[X; μ]`: the {term}`Lebesgue integral` of the squared distance to the mean ({term}`Bochner integral`, {term}`real norms`, {term}`extended nonnegative real arithmetic`, {term}`real commutative ring`). It is $\infty$ when the second moment is infinite.
 
 False {tags}`math, lean-lang, logic`
-: The proposition `False` is the inductive type with no constructors, so it has no proof. The kernel adds the recursor `False.rec : False → C`, for every type $C$: a proof of `False` gives an element of every type.
+: The proposition `False` is the inductive type with no constructors, so it has no proof. The kernel adds the recursor `False.rec`, which turns a proof $h$ of `False` into an element of $C\,h$, for every type $C\,h$ given for each proof $h$ of `False`. When $C$ does not depend on the proof, this is `False.elim : False → C`: a proof of `False` gives an element of every type.
 
 Field {tags}`math`
 : For a type $K$, an instance of the class `Field K` is a {term}`commutative ring` together with an inverse $a^{-1}$, a division $a / b$, integer powers `zpow : ℤ → K → K`, casts `ratCast : ℚ → K` and `nnratCast : ℚ≥0 → K` from the {term}`rational numbers <Rational number>` and the {term}`nonnegative rationals <Nonnegative rational>`, and scalar multiples `qsmul : ℚ → K → K` and `nnqsmul : ℚ≥0 → K → K`. Its laws are: $a / b = a \cdot b^{-1}$; $a \ne 0 \to a \cdot a^{-1} = 1$ (using {term}`negation <Negation>` and {term}`equality <Equality>`); $0^{-1} = 0$; $\exists\,a\,b, a \ne b$ (an {term}`existential quantifier <Existential quantifier>`); `zpow (ofNat zero) a = 1`, `zpow (ofNat (succ n)) a = zpow (ofNat n) a · a`, and `zpow (negSucc n) a = (zpow (ofNat (succ n)) a)⁻¹`; `ratCast q = intCast q.num / natCast q.den`; `nnratCast q = natCast (natAbs q.val.num) / natCast q.val.den`, with the {term}`absolute value <Integer absolute value>`; and `qsmul q a = ratCast q · a` and `nnqsmul q a = nnratCast q · a`. In Mathlib a field is a commutative ring that is a division ring, and the class is assembled from `DivInvMonoid`, `Nontrivial`, `NNRatCast` and `RatCast`.
@@ -153,8 +159,14 @@ Finite integral {tags}`math, measure theory`
 Finite measure {tags}`math, measure theory`
 : A {term}`measure` $\mu$ is finite, `IsFiniteMeasure μ`, when $\mu$ `univ` $< \infty$ ({term}`set operations`, {term}`extended nonnegative real arithmetic`). It is a class of proofs, so it is a proposition.
 
+Finite set {tags}`math, linear algebra`
+: For a type $\alpha$, `Finset α` is the structure with the fields `val : Multiset α` and `nodup : Nodup val` ({term}`multiset <Multiset>`, {term}`multiset operations`): a multiset without duplicates. For $s$ : `Finset α`, $a \in s$ is $a \in s.\mathrm{val}$.
+
 Finite sum {tags}`math`
-: Mathlib's `Finset α` is the type of finite sets of elements of $\alpha$: lists without duplicates, up to order, a {term}`quotient <Quotient>`. For a finite set $s$ and a function $f$ to an additive commutative monoid, `∑ x ∈ s, f x` is the sum of the values. `Set.Finite s` says that a {term}`set <Set>` has finitely many elements. These definitions are not expanded on this site.
+: Mathlib's `Finset α` is the type of finite sets of elements of $\alpha$: lists without duplicates, up to order, a {term}`quotient <Quotient>`. For a finite set $s$ and a function $f$ to an additive commutative monoid, `∑ x ∈ s, f x` is the sum of the values. `Set.Finite s` says that a {term}`set <Set>` has finitely many elements. The Linear Algebra chapter defines finite sets and their sums in full, as {term}`finite set` and {term}`sum over a finite set`; `Set.Finite` is not expanded on this site.
+
+Finite type {tags}`math, linear algebra`
+: For a type $\alpha$, an instance of the class `Fintype α` provides a {term}`finite set` `elems : Finset α` and a proof `complete : ∀ x, x ∈ elems`: every element of $\alpha$ is in it. `Finset.univ := Fintype.elems` is the finite set of all elements of $\alpha$.
 
 Floor ring {tags}`math`
 : For a ring $\alpha$ with a {term}`linear order` (a {term}`commutative ring` in this chapter), an instance of `FloorRing α` gives functions `floor, ceil : α → ℤ` with $z \le \mathrm{floor}\,a \leftrightarrow \mathtt{intCast}\,z \le a$ and $\mathrm{ceil}\,a \le z \leftrightarrow a \le \mathtt{intCast}\,z$ for every {term}`integer <Integer>` $z$ ({term}`logical equivalence`, {term}`integer order`). Mathlib writes $\lfloor a\rfloor$ for `Int.floor a := floor a` and $\lceil a\rceil$ for `Int.ceil a := ceil a`. The instance `FloorRing.toFloorSemiring` adds the natural ceiling `Nat.ceil`, written $\lceil a\rceil_+$ and defined as `toNat ⌈a⌉` ({term}`integer to natural number`).
@@ -167,6 +179,12 @@ Greatest common divisor {tags}`math, number systems`
 
 Greatest integer with a property {tags}`math, number systems`
 : For a predicate $P$ on the {term}`integers <Integer>` that is a {term}`decidable proposition` at each integer, an integer $b$ with $P\,z \to z \le b$ for every $z$ ({term}`integer order`), and a proof that $P$ holds at some integer ({term}`existential quantifier <Existential quantifier>`), `Int.greatestOfBdd b Hb Hinh` is an element of the {term}`subtype <Subtype>` `{m : ℤ // P m ∧ ∀ z, P z → z ≤ m}` ({term}`conjunction`): the greatest integer at which $P$ holds, together with the proofs. It is defined as $-m$ ({term}`integer negation`), where $m$ is `Int.leastOfBdd (−b) _ _` for the predicate $z \mapsto P\,(-z)$, and `Int.leastOfBdd b Hb Hinh := b + ofNat (Nat.find h)` ({term}`integer addition`) for the {term}`least natural number with a property` $n$ with $P\,(b + \mathtt{ofNat}\,n)$. The proofs inside use the {term}`integer linear order`.
+
+Hermitian matrix {tags}`math, linear algebra`
+: A square {term}`matrix <Matrix>` $M$ is Hermitian, `M.IsHermitian`, when $M^{\mathsf H} = M$ ({term}`equality <Equality>`). The conjugate transpose $M^{\mathsf H}$ is the {term}`transpose <Matrix transpose>` with `star` applied to each entry. On the {term}`real numbers <Real number>`, Mathlib's instance `instStarRingReal := starRingOfComm` makes `star` the identity, so $M^{\mathsf H} = M^\top$, and a real Hermitian matrix is a symmetric one: $M^\top = M$.
+
+Identity matrix {tags}`math, linear algebra`
+: For a type $n$ with {term}`decidable equality <Decidable proposition>` and $d : n \to \alpha$, the diagonal matrix is `diagonal d := of (fun i j ↦ if i = j then d i else 0)` ({term}`matrix <Matrix>`, {term}`if-then-else <If-then-else>`). The identity matrix is `1 := diagonal (fun _ ↦ 1)`: it has $1$ on the diagonal and $0$ elsewhere.
 
 If-then-else {tags}`math, lean-lang`
 : For a {term}`decidable proposition <Decidable proposition>` $c$ and functions $t : c \to \alpha$ and $e : \lnot c \to \alpha$, `dite c t e`, written `if h : c then t h else e h`, is defined by `Bool.rec` on `decide c`, applied to `reflects_decide`. When `decide c` is `true`, `reflects_decide` is a proof of $c$, by the definition of {term}`Boolean reflection`, and it is passed to $t$. When `decide c` is `false`, it is a proof of $\lnot c$, and it is passed to $e$. For $a, b : \alpha$, `if c then a else b` is `dite c (fun _ ↦ a) (fun _ ↦ b)`.
@@ -249,6 +267,9 @@ Integral of a simple function {tags}`math, measure theory`
 Integral on L1 {tags}`math, measure theory`
 : Mathlib's `L1.integral` is the integral on `α →₁[μ] E` ({term}`Lp space`). It extends, by continuity, the integral of {term}`simple functions <Simple function>`, `SimpleFunc.integral μ f := ∑ x ∈ f.range, (μ (f ⁻¹' {x})).toReal • x` ({term}`finite sum`, {term}`measure`, {term}`extended nonnegative real number`), using that the target is complete ({term}`topology and limits`, {term}`completeness of the reals`). It is not expanded on this site.
 
+Invertible element {tags}`math, linear algebra`
+: For a type with a multiplication and a $1$, such as the square {term}`matrices <Matrix>` with the {term}`matrix multiplication` and the {term}`identity matrix`, an instance of the class `Invertible a` provides an element `⅟a` with `⅟a · a = 1` and `a · ⅟a = 1` ({term}`equality <Equality>`): an inverse of $a$.
+
 Kernel {tags}`math, probability theory`
 : For {term}`measurable spaces <Measurable space>` $\alpha$ and $\beta$, a kernel `Kernel α β` is a structure with a function `toFun` from $\alpha$ to the {term}`measures <Measure>` on $\beta$ that is a {term}`measurable function`. The measurable space on measures is the least one, a supremum in the {term}`complete lattice` of σ-algebras, that makes $\mu \mapsto \mu\,s$ measurable for each measurable $s$, each one the {term}`pulled-back sigma-algebra` of the {term}`Borel sigma-algebra`. A kernel is a measure that depends measurably on a parameter.
 
@@ -270,14 +291,32 @@ Least natural number with a property {tags}`math, number systems`
 Lebesgue integral {tags}`math, measure theory`
 : For a function $f$ to the {term}`extended nonnegative real numbers <Extended nonnegative real number>` and a {term}`measure` $\mu$, the Lebesgue integral `∫⁻ x, f x ∂μ` is `⨆ (g : α →ₛ ℝ≥0∞) (_ : g ≤ f), g.lintegral μ`, the supremum of the {term}`integrals of the simple functions <Integral of a simple function>` below $f$ ({term}`complete lattice`, {term}`extended nonnegative real arithmetic`).
 
+Left-commutative function {tags}`math, linear algebra`
+: For types $\alpha$ and $\beta$, a function $f : \alpha \to \beta \to \beta$ is left-commutative, `LeftCommutative f`, when $f\,a_1\,(f\,a_2\,b) = f\,a_2\,(f\,a_1\,b)$ for all $a_1, a_2 : \alpha$ and $b : \beta$ ({term}`equality <Equality>`). This Mathlib class has only that proof as its field, so it is a proposition.
+
 Limit zero {tags}`math, number systems`
 : An element $f$ of the {term}`Cauchy sequence type` tends to zero, `LimZero f`, when for every $\varepsilon > 0$ there is an index $i$ with $\mathrm{abs}\,(f\,j) < \varepsilon$ for all $j \ge i$ (an {term}`existential quantifier <Existential quantifier>`, with the {term}`natural number order`, the {term}`lattice absolute value` and the {term}`rational linear order`).
 
 Linear order {tags}`math`
-: For a type $\alpha$, an instance of the class `LinearOrder α` provides relations $\le$ and $<$ on $\alpha$ with these laws: $a \le a$; $a \le b \to b \le c \to a \le c$; $a \le b \to b \le a \to a = b$; $a < b \leftrightarrow a \le b \land \lnot(b \le a)$; and $a \le b \lor b \le a$ (using {term}`equality <Equality>`, {term}`logical equivalence`, {term}`conjunction`, {term}`negation <Negation>` and {term}`disjunction`). It also provides {term}`decisions <Decidable proposition>` of $a \le b$, $a < b$ and $a = b$, and the functions $\min a\,b :=$ `if a ≤ b then a else b`, $\max a\,b :=$ `if a ≤ b then b else a` (an {term}`if-then-else <If-then-else>`), and `compare a b := compareOfLessAndEq a b` ({term}`comparison by less and equal`).
+: For a type $\alpha$, an instance of the class `LinearOrder α` provides relations $\le$ and $<$ on $\alpha$ with these laws: $a \le a$; $a \le b \to b \le c \to a \le c$; $a \le b \to b \le a \to a = b$; $a < b \leftrightarrow a \le b \land \lnot(b \le a)$; and $a \le b \lor b \le a$ (using {term}`equality <Equality>`, {term}`logical equivalence`, {term}`conjunction`, {term}`negation <Negation>` and {term}`disjunction`). It also provides {term}`decisions <Decidable proposition>` of $a \le b$, $a < b$ and $a = b$, and functions $\min$, $\max$ and `compare` with the laws $\min a\,b =$ `if a ≤ b then a else b`, $\max a\,b =$ `if a ≤ b then b else a` (an {term}`if-then-else <If-then-else>`), and `compare a b = compareOfLessAndEq a b` ({term}`comparison by less and equal`). By default $\min$, $\max$ and `compare` are defined as these right sides, so an instance that keeps the defaults gets the laws by definition.
 
 Linear order of a lattice {tags}`math`
 : `Lattice.toLinearOrder α` makes a {term}`lattice` $\alpha$ a {term}`linear order`, given that $a \le b \lor b \le a$ for all $a$ and $b$ (a {term}`disjunction`), and given {term}`decisions <Decidable proposition>` of $a = b$, $a \le b$ and $a < b$. Its $\max$ is $\sqcup$ and its $\min$ is $\sqcap$.
+
+List {tags}`math, lean-lang, linear algebra`
+: For a type $\alpha$, `List α` is the inductive type with the constructors `nil : List α`, written `[]`, and `cons : α → List α → List α`, where `cons a l` is written `a :: l`. The kernel adds the recursor `List.rec`, with `List.rec n c [] ≡ n` and `List.rec n c (a :: l) ≡ c a l (List.rec n c l)`. The list `a :: b :: c :: []` is written `[a, b, c]`.
+
+List membership {tags}`math, lean-lang, linear algebra`
+: For $a : \alpha$ and a {term}`list <List>` $l$, the proposition $a \in l$ (Lean's `List.Mem a l`) is the inductive family with two constructors: `head l : a ∈ a :: l`, and `tail b : a ∈ l → a ∈ b :: l`. The kernel adds the recursor `List.Mem.rec`. So $a \in l$ holds when $a$ is one of the entries of $l$.
+
+List operations {tags}`math, lean-lang, linear algebra`
+: Lean core defines these functions on {term}`lists <List>` by recursion on the first list: appending, `[] ++ l₂ := l₂` and `(a :: l₁) ++ l₂ := a :: (l₁ ++ l₂)`; mapping a function $f : \alpha \to \beta$ over a list, `map f [] := []` and `map f (a :: l) := f a :: map f l`; and folding a function $f : \alpha \to \beta \to \beta$ from the right, starting from $b : \beta$, `foldr f b [] := b` and `foldr f b (a :: l) := f a (foldr f b l)`. So `foldr f b [a₁, a₂, a₃]` is $f\,a_1\,(f\,a_2\,(f\,a_3\,b))$.
+
+List permutation {tags}`math, lean-lang, linear algebra`
+: For {term}`lists <List>` $l_1$ and $l_2$, the proposition $l_1 \sim l_2$ (Lean's `List.Perm l₁ l₂`) is the inductive family with four constructors: `nil : [] ~ []`; `cons x : l₁ ~ l₂ → x :: l₁ ~ x :: l₂`; `swap x y l : y :: x :: l ~ x :: y :: l`; and `trans : l₁ ~ l₂ → l₂ ~ l₃ → l₁ ~ l₃`. The kernel adds the recursor `List.Perm.rec`. $l_1 \sim l_2$ says that $l_2$ has the entries of $l_1$, each as often, in some order.
+
+List without duplicates {tags}`math, lean-lang, linear algebra`
+: For a relation $R$ on $\alpha$, `List.Pairwise R` is the inductive family of propositions on {term}`lists <List>` with two constructors: `nil : Pairwise R []`, and `cons : (∀ a' ∈ l, R a a') → Pairwise R l → Pairwise R (a :: l)` ({term}`list membership`). It says that $R\,x\,y$ holds for every entry $x$ and every later entry $y$. A list has no duplicates, `List.Nodup l`, when `Pairwise (· ≠ ·) l`, with {term}`negation <Negation>` and {term}`equality <Equality>`: every two entries at different positions differ.
 
 Logical equivalence {tags}`math, lean-lang, logic`
 : For propositions $a$ and $b$, $a \leftrightarrow b$ (Lean's `Iff a b`) is the structure with the single constructor `Iff.intro : (a → b) → (b → a) → (a ↔ b)`. Its fields `mp : a → b` and `mpr : b → a` are the two directions.
@@ -291,6 +330,15 @@ Lp seminorm {tags}`math, measure theory`
 Lp space {tags}`math, measure theory`
 : Mathlib's `Lp E p μ` is the normed group of the classes, up to equality {term}`almost everywhere`, of the functions with finite {term}`Lp seminorm`, built as a {term}`quotient <Quotient>`; `α →₁[μ] E` is `Lp E 1 μ`, and `Integrable.toL1 f hf` is the class of an {term}`integrable function` $f$ ({term}`Lp function`). These definitions are not expanded on this site.
 
+Matrix {tags}`math, linear algebra`
+: For types $m$, $n$ and $\alpha$, `Matrix m n α := m → n → α`: a matrix $M$ assigns an entry $M\,i\,j : \alpha$ to each row index $i : m$ and column index $j : n$. `Matrix.of f` is the function $f : m \to n \to \alpha$ itself, seen as a matrix. A function $v : m \to \alpha$ is a vector. Over a {term}`commutative ring` $\alpha$, vectors and matrices are added, subtracted and negated entry by entry: $(M + N)\,i\,j := M\,i\,j + N\,i\,j$, $(M - N)\,i\,j := M\,i\,j - N\,i\,j$, $(-M)\,i\,j := -(M\,i\,j)$ and $0\,i\,j := 0$, and likewise $(v + w)\,i := v\,i + w\,i$ and so on for vectors.
+
+Matrix multiplication {tags}`math, linear algebra`
+: For {term}`matrices <Matrix>` over a {term}`commutative ring`, with {term}`finite types <Finite type>` of indices where a sum is taken, Mathlib defines three products with the {term}`dot product`. A matrix times a column vector is $(M *ᵥ v)\,i := (j \mapsto M\,i\,j) \dotv v$. A row vector times a matrix is $(v \vecmul M)\,j := v \dotv (i \mapsto M\,i\,j)$. The product of $M$ : `Matrix l m α` and $N$ : `Matrix m n α` is $(M * N)\,i\,k := (j \mapsto M\,i\,j) \dotv (j \mapsto N\,j\,k)$. Each product takes dot products of the rows of the left factor with the columns of the right one.
+
+Matrix transpose {tags}`math, linear algebra`
+: For a {term}`matrix <Matrix>` $M$ : `Matrix m n α`, the transpose $M^\top$ : `Matrix n m α` is `of (fun i j ↦ M j i)`: its rows are the columns of $M$.
+
 Measurable function {tags}`math, measure theory`
 : For {term}`measurable spaces <Measurable space>` on $\alpha$ and $\beta$, a function $f : \alpha \to \beta$ is measurable, `Measurable f`, when the preimage $f^{-1}\,t$ of every measurable set $t$ is measurable ({term}`set operations`).
 
@@ -302,6 +350,15 @@ Measure {tags}`math, measure theory`
 
 Measure from an outer measure {tags}`math, measure theory`
 : For an {term}`outer measure` $m$ on a {term}`measurable space`, `OuterMeasure.trim m` is the outer measure whose value at $s$ is the infimum of $m$ over the measurable supersets of $s$ ({term}`complete lattice`), and `OuterMeasure.toMeasure m h` is the {term}`measure` that agrees with $m$ on measurable sets, for a proof $h$ that the measurable sets satisfy Carathéodory's criterion. These constructions are not expanded on this site.
+
+Multiset {tags}`math, linear algebra`
+: For a type $\alpha$, Lean core's {term}`setoid <Setoid>` `List.isSetoid α` relates two {term}`lists <List>` when one is a {term}`permutation <List permutation>` of the other, and Mathlib's type of multisets is its {term}`quotient <Quotient>`, `Multiset α := Quotient (List.isSetoid α)`: lists up to the order of their entries. A list $l$ gives the multiset `↑l := ⟦l⟧`. The empty multiset is `0 := ↑[]`, and `a ::ₘ s := Quot.liftOn s (fun l ↦ ↑(a :: l)) _` adds $a$ to $s$, where the proof `_` shows that $l_1 \sim l_2$ implies `↑(a :: l₁) = ↑(a :: l₂)`.
+
+Multiset operations {tags}`math, linear algebra`
+: Mathlib lifts the {term}`list operations <List operations>` to {term}`multisets <Multiset>` with the {term}`quotient lifts and maps`, each with a proof `_` that the result does not depend on the order of the entries. For multisets $s$ and $t$: `s + t := Quotient.liftOn₂ s t (fun l₁ l₂ ↦ ↑(l₁ ++ l₂)) _`; `map f s := Quot.liftOn s (fun l ↦ ↑(map f l)) _`; `a ∈ s := Quot.liftOn s (fun l ↦ a ∈ l) _` ({term}`list membership`); `Nodup s := Quot.liftOn s List.Nodup _` ({term}`list without duplicates`); and, for a {term}`left-commutative function` $f$, `foldr f b s := Quot.liftOn s (fun l ↦ foldr f b l) _`. By the kernel's computation rule, `↑l₁ + ↑l₂ ≡ ↑(l₁ ++ l₂)`, `map f ↑l ≡ ↑(map f l)` and `foldr f b ↑l ≡ foldr f b l`.
+
+Multiset sum {tags}`math, linear algebra`
+: For a {term}`commutative ring` $\alpha$, the sum of a {term}`multiset <Multiset>` $s$ of elements of $\alpha$ is `s.sum := foldr (· + ·) 0 s` ({term}`multiset operations`). The fold needs $+$ to be a {term}`left-commutative function`, and Mathlib's instance proves that it is, from the laws of the ring: $a_1 + (a_2 + b) = (a_1 + a_2) + b = (a_2 + a_1) + b = a_2 + (a_1 + b)$. So the sum of `↑[a₁, a₂, a₃]` is $a_1 + (a_2 + (a_3 + 0))$. Mathlib asks only that $\alpha$ be an additive commutative monoid.
 
 Natural number {tags}`math, lean-lang, number systems`
 : The type `Nat`, written $\mathbb N$, is the inductive type with the constructors `zero : ℕ` and `succ : ℕ → ℕ`. The kernel adds the recursor `Nat.rec`: for a type $C\,n$ given for each $n : \mathbb N$, from $z : C\,\mathrm{zero}$ and $s : (n : \mathbb N) \to C\,n \to C\,(\mathrm{succ}\,n)$ it gives `Nat.rec z s : (n : ℕ) → C n`, with `Nat.rec z s zero ≡ z` and `Nat.rec z s (succ n) ≡ s n (Nat.rec z s n)`. The numerals $0, 1, 2, \ldots$ stand for `zero`, `succ zero`, `succ (succ zero)`, ….
@@ -375,6 +432,12 @@ Outer measure {tags}`math, measure theory`
 Partial order {tags}`math`
 : For a type $\alpha$, an instance of the class `PartialOrder α` provides relations $\le$ and $<$ on $\alpha$ with these laws: $a \le a$; $a \le b \to b \le c \to a \le c$; $a < b \leftrightarrow a \le b \land \lnot(b \le a)$; and $a \le b \to b \le a \to a = b$ (using {term}`equality <Equality>`, {term}`logical equivalence`, {term}`conjunction` and {term}`negation <Negation>`). Unlike a {term}`linear order`, it need not have $a \le b \lor b \le a$.
 
+Positive definite matrix {tags}`math, linear algebra`
+: A square real {term}`matrix <Matrix>` $M$ : `Matrix n n ℝ`, with $n$ a {term}`finite type`, is positive definite, `M.PosDef`, when it is {term}`Hermitian <Hermitian matrix>` (symmetric) and $0 < x \dotv M *ᵥ x$ for every vector $x : n \to \mathbb R$ with $x \ne 0$ ({term}`dot product`, {term}`matrix multiplication`, {term}`real order`, {term}`negation <Negation>`). Mathlib's definition allows entries in other ordered rings with a `star` and index types that are not finite, and quantifies over the vectors with finitely many nonzero entries. For real matrices with a finite type of indices, `Matrix.posDef_iff_dotProduct_mulVec` shows that it says the same.
+
+Positive semidefinite matrix {tags}`math, linear algebra`
+: A square real {term}`matrix <Matrix>` $M$ : `Matrix n n ℝ`, with $n$ a {term}`finite type`, is positive semidefinite, `M.PosSemidef`, when it is {term}`Hermitian <Hermitian matrix>` (symmetric) and $0 \le x \dotv M *ᵥ x$ for every vector $x : n \to \mathbb R$ ({term}`dot product`, {term}`matrix multiplication`, {term}`real order`). Mathlib's definition allows entries in other ordered rings with a `star` and index types that are not finite, and quantifies over the vectors with finitely many nonzero entries. For real matrices with a finite type of indices, `Matrix.posSemidef_iff_dotProduct_mulVec` shows that it says the same.
+
 Predecessor {tags}`math, number systems`
 : For a {term}`natural number <Natural number>` $n$, `Nat.pred n` is defined by recursion on $n$: $\mathrm{pred}\,\mathrm{zero} := \mathrm{zero}$ and $\mathrm{pred}\,(\mathrm{succ}\,n) := n$.
 
@@ -388,7 +451,7 @@ Quotient {tags}`math, lean-lang, set theory`
 : For a {term}`setoid <Setoid>` $s$ on a type $\alpha$, the quotient type `Quotient s` is `Quot s.r`, the kernel's quotient of $\alpha$ by the relation of $s$. The element of `Quotient s` that $a : \alpha$ maps to is written `⟦a⟧` and is `Quot.mk s.r a`. A function $f : \alpha \to \beta$ with $f\,a = f\,b$ whenever $a \approx b$ passes to `Quotient.lift f h : Quotient s → β`, which is `Quot.lift f h`, where $h$ is a proof of that condition. `Quotient.liftOn q f h` is `Quotient.lift f h q`, the same function with its argument first. `Quotient.ind` is `Quot.ind`: a property of the elements of `Quotient s` that holds of `⟦a⟧` for every $a : \alpha$ holds of every element.
 
 Quotient lifts and maps {tags}`math, lean-lang, set theory`
-: For {term}`setoids <Setoid>` on types $\alpha$ and $\alpha'$, a function $f : \alpha \to \alpha' \to \beta$, and a proof $h$ that $a_1 \approx b_1$ and $a_2 \approx b_2$ imply $f\,a_1\,a_2 = f\,b_1\,b_2$, the two-argument lift `Quotient.lift₂ f h q₁ q₂` is `Quotient.lift (fun a ↦ Quotient.lift (f a) _ q₂) _ q₁`, where the two proofs `_` are built from $h$, and `Quotient.liftOn₂ q₁ q₂ f h` is `Quotient.lift₂ f h q₁ q₂`. For a function $f : \alpha \to \beta$ between types with setoids and a proof $h$ that $a \approx b$ implies $f\,a \approx f\,b$, `Quotient.map f h` is `Quotient.lift (fun a ↦ ⟦f a⟧) _`, a function between the {term}`quotients <Quotient>`. `Quotient.map₂ f h` is `Quotient.lift₂ (fun a b ↦ ⟦f a b⟧) _`, for a function of two arguments. By the kernel's computation rule, `Quotient.liftOn₂ ⟦a⟧ ⟦b⟧ f h ≡ f a b`, `Quotient.map f h ⟦a⟧ ≡ ⟦f a⟧` and `Quotient.map₂ f h ⟦a⟧ ⟦b⟧ ≡ ⟦f a b⟧`. `Quotient.map` and `Quotient.map₂` are Mathlib's, and the rest is Lean core's.
+: For {term}`setoids <Setoid>` on types $\alpha$ and $\alpha'$, a function $f : \alpha \to \alpha' \to \beta$, and a proof $h$ that $a_1 \approx b_1$ and $a_2 \approx b_2$ imply $f\,a_1\,a_2 = f\,b_1\,b_2$, the two-argument lift `Quotient.lift₂ f h q₁ q₂` is `Quotient.lift (fun a ↦ Quotient.lift (f a) _ q₂) _ q₁`, where the two proofs `_` are built from $h$, and `Quotient.liftOn₂ q₁ q₂ f h` is `Quotient.lift₂ f h q₁ q₂`. For a function $f : \alpha \to \beta$ between types with setoids and a proof $h$ that $a \approx b$ implies $f\,a \approx f\,b$, `Quotient.map f h` is `Quot.map f h`, which is `Quot.lift (fun a ↦ ⟦f a⟧) _`, a function between the {term}`quotients <Quotient>`. `Quotient.map₂ f h` is `Quotient.lift₂ (fun a b ↦ ⟦f a b⟧) _`, for a function of two arguments. By the kernel's computation rule, `Quotient.liftOn₂ ⟦a⟧ ⟦b⟧ f h ≡ f a b`, `Quotient.map f h ⟦a⟧ ≡ ⟦f a⟧` and `Quotient.map₂ f h ⟦a⟧ ⟦b⟧ ≡ ⟦f a b⟧`. `Quotient.map` and `Quotient.map₂` are Mathlib's, and the rest is Lean core's.
 
 Rational addition {tags}`math, number systems`
 : For {term}`rational numbers <Rational number>` $a$ and $b$, let $g := \gcd\,a.\mathrm{den}\,b.\mathrm{den}$ (the {term}`greatest common divisor`). If $g = 1$, then $a + b$ (Lean's `Rat.add`) is $\langle a.\mathrm{num} \cdot b.\mathrm{den} + b.\mathrm{num} \cdot a.\mathrm{den},\ a.\mathrm{den} \cdot b.\mathrm{den}\rangle$. Otherwise it is `maybeNormalize N ((a.den / g) · b.den) g₁` ({term}`normalization <Rational normalization>`), where $N := a.\mathrm{num} \cdot (b.\mathrm{den}/g) + b.\mathrm{num} \cdot (a.\mathrm{den}/g)$ and $g_1 := \gcd\,(\mathtt{natAbs}\,N)\,g$. The denominators are cast to integers with `ofNat` in the numerators. The operations are {term}`integer addition`, {term}`integer multiplication`, {term}`natural number multiplication` and {term}`natural number division`, and the case split is an {term}`if-then-else <If-then-else>`.
@@ -445,7 +508,7 @@ Rational subtraction {tags}`math, number systems`
 : For {term}`rational numbers <Rational number>` $a$ and $b$, $a - b$ (Lean's `Rat.sub`) is computed as in {term}`rational addition`, with {term}`integer subtraction` in place of addition in the numerator: with $g = 1$ it is $\langle a.\mathrm{num} \cdot b.\mathrm{den} - b.\mathrm{num} \cdot a.\mathrm{den},\ a.\mathrm{den} \cdot b.\mathrm{den}\rangle$.
 
 Real arithmetic {tags}`math, number systems`
-: The operations on {term}`real numbers <Real number>` are those of the {term}`Cauchy completion operations`, wrapped by the constructor: $0 := \langle 0\rangle$, $1 := \langle 1\rangle$, $\langle a\rangle + \langle b\rangle := \langle a + b\rangle$, $-\langle a\rangle := \langle -a\rangle$, $\langle a\rangle \cdot \langle b\rangle := \langle a \cdot b\rangle$ and $a - b := a + -b$. The casts are `natCast n := ⟨n⟩`, `intCast z := ⟨z⟩`, `ratCast q := ⟨q⟩` and `nnratCast q := ⟨q⟩`, from the casts of the completion, for a {term}`natural number <Natural number>` $n$, an {term}`integer <Integer>` $z$, a {term}`rational number` $q$ and a {term}`nonnegative rational` $q$. Mathlib makes these definitions private, so that they are used only through the instances.
+: The operations on {term}`real numbers <Real number>` are those of the {term}`Cauchy completion operations`, wrapped by the constructor: $0 := \langle 0\rangle$, $1 := \langle 1\rangle$, $\langle a\rangle + \langle b\rangle := \langle a + b\rangle$, $-\langle a\rangle := \langle -a\rangle$, $\langle a\rangle \cdot \langle b\rangle := \langle a \cdot b\rangle$ and $a - b := a + -b$. The casts are `natCast n := ⟨n⟩`, `intCast z := ⟨z⟩`, `ratCast q := ⟨q⟩` and `nnratCast q := ⟨q⟩`, from the casts of the completion, for a {term}`natural number <Natural number>` $n$, an {term}`integer <Integer>` $z$, a {term}`rational number` $q$ and a {term}`nonnegative rational` $q$. Mathlib makes the definitions of $0$, $1$, $+$, $-a$ and $\cdot$ private, so that they are used only through the instances; the subtraction and the casts are public instances.
 
 Real commutative ring {tags}`math, number systems`
 : The instance `Real.commRing` of the {term}`commutative ring` class on the {term}`real numbers <Real number>` takes $0$, $1$, $+$, $\cdot$, $-a$, $a - b$, `natCast` and `intCast` from the {term}`real arithmetic`. It sets `npow := npowRec`, `nsmul := nsmulRec` and `zsmul := zsmulRec`, defined by recursion on the {term}`natural number <Natural number>`: `npowRec zero a := 1` and `npowRec (succ n) a := npowRec n a · a`, and likewise for the others, with $0$ and $+$ for `nsmulRec`, and with negation for the `negSucc` case of `zsmulRec`, as in the {term}`integer <Integer>` laws of a commutative ring.
@@ -466,7 +529,7 @@ Real inverse {tags}`math, number systems`
 : For a {term}`real number` $\langle a\rangle$, `Real.inv′ ⟨a⟩` is $\langle a^{-1}\rangle$, with the {term}`Cauchy completion inverse`. Like that inverse, it is `noncomputable`.
 
 Real lattice {tags}`math, number systems`
-: The instance `Real.lattice` of the `DistribLattice` class, a {term}`lattice` with the distributive law, on the {term}`real numbers <Real number>` takes $\sqcup$ and $\sqcap$ from the {term}`real lattice operations`, and its order from the {term}`real partial order`.
+: The instance of the `DistribLattice` class, a {term}`lattice` with the distributive law, on the {term}`real numbers <Real number>` takes $\sqcup$ and $\sqcap$ from the {term}`real lattice operations`, and its order from the {term}`real partial order`. Mathlib leaves this instance unnamed, and names its `Lattice` part `Real.lattice`.
 
 Real lattice operations {tags}`math, number systems`
 : On {term}`real numbers <Real number>`, $\langle ⟦f⟧\rangle \sqcup \langle ⟦g⟧\rangle := \langle ⟦f \sqcup g⟧\rangle$ and $\langle ⟦f⟧\rangle \sqcap \langle ⟦g⟧\rangle := \langle ⟦f \sqcap g⟧\rangle$, defined with `Quotient.map₂` ({term}`quotient lifts and maps`) from the {term}`Cauchy sequence lattice operations` on the {term}`Cauchy completion`. Like the {term}`real arithmetic`, they are private.
@@ -505,13 +568,25 @@ Simple function {tags}`math, measure theory`
 : For a {term}`measurable space` on $\alpha$, a simple function `α →ₛ β` is a structure with a function `toFun : α → β` whose fiber `toFun ⁻¹' {x}` over every $x$ is measurable and whose range is finite ({term}`set operations`, {term}`finite sum`).
 
 Strict ordered ring {tags}`math`
-: For a {term}`commutative ring` $\alpha$ with an order, here always a {term}`linear order`, `IsStrictOrderedRing α` is the class of proofs of these laws: $a \le b \to c + a \le c + b$; $c + a \le c + b \to a \le b$; $0 \le 1$; $\exists\,a\,b, a \ne b$ (an {term}`existential quantifier <Existential quantifier>`, with {term}`negation <Negation>` and {term}`equality <Equality>`); $0 < a \to b < c \to a \cdot b < a \cdot c$; and $0 < a \to b < c \to b \cdot a < c \cdot a$. It has no operations of its own, so it is a proposition: the ring and the order fit together.
+: For a {term}`commutative ring` $\alpha$ with an order, here always a {term}`linear order`, `IsStrictOrderedRing α` is the class of proofs of these laws: $a \le b \to a + c \le b + c$ and $a \le b \to c + a \le c + b$; $a + b \le a + c \to b \le c$ and $b + a \le c + a \to b \le c$; $0 \le 1$; $\exists\,a\,b, a \ne b$ (an {term}`existential quantifier <Existential quantifier>`, with {term}`negation <Negation>` and {term}`equality <Equality>`); $0 < a \to b < c \to a \cdot b < a \cdot c$; and $0 < c \to a < b \to a \cdot c < b \cdot c$. Mathlib assembles it from `IsOrderedCancelAddMonoid`, `ZeroLEOneClass`, `Nontrivial`, `PosMulStrictMono` and `MulPosStrictMono`, and the second law of each additive pair has a default proof from the first, by commutativity of $+$. It has no operations of its own, so it is a proposition: the ring and the order fit together.
 
 Strongly measurable {tags}`math, measure theory`
 : A function $f$ is strongly measurable, `StronglyMeasurable f`, when some sequence $fs$ of {term}`simple functions <Simple function>`, indexed by the {term}`natural numbers <Natural number>`, has `Tendsto (n ↦ fs n x) atTop (𝓝 (f x))` for every $x$ ({term}`topology and limits`, {term}`existential quantifier <Existential quantifier>`).
 
+Submatrix {tags}`math, linear algebra`
+: For a {term}`matrix <Matrix>` $M$ : `Matrix m n α` and functions $r : l \to m$ and $c : o \to n$, `M.submatrix r c := of (fun i j ↦ M (r i) (c j))` : `Matrix l o α` takes its rows through $r$ and its columns through $c$.
+
 Subtype {tags}`math, lean-lang, set theory`
 : For a predicate $p : \alpha \to \mathrm{Prop}$, the subtype `{x : α // p x}` (Lean's `Subtype p`) is the structure with the fields `val : α` and `property : p val`. Its elements are the pairs `⟨a, h⟩` of an $a : \alpha$ and a proof $h$ of $p\,a$.
+
+Sum of finite types {tags}`math, linear algebra`
+: For {term}`finite types <Finite type>` $\alpha$ and $\beta$, Mathlib's instance makes the {term}`sum type` `α ⊕ β` a finite type with `elems := univ.disjSum univ`, where `s.disjSum t := ⟨map inl s.val + map inr t.val, _⟩` for {term}`finite sets <Finite set>` $s$ and $t$ ({term}`multiset operations`). The proof `_` shows that this {term}`multiset <Multiset>` has no duplicates, and the instance's proof of `complete` shows that every `inl a` and every `inr b` is in it.
+
+Sum over a finite set {tags}`math, linear algebra`
+: For a {term}`finite set` $s$ of elements of $\iota$ and a function $f : \iota \to \alpha$ to a {term}`commutative ring` $\alpha$, `∑ i ∈ s, f i` (Mathlib's `Finset.sum s f`) is `(map f s.val).sum`, the {term}`multiset sum` of the values ({term}`multiset operations`). For a {term}`finite type` $\iota$, `∑ i, f i` is `∑ i ∈ Finset.univ, f i`, the sum over all of $\iota$. Mathlib asks only that $\alpha$ be an additive commutative monoid.
+
+Sum type {tags}`math, lean-lang, linear algebra`
+: For types $\alpha$ and $\beta$, `α ⊕ β` (Lean's `Sum α β`) is the inductive type with the constructors `inl : α → α ⊕ β` and `inr : β → α ⊕ β`. The kernel adds the recursor `Sum.rec`, with `Sum.rec f g (inl a) ≡ f a` and `Sum.rec f g (inr b) ≡ g b`: a copy of $\alpha$ next to a copy of $\beta$. `Sum.elim f g` is `Sum.rec f g` for functions $f : \alpha \to \gamma$ and $g : \beta \to \gamma$, one function on `α ⊕ β`; Mathlib writes it `f ⊕ᵥ g` when $f$ and $g$ are vectors. `Sum.swap := Sum.elim inr inl : α ⊕ β → β ⊕ α` exchanges the two sides.
 
 Topology and limits {tags}`math`
 : Mathlib's topology: a `TopologicalSpace α` says which {term}`sets <Set>` are open (`IsOpen`), and from it come closed sets, continuous functions, the neighborhood {term}`filter` `𝓝 x`, limits `Tendsto f l (𝓝 y)` along a filter such as `atTop` on the {term}`natural numbers <Natural number>`, `limsup` along a filter, the order topologies of the {term}`real numbers <Real number>`, the {term}`nonnegative real numbers <Nonnegative real number>` and the {term}`extended nonnegative real numbers <Extended nonnegative real number>`, and infinite sums `∑' i, f i` (`tsum`), the limits of {term}`finite sums <Finite sum>`. These definitions are not expanded on this site.

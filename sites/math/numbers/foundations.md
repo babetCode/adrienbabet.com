@@ -50,7 +50,7 @@ For all types $\alpha$ and $\beta$, all $a, b, c : \alpha$, every function $f : 
 :enumerated: false
 :class: dropdown
 
-Part 4 is the recursor `Eq.rec` of {term}`equality <Equality>`, applied with $C := P$. The other parts are part 4 for well-chosen $P$. For part 3, take $P\,x := (f\,a = f\,x)$: the element `Eq.refl (f a)` of $P\,a$ gives an element of $P\,b$, which is a proof of $f\,a = f\,b$. For part 1, take $P\,x := (x = a)$: `Eq.refl a` is a proof of $P\,a$, so we get $P\,b$, which is $b = a$. For part 2, take $P\,x := (a = x)$: the given proof of $a = b$ is a proof of $P\,b$, and $b = c$ turns it into a proof of $P\,c$, which is $a = c$.
+Part 4 is `Eq.ndrec`, the recursor `Eq.rec` of {term}`equality <Equality>` with a family $C$ that does not depend on the proof, applied with $C := P$. Lean names it `Eq.subst` when $P\,a$ is a proposition. The other parts are part 4 for well-chosen $P$: Lean core proves part 1 (`Eq.symm`), part 2 (`Eq.trans`) and part 3 (`congrArg`) with `▸`, which applies `Eq.ndrec` with the $P$ below. For part 3, take $P\,x := (f\,a = f\,x)$: the element `Eq.refl (f a)` of $P\,a$ gives an element of $P\,b$, which is a proof of $f\,a = f\,b$. For part 1, take $P\,x := (x = a)$: `Eq.refl a` is a proof of $P\,a$, so we get $P\,b$, which is $b = a$. For part 2, take $P\,x := (a = x)$: the given proof of $a = b$ is a proof of $P\,b$, and $b = c$ turns it into a proof of $P\,c$, which is $a = c$.
 :::
 ::::
 
@@ -194,11 +194,11 @@ For every {term}`decidable proposition <Decidable proposition>` $c$ and all $t :
 
 Lean proves each equation by cases on the instance of {term}`Decidable <Decidable proposition>` $c$, which is `⟨d, r⟩` for a {term}`Boolean` $d$ and a proof $r$ of `Bool.Reflects d c`. By the definition of {term}`if-then-else <If-then-else>`, `dite c t e` is then `Bool.rec` on $d$, applied to $r$. We split on $d$, by `Bool.rec`.
 
-If $d$ is `true`, then $r$ is a proof of $c$, and `dite c t e` $\equiv t\,r$ by the computation rule of `Bool.rec`. For a proof $h$ of $c$, $t\,r \equiv t\,h$, because $r$ and $h$ are proofs of the same proposition, so `dite c t e` $= t\,h$ by `Eq.refl`. For a proof $h$ of $\lnot c$ ({term}`negation <Negation>`), $h\,r$ is a proof of {term}`False`, and `False.rec` turns it into a proof of `dite c t e` $= e\,h$.
+If $d$ is `true`, then $r$ is a proof of $c$, and `dite c t e` $\equiv t\,r$ by the computation rule of `Bool.rec`. For a proof $h$ of $c$, $t\,r \equiv t\,h$, because $r$ and $h$ are proofs of the same proposition, so `dite c t e` $= t\,h$ by `Eq.refl`. For a proof $h$ of $\lnot c$ ({term}`negation <Negation>`), $h\,r$ is a proof of {term}`False`, and `absurd r h`, which is `False.rec` applied to $h\,r$, turns it into a proof of `dite c t e` $= e\,h$.
 
 If $d$ is `false`, then $r$ is a proof of $\lnot c$, and `dite c t e` $\equiv e\,r$. The same two arguments, with $c$ and $\lnot c$ exchanged, give `dite c t e` $= e\,h$ for a proof $h$ of $\lnot c$, and the equation with $t\,h$ for a proof $h$ of $c$, since then $r\,h$ is a proof of `False`.
 
-The equations for `if c then a else b` are the case $t := (\_ \mapsto a)$ and $e := (\_ \mapsto b)$, because `if c then a else b` is defined as `dite c (fun _ ↦ a) (fun _ ↦ b)`. Each equation is a proof of an {term}`equality <Equality>`.
+Lean proves `ite_eq_left` and `ite_eq_right` separately, by the same case split on the instance. Since `if c then a else b` is defined as `dite c (fun _ ↦ a) (fun _ ↦ b)`, the two cases compute in the same way, with $t := (\_ \mapsto a)$ and $e := (\_ \mapsto b)$, and give `if c then a else b` $= a$ for a proof of $c$ and $= b$ for a proof of $\lnot c$. Each equation is a proof of an {term}`equality <Equality>`.
 :::
 ::::
 
@@ -257,7 +257,7 @@ The Quot.sound axiom above is what makes related elements equal in a quotient. E
 For all propositions $a$ and $b$, if $a \leftrightarrow b$, then $a = b$.
 :::
 
-The propext axiom lets us lift a function whose values are propositions to a quotient, as in the proof of Quotient.eq below. Later it lifts the order on Cauchy sequences to $\mathbb R$, in [the lemma that $<$ respects $\approx$](#lem-ltwd).
+The propext axiom lets us lift a function whose values are propositions to a quotient, as in the proof of [Quotient.eq](#lem-qeq) below. Later propext lifts the order on Cauchy sequences to $\mathbb R$, in [the lemma that $<$ respects $\approx$](#lem-ltwd). Quotient.eq itself is stated in Mathlib, though its two directions are Lean core's `Quotient.sound` and `Quotient.exact`.
 
 (lem-qeq)=
 ::::{prf:lemma} Quotient.eq
@@ -269,11 +269,13 @@ For every {term}`setoid <Setoid>` $s$ on a type $\alpha$ and all $a, b : \alpha$
 :enumerated: false
 :class: dropdown
 
-Suppose first that $a \approx b$. By the definition of a {term}`quotient <Quotient>`, `⟦a⟧` is `Quot.mk s.r a` and `⟦b⟧` is `Quot.mk s.r b`, so [Quot.sound](#ax-sound) applied to the relation `s.r` of the {term}`setoid <Setoid>` gives `⟦a⟧ = ⟦b⟧`.
+Mathlib proves Quotient.eq as the pair `⟨Quotient.exact, Quotient.sound⟩` of two Lean core results, one for each direction.
 
-Now suppose that `⟦a⟧ = ⟦b⟧`. Define $f : \alpha \to \mathrm{Prop}$ by $f\,x = (a \approx x)$. To lift $f$ to `Quotient s`, we need $f\,x = f\,y$ whenever $x \approx y$. So let $x \approx y$. If $a \approx x$, then $a \approx y$ by transitivity. If $a \approx y$, then $y \approx x$ by symmetry, and $a \approx x$ by transitivity. Hence $(a \approx x) \leftrightarrow (a \approx y)$, and [propext](#ax-propext) turns that equivalence into the equality $f\,x = f\,y$.
+Suppose first that $a \approx b$. Lean core's `Quotient.sound` is [Quot.sound](#ax-sound): by the definition of a {term}`quotient <Quotient>`, `⟦a⟧` is `Quot.mk s.r a` and `⟦b⟧` is `Quot.mk s.r b`, so Quot.sound applied to the relation `s.r` of the {term}`setoid <Setoid>` gives `⟦a⟧ = ⟦b⟧`.
 
-Let $h$ be that proof, and let $F$ be `Quotient.lift f h`, which is `Quot.lift f h`. By the kernel's computation rule, `F ⟦x⟧` is definitionally equal to $f\,x$, that is, to the proposition $a \approx x$, for every $x : \alpha$. Applying $F$ to both sides of `⟦a⟧ = ⟦b⟧` gives $(a \approx a) = (a \approx b)$, by part 3 of the [equality laws](#lem-eq). The left side holds by reflexivity, so the right side holds too, by part 4 of the equality laws with $P$ the identity on propositions. That is, $a \approx b$.
+Now suppose that `⟦a⟧ = ⟦b⟧`. Lean core's `Quotient.exact` lifts the relation $\approx$ itself to a relation `rel` on `Quotient s`, with the two-argument lift of the {term}`quotient lifts and maps <Quotient lifts and maps>`: `rel q₁ q₂ := Quotient.liftOn₂ q₁ q₂ (fun a₁ a₂ ↦ a₁ ≈ a₂) h`. The proof $h$ must show $(a_1 \approx a_2) = (b_1 \approx b_2)$ whenever $a_1 \approx b_1$ and $a_2 \approx b_2$. If $a_1 \approx a_2$, then $b_1 \approx a_1 \approx a_2 \approx b_2$, so $b_1 \approx b_2$ by symmetry and transitivity. If $b_1 \approx b_2$, then $a_1 \approx b_1 \approx b_2 \approx a_2$, so $a_1 \approx a_2$ in the same way. Hence $(a_1 \approx a_2) \leftrightarrow (b_1 \approx b_2)$, and [propext](#ax-propext) turns that equivalence into the equality $h$ needs.
+
+By the computation rule of `Quotient.liftOn₂`, `rel ⟦x⟧ ⟦y⟧` is definitionally equal to $x \approx y$ for all $x, y : \alpha$. So `rel q q` holds for every `q : Quotient s`: by `Quotient.inductionOn`, which is `Quot.ind` with its argument first, it is enough that `rel ⟦x⟧ ⟦x⟧` holds for every $x$, and that is $x \approx x$, which holds by reflexivity. Part 4 of the [equality laws](#lem-eq), with $P\,q$ the proposition `rel ⟦a⟧ q`, turns `rel ⟦a⟧ ⟦a⟧` and `⟦a⟧ = ⟦b⟧` into `rel ⟦a⟧ ⟦b⟧`, which is $a \approx b$.
 :::
 ::::
 
@@ -286,7 +288,7 @@ Functions of two arguments, and functions from one quotient to another, are lift
 ```{embed} #term-quotient lifts and maps
 ```
 
-The proofs written `_` are where [Quot.sound](#ax-sound) comes in. For `Quotient.map`, the proof that $a \approx b$ implies `⟦f a⟧ = ⟦f b⟧` is Quot.sound applied to $f\,a \approx f\,b$, and `Quotient.map₂` is the same with two arguments. For `Quotient.lift₂`, the inner proof is $h$ with $a \approx a$ in the first argument. The outer proof says that $a_1 \approx b_1$ makes the inner lifts for $a_1$ and $b_1$ agree on every $q_2$, and it follows from $h$ by `Quot.ind` on $q_2$.
+The proofs written `_` are where [Quot.sound](#ax-sound) comes in. Mathlib defines `Quotient.map f h` as `Quot.map f h`, which is `Quot.lift (fun a ↦ ⟦f a⟧) _`, the same function. Its proof that $a \approx b$ implies `⟦f a⟧ = ⟦f b⟧` is Quot.sound applied to $f\,a \approx f\,b$, and `Quotient.map₂` is the same with two arguments. For `Quotient.lift₂`, the inner proof is $h$ with $a \approx a$ in the first argument. The outer proof says that $a_1 \approx b_1$ makes the inner lifts for $a_1$ and $b_1$ agree on every $q_2$, and it follows from $h$ by `Quot.ind` on $q_2$.
 :::
 ::::
 
@@ -339,7 +341,7 @@ The Classical.choice axiom above turns a proof that $\alpha$ has an element, whi
 ```{embed} #term-classical choose
 ```
 
-The proof that `{x // p x}` is a nonempty type comes from $h$ by the recursor of the {term}`existential quantifier <Existential quantifier>`, which may produce it because `Nonempty {x // p x}` is a proposition. The element itself comes from [Classical.choice](#ax-choice). Lean names the subtype element `Classical.indefiniteDescription p h`, and the floor function on $\mathbb R$, below, uses it under that name.
+The proof that `{x // p x}` is a nonempty type comes from $h$ by the recursor of the {term}`existential quantifier <Existential quantifier>`, which may produce it because `Nonempty {x // p x}` is a proposition. The element itself comes from [Classical.choice](#ax-choice). Lean names the subtype element `Classical.indefiniteDescription p h`. Mathlib's floor function on $\mathbb R$ is `Classical.choose` of [exists_floor′](#lem-exfloor), and the proof of exists_floor′ picks an upper bound with `Classical.indefiniteDescription`.
 :::
 ::::
 

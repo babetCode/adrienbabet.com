@@ -21,6 +21,13 @@ project:
         - file: numbers/classes.md
         - file: numbers/cauchy.md
         - file: numbers/reals.md
+    - file: linalg.md
+      children:
+        - file: linalg/lists.md
+        - file: linalg/finsets.md
+        - file: linalg/matrices.md
+        - file: linalg/blocks.md
+        - file: linalg/schur.md
 
     # - file: reals.md
     # - file: probabilities.md

@@ -3,3 +3,4 @@
 import LeanProofs.Basic
 import LeanProofs.Nat
 import LeanProofs.OptimalGain
+import LeanProofs.SchurComplement

@@ -56,7 +56,13 @@ For all $x, y : \mathbb R$ and $f, g$ in `CauSeq ℚ abs`: if $x.\mathrm{cauchy}
 :enumerated: false
 :class: dropdown
 
-By the $\eta$ rule for structures, $x \equiv \langle x.\mathrm{cauchy}\rangle$. So if $x.\mathrm{cauchy} = y.\mathrm{cauchy}$, then $x = y$ by part 3 of the [equality laws](#lem-eq), applied to $c \mapsto \langle c\rangle$. By `Quotient.ind`, $x.\mathrm{cauchy} = \mathtt{mk}\,f$ for some $f$, and then $x = \langle \mathtt{mk}\,f\rangle \equiv \mathtt{Real.mk}\,f$. Finally, if $\mathtt{Real.mk}\,f = \mathtt{Real.mk}\,g$, then their `cauchy` fields `mk f` and `mk g` are equal by part 3 of the equality laws, so $f \approx g$ by [Quotient.eq](#lem-qeq). Conversely, $f \approx g$ gives $\mathtt{mk}\,f = \mathtt{mk}\,g$ by Quotient.eq, and so $\mathtt{Real.mk}\,f = \mathtt{Real.mk}\,g$.
+Rewriting uses the [equality laws](#lem-eq).
+
+*`Real.ext_cauchy`.* Mathlib first proves `Real.ext_cauchy_iff`, $x = y \leftrightarrow x.\mathrm{cauchy} = y.\mathrm{cauchy}$, and `Real.ext_cauchy` is its direction from right to left. To prove `ext_cauchy_iff`, Mathlib writes $x$ as $\langle a\rangle$ and $y$ as $\langle b\rangle$, by `Real.rec`, so that the claim is $\langle a\rangle = \langle b\rangle \leftrightarrow a = b$, and rewrites the left side with `ofCauchy.injEq : (⟨a⟩ = ⟨b⟩) = (a = b)`. Lean generates `ofCauchy.injEq` with the structure `Real`, from `ofCauchy.inj` ($\langle a\rangle = \langle b\rangle \to a = b$, which it also generates) and its converse (part 3 of the equality laws), joined into an equality by [propext](#ax-propext).
+
+*`Real.ind_mk`.* Write $x$ as $\langle c\rangle$, by `Real.rec`. By `Quot.ind` (as `Quot.induction_on`), it suffices to prove the claim for $c = \mathtt{mk}\,f$, and $\langle \mathtt{mk}\,f\rangle \equiv \mathtt{Real.mk}\,f$.
+
+*`Real.mk_eq`.* By `ext_cauchy_iff`, $\mathtt{Real.mk}\,f = \mathtt{Real.mk}\,g$ holds exactly when $\mathtt{mk}\,f = \mathtt{mk}\,g$. By `CauSeq.Completion.mk_eq`, which is [Quotient.eq](#lem-qeq), that holds exactly when `LimZero (f − g)`, which is $f \approx g$.
 :::
 ::::
 
@@ -113,7 +119,7 @@ Mathlib proves each law the same way: `apply ext_cauchy; simp [cauchy_add, …]`
 ::::
 
 (thm-rord)=
-::::{prf:theorem} Real.mk_lt, Real.mk_le, Real.partialOrder, le_total, Real.ratCast_lt
+::::{prf:theorem} Real.mk_lt, Real.mk_le, Real.partialOrder, Real.leTotal_R, Real.ratCast_lt
 :enumerated: false
 
 For all $a, b : \mathbb R$, $f, g$ in `CauSeq ℚ abs` and $x, y : \mathbb Q$: $\mathtt{Real.mk}\,f < \mathtt{Real.mk}\,g \leftrightarrow f < g$ and $\mathtt{Real.mk}\,f \le \mathtt{Real.mk}\,g \leftrightarrow f \le g$; $\le$ is reflexive, transitive, antisymmetric and total; $a < b \leftrightarrow a \le b \land \lnot(b \le a)$; and $\mathtt{ratCast}\,x < \mathtt{ratCast}\,y \leftrightarrow x < y$.
@@ -126,7 +132,7 @@ Facts about the order on sequences are the [order on Cauchy sequences](#thm-csor
 
 *`Real.mk_lt`.* $\mathtt{Real.mk}\,f < \mathtt{Real.mk}\,g$ is `Quotient.liftOn₂ ⟦f⟧ ⟦g⟧ (· < ·) _`, which is definitionally $f < g$. *`Real.mk_le`.* $\mathtt{Real.mk}\,f \le \mathtt{Real.mk}\,g$ is $\mathtt{Real.mk}\,f < \mathtt{Real.mk}\,g \lor \mathtt{Real.mk}\,f = \mathtt{Real.mk}\,g$, which holds exactly when $f < g \lor f \approx g$ by `Real.mk_eq` in [Real.ext_cauchy and the others](#lem-rext), and that is $f \le g$.
 
-*`Real.partialOrder` and `le_total`.* By `Real.ind_mk`, every real number is $\mathtt{Real.mk}$ of a sequence, so each law becomes, by `mk_lt` and `mk_le`, the same law for sequences: `lt_iff_le_not_ge`, `le_refl` and `le_trans` of the Preorder on sequences, and `CauSeq.le_total`. Antisymmetry is `CauSeq.le_antisymm`, which gives $f \approx g$, and so $\mathtt{Real.mk}\,f = \mathtt{Real.mk}\,g$ by `Real.mk_eq`.
+*`Real.partialOrder` and `Real.leTotal_R`.* By `Real.ind_mk`, every real number is $\mathtt{Real.mk}$ of a sequence, so each law becomes, by `mk_lt` and `mk_le`, the same law for sequences: `lt_iff_le_not_ge`, `le_refl` and `le_trans` of the Preorder on sequences, and `CauSeq.le_total` for totality, which Mathlib states as the instance `Real.leTotal_R : Std.Total (· ≤ ·)`. Antisymmetry is `CauSeq.le_antisymm`, which gives $f \approx g$, and so $\mathtt{Real.mk}\,f = \mathtt{Real.mk}\,g$ by `Real.mk_eq`.
 
 *`Real.ratCast_lt`.* $\mathtt{ratCast}\,x \equiv \mathtt{Real.mk}\,(\mathrm{const}\,x)$ (`mk_const`), so by `mk_lt` it is `const_lt`.
 :::
@@ -150,7 +156,7 @@ By [Real.ind_mk](#lem-rext), write $a$, $b$ and $c$ as $\mathtt{Real.mk}$ of seq
 ::::{prf:theorem} Real.zero_lt_one, Real.instIsOrderedAddMonoid, Real.mk_pos
 :enumerated: false
 
-For all $a, b, c : \mathbb R$ and $f$ in `CauSeq ℚ abs`: $0 < 1$; $a \le b \to c + a \le c + b$; and $0 < \mathtt{Real.mk}\,f \leftrightarrow \mathrm{Pos}\,f$.
+For all $a, b, c : \mathbb R$ and $f$ in `CauSeq ℚ abs`: $0 < 1$; $a \le b \to a + c \le b + c$; and $0 < \mathtt{Real.mk}\,f \leftrightarrow \mathrm{Pos}\,f$.
 
 :::{prf:proof}
 :enumerated: false
@@ -160,7 +166,7 @@ Facts about the order on $\mathbb R$ are the [order on ℝ](#thm-rord), and alge
 
 *`Real.zero_lt_one`.* $0 \equiv \mathtt{ratCast}\,0$ and $1 \equiv \mathtt{ratCast}\,1$, so by `Real.ratCast_lt` it suffices that $0 < 1$ in $\mathbb Q$, which is part of [ℚ is a strict ordered ring](#thm-qsor). From it Mathlib gets the instances `Nontrivial ℝ` ($0 \ne 1$) and `ZeroLEOneClass ℝ` ($0 \le 1$).
 
-*`Real.instIsOrderedAddMonoid`.* Let $a \le b$, so $a = b$ or $a < b$. If $a = b$, there is nothing to prove. If $a < b$, write $a$, $b$ and $c$ as $\mathtt{Real.mk}$ of $f$, $g$ and $h$, by `Real.ind_mk` in [Real.ext_cauchy and the others](#lem-rext). Then `Pos (g − f)`, and $(h + g) - (h + f) = g - f$ (`add_sub_add_right_eq_sub`), so $h + f < h + g$, and $\mathtt{Real.mk}\,h + \mathtt{Real.mk}\,f \equiv \mathtt{Real.mk}\,(h + f)$.
+*`Real.instIsOrderedAddMonoid`.* Mathlib's field is `add_le_add_left : a ≤ b → ∀ c, a + c ≤ b + c`. Let $a \le b$, so $a = b$ or $a < b$ (`le_iff_eq_or_lt`). If $a = b$, then $a + c = b + c$. If $a < b$, we show $a + c < b + c$. Write $a$, $b$ and $c$ as $\mathtt{Real.mk}$ of $f$, $g$ and $h$, by `Real.ind_mk` in [Real.ext_cauchy and the others](#lem-rext). Then $\mathtt{Real.mk}\,f + \mathtt{Real.mk}\,h \equiv \mathtt{Real.mk}\,(f + h)$ (`mk_add`), and likewise for $g$, so by `Real.mk_lt` the hypothesis is `Pos (g − f)` and the goal is `Pos ((g + h) − (f + h))`. These are the same, since $(g + h) - (f + h) = g - f$ (`add_sub_add_right_eq_sub`).
 
 *`Real.mk_pos`.* $0 \equiv \mathtt{Real.mk}\,0$, so $0 < \mathtt{Real.mk}\,f$ is `Pos (f − 0)` by `Real.mk_lt`, and $f - 0 = f$.
 :::
@@ -180,13 +186,11 @@ Rewriting uses the [equality laws](#lem-eq). Every real number is $\langle u\ran
 
 *`mul_inv_cancel`.* Let $\langle u\rangle \ne 0$. By commutativity ([the laws in Real.commRing](#thm-rring)), it suffices that $\langle u\rangle^{-1} \cdot \langle u\rangle = \langle u^{-1} \cdot u\rangle$ is $1 \equiv \langle 1\rangle$. Since $\langle\cdot\rangle$ is injective ([Real.ext_cauchy](#lem-rext)), $u \ne 0$, and $u^{-1} \cdot u = 1$ by `inv_mul_cancel` in [the Cauchy completion is a field](#thm-caufield).
 
-*`inv_zero`.* $0^{-1} \equiv \langle 0^{-1}\rangle = \langle 0\rangle \equiv 0$, by `Cauchy.inv_zero`.
+*`inv_zero`.* $0^{-1} \equiv \langle 0^{-1}\rangle = \langle 0\rangle \equiv 0$, by `CauSeq.Completion.inv_zero` in [the Cauchy completion is a field](#thm-caufield).
 
-*`ratCast_def`.* $\mathtt{ratCast}\,q \equiv \langle \mathtt{ratCast}\,q\rangle$, and in the completion $\mathtt{ratCast}\,q = \mathtt{intCast}\,q.\mathrm{num} / \mathtt{natCast}\,q.\mathrm{den}$ by `Cauchy.field`. Division is $x / y := x \cdot y^{-1}$ on both sides, so $\langle u / v\rangle = \langle u\rangle / \langle v\rangle$ (`ofCauchy_div`), and the casts of $\mathbb R$ wrap those of the completion. *`nnratCast_def`* is the same.
+*`ratCast_def`.* $\mathtt{ratCast}\,q \equiv \langle \mathtt{ratCast}\,q\rangle$ (`ofCauchy_ratCast`). In the completion, $\mathtt{ratCast}\,q = \mathtt{intCast}\,q.\mathrm{num} / \mathtt{natCast}\,q.\mathrm{den}$ (`Rat.cast_def`), since the completion is a field by [the Cauchy completion is a field](#thm-caufield). Division is $x / y := x \cdot y^{-1}$ on both sides, so $\langle u / v\rangle = \langle u\rangle / \langle v\rangle$ (`ofCauchy_div`), and $\langle \mathtt{intCast}\,z\rangle \equiv \mathtt{intCast}\,z$, $\langle \mathtt{natCast}\,n\rangle \equiv \mathtt{natCast}\,n$ (`ofCauchy_intCast`, `ofCauchy_natCast`). *`nnratCast_def`* is the same, with `ofCauchy_nnratCast` and `NNRat.cast_def`, and `ofCauchy_natCast` for both numerator and denominator.
 :::
 ::::
-
-The last steps compare real numbers with the terms of a sequence. The lemma below says that a real number that is eventually below the terms of a sequence is below its limit.
 
 ## Instances on ℝ (Mathlib)
 
@@ -199,7 +203,7 @@ The last step fills in the classes for $\mathbb R$. As for $\mathbb Q$, each ins
 ```{embed} #term-real commutative ring
 ```
 
-The laws of a commutative ring, and of the casts, are those of [ℝ is a commutative ring](#thm-rring), with `natCast 0 ≡ 0`. The laws of `npow`, `nsmul` and `zsmul` hold by their recursive definitions.
+The laws of a commutative ring, and of the casts, are [the laws in Real.commRing](#thm-rring). The laws of `npow`, `nsmul` and `zsmul` hold by their recursive definitions.
 :::
 ::::
 
@@ -243,7 +247,7 @@ The hypothesis $a \le b \lor b \le a$ of the {term}`linear order of a lattice` i
 ```{embed} #term-real field
 ```
 
-The laws are [ℝ is a field](#thm-rfield) and the algebra of [ℝ is a commutative ring](#thm-rring). $a / b = a \cdot b^{-1}$ holds by definition, and so do the laws of `zpow`. The law $\exists\,a\,b, a \ne b$ holds with $0$ and $1$: $0 < 1$ by [ℝ is an ordered ring](#thm-rsor), and $0 = 1$ would give $0 < 0$, which the [order on ℝ](#thm-rord) excludes. For `nnratCast`, a rational $q \ge 0$ has $0 \le q.\mathrm{num}$ by [Rat.blt compares cross products](#lem-rblt), so $q.\mathrm{num} = \mathtt{ofNat}\,(\mathtt{natAbs}\,q.\mathrm{num})$ and `intCast q.num = natCast (natAbs q.num)`, which turns the law for `nnratCast` into the law for `ratCast`.
+The laws, including `ratCast_def` and `nnratCast_def`, are [the laws in Real.instField](#thm-rfield) and the algebra of [the laws in Real.commRing](#thm-rring). $a / b = a \cdot b^{-1}$ holds by definition, and so do the laws of `zpow`, `qsmul` and `nnqsmul`. The law $\exists\,a\,b, a \ne b$ is the instance `Nontrivial ℝ`, with $0$ and $1$: $0 < 1$ by [Real.zero_lt_one](#thm-rsor), and $0 = 1$ would give $0 < 0$, which the [order on ℝ](#thm-rord) excludes.
 :::
 ::::
 
@@ -260,6 +264,8 @@ $\mathbb R$, with the instances `CommRing ℝ` and `PartialOrder ℝ`, is a {ter
 Mathlib applies [IsStrictOrderedRing.of_mul_pos](#lem-ofmulpos). The ring laws are [the laws in Real.commRing](#thm-rring), and the laws of the order are the [order on ℝ](#thm-rord). Translation, $0 \le 1$ and $0 \ne 1$ are the instances of [Real.zero_lt_one and the others](#thm-rsor). For $0 < a \to 0 < b \to 0 < a \cdot b$, write $a$ and $b$ as $\mathtt{Real.mk}$ of $f$ and $g$, by `Real.ind_mk` in [Real.ext_cauchy and the others](#lem-rext). By `Real.mk_pos`, the hypotheses say `Pos f` and `Pos g`, so `Pos (f · g)` by `CauSeq.mul_pos` in [not_limZero_of_pos and the others](#lem-pos), and that is $0 < \mathtt{Real.mk}\,(f \cdot g) \equiv a \cdot b$.
 :::
 ::::
+
+The proofs that $\mathbb R$ is [Archimedean](#thm-arch) and has [least upper bounds](#thm-lub) compare real numbers with the terms of a sequence. [le_mk_of_forall_le and mk_le_of_forall_le](#lem-mkle) say that a real number that is eventually below the terms of a sequence $f$ of rationals is below $\mathtt{Real.mk}\,f$, and likewise for above.
 
 (lem-mkle)=
 ::::{prf:lemma} le_mk_of_forall_le, mk_le_of_forall_le
@@ -369,7 +375,7 @@ Rewriting uses the [equality laws](#lem-eq).
 ```{embed} #term-real conditionally complete linear order
 ```
 
-The laws for `sSup` and `sInf` on bounded sets, and on unbounded ones, are [sSup and sInf on ℝ](#thm-csup), and the existence of least upper bounds is [Real.exists_isLUB](#thm-lub). Greatest lower bounds exist because `sInf s` is one. The law `IsLUB s a → IsLUB s (sSup s)` follows from sSup and sInf on ℝ when $s$ is nonempty, since $a$ is an upper bound. When $s$ is empty, `IsLUB s a` can't hold: every real number is an upper bound of $s$, so $a \le a - 1$, which [ℝ is an ordered ring](#thm-rsor) excludes. Whether $s$ is empty is decided by {term}`classical decidability <Classical decidability>`. The dual law is the same.
+The laws for `sSup` and `sInf` are [Real.isLUB_sSup, Real.isGLB_sInf, and the two unbounded cases](#thm-csup): `isLUB_csSup` is `Real.isLUB_sSup`, `isGLB_csInf` is `Real.isGLB_sInf`, and `csSup_of_not_bddAbove` and `csInf_of_not_bddBelow` are the two unbounded cases. Totality, the decisions of $a \le b$, $a = b$ and $a < b$, and `compare` come with the {term}`real linear order`.
 :::
 ::::
 

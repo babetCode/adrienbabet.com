@@ -8,7 +8,8 @@
 #   make clean                   remove all build output        (like `myst clean`)
 #   make check                   test dev + serve end to end in a headless browser
 #   make diagrams                lay out each static/data/**/*.mmd into a .svg to commit
-#   make lean-check              check the Lean proofs, and copy OptimalGain.lean for the site
+#   make lean-check              check the Lean proofs, and copy OptimalGain.lean and
+#                                SchurComplement.lean for the site
 #   make lean-deps               list what the probabilities goal rests on, into a .tsv to commit
 #
 # Needs uv and elan installed; `make setup` gets the rest, at the versions pinned in
@@ -22,7 +23,7 @@ PORT ?= 8000
 .PHONY: help setup dev build serve clean check diagrams lean-check lean-deps
 
 help:
-	@sed -n '3,15p' Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '3,16p' Makefile | sed 's/^# \{0,1\}//'
 
 # uv installs Python, MyST and Node (the nodejs-wheel dev dependency) into .venv; lake
 # downloads Mathlib's prebuilt files, so the first `make lean-check` doesn't compile it.
@@ -51,6 +52,7 @@ diagrams:
 lean-check:
 	cd lean_proofs && lake build --wfail
 	cp lean_proofs/LeanProofs/OptimalGain.lean static/data/math/OptimalGain.lean
+	cp lean_proofs/LeanProofs/SchurComplement.lean static/data/math/SchurComplement.lean
 
 # Writes static/data/math/probabilities-dependencies.tsv.
 lean-deps:
