@@ -14,7 +14,13 @@ project:
     - file: index.md
     - file: numbers.md
       children:
-        - pattern: "numbers/*.md"
+        - file: numbers/foundations.md
+        - file: numbers/naturals.md
+        - file: numbers/integers.md
+        - file: numbers/rationals.md
+        - file: numbers/classes.md
+        - file: numbers/cauchy.md
+        - file: numbers/reals.md
 
     # - file: reals.md
     # - file: probabilities.md
