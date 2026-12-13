@@ -12,9 +12,14 @@ project:
     subequation: false
   toc:
     - file: index.md
-    - file: reals.md
-    - file: probabilities.md
-    - file: optimal-gain.md
+    - file: numbers.md
+      children:
+        - pattern: "numbers/*.md"
+
+    # - file: reals.md
+    # - file: probabilities.md
+    # - file: optimal-gain.md
     - file: glossary.md
+      hidden: true
 site:
   title: Math

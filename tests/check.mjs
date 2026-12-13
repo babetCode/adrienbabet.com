@@ -18,12 +18,17 @@
 //         buttons and Ctrl+scroll (not plain scroll), pans by dragging, refits, and
 //         recolours for dark mode without losing the view, and opens dark on a dark page
 //       - every `:class: dictionary` admonition shows the dictionary icon by its term
+//       - the navbar marks the book the page is in (and none on home), across the top and
+//         in the sidebar drawer
 //   - every diagram under static/data/ that says `%% contains: other.mmd` contains that
 //     diagram: its nodes (but its goal and any listed after `except`), with the same
 //     labels, classes and arrows
 //   - every Lean file a page links to is served as an exact copy of the file Lean checks,
 //     and a page whose diagram is cut links to the list of what its goal rests on, which
 //     has every Lean name the diagram cites
+//   - every glossary term has tags, all from GLOSSARY_TAGS
+//   - the tagged-glossary plugin (scripts/tagged-glossary.mjs), on a throwaway MyST project:
+//     tags leave terms and anchors as they were, and a list shows the terms with its tags
 //   - dev only: edits a page and styles.css and times the open tab's live
 //     reload, checks only the edited book rebuilds, runs `make dev BOOKS=<one>`,
 //     and checks Ctrl+C-style shutdown leaves nothing running
@@ -37,8 +42,8 @@
 // CHROME_PATH. Any edited files are restored, even if a check fails.
 // Exits with status 1 if any check fails.
 
-import { spawn } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -569,12 +574,32 @@ const SURVEY = `(() => {
   };
 })()`;
 
+// The books the navbar marks as current, by path; runs inside the browser. `top`: links in
+// the navbar across the top (wide screens), underlined. `drawer`: the same links in the
+// sidebar drawer (narrow screens), bold.
+const NAV_MARKED = `(() => {
+  const marked = (selector, test) => [...document.querySelectorAll(selector)]
+    .filter((a) => a.href.startsWith(${JSON.stringify(ORIGIN + '/')}) && test(getComputedStyle(a)))
+    .map((a) => new URL(a.href).pathname);
+  return {
+    top: marked('.myst-top-nav-item a', (s) => s.borderBottomStyle !== 'none' && parseFloat(s.borderBottomWidth) > 0),
+    drawer: marked('a.myst-primary-sidebar-item-short', (s) => Number(s.fontWeight) >= 700),
+  };
+})()`;
+
 /** Visit every page, find what's on it, and check each thing wherever it turns up. */
 async function checkContent(mode, tab, report, { pages, books }) {
   const found = { diagrams: 0, dictionary: 0 };
+  const navProblems = [];
   for (const page of pages) {
     const state = await tab.goto(ORIGIN + page);
     const base = bookOf(page.replace(/\/$/, ''), books);
+    // The navbar marks the book the page is in, and nothing on home, which isn't in it.
+    const nav = (await tab.eval(NAV_MARKED)) || { top: ['?'], drawer: ['?'] };
+    const want = JSON.stringify(base === '/' ? [] : [base]);
+    for (const [where, got] of Object.entries(nav)) {
+      if (JSON.stringify(got) !== want) navProblems.push(`${page} ${where} marks ${got.join(', ') || 'nothing'}`);
+    }
     // Widgets draw after the page hydrates: give them a moment before surveying.
     const ready = await tab.waitFor(`(() => { const s = ${SURVEY}; return s.rendered === s.widgets; })()`, 10000);
     const survey = (await tab.eval(SURVEY)) || { widgets: 0, rendered: 0, diagrams: [], dictionary: 0 };
@@ -589,6 +614,8 @@ async function checkContent(mode, tab, report, { pages, books }) {
       found.dictionary += survey.dictionary;
     }
   }
+  report(`${mode}: the navbar marks the book each page is in`, navProblems.length === 0,
+    navProblems.slice(0, 8).join('; ') + (navProblems.length > 8 ? `; and ${navProblems.length - 8} more` : '') || `${pages.length} pages`);
   if (!found.diagrams) console.log(`      (${mode}: no page has a Mermaid diagram; its checks didn't run)`);
   if (!found.dictionary) console.log(`      (${mode}: no page has a dictionary admonition; its check didn't run)`);
 }
@@ -973,6 +1000,131 @@ function checkDependencyLists() {
   }
 }
 
+// ------------------------------------------------- tagged glossary (scripts/tagged-glossary.mjs)
+
+// The tags a glossary term may carry, as STYLEGUIDE.md lists them.
+const GLOSSARY_TAGS = [
+  'math', 'kinesiology', 'snowboarding', 'lean-lang', 'logic', 'set theory',
+  'number systems', 'measure theory', 'probability theory', 'kalman filtering',
+];
+
+/** Every term in shared/glossary.md has at least one tag, and only tags from GLOSSARY_TAGS. */
+function checkGlossaryTags() {
+  const text = readFileSync(join(ROOT, 'shared', 'glossary.md'), 'utf8');
+  // A term is a line followed by its definition, a line starting ": ".
+  const terms = [...text.matchAll(/^([^:\n%].*)\n(?=: )/gm)].map(([, line]) => line);
+  const problems = [];
+  for (const line of terms) {
+    const tags = line.match(/\{tags\}`([^`]*)`\s*$/);
+    const term = line.replace(/\s*\{tags\}`[^`]*`\s*$/, '').trim();
+    if (!tags) { problems.push(`${term} has no tags`); continue; }
+    const unknown = tags[1].split(',').map((t) => t.trim()).filter((t) => !GLOSSARY_TAGS.includes(t));
+    if (unknown.length) problems.push(`${term}: unknown tag ${unknown.join(', ')}`);
+  }
+  record('every glossary term has tags from the list in STYLEGUIDE.md', terms.length > 0 && !problems.length,
+    problems.slice(0, 12).join('; ') + (problems.length > 12 ? `; and ${problems.length - 12} more` : '') || `${terms.length} terms`);
+}
+
+// A throwaway MyST project that uses the plugin the way the books do: a glossary whose terms
+// carry {tags}, and a page listing them by tag. Terms are out of order, one definition links
+// to another term, one tag is in capitals, and one list asks for a tag no term has.
+const TAGGED_FIXTURE = {
+  'myst.yml': `version: 1
+project:
+  plugins:
+    - ${join(ROOT, 'scripts', 'tagged-glossary.mjs')}
+  toc:
+    - file: glossary.md
+    - file: lists.md
+site:
+  title: Fixture
+`,
+  'glossary.md': `---
+title: Glossary
+---
+:::{glossary}
+Gamma {tags}\`b\`
+: Third, after {term}\`Alpha\`.
+
+Alpha {tags}\`a, B\`
+: First.
+
+Beta two {tags}\`c\`
+: Second.
+:::
+`,
+  'lists.md': `---
+title: Lists
+---
+:::{tagged-glossary} b
+:::
+
+:::{tagged-glossary} c, a
+:::
+
+:::{tagged-glossary} nosuch
+:::
+`,
+};
+
+/** Build TAGGED_FIXTURE with MyST and check what the plugin made of it. */
+async function checkTaggedGlossary() {
+  const dir = await mkdtemp(join(tmpdir(), 'tagged-glossary-'));
+  try {
+    for (const [file, text] of Object.entries(TAGGED_FIXTURE)) writeFileSync(join(dir, file), text);
+    // Share the books' theme cache, as scripts/build.py does, so MyST doesn't download it again.
+    mkdirSync(join(ROOT, '_build', 'templates'), { recursive: true });
+    mkdirSync(join(dir, '_build'));
+    symlinkSync(join(ROOT, '_build', 'templates'), join(dir, '_build', 'templates'));
+    const build = spawnSync('myst', ['build', '--site'], { cwd: dir, encoding: 'utf8', timeout: 240000 });
+    const output = `${build.stdout}${build.stderr}`;
+    const content = join(dir, '_build', 'site', 'content');
+    if (!existsSync(join(content, 'lists.json'))) {
+      record('tagged-glossary: MyST builds a page that uses it', false, output.trim().split('\n').slice(-5).join(' | '));
+      return;
+    }
+    const walk = (node, out = []) => (out.push(node), (node.children || []).forEach((c) => walk(c, out)), out);
+    const textOf = (node) => node.value ?? (node.children || []).map(textOf).join('');
+    const page = (name) => walk(JSON.parse(readFileSync(join(content, `${name}.json`), 'utf8')).mdast);
+    const glossary = page('index');
+    const lists = page('lists');
+
+    // The glossary itself: the tags are gone, and each term keeps its name and anchor.
+    const terms = glossary.filter((n) => n.type === 'definitionTerm').map((n) => `${textOf(n)} #${n.html_id}`);
+    const wantTerms = ['Gamma #term-gamma', 'Alpha #term-alpha', 'Beta two #term-beta-two'];
+    record('tagged-glossary: {tags} leaves glossary terms and their anchors as they were',
+      JSON.stringify(terms) === JSON.stringify(wantTerms), terms.join(', '));
+
+    // Each list: the terms with at least one of its tags (in any case), alphabetically, each
+    // followed by its definition.
+    const shown = (list) => list.children.map((n) => (n.type === 'definitionTerm' ? textOf(n) : `: ${textOf(n)}`));
+    const definitionLists = lists.filter((n) => n.type === 'definitionList');
+    const got = definitionLists.map(shown);
+    const want = [
+      ['Alpha', ': First.', 'Gamma', ': Third, after Alpha.'],
+      ['Alpha', ': First.', 'Beta two', ': Second.'],
+    ];
+    record('tagged-glossary: a list shows each term with one of its tags, alphabetically, with its definition',
+      JSON.stringify(got) === JSON.stringify(want), got.map((list) => list.join(' ')).join(' | ') || 'no lists');
+
+    // The copies have no anchors of their own, so {term} links still go to the glossary; a
+    // link inside a copied definition still resolves.
+    const anchored = lists.filter((n) => n.type === 'definitionTerm' && (n.html_id || n.identifier));
+    const links = lists.filter((n) => n.type === 'crossReference');
+    record('tagged-glossary: listed terms reuse no anchors, and links in them still resolve',
+      anchored.length === 0 && links.length > 0 && links.every((l) => l.resolved && l.identifier === 'term-alpha'),
+      `${anchored.length} anchored copies; links: ${links.map((l) => `${l.identifier} ${l.resolved ? 'resolved' : 'unresolved'}`).join(', ')}`);
+
+    // A tag no term has: the list says so on the page, and the build warns.
+    const empty = lists.find((n) => n.type === 'paragraph' && textOf(n).startsWith('No terms tagged'));
+    record('tagged-glossary: a list for a tag no term has says so, and MyST warns',
+      textOf(empty || {}) === 'No terms tagged nosuch.' && output.includes('No glossary terms tagged: nosuch'),
+      empty ? textOf(empty) : 'no message on the page');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
 // --------------------------------------------------------------------- main
 
 async function main() {
@@ -983,6 +1135,8 @@ async function main() {
   checkNestedDiagrams();
   checkLeanCopies();
   checkDependencyLists();
+  checkGlossaryTags();
+  await checkTaggedGlossary();
 
   const busy = await busyPorts();
   if (busy.length) throw new Error(`Port(s) ${busy.join(', ')} in use. Stop make dev / make serve first.`);

@@ -43,6 +43,27 @@ body {
 }
 
 /*
+ * Mark the current book in the navbar. Each book is its own MyST site that links to the
+ * books by full URL (scripts/build.py), which the theme treats as external, so it never
+ * marks one as current. A page is in a book when its sidebar links to the book's landing
+ * page, as "/math/" ("/math" under `make dev`); the navbar links to it as
+ * "<site URL>/math/". One line per book in BOOKS in scripts/build.py, in each rule.
+ */
+/* Navbar across the top (wide screens): underlined, like the theme's own current link */
+body:has(.myst-toc a:is([href="/kinesiology/"], [href="/kinesiology"])) .myst-top-nav-item a[href$="/kinesiology/"],
+body:has(.myst-toc a:is([href="/math/"], [href="/math"])) .myst-top-nav-item a[href$="/math/"],
+body:has(.myst-toc a:is([href="/snowboarding/"], [href="/snowboarding"])) .myst-top-nav-item a[href$="/snowboarding/"] {
+  border-bottom: 1px solid var(--myst-color-border-strong);
+}
+
+/* The same links in the sidebar drawer (narrow screens): bold, like the current page there */
+body:has(.myst-toc a:is([href="/kinesiology/"], [href="/kinesiology"])) a.myst-primary-sidebar-item-short[href$="/kinesiology/"],
+body:has(.myst-toc a:is([href="/math/"], [href="/math"])) a.myst-primary-sidebar-item-short[href$="/math/"],
+body:has(.myst-toc a:is([href="/snowboarding/"], [href="/snowboarding"])) a.myst-primary-sidebar-item-short[href$="/snowboarding/"] {
+  font-weight: bold;
+}
+
+/*
  * Landing-page hero (the `split-image` block in content/index.md):
  * headshot on the left at its natural proportions, title level with the
  * photo's top edge, subtitle level with its bottom edge. The rules below

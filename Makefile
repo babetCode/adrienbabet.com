@@ -1,5 +1,6 @@
 # Shortcuts for building and previewing the multi-book site.
 #
+#   make setup                   install everything: Python, MyST and Node (uv), Mathlib (lake)
 #   make dev                     live-reload every book at http://localhost:8000
 #   make dev BOOKS="math home"   live-reload only some books
 #   make build                   build every book into _site/   (like `myst build --html`)
@@ -10,15 +11,24 @@
 #   make lean-check              check the Lean proofs, and copy OptimalGain.lean for the site
 #   make lean-deps               list what the probabilities goal rests on, into a .tsv to commit
 #
+# Needs uv and elan installed; `make setup` gets the rest, at the versions pinned in
+# uv.lock and lean_proofs/.
+#
 # Books live in sites/<book>/. `make dev` serves them at the same URLs as production.
 
 BOOKS ?=
 PORT ?= 8000
 
-.PHONY: help dev build serve clean check diagrams lean-check lean-deps
+.PHONY: help setup dev build serve clean check diagrams lean-check lean-deps
 
 help:
-	@sed -n '3,13p' Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '3,15p' Makefile | sed 's/^# \{0,1\}//'
+
+# uv installs Python, MyST and Node (the nodejs-wheel dev dependency) into .venv; lake
+# downloads Mathlib's prebuilt files, so the first `make lean-check` doesn't compile it.
+setup:
+	uv sync
+	cd lean_proofs && lake exe cache get
 
 dev:
 	PORT=$(PORT) uv run scripts/dev.py $(BOOKS)
@@ -33,10 +43,10 @@ clean:
 	rm -rf _site _build sites/*/_build shared/site-url.yml
 
 check:
-	node tests/check.mjs
+	uv run node tests/check.mjs
 
 diagrams:
-	node scripts/render_diagrams.mjs
+	uv run node scripts/render_diagrams.mjs
 
 lean-check:
 	cd lean_proofs && lake build --wfail

@@ -1,6 +1,6 @@
 ---
-title: Philosophy
-label: philosophy
+title: Kinesiology
+label: kinesiology
 ---
 
 coming soon
