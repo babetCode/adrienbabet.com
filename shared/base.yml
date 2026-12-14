@@ -10,14 +10,6 @@ project:
     - name: Adrien Babet
   plugins:
     - ../../scripts/tagged-glossary.mjs
-  # Math macros, here because the shared glossary uses them in every book. KaTeX has no
-  # glyph for Lean's ⬝ and many fonts lack it, so \dotv draws Mathlib's dot product v ⬝ᵥ w;
-  # \vecmul draws v ᵥ* M as one operator (KaTeX would attach ᵥ to v as a subscript); \invof
-  # draws ⅟A, an inverse given by an instance of Invertible A.
-  math:
-    '\dotv': '\mathbin{{\scriptscriptstyle\blacksquare}_{v}}'
-    '\vecmul': '\mathbin{{}_{v}{*}}'
-    '\invof': '{}^{1}\mkern-2mu/\mkern-1mu'
   # github: https://github.com/babetCode/adrienbabet.com
 site:
   template: book-theme

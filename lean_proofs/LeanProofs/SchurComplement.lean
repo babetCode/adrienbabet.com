@@ -5,26 +5,51 @@ public import Mathlib
 /-!
 # The Schur complement, as the Linear Algebra chapter states it
 
-The Linear Algebra chapter of the Math book builds toward Mathlib's
-`Matrix.PosSemidef.fromBlocks₂₂`: for a positive definite, invertible real matrix `D`, the block
-matrix `fromBlocks A B Bᵀ D` is positive semidefinite exactly when its Schur complement
-`A - B * D⁻¹ * Bᵀ` is. The chapter takes three shortcuts, and this file checks that each one
-states what Mathlib states:
+The Linear Algebra chapter of the Math book proves the Schur complement theorem, which Mathlib
+states as `Matrix.PosDef.fromBlocks₂₂`: for a positive definite, invertible real matrix `D`, the
+block matrix `fromBlocks A B Bᵀ D` is positive semidefinite exactly when its Schur complement
+`A - B * D⁻¹ * Bᵀ` is. The chapter is written in the language of sets, with no Lean in it; the
+`% lean:` comments in its source name, for each definition and result, the declarations of
+Mathlib and of this file that formalize it.
 
-* **Real entries.** Mathlib allows a star-ordered commutative ring; the chapter uses `ℝ`, whose
-  `star` is the identity, so the conjugate transpose `Bᴴ` is the transpose `Bᵀ`.
-* **Finite index types.** Mathlib defines `PosSemidef` and `PosDef` for every index type, with
-  finitely supported vectors. For a finite index type the chapter defines them with
-  `dotProduct` and `mulVec`, as `posSemidef` and `posDef` below, and `posSemidef_iff` and
-  `posDef_iff` show that these agree with Mathlib's.
-* **`⅟D` for the inverse.** Mathlib writes `D⁻¹`, which it defines through the determinant and
-  the adjugate. Given `[Invertible D]`, `D⁻¹ = ⅟D` (`Matrix.invOf_eq_nonsing_inv`), and the
-  chapter uses `⅟D`, which needs neither.
+This file states the chapter's notions in Mathlib's terms. Where Mathlib is more general or
+takes another route, the chapter takes a shortcut, to keep its diagram to what the goal needs,
+and this file checks that each shortcut states what Mathlib states:
+
+* **Real entries.** Mathlib states its definitions of positive semidefinite and Hermitian
+  matrices for any ordered ring with a `star` operation, such as `ℂ`, and uses the conjugate
+  transpose `Mᴴ`. Over `ℝ`, `star` is the identity, so the chapter writes `Mᵀ` and calls the
+  matrices with `Mᵀ = M` symmetric (`Matrix.isHermitian_iff_isSymm`).
+* **Finite index types.** Mathlib's `PosSemidef` and `PosDef` allow any index type, and
+  quantify over the finitely supported vectors. The chapter states them for a finite set of
+  indices, where every vector is one of those, with `dotProduct` and `mulVec`, as
+  `posSemidef` and `posDef` below; `posSemidef_iff` and `posDef_iff` show that these agree with
+  Mathlib's. The chapter's positive definite matrix asks `0 < x ⬝ᵥ M *ᵥ x` for every `x` with
+  `x i ≠ 0` for some `i`, which is `x ≠ 0` by `funext`.
+* **The inverse.** Mathlib's goal uses `D⁻¹`, which is defined for every square matrix through
+  the determinant and the adjugate. The chapter defines `D⁻¹` as the unique matrix whose
+  products with `D` on both sides are `1`. This file uses `⅟D`, the inverse that an instance of
+  `Invertible D` provides as data, which needs neither determinants nor adjugates, and
+  `Matrix.invOf_eq_nonsing_inv` proves that `⅟D = D⁻¹`.
+* **Real numbers in place of weaker classes.** Mathlib states its laws of sums and products in
+  weaker classes, such as additive commutative monoids and semirings. The chapter states them
+  for real matrices, and proves them from the laws of `ℝ` as a commutative ring.
+* **Decidable equality.** Mathlib's identity matrix, and the theorems that use it, ask for
+  decidable equality on the indices (`[DecidableEq m]` below). The chapter leaves that
+  hypothesis out, because its interface defines an element by cases for every statement.
+* **Swapping the blocks.** Mathlib swaps the two blocks by reindexing the matrix along an
+  equivalence of types (`Matrix.posSemidef_submatrix_equiv`, through `Equiv.sum_comp`). This
+  file reindexes along `Sum.swap` and splits the sums with `Fintype.sum_sum_type`
+  (`sum_swap`). The chapter compares the quadratic forms of the two block matrices directly,
+  with the products of a block matrix and a vector.
+* **Columns rather than rows.** Mathlib's `schur_complement_eq₁₁` multiplies vectors on the
+  left of matrices (`vecMul`, `x ᵥ* M`), and so does `schur_complement_eq₁₁` below. The chapter
+  multiplies them on the right only (`mulVec`, `M *ᵥ x`); `Matrix.dotProduct_mulVec` turns one
+  form into the other.
 
 The proofs follow the chapter's: `schur_complement_eq₁₁` completes the square, `fromBlocks₁₁`
 proves the theorem with the invertible block on top, and `fromBlocks₂₂`, the goal, swaps the two
-blocks with `Sum.swap`. `fromBlocks₂₂_iff_mathlib` checks the goal against Mathlib's own
-statement.
+blocks. `fromBlocks₂₂_iff_mathlib` checks the goal against Mathlib's own statement.
 
 Like `LeanProofs.OptimalGain`, this file uses Mathlib, so it is a module.
 -/

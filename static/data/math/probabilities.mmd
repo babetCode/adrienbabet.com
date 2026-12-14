@@ -1,326 +1,311 @@
-%% Mathlib's variance of a sum of independent random variables, from the interface:
-%% Var[a·X + b·Y] = a²·Var X + b²·Var Y for independent X and Y with finite variance, from
-%% IndepFun.variance_add and variance_const_mul, through Mathlib's variance, covariance,
-%% Bochner and Lebesgue integrals, measures, measurable spaces, kernels and independence.
-%% Below the interface (interface.mmd, whole here), either foundation proves its items:
-%% set-theory.mmd and type-theory.mmd.
+%% The variance of a combination of independent random variables, from the interface:
+%% Var(aX + bY) = a² Var(X) + b² Var(Y) for independent square-integrable X and Y on a
+%% probability space, by the textbook route: σ-algebras, measures, simple functions, the
+%% integral of a nonnegative function as a least upper bound, the mean ∫ X⁺ − ∫ X⁻, the
+%% variance, the covariance and independence, with the extended nonnegative reals [0, ∞]
+%% built from ℝ. Below the interface (interface.mmd, whole here), either foundation proves
+%% its items: set-theory.mmd and type-theory.mmd.
 %% contains: interface.mmd
 %% assumes: interface.mmd
 %% Drawn by the zoomable Mermaid widget (static/widgets/mermaid/) on sites/math/probabilities.md.
 %% Each node points to what it depends on: --> to the definitions its statement, definiens or
-%% proof uses, -.-> to the lemmas, theorems and items its proof uses. An arrow --> to an item
-%% of the interface goes to the item that provides an object the node uses (ℝ, a subset as a
-%% type, a disjoint union, a finite sum), and an arrow -.-> to one goes to the item whose
-%% facts its proof uses.
-%% A node marked "(not expanded)" is a boundary: its arrows go only to the definitions its
-%% statement uses, and what its definition or proof rests on is cut here. The cuts are
-%% topology, filters' limits and infinite sums; the metric completeness of ℝ; real powers
-%% (through Complex.exp); eLpNorm, Lᵖ and the L¹ integral; Carathéodory's construction; the
-%% arithmetic of ℝ≥0∞; and the general lemmas about a.e. statements, measurability, Lᵖ and
-%% integrals. The complete list of the Lean constants the goal rests on in the type-theory
-%% foundation, through every proof, is probabilities-dependencies.tsv, written by
-%% lean_proofs/scripts/DependencyList.lean.
-%% A generic Mathlib lemma used at ℝ (ring, sq_nonneg, mul_sub, …) points to the item
-%% "ℝ is an ordered field".
-%% Mathlib definitions and lemmas follow Mathlib v4.36.0, the release lean_proofs/ builds against.
+%% proof uses, and to the interface items that provide the objects it uses (ℝ, a disjoint
+%% union, recursion on ℕ); -.-> to the lemmas, theorems and items its proof uses. A
+%% definition's -.-> arrows go to the results that make it well defined.
+%% A node marked "(not expanded)" is a boundary that the Calculus chapter will prove: its
+%% arrows go only to the definitions its statement uses. The three boundaries are the
+%% measurability of sums, products and maxima, the linearity of the integral of nonnegative
+%% functions, and the mean of a product of independent functions.
 flowchart TB
 
   %% ───────── Goal ─────────
   subgraph GOAL["Goal"]
-    G{{"Var[ω ↦ a · X ω + b · Y ω; μ] = a ^ 2 · Var[X; μ] + b ^ 2 · Var[Y; μ]<br/>for real random variables X ⟂ᵢ[μ] Y with MemLp X 2 μ and MemLp Y 2 μ"}}
+    G{{"Var(aX + bY) = a² Var(X) + b² Var(Y) for independent X, Y ∈ L²(μ),<br/>a probability measure μ and real numbers a and b"}}
   end
 
-  %% ───────── Mathlib: variance and covariance ─────────
-  subgraph VC["Mathlib: variance and covariance"]
-    EVAR["evariance X μ := ∫⁻ ω, ‖X ω − μ[X]‖ₑ ^ 2 ∂μ  (written eVar[X; μ])"]
-    VAR["variance X μ := (evariance X μ).toReal  (written Var[X; μ])"]
-    COV["covariance X Y μ := ∫ ω, (X ω − μ[X]) · (Y ω − μ[Y]) ∂μ  (written cov[X, Y; μ])"]
-    LEM_EVARMUL(["Lemma (evariance_mul): eVar[ω ↦ c · X ω; μ] = ENNReal.ofReal (c ^ 2) · eVar[X; μ]<br/>(pull the constant out of ∫⁻, then ‖c · (X ω − μ[X])‖ₑ ^ 2 = ofReal (c ^ 2) · ‖X ω − μ[X]‖ₑ ^ 2)"])
-    LEM_VARMUL(["Lemma (variance_const_mul): Var[ω ↦ c · X ω; μ] = c ^ 2 · Var[X; μ]<br/>(toReal of evariance_mul, with (ofReal (c ^ 2)).toReal = c ^ 2)"])
-    LEM_VARCONGR(["Lemma (evariance_congr, variance_congr, variance_zero):<br/>X =ᵐ[μ] Y → Var[X; μ] = Var[Y; μ], and Var[0; μ] = 0"])
-    LEM_VAREQINT(["Lemma (variance_eq_integral): AEMeasurable X μ →<br/>Var[X; μ] = ∫ ω, (X ω − μ[X]) ^ 2 ∂μ"])
-    LEM_COVSELF(["Lemma (covariance_self): AEMeasurable X μ → cov[X, X; μ] = Var[X; μ]"])
-    LEM_COVCOMM(["Lemma (covariance_comm): cov[X, Y; μ] = cov[Y, X; μ]"])
-    LEM_COVADDL(["Lemma (covariance_add_left): for a finite measure,<br/>MemLp X 2 μ → MemLp Y 2 μ → MemLp Z 2 μ → cov[X + Y, Z; μ] = cov[X, Z; μ] + cov[Y, Z; μ]"])
-    LEM_COVADDR(["Lemma (covariance_add_right): for a finite measure,<br/>MemLp X 2 μ → MemLp Y 2 μ → MemLp Z 2 μ → cov[X, Y + Z; μ] = cov[X, Y; μ] + cov[X, Z; μ]"])
-    LEM_VARADD(["Lemma (variance_add): for a finite measure, MemLp X 2 μ → MemLp Y 2 μ →<br/>Var[X + Y; μ] = Var[X; μ] + 2 · cov[X, Y; μ] + Var[Y; μ]"])
-    LEM_COVSUB(["Lemma (covariance_eq_sub): for a probability measure,<br/>MemLp X 2 μ → MemLp Y 2 μ → cov[X, Y; μ] = μ[X · Y] − μ[X] · μ[Y]"])
-    LEM_COVZERO(["Lemma (IndepFun.covariance_eq_zero): X ⟂ᵢ[μ] Y → MemLp X 2 μ → MemLp Y 2 μ → cov[X, Y; μ] = 0"])
-    THM_VARINDEP(["Theorem (IndepFun.variance_add, IndepFun.variance_fun_add):<br/>MemLp X 2 μ → MemLp Y 2 μ → X ⟂ᵢ[μ] Y → Var[X + Y; μ] = Var[X; μ] + Var[Y; μ]"])
+  %% ───────── Variance and covariance ─────────
+  subgraph PRS_VAR["Variance and covariance"]
+    PR_VARSUM(["Variance of a linear combination: for X, Y ∈ L²(μ) and real a, b,<br/>Var(aX + bY) = a² Var(X) + 2ab Cov(X, Y) + b² Var(Y)"])
+    PR_COVZERO(["Independent functions are uncorrelated:<br/>for independent X, Y ∈ L²(μ), Cov(X, Y) = 0"])
+    PR_COVDIFF(["Covariance as a difference of means:<br/>for X, Y ∈ L²(μ), Cov(X, Y) = E(XY) − E(X) · E(Y)"])
+    PR_VARMEAN(["Variance as a mean: for X ∈ L²(μ), (X − E(X))² is integrable,<br/>and Var(X) = E((X − E(X))²) is a real number"])
+    PR_COV["covariance: Cov(X, Y) := E((X − E(X)) · (Y − E(Y)))<br/>for X, Y ∈ L²(μ)"]
+    PR_VAR["variance: Var(X) := ∫ (X − E(X))² dμ for X ∈ L²(μ)"]
   end
 
-  %% ───────── Mathlib: kernels and independence ─────────
-  subgraph KI["Mathlib: kernels and independence"]
-    KERNEL["structure Kernel α β<br/>toFun : α → Measure β, measurable' : Measurable toFun<br/>(Measure β has the least σ-algebra making each μ ↦ μ s, s measurable, measurable)"]
-    KCONST["Kernel.const α μ: toFun _ := μ (a constant map is measurable)"]
-    KINDEPSETS["Kernel.IndepSets s₁ s₂ κ μ :⇔ ∀ t₁ t₂, t₁ ∈ s₁ → t₂ ∈ s₂ →<br/>∀ᵐ a ∂μ, κ a (t₁ ∩ t₂) = κ a t₁ · κ a t₂"]
-    KINDEP["Kernel.Indep m₁ m₂ κ μ :=<br/>Kernel.IndepSets {s | MeasurableSet[m₁] s} {s | MeasurableSet[m₂] s} κ μ"]
-    KINDEPFUN["Kernel.IndepFun f g κ μ := Kernel.Indep (comap f mβ) (comap g mγ) κ μ"]
-    INDEPFUN["IndepFun f g μ := Kernel.IndepFun f g (Kernel.const Unit μ) (Measure.dirac ())<br/>(written f ⟂ᵢ[μ] g)"]
-    LEM_KCOMP(["Lemma (Kernel.IndepFun.comp, IndepFun.comp): f ⟂ᵢ[μ] g → Measurable φ → Measurable ψ →<br/>(φ ∘ f) ⟂ᵢ[μ] (ψ ∘ g)  ((φ ∘ f) ⁻¹' A = f ⁻¹' (φ ⁻¹' A), and φ ⁻¹' A is measurable)"])
-    LEM_INDEPMUL(["Lemma (IndepFun.measure_inter_preimage_eq_mul): f ⟂ᵢ[μ] g → MeasurableSet s → MeasurableSet t →<br/>μ (f ⁻¹' s ∩ g ⁻¹' t) = μ (f ⁻¹' s) · μ (g ⁻¹' t)"])
-    LEM_PROBINDEP(["Lemma (MemLp.isProbabilityMeasure_of_indepFun): p ≠ 0 → p ≠ ∞ → MemLp f p μ →<br/>¬(∀ᵐ ω ∂μ, f ω = 0) → f ⟂ᵢ[μ] g → IsProbabilityMeasure μ<br/>(A := {c ≤ ‖f‖₊} has 0 #lt; μ A #lt; ∞, and μ A = μ (A ∩ univ) = μ A · μ univ)"])
-    LEM_INDEPINT(["Lemma (IndepFun.integral_mul_eq_mul_integral): X ⟂ᵢ[μ] Y → AEStronglyMeasurable X μ →<br/>AEStronglyMeasurable Y μ → μ[X · Y] = μ[X] · μ[Y]  (not expanded)"])
+  %% ───────── Independence ─────────
+  subgraph PRS_IND["Independence"]
+    PR_INDEPMEAN(["Mean of a product of independent functions: for independent integrable X and Y,<br/>XY is integrable and E(XY) = E(X) · E(Y)  (not expanded)"])
+    PR_INDEP["independent functions X, Y : Ω → ℝ: μ(X⁻¹[A] ∩ Y⁻¹[B]) = μ(X⁻¹[A]) · μ(Y⁻¹[B])<br/>for all Borel sets A and B"]
   end
 
-  %% ───────── Mathlib: Lᵖ and the Bochner integral ─────────
-  subgraph BI["Mathlib: Lᵖ and the Bochner integral"]
-    SMEAS["StronglyMeasurable f :⇔ ∃ fs : ℕ → α →ₛ β, ∀ x, Tendsto (n ↦ fs n x) atTop (𝓝 (f x))"]
-    AESM["AEStronglyMeasurable f μ :⇔ ∃ g, StronglyMeasurable g ∧ f =ᵐ[μ] g"]
-    ELP["eLpNorm f p μ := if AEStronglyMeasurable f μ then<br/>(if p = 0 then 0 else if p = ∞ then essSup (‖f ·‖ₑ) μ<br/>else (∫⁻ a, ‖f a‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal)) else ∞  (not expanded)"]
-    MEMLP["MemLp f p μ :⇔ eLpNorm f p μ #lt; ∞"]
-    HFI["HasFiniteIntegral f μ :⇔ ∫⁻ a, ‖f a‖ₑ ∂μ #lt; ∞"]
-    INTEGRABLE["Integrable f μ :⇔ AEStronglyMeasurable f μ ∧ HasFiniteIntegral f μ"]
-    LP["Lp E p μ, α →₁[μ] E := Lp E 1 μ, Integrable.toL1 f hf  (not expanded)<br/>the classes, up to =ᵐ[μ], of the functions with finite eLpNorm, a normed group"]
-    L1INT["L1.integral : (α →₁[μ] E) → E  (not expanded)<br/>SimpleFunc.integral μ f := ∑ x ∈ f.range, (μ (f ⁻¹' {x})).toReal • x,<br/>extended from the simple functions to L¹ by continuity"]
-    BINT["integral μ f := if CompleteSpace G then (if hf : Integrable f μ then L1.integral (hf.toL1 f) else 0) else 0<br/>(written ∫ x, f x ∂μ, and μ[X] := ∫ ω, X ω ∂μ)"]
-    LEM_MEMLP(["Lemma (MemLp.const_mul, MemLp.mul_const, MemLp.add, MemLp.sub, memLp_const,<br/>MemLp.aestronglyMeasurable, MemLp.aemeasurable): MemLp is closed under c ·, + and −,<br/>constants are MemLp for a finite measure, and MemLp f p μ gives (strong) a.e. measurability  (not expanded)"])
-    LEM_MEMLPINT(["Lemma (MemLp.integrable, MemLp.integrable_mul, MemLp.meas_ge_lt_top):<br/>MemLp f p μ → 1 ≤ p → Integrable f μ for a finite measure; MemLp f 2 μ → MemLp g 2 μ → Integrable (f · g) μ;<br/>MemLp f p μ → p ≠ 0 → p ≠ ∞ → 0 #lt; c → μ {ω | c ≤ ‖f ω‖₊} #lt; ∞  (not expanded)"])
-    LEM_INTLIN(["Lemma (integral_add, integral_sub, integral_const_mul, integral_mul_const, integral_const,<br/>integrable_const, probReal_univ): ∫ (f ± g) = ∫ f ± ∫ g for integrable f and g, ∫ c · f = c · ∫ f,<br/>∫ f · c = (∫ f) · c, ∫ c ∂μ = (μ univ).toReal · c, and constants are integrable for a finite measure  (not expanded)"])
-    LEM_INTAE(["Lemma (integral_congr_ae, integral_eq_zero_of_ae, integral_toReal): f =ᵐ[μ] g → ∫ f = ∫ g,<br/>f =ᵐ[μ] 0 → ∫ f = 0, and ∫ (f x).toReal = (∫⁻ f).toReal for a.e. measurable f, a.e. finite  (not expanded)"])
+  %% ───────── The mean ─────────
+  subgraph PRS_MEAN["The mean"]
+    PR_L2LIN(["Linear combinations of square-integrable functions:<br/>for X, Y ∈ L²(μ) and real a, b, c, aX + bY + c ∈ L²(μ)"])
+    PR_L2INT(["Square-integrable functions are integrable:<br/>for X, Y ∈ L²(μ), X and XY are integrable"])
+    PR_L2["square-integrable function: X ∈ L²(μ) when X : Ω → ℝ<br/>is measurable and ∫ X² dμ #lt; ∞"]
+    PR_MEANLIN(["Linearity of the mean: for integrable X, Y and real c, X + Y, cX and c are integrable,<br/>E(X + Y) = E(X) + E(Y), E(cX) = c E(X) and E(c) = c"])
+    PR_MEAN["mean: E(X) := ∫ X⁺ dμ − ∫ X⁻ dμ for integrable X"]
+    PR_PARTS(["Positive and negative parts: X⁺ and X⁻ are measurable, X = X⁺ − X⁻,<br/>0 ≤ X⁺ ≤ |X| and 0 ≤ X⁻ ≤ |X|; ∫ X⁺ dμ and ∫ X⁻ dμ are real for integrable X"])
+    PR_INTEGRABLE["integrable function: a measurable X : Ω → ℝ<br/>with ∫ |X| dμ #lt; ∞"]
+    PR_NEG["negative part: X⁻(ω) := max(−X(ω), 0)"]
+    PR_POS["positive part: X⁺(ω) := max(X(ω), 0)"]
   end
 
-  %% ───────── Mathlib: the Lebesgue integral ─────────
-  subgraph LI["Mathlib: the Lebesgue integral"]
-    SIMPLE["structure SimpleFunc α β  (written α →ₛ β)<br/>toFun : α → β, MeasurableSet (toFun ⁻¹' {x}) for each x, (Set.range toFun).Finite"]
-    SLINT["SimpleFunc.lintegral f μ := ∑ x ∈ f.range, x · μ (f ⁻¹' {x})"]
-    LINT["lintegral μ f := ⨆ (g : α →ₛ ℝ≥0∞) (_ : g ≤ f), g.lintegral μ  (written ∫⁻ x, f x ∂μ)"]
-    LEM_LINT(["Lemma (lintegral_const_mul', lintegral_congr_ae, lintegral_zero):<br/>r ≠ ∞ → ∫⁻ r · f a ∂μ = r · ∫⁻ f a ∂μ, f =ᵐ[μ] g → ∫⁻ f = ∫⁻ g, and ∫⁻ 0 = 0  (not expanded)"])
+  %% ───────── The integral ─────────
+  subgraph PRS_INT["The integral"]
+    PR_LINLINT(["Linearity of the integral: for measurable f, g ≥ 0 with finite integrals and real a, b ≥ 0,<br/>∫ (af + bg) dμ = a ∫ f dμ + b ∫ g dμ, and ∫ c dμ = c for real c ≥ 0  (not expanded)"])
+    PR_MONO(["Monotonicity of the integral: 0 ≤ f ≤ g → ∫ f dμ ≤ ∫ g dμ"])
+    PR_LINT["integral of f : Ω → ℝ with f ≥ 0: ∫ f dμ := the least upper bound in [0, ∞]<br/>of the integrals ∫ s dμ of the simple functions s with 0 ≤ s ≤ f"]
+    PR_SINT["integral of a simple function, for a probability measure μ:<br/>∫ s dμ := Σ_(a ∈ ran s) a · μ(s⁻¹[{a}])"]
+    PR_SIMPLE["simple function s : Ω → ℝ: ran s is finite,<br/>and s⁻¹[{a}] ∈ 𝓕 for each a ∈ ran s"]
   end
 
-  %% ───────── Mathlib: measures ─────────
-  subgraph MU["Mathlib: measures"]
-    OUTER["structure OuterMeasure α<br/>measureOf : Set α → ℝ≥0∞, measureOf ∅ = 0, s₁ ⊆ s₂ → measureOf s₁ ≤ measureOf s₂,<br/>measureOf (⋃ i, s i) ≤ ∑' i, measureOf (s i) for pairwise disjoint s : ℕ → Set α"]
-    CARATH["OuterMeasure.trim m and OuterMeasure.toMeasure m h  (not expanded)<br/>trim m s: the infimum of m over the measurable supersets of s;<br/>toMeasure: m on the measurable sets, which Carathéodory's criterion makes a measure"]
-    MEASURE["structure Measure α [MeasurableSpace α] extends OuterMeasure α<br/>m_iUnion: μ (⋃ i, f i) = ∑' i, μ (f i) for pairwise disjoint measurable f,<br/>trim_le: μ.trim ≤ μ; and μ s := μ.toOuterMeasure s"]
-    ISFIN["class IsFiniteMeasure μ : Prop<br/>measure_univ_lt_top : μ univ #lt; ∞"]
-    ISPROB["class IsProbabilityMeasure μ : Prop<br/>measure_univ : μ univ = 1"]
-    DIRAC["Measure.dirac a := (OuterMeasure.dirac a).toMeasure _<br/>where OuterMeasure.dirac a s := if a ∈ s then 1 else 0"]
-    AE["ae μ := Filter.ofCountableUnion {s | μ s = 0} _ _  (the sets whose complement is null)<br/>∀ᵐ x ∂μ, p x :⇔ ∀ᶠ x in ae μ, p x, f =ᵐ[μ] g :⇔ f =ᶠ[ae μ] g"]
-    AEMEAS["AEMeasurable f μ :⇔ ∃ g, Measurable g ∧ f =ᵐ[μ] g"]
-    LEM_AE(["Lemma (ae_iff, ae_all_iff, Filter.mp_mem, EventuallyEq.add_right, ae_dirac_eq, eventually_pure):<br/>(∀ᵐ x ∂μ, p x) ↔ μ {x | ¬p x} = 0, countably many a.e. statements hold together,<br/>a.e. p and a.e. (p → q) give a.e. q, f =ᵐ[μ] g → f + h =ᵐ[μ] g + h, ae (dirac a) = pure a when singletons are measurable  (not expanded)"])
-    LEM_AEMEAS(["Lemma (AEMeasurable.add, AEMeasurable.sub_const, AEMeasurable.eNorm, AEMeasurable.pow_const):<br/>sums, translates, ‖·‖ₑ and powers of a.e. measurable functions are a.e. measurable  (not expanded)"])
+  %% ───────── Measurable functions ─────────
+  subgraph PRS_FN["Measurable functions"]
+    PR_MEASARITH(["Sums, products and maxima of measurable functions: X + Y, X · Y,<br/>max(X, Y) and constant functions are measurable  (not expanded)"])
+    PR_MEASFN["measurable function X : Ω → ℝ: X⁻¹[A] ∈ 𝓕 for every Borel set A"]
+    PR_BOREL["Borel set: A ⊆ ℝ with A ∈ 𝒜 for every σ-algebra 𝒜 on ℝ<br/>that contains {x ∈ ℝ : x ≤ t} for every t ∈ ℝ"]
   end
 
-  %% ───────── Mathlib: measurable spaces ─────────
-  subgraph MS["Mathlib: measurable spaces"]
-    MSPACE["class MeasurableSpace α<br/>MeasurableSet' : Set α → Prop, MeasurableSet' ∅, MeasurableSet' s → MeasurableSet' sᶜ,<br/>(∀ i : ℕ, MeasurableSet' (f i)) → MeasurableSet' (⋃ i, f i); MeasurableSet s := MeasurableSet' s"]
-    GENFROM["MeasurableSpace.generateFrom s: MeasurableSet' := GenerateMeasurable s, the inductive predicate<br/>with basic (u ∈ s), empty (∅), compl (t to tᶜ) and iUnion (f to ⋃ i, f i)"]
-    BOREL["borel α := generateFrom {s | IsOpen s}<br/>Real.measurableSpace := borel ℝ, and ℝ≥0∞ has borel ℝ≥0∞"]
-    MEASURABLE["Measurable f :⇔ ∀ t, MeasurableSet t → MeasurableSet (f ⁻¹' t)"]
-    COMAP["MeasurableSpace.comap f m: MeasurableSet' s :⇔ ∃ s', MeasurableSet[m] s' ∧ f ⁻¹' s' = s"]
-    LEM_MEASMUL(["Lemma (measurable_const_mul): on ℝ, Measurable (x ↦ c · x)<br/>(x ↦ c · x is continuous, and continuous maps are Borel measurable)  (not expanded)"])
-    LEM_TOPO(["Lemma (exists_seq_strictAnti_tendsto, ge_of_tendsto', isClosed_le, IsClosed.measurableSet):<br/>a strictly decreasing positive sequence tends to 0 in ℝ≥0, limits keep ≤,<br/>{x | c ≤ ‖x‖₊} is closed, and closed sets are Borel  (not expanded)"])
+  %% ───────── Measures ─────────
+  subgraph PRS_MEAS["Measures"]
+    PR_PROBLE1(["Probabilities are at most one: μ(A) ≤ 1 for A ∈ 𝓕,<br/>so μ(A) is a real number with 0 ≤ μ(A) ≤ 1"])
+    PR_PROB["probability measure: a measure μ with μ(Ω) = 1"]
+    PR_MEASURE["measure μ : 𝓕 → [0, ∞]: μ(∅) = 0, and μ(⋃ₙ Aₙ) = Σₙ μ(Aₙ)<br/>for every pairwise disjoint family (Aₙ)_(n ∈ ℕ) of elements of 𝓕"]
+    PR_MSPACE["measurable space (Ω, 𝓕): a set Ω with a σ-algebra 𝓕 on Ω"]
+    PR_SIGMAINT(["Intersections in a σ-algebra: A, B ∈ 𝓕 → A ∩ B ∈ 𝓕"])
+    PR_SIGMA["σ-algebra 𝓕 on Ω: a set of subsets of Ω with Ω ∈ 𝓕, Ω ∖ A ∈ 𝓕 for A ∈ 𝓕,<br/>and ⋃ₙ Aₙ ∈ 𝓕 for every family (Aₙ)_(n ∈ ℕ) of elements of 𝓕"]
   end
 
-  %% ───────── Mathlib: ℝ≥0 and ℝ≥0∞ ─────────
-  subgraph NE["Mathlib: ℝ≥0 and ℝ≥0∞"]
-    NNREAL["NNReal := {r ∈ ℝ ∣ 0 ≤ r} as a type  (written ℝ≥0)<br/>0, 1, +, ·, ≤ from ℝ, Real.toNNReal r := max r 0,<br/>sSup and sInf from ℝ's (ConditionallyCompleteLinearOrderBot ℝ≥0)"]
-    WITHTOP["WithTop α := α ⊕ a type with one element ⊤ (Mathlib: Option α), ↑a := inl a<br/>a ≤ ⊤, ↑a ≤ ↑b ↔ a ≤ b, untopD d ⊤ := d, untopD d ↑a := a"]
-    ENNREAL["ENNReal := WithTop ℝ≥0  (written ℝ≥0∞), ∞ := ⊤<br/>ENNReal.toNNReal := untopD 0, ENNReal.toReal a := ↑a.toNNReal,<br/>ENNReal.ofReal r := ↑(Real.toNNReal r)"]
-    ENNINST["instances on ℝ≥0∞ from WithTop ℝ≥0: CompleteLinearOrder,<br/>and a commutative semiring with a + ∞ = ∞, 0 · ∞ = 0, a · ∞ = ∞ for a ≠ 0  (laws not expanded)"]
-    NORMS["norms on ℝ: ‖r‖ := |r|, ‖r‖₊ := ⟨|r|, _⟩ : ℝ≥0, ‖r‖ₑ := ↑‖r‖₊ : ℝ≥0∞"]
-    RPOWB["x ^ (y : ℝ) on ℝ≥0∞ (ENNReal.rpow), from NNReal.rpow and Real.rpow,<br/>which Mathlib defines through Complex.cpow and Complex.exp  (not expanded)"]
-    LEM_ENNTOREAL(["Lemma (ENNReal.toReal_mul, toReal_ofReal, ofReal_lt_top, toReal_zero, pow_lt_top):<br/>(a · b).toReal = a.toReal · b.toReal, 0 ≤ r → (ofReal r).toReal = r,<br/>ofReal r #lt; ∞, (0 : ℝ≥0∞).toReal = 0, a #lt; ∞ → a ^ n #lt; ∞  (not expanded)"])
-    LEM_ENNMULEQ(["Lemma (ENNReal.mul_eq_left): a ≠ 0 → a ≠ ∞ → (a · b = a ↔ b = 1)  (not expanded)"])
-    LEM_ENORM(["Lemma (eNorm_mul, eNorm_pow, Real.eNorm_of_nonneg, toReal_eNorm, eNorm_lt_top):<br/>‖a · b‖ₑ = ‖a‖ₑ · ‖b‖ₑ, ‖a ^ n‖ₑ = ‖a‖ₑ ^ n, 0 ≤ r → ‖r‖ₑ = ofReal r,<br/>‖r‖ₑ.toReal = ‖r‖, ‖r‖ₑ #lt; ∞  (not expanded)"])
+  %% ───────── The extended nonnegative reals ─────────
+  subgraph PRS_EXT["The extended nonnegative reals"]
+    PR_ENNSUM["infinite sum: Σₙ xₙ := the least upper bound of the partial sums,<br/>s₀ := 0 and sₙ₊₁ := sₙ + xₙ, for xₙ ∈ [0, ∞]"]
+    PR_ENNLUB(["Order and least upper bounds of [0, ∞]: ≤ is a linear order,<br/>and every subset of [0, ∞] has a least upper bound"])
+    PR_ENNADD["addition on [0, ∞]: x + y := r + s when x = r and y = s are real,<br/>and ∞ otherwise"]
+    PR_ENNORD["order on [0, ∞]: x ≤ y when y = ∞,<br/>or when x and y are real with x ≤ y"]
+    PR_ENNREAL["extended nonnegative real numbers: [0, ∞] := [0, ∞) ⊔ {∞}"]
+    PR_NNREAL["nonnegative real numbers: [0, ∞) := {r ∈ ℝ : 0 ≤ r}"]
   end
 
-  %% ───────── Mathlib: sets, filters and limits ─────────
-  subgraph SF["Mathlib: sets, filters and limits"]
-    COUNTABLE["Set.Countable s :⇔ ∃ f : s → ℕ, ∀ x y, f x = f y → x = y"]
-    CLATT["class CompleteLattice α, CompleteLinearOrder α: a lattice with ⊤ and ⊥ and<br/>sSup, sInf : Set α → α, sSup s the least upper bound of s;<br/>⨆ i, f i := sSup (Set.range f)"]
-    FILTER["structure Filter α<br/>sets : Set (Set α), univ ∈ sets, x ∈ sets → x ⊆ y → y ∈ sets, x ∈ sets → y ∈ sets → x ∩ y ∈ sets<br/>∀ᶠ x in l, p x :⇔ {x | p x} ∈ l, f =ᶠ[l] g :⇔ ∀ᶠ x in l, f x = g x, pure a := {s | a ∈ s}"]
-    FCOUNT["Filter.ofCountableUnion l _ _: for l closed under countable unions and subsets,<br/>the filter of the sets whose complement is in l"]
-    TOPO["topology and limits  (not expanded)<br/>TopologicalSpace, IsOpen, IsClosed, Continuous, 𝓝 x, Tendsto, atTop, limsup,<br/>the order topologies on ℝ, ℝ≥0 and ℝ≥0∞, and ∑' i, f i (tsum)"]
-    COMPLETE["CompleteSpace ℝ  (not expanded)<br/>every Cauchy filter for the metric dist x y := |x − y| converges,<br/>proved from the limits of Cauchy sequences of reals (CauSeq.lim)"]
-  end
-
-  subgraph INUM["Interface: Numbers"]
-    IF_RCOMPLETE(["ℝ is complete: every nonempty set of real numbers<br/>that is bounded above has a least upper bound"])
+  subgraph INUM["Interface: Natural and real numbers"]
+    IF_RCOMPLETE(["ℝ is complete: every nonempty subset of ℝ that is bounded above<br/>has a least upper bound, so ℝ is a complete ordered field"])
     IF_RFIELD(["ℝ is an ordered field"])
-    IF_NAT(["ℕ: 0, the successor n + 1, induction and definition by recursion;<br/>+ and · associative, commutative and distributive,<br/>≤ a linear order compatible with + and ·"])
+    IF_NAT(["The natural numbers: a set ℕ of natural numbers; definition by recursion;<br/>m + 0 = m, m + (n + 1) = (m + n) + 1, m · 0 = 0, m · (n + 1) = m · n + m;<br/>+ and · associative and commutative, · distributive over +;<br/>≤ a linear order with 0 ≤ n, compatible with + and ·"])
+    IF_REALDEF["real numbers: the elements of ℝ, a complete ordered field"]
+    IF_NATDEF["natural numbers: a set ℕ with 0 and a successor n + 1 of each n,<br/>0 ≠ n + 1, m + 1 = n + 1 → m = n, and induction"]
   end
 
-  subgraph IS["Interface: Finite sums"]
-    IF_SUMPICK(["Picking one term: Σⱼ (if i = j then f j else 0) = f i<br/>and Σⱼ (if j = i then f j else 0) = f i"])
-    IF_SUMDISJ(["Sums over a disjoint union: Σₓ f x = Σₐ f (inl a) + Σ_b f (inr b)<br/>for finite types α and β and f on α ⊕ β"])
-    IF_FSUM(["Laws of finite sums: Σ (f + g) = Σ f + Σ g, Σ −f = −Σ f, Σ (f − g) = Σ f − Σ g,<br/>a · Σ f = Σ a · f, (Σ f) · a = Σ f · a, Σ 0 = 0, Σᵢ Σⱼ f i j = Σⱼ Σᵢ f i j,<br/>and Σ f = Σ g when f i = g i for every i in the set summed over"])
-    IF_FINSET(["Finite disjoint unions: α ⊕ β is finite when α and β are"])
-    IF_FSUMDEF["finite sum Σ_(i ∈ s) f i: the sum of the values of f<br/>on a finite set s, in a commutative ring"]
-    IF_FINITE["finite set: in bijection with {0, …, n − 1} for some n ∈ ℕ"]
+  subgraph IS["Interface: Finite sets and finite sums"]
+    IF_SUMPICK(["Picking one term: Σ_(j ∈ I) (f(j) if j = i, and 0 otherwise) = f(i)"])
+    IF_SUMDISJ(["Sums over a disjoint union: for finite sets A and B and f : A ⊔ B → R,<br/>Σ_(x ∈ A ⊔ B) f(x) = Σ_(a ∈ A) f(ι₁(a)) + Σ_(b ∈ B) f(ι₂(b))"])
+    IF_FSUM(["Laws of finite sums: Σ (f + g) = Σ f + Σ g, Σ −f = −Σ f, Σ (f − g) = Σ f − Σ g,<br/>a · Σ f = Σ a · f, (Σ f) · a = Σ f · a, Σ 0 = 0, Σᵢ Σⱼ hᵢ(j) = Σⱼ Σᵢ hᵢ(j),<br/>and Σ f = Σ g when f(i) = g(i) for every i in the set summed over"])
+    IF_FINSET(["Finite disjoint unions: A ⊔ B is finite when A and B are"])
+    IF_FSUMWD(["Finite sums are well defined: every two listings e and e′<br/>of a finite set S have the same length n and give the same sum"])
+    IF_FSUMDEF["finite sum: Σ_(i ∈ S) f(i) := sₙ, where s₀ := 0 and sₖ₊₁ := sₖ + f(e(k)),<br/>for f : S → R, R a commutative ring, and e as for a finite set"]
+    IF_FINITE["finite set: S with some e : {k ∈ ℕ : k #lt; n} → S, for some n ∈ ℕ,<br/>that takes every element of S as its value at exactly one k"]
   end
 
-  subgraph IV["Interface: Vocabulary of algebra and order"]
-    IF_OFIELD["ordered field: a field with a linear order such that a ≤ b → a + c ≤ b + c<br/>and 0 #lt; a → 0 #lt; b → 0 #lt; a · b; |a| := max(a, −a)"]
-    IF_BOUNDS["upper bound of a set S, bounded above,<br/>least upper bound sup S"]
-    IF_LATTICE["lattice: a partial order with joins a ⊔ b and meets a ⊓ b"]
-    IF_LINORD["linear order: a partial order with a ≤ b ∨ b ≤ a;<br/>min and max by cases"]
-    IF_PORD["partial order ≤: reflexive, transitive and antisymmetric;<br/>a #lt; b :⇔ a ≤ b ∧ ¬(b ≤ a)"]
-    IF_FIELD["field: a commutative ring with 0 ≠ 1 in which<br/>every a ≠ 0 has an inverse, a · a⁻¹ = 1"]
+  subgraph IV["Interface: Vocabulary of algebra"]
+    IF_CPLFIELD["complete ordered field: every nonempty subset<br/>that is bounded above has a least upper bound"]
+    IF_ABS["absolute value: |a| := max(a, −a)"]
+    IF_OFIELD["ordered field: a field with a linear order such that a ≤ b → a + c ≤ b + c<br/>and 0 #lt; a → 0 #lt; b → 0 #lt; a · b"]
+    IF_DIV["division: a / b := a · b⁻¹ for b ≠ 0"]
+    IF_FIELD["field: a commutative ring with 0 ≠ 1 and an inverse a⁻¹<br/>with a · a⁻¹ = 1 for every a ≠ 0"]
+    IF_POWER["power: a⁰ := 1 and aⁿ⁺¹ := aⁿ · a"]
+    IF_MINUS["subtraction: a − b := a + (−b)"]
     IF_CRING["commutative ring: 0, 1, +, · and − with + and · associative and commutative,<br/>0 + a = a, 1 · a = a, −a + a = 0, and · distributive over +"]
   end
 
+  subgraph IO["Interface: Vocabulary of order"]
+    IF_GLB["greatest lower bound of S: a lower bound u of S<br/>with v ≤ u for every lower bound v of S"]
+    IF_LUB["least upper bound of S: an upper bound u of S<br/>with u ≤ v for every upper bound v of S"]
+    IF_BDDBELOW["bounded below: S has a lower bound"]
+    IF_BDDABOVE["bounded above: S has an upper bound"]
+    IF_LOWER["lower bound of S ⊆ A: u ∈ A with u ≤ s for every s ∈ S"]
+    IF_UPPER["upper bound of S ⊆ A: u ∈ A with s ≤ u for every s ∈ S"]
+    IF_MIN["minimum: min(a, b) := a if a ≤ b, and b otherwise"]
+    IF_MAX["maximum: max(a, b) := b if a ≤ b, and a otherwise"]
+    IF_LINORD["linear order: a partial order with a ≤ b or b ≤ a"]
+    IF_LT["strict order: a #lt; b :⇔ a ≤ b and a ≠ b"]
+    IF_PORD["partial order ≤ on A: reflexive, transitive and antisymmetric"]
+  end
+
   subgraph IL["Interface: Logic, sets and functions"]
-    IF_QUOT(["Quotients: for an equivalence relation ≈ on α, a type with ⟦a⟧ for each a ∈ α,<br/>every element some ⟦a⟧, ⟦a⟧ = ⟦b⟧ ↔ a ≈ b, and each f with<br/>a ≈ b → f a = f b passing to it"])
-    IF_DISJ(["Disjoint unions: α ⊕ β with injective inl and inr, inl a ≠ inr b, every element<br/>some inl a or inr b, and functions on it from one on α and one on β;<br/>a type with exactly one element"])
-    IF_SUBSET(["Subsets as types: each set s of elements of α is a type<br/>whose elements are the x ∈ α with x ∈ s"])
-    IF_FUNEXT(["Function extensionality: if f x = g x for every x, then f = g"])
-    IF_SETS(["Sets: for each property p of elements of α, the set {x ∣ p x},<br/>with a ∈ {x ∣ p x} ↔ p a; sets with the same elements are equal"])
-    IF_CHOICE(["Choice: for every family of nonempty sets Aᵢ,<br/>some function c has c i ∈ Aᵢ for every i"])
-    IF_CASES(["Definition by cases: (if p then a else b) = a when p,<br/>and = b when ¬p"])
+    IF_QUOT(["Quotients: a quotient A/∼ for every equivalence relation ∼ on A;<br/>for f : A → B with a ∼ b → f(a) = f(b), some f̄ : A/∼ → B with f̄([a]) = f(a)"])
+    IF_DISJ(["Disjoint unions: a disjoint union A ⊔ B with ι₁ : A → A ⊔ B and ι₂ : B → A ⊔ B;<br/>for f : A → C and g : B → C, some [f, g] : A ⊔ B → C with [f, g](ι₁(a)) = f(a)<br/>and [f, g](ι₂(b)) = g(b); a set with exactly one element"])
+    IF_SUBSET(["Subsets are sets: every subset S of A is a set,<br/>and every f : A → B restricts to f|S : S → B"])
+    IF_FUNEXT(["Function extensionality: for f, g : A → B,<br/>if f(x) = g(x) for every x ∈ A, then f = g"])
+    IF_SETS(["Sets: for every set A and property p of its elements, the subset {x ∈ A : p(x)},<br/>with a ∈ {x ∈ A : p(x)} ↔ p(a) for a ∈ A; subsets of A with the same elements are equal"])
+    IF_CHOICE(["Choice: for every family of nonempty sets Aᵢ, i ∈ I,<br/>some function c on I has c(i) ∈ Aᵢ for every i ∈ I"])
+    IF_CASES(["Definition by cases: for every statement p and a, b ∈ A,<br/>an element of A that is a if p holds and b otherwise"])
     IF_EM(["Excluded middle: p ∨ ¬p for every statement p"])
-    IF_EQ(["Equality: a = a, a = b → b = a, a = b → b = c → a = c,<br/>and a = b → (P a → P b) for every property P"])
+    IF_EQ(["Equality: a = a, a = b → b = a, a = b → b = c → a = c,<br/>and a = b → (P(a) → P(b)) for every property P"])
     IF_LOGIC(["Classical logic: ¬, ∧, ∨, →, ↔, ∀, ∃ and =<br/>with the rules of first-order logic"])
+  end
+
+  subgraph ISV["Interface: Vocabulary of sets, functions and relations"]
+    IF_QUOTDEF["quotient A/∼: a set with [a] ∈ A/∼ for each a ∈ A,<br/>every element some [a], and [a] = [b] ↔ a ∼ b"]
+    IF_EQREL["equivalence relation ∼ on A: reflexive, symmetric and transitive"]
+    IF_DISJDEF["disjoint union A ⊔ B: a set with ι₁ : A → A ⊔ B and ι₂ : B → A ⊔ B, both one-to-one,<br/>ι₁(a) ≠ ι₂(b), and every element some ι₁(a) or some ι₂(b)"]
+    IF_CASESDEF["definition by cases: (a if p, and b otherwise)<br/>is a when p holds and b when it does not"]
+    IF_PAIRWISE["pairwise disjoint family: Aᵢ and Aⱼ disjoint<br/>for every two distinct i, j ∈ I"]
+    IF_DISJOINT["disjoint sets: no element of A is an element of B"]
+    IF_IUNION["indexed union: ⋃ᵢ Aᵢ := {x ∈ X : x ∈ Aᵢ for some i ∈ I}<br/>for subsets Aᵢ of X, i ∈ I"]
+    IF_RANGE["range: ran f := {b ∈ B : b = f(a) for some a ∈ A}<br/>for f : A → B"]
+    IF_PREIMAGE["preimage: f⁻¹[T] := {a ∈ A : f(a) ∈ T}<br/>for f : A → B and T ⊆ B"]
+    IF_IMAGE["image: f[S] := {b ∈ B : b = f(a) for some a ∈ S}<br/>for f : A → B and S ⊆ A"]
+    IF_SINGLETON["singleton: {a} := {x ∈ A : x = a} for a ∈ A"]
+    IF_DIFF["difference: A ∖ B := {x ∈ A : x ∉ B}"]
+    IF_INTER["intersection: A ∩ B := {x ∈ X : x ∈ A and x ∈ B} for A, B ⊆ X"]
+    IF_UNION["union: A ∪ B := {x ∈ X : x ∈ A or x ∈ B} for A, B ⊆ X"]
+    IF_NONEMPTY["nonempty set: a set with at least one element"]
+    IF_SUBSETOF["subset: S ⊆ A when every element of S is an element of A"]
+    IF_SET["set: a collection of objects, its elements; a ∈ A"]
   end
 
   %% ═════════ Edges: --> definitional, -.-> justificational ═════════
 
   %% Goal
-  G --> VAR & INDEPFUN & MEMLP & IF_RFIELD & IF_LOGIC
-  G -.-> THM_VARINDEP & LEM_VARMUL & LEM_KCOMP & LEM_MEASMUL & LEM_MEMLP
+  G --> PR_VAR & PR_INDEP & PR_L2 & PR_PROB & IF_RFIELD
+  G -.-> PR_VARSUM & PR_COVZERO & IF_RFIELD
 
   %% Variance and covariance
-  EVAR --> LINT & BINT & NORMS & ENNINST & IF_RFIELD & IF_NAT & IF_LOGIC
-  VAR --> EVAR & ENNREAL
-  COV --> BINT & IF_RFIELD & IF_LOGIC
-  LEM_EVARMUL --> EVAR & ENNREAL & IF_RFIELD
-  LEM_EVARMUL -.-> LEM_LINT & LEM_ENNTOREAL & LEM_INTLIN & LEM_ENORM & IF_RFIELD & IF_EQ & IF_FUNEXT
-  LEM_VARMUL --> VAR & IF_RFIELD
-  LEM_VARMUL -.-> LEM_EVARMUL & LEM_ENNTOREAL & IF_RFIELD & IF_EQ
-  LEM_VARCONGR --> VAR & AE
-  LEM_VARCONGR -.-> LEM_INTAE & LEM_LINT & LEM_AE & LEM_ENNTOREAL & IF_EQ
-  LEM_VAREQINT --> VAR & AEMEAS & BINT & IF_RFIELD
-  LEM_VAREQINT -.-> LEM_ENORM & LEM_INTAE & LEM_AEMEAS & LEM_ENNTOREAL & IF_EQ
-  LEM_COVSELF --> COV & VAR & AEMEAS
-  LEM_COVSELF -.-> LEM_VAREQINT & IF_RFIELD & IF_FUNEXT & IF_EQ
-  LEM_COVCOMM --> COV
-  LEM_COVCOMM -.-> IF_RFIELD & IF_FUNEXT & IF_EQ
-  LEM_COVADDL --> COV & MEMLP & ISFIN
-  LEM_COVADDL -.-> LEM_INTLIN & LEM_MEMLP & LEM_MEMLPINT & IF_RFIELD & IF_FUNEXT & IF_EQ
-  LEM_COVADDR --> COV & MEMLP & ISFIN
-  LEM_COVADDR -.-> LEM_COVCOMM & LEM_COVADDL & IF_EQ
-  LEM_VARADD --> VAR & COV & MEMLP & ISFIN
-  LEM_VARADD -.-> LEM_COVSELF & LEM_COVADDL & LEM_COVADDR & LEM_COVCOMM & LEM_MEMLP & LEM_AEMEAS & IF_RFIELD & IF_EQ
-  LEM_COVSUB --> COV & MEMLP & ISPROB
-  LEM_COVSUB -.-> LEM_INTLIN & LEM_MEMLP & LEM_MEMLPINT & IF_RFIELD & IF_EQ
-  LEM_COVZERO --> COV & INDEPFUN & MEMLP
-  LEM_COVZERO -.-> LEM_INTAE & LEM_AE & LEM_PROBINDEP & LEM_COVSUB & LEM_INDEPINT & LEM_MEMLP & IF_RFIELD & IF_EM & IF_EQ
-  THM_VARINDEP --> VAR & INDEPFUN & MEMLP
-  THM_VARINDEP -.-> LEM_VARCONGR & LEM_AE & LEM_PROBINDEP & LEM_VARADD & LEM_COVZERO & IF_RFIELD & IF_EM & IF_EQ
+  PR_VARSUM --> PR_VAR & PR_COV & PR_L2 & PR_MEAN & PR_PROB & IF_RFIELD & IF_POWER
+  PR_VARSUM -.-> PR_L2LIN & PR_L2INT & PR_MEANLIN & PR_VARMEAN & IF_RFIELD & IF_FUNEXT
+  PR_COVZERO --> PR_COV & PR_INDEP & PR_L2
+  PR_COVZERO -.-> PR_L2INT & PR_INDEPMEAN & PR_COVDIFF & IF_RFIELD
+  PR_COVDIFF --> PR_COV & PR_MEAN & PR_L2 & IF_RFIELD
+  PR_COVDIFF -.-> PR_L2INT & PR_MEANLIN & IF_RFIELD & IF_FUNEXT
+  PR_VARMEAN --> PR_VAR & PR_MEAN & PR_INTEGRABLE & PR_L2 & PR_POS & PR_NEG & IF_POWER
+  PR_VARMEAN -.-> PR_L2INT & PR_L2LIN & PR_MEASARITH & PR_LINLINT
+  PR_COV --> PR_MEAN & PR_L2 & IF_RFIELD
+  PR_COV -.-> PR_L2LIN & PR_L2INT
+  PR_VAR --> PR_LINT & PR_MEAN & PR_L2 & IF_POWER
+  PR_VAR -.-> PR_L2INT
 
-  %% Kernels and independence
-  KERNEL --> MEASURE & MEASURABLE & COMAP & BOREL & CLATT & IF_LOGIC
-  KCONST --> KERNEL
-  KINDEPSETS --> KERNEL & AE & IF_SETS & ENNINST & IF_LOGIC
-  KINDEP --> KINDEPSETS & MSPACE
-  KINDEPFUN --> KINDEP & COMAP
-  INDEPFUN --> KINDEPFUN & KCONST & DIRAC & IF_DISJ
-  LEM_KCOMP --> INDEPFUN & MEASURABLE
-  LEM_KCOMP -.-> IF_EQ
-  LEM_INDEPMUL --> INDEPFUN & MEASURE & ENNINST
-  LEM_INDEPMUL -.-> LEM_AE & IF_EQ
-  LEM_PROBINDEP --> MEMLP & INDEPFUN & ISPROB & AE & NORMS & IF_LOGIC
-  LEM_PROBINDEP -.-> LEM_TOPO & LEM_AE & LEM_MEMLPINT & LEM_INDEPMUL & LEM_ENNMULEQ & IF_EM & IF_EQ
-  LEM_INDEPINT --> INDEPFUN & BINT & AESM & IF_RFIELD
+  %% Independence
+  PR_INDEPMEAN --> PR_INDEP & PR_INTEGRABLE & PR_MEAN & PR_PROB
+  PR_INDEP --> PR_MEASFN & PR_PROB & PR_BOREL & IF_PREIMAGE & IF_INTER & IF_RFIELD
+  PR_INDEP -.-> PR_SIGMAINT & PR_PROBLE1
 
-  %% Lᵖ and the Bochner integral
-  SMEAS --> SIMPLE & TOPO & IF_NAT & IF_LOGIC
-  AESM --> SMEAS & AE & IF_LOGIC
-  ELP --> AESM & LINT & RPOWB & NORMS & IF_CASES & TOPO & ENNREAL
-  MEMLP --> ELP & ENNINST
-  HFI --> LINT & NORMS & ENNINST
-  INTEGRABLE --> AESM & HFI & IF_LOGIC
-  LP --> ELP & MEMLP & INTEGRABLE & AE & IF_QUOT
-  L1INT --> LP & SIMPLE & IF_FSUMDEF & COMPLETE & MEASURE & ENNREAL & TOPO
-  BINT --> L1INT & INTEGRABLE & COMPLETE & LP & IF_CASES
-  LEM_MEMLP --> MEMLP & AESM & AEMEAS & ISFIN & IF_RFIELD
-  LEM_MEMLPINT --> MEMLP & INTEGRABLE & ISFIN & MEASURE & NORMS
-  LEM_INTLIN --> BINT & INTEGRABLE & ISFIN & ISPROB & IF_RFIELD
-  LEM_INTAE --> BINT & LINT & AE & AEMEAS & ENNREAL
+  %% The mean
+  PR_L2LIN --> PR_L2 & IF_RFIELD & IF_POWER
+  PR_L2LIN -.-> PR_MEASARITH & PR_MONO & PR_LINLINT & IF_RFIELD
+  PR_L2INT --> PR_L2 & PR_INTEGRABLE & IF_ABS & IF_POWER
+  PR_L2INT -.-> PR_MEASARITH & PR_MONO & PR_LINLINT & IF_RFIELD
+  PR_L2 --> PR_MEASFN & PR_PROB & PR_LINT & PR_ENNORD & IF_POWER & IF_LT
+  PR_MEANLIN --> PR_MEAN & PR_INTEGRABLE & PR_POS & PR_NEG & IF_ABS & IF_RFIELD
+  PR_MEANLIN -.-> PR_MEASARITH & PR_MONO & PR_LINLINT & PR_PARTS & IF_RFIELD & IF_FUNEXT & IF_EM
+  PR_MEAN --> PR_INTEGRABLE & PR_POS & PR_NEG & PR_LINT & IF_RFIELD
+  PR_MEAN -.-> PR_PARTS
+  PR_PARTS --> PR_POS & PR_NEG & PR_MEASFN & PR_INTEGRABLE & PR_LINT & IF_ABS
+  PR_PARTS -.-> PR_MEASARITH & PR_MONO & IF_EM & IF_RFIELD
+  PR_INTEGRABLE --> PR_MEASFN & PR_PROB & PR_LINT & PR_ENNORD & IF_ABS & IF_LT
+  PR_NEG --> IF_MAX & IF_RFIELD
+  PR_POS --> IF_MAX & IF_RFIELD
 
-  %% The Lebesgue integral
-  SIMPLE --> MSPACE & IF_SETS & IF_FINITE
-  SLINT --> SIMPLE & IF_FSUMDEF & MEASURE & ENNINST
-  LINT --> SLINT & CLATT & ENNINST
-  LEM_LINT --> LINT & AE & ENNINST
+  %% The integral
+  PR_LINLINT --> PR_LINT & PR_MEASFN & PR_PROB & PR_ENNORD & IF_RFIELD
+  PR_MONO --> PR_LINT & PR_SIMPLE & PR_ENNORD
+  PR_MONO -.-> PR_ENNLUB & IF_RFIELD
+  PR_LINT --> PR_SINT & PR_SIMPLE & PR_PROB & PR_ENNREAL & PR_ENNORD & IF_LUB & IF_SETS
+  PR_LINT -.-> PR_ENNLUB
+  PR_SINT --> PR_SIMPLE & PR_PROB & IF_FSUMDEF & IF_RANGE & IF_PREIMAGE & IF_SINGLETON & IF_RFIELD
+  PR_SINT -.-> PR_PROBLE1
+  PR_SIMPLE --> PR_MSPACE & IF_RANGE & IF_FINITE & IF_PREIMAGE & IF_SINGLETON
+
+  %% Measurable functions
+  PR_MEASARITH --> PR_MEASFN & IF_MAX & IF_RFIELD
+  PR_MEASFN --> PR_MSPACE & PR_BOREL & IF_PREIMAGE
+  PR_BOREL --> PR_SIGMA & IF_SUBSETOF & IF_SETS & IF_RFIELD
 
   %% Measures
-  OUTER --> ENNINST & IF_SETS & TOPO & IF_NAT
-  CARATH --> OUTER & MSPACE & CLATT
-  MEASURE --> OUTER & CARATH & MSPACE & TOPO
-  ISFIN --> MEASURE & IF_SETS & ENNINST
-  ISPROB --> MEASURE & IF_SETS & ENNINST
-  DIRAC --> CARATH & OUTER & IF_CASES & ENNINST
-  AE --> FCOUNT & MEASURE & FILTER
-  AEMEAS --> MEASURABLE & AE & IF_LOGIC
-  LEM_AE --> AE & DIRAC & FILTER & COUNTABLE
-  LEM_AEMEAS --> AEMEAS & NORMS & IF_RFIELD
+  PR_PROBLE1 --> PR_PROB & PR_MEASURE & PR_SIGMA & PR_ENNSUM & PR_ENNADD & PR_ENNORD & IF_PAIRWISE & IF_RFIELD
+  PR_PROBLE1 -.-> PR_ENNLUB & IF_CASES & IF_EM & IF_SETS
+  PR_PROB --> PR_MEASURE
+  PR_MEASURE --> PR_MSPACE & PR_ENNREAL & PR_ENNSUM & IF_PAIRWISE & IF_IUNION & IF_DIFF
+  PR_MSPACE --> PR_SIGMA
+  PR_SIGMAINT --> PR_SIGMA & IF_INTER
+  PR_SIGMAINT -.-> IF_CASES & IF_EM & IF_SETS
+  PR_SIGMA --> IF_SET & IF_SUBSETOF & IF_DIFF & IF_IUNION & IF_NATDEF
 
-  %% Measurable spaces
-  MSPACE --> IF_SETS & IF_NAT & IF_LOGIC
-  GENFROM --> MSPACE & IF_LOGIC & IF_SETS
-  BOREL --> GENFROM & TOPO & IF_RFIELD & ENNREAL
-  MEASURABLE --> MSPACE & IF_SETS & IF_LOGIC
-  COMAP --> MSPACE & IF_SETS & IF_LOGIC
-  COMAP -.-> IF_CHOICE
-  LEM_MEASMUL --> MEASURABLE & BOREL & IF_RFIELD
-  LEM_TOPO --> TOPO & BOREL & NORMS & NNREAL
-
-  %% ℝ≥0 and ℝ≥0∞
-  NNREAL --> IF_SUBSET & IF_RFIELD & IF_RCOMPLETE & IF_SETS
-  NNREAL -.-> IF_RFIELD
-  WITHTOP --> IF_DISJ
-  ENNREAL --> WITHTOP & NNREAL
-  ENNINST --> ENNREAL & CLATT & IF_LINORD
-  NORMS --> IF_OFIELD & NNREAL & ENNREAL & IF_RFIELD
-  RPOWB --> ENNREAL & NNREAL & IF_RFIELD
-  LEM_ENNTOREAL --> ENNINST & IF_RFIELD
-  LEM_ENNMULEQ --> ENNINST & IF_LOGIC
-  LEM_ENORM --> NORMS & ENNINST & IF_RFIELD
-
-  %% Sets, filters and limits
-  COUNTABLE --> IF_SETS & IF_SUBSET & IF_NAT & IF_LOGIC
-  CLATT --> IF_LATTICE & IF_LINORD & IF_BOUNDS & IF_SETS
-  FILTER --> IF_SETS & IF_LOGIC
-  FCOUNT --> FILTER & COUNTABLE & IF_SETS
-  TOPO --> FILTER & IF_SETS & CLATT & IF_FSUMDEF & IF_NAT
-  COMPLETE --> TOPO & IF_RFIELD & IF_OFIELD
+  %% The extended nonnegative reals
+  PR_ENNSUM --> PR_ENNREAL & PR_ENNORD & PR_ENNADD & IF_LUB & IF_RANGE & IF_NAT
+  PR_ENNSUM -.-> PR_ENNLUB
+  PR_ENNLUB --> PR_ENNORD & IF_LINORD & IF_LUB & IF_UPPER & IF_BDDABOVE & IF_DISJDEF
+  PR_ENNLUB -.-> IF_EM & IF_RFIELD & IF_RCOMPLETE
+  PR_ENNADD --> PR_ENNREAL & IF_CASESDEF & IF_RFIELD
+  PR_ENNORD --> PR_ENNREAL & IF_RFIELD
+  PR_ENNREAL --> PR_NNREAL & IF_DISJDEF & IF_DISJ
+  PR_NNREAL --> IF_SETS & IF_RFIELD
 
   %% The interface
-  IF_RCOMPLETE --> IF_RFIELD & IF_BOUNDS & IF_SETS
+  IF_RCOMPLETE --> IF_RFIELD & IF_NONEMPTY & IF_SUBSETOF & IF_BDDABOVE & IF_LUB & IF_CPLFIELD
   IF_RFIELD --> IF_OFIELD
-  IF_NAT --> IF_LINORD & IF_LOGIC
-  IF_SUMPICK --> IF_FSUMDEF & IF_CASES
-  IF_SUMDISJ --> IF_FSUMDEF & IF_DISJ & IF_FINITE
-  IF_FSUM --> IF_FSUMDEF
-  IF_FINSET --> IF_FINITE & IF_DISJ
-  IF_FSUMDEF --> IF_FINITE & IF_CRING & IF_SETS
-  IF_FINITE --> IF_NAT & IF_SETS
-  IF_OFIELD --> IF_FIELD & IF_LINORD & IF_CASES
-  IF_BOUNDS --> IF_PORD & IF_SETS
-  IF_LATTICE --> IF_PORD
-  IF_LINORD --> IF_PORD & IF_CASES
-  IF_PORD --> IF_LOGIC
-  IF_FIELD --> IF_CRING
-  IF_CRING --> IF_LOGIC
-  IF_QUOT --> IF_LOGIC
-  IF_DISJ --> IF_LOGIC
-  IF_SUBSET --> IF_SETS
-  IF_FUNEXT --> IF_LOGIC
-  IF_SETS --> IF_LOGIC
-  IF_CHOICE --> IF_SETS
-  IF_CASES --> IF_LOGIC
+  IF_NAT --> IF_NATDEF & IF_LINORD
+  IF_SUMPICK --> IF_FSUMDEF & IF_FINITE & IF_CASES
+  IF_SUMDISJ --> IF_FSUMDEF & IF_FINITE & IF_DISJDEF
+  IF_FSUM --> IF_FSUMDEF & IF_FINITE & IF_MINUS
+  IF_FINSET --> IF_FINITE & IF_DISJDEF
+  IF_FSUMWD --> IF_FSUMDEF & IF_FINITE
+  IF_QUOT --> IF_QUOTDEF & IF_EQREL
+  IF_DISJ --> IF_DISJDEF & IF_SET
+  IF_SUBSET --> IF_SUBSETOF & IF_SET
+  IF_FUNEXT --> IF_SET & IF_LOGIC
+  IF_SETS --> IF_SUBSETOF & IF_SET & IF_LOGIC
+  IF_CHOICE --> IF_NONEMPTY & IF_SET
+  IF_CASES --> IF_CASESDEF & IF_SET & IF_LOGIC
   IF_EM --> IF_LOGIC
   IF_EQ --> IF_LOGIC
+  IF_REALDEF --> IF_CPLFIELD
+  IF_NATDEF --> IF_SET & IF_LOGIC
+  IF_FSUMDEF --> IF_FINITE & IF_CRING & IF_NAT
+  IF_FINITE --> IF_NAT & IF_SETS & IF_LT
+  IF_CPLFIELD --> IF_OFIELD & IF_NONEMPTY & IF_SUBSETOF & IF_BDDABOVE & IF_LUB
+  IF_ABS --> IF_OFIELD & IF_MAX
+  IF_OFIELD --> IF_FIELD & IF_LINORD & IF_LT
+  IF_DIV --> IF_FIELD
+  IF_FIELD --> IF_CRING
+  IF_POWER --> IF_CRING & IF_NAT
+  IF_MINUS --> IF_CRING
+  IF_CRING --> IF_SET & IF_LOGIC
+  IF_GLB --> IF_LOWER & IF_PORD
+  IF_LUB --> IF_UPPER & IF_PORD
+  IF_BDDBELOW --> IF_LOWER
+  IF_BDDABOVE --> IF_UPPER
+  IF_LOWER --> IF_SUBSETOF & IF_PORD
+  IF_UPPER --> IF_SUBSETOF & IF_PORD
+  IF_MIN --> IF_LINORD & IF_CASES
+  IF_MAX --> IF_LINORD & IF_CASES
+  IF_LINORD --> IF_PORD
+  IF_LT --> IF_PORD
+  IF_PORD --> IF_SET & IF_LOGIC
+  IF_QUOTDEF --> IF_EQREL & IF_SET
+  IF_EQREL --> IF_SET & IF_LOGIC
+  IF_DISJDEF --> IF_SET & IF_LOGIC
+  IF_CASESDEF --> IF_SET & IF_LOGIC
+  IF_PAIRWISE --> IF_DISJOINT
+  IF_DISJOINT --> IF_SET
+  IF_IUNION --> IF_SUBSETOF & IF_SETS
+  IF_RANGE --> IF_SET & IF_SETS
+  IF_PREIMAGE --> IF_SUBSETOF & IF_SETS
+  IF_IMAGE --> IF_SUBSETOF & IF_SETS
+  IF_SINGLETON --> IF_SET & IF_SETS
+  IF_DIFF --> IF_SET & IF_SETS
+  IF_INTER --> IF_SUBSETOF & IF_SETS
+  IF_UNION --> IF_SUBSETOF & IF_SETS
+  IF_NONEMPTY --> IF_SET
+  IF_SUBSETOF --> IF_SET
+  IF_SET --> IF_LOGIC
 
   %% ───────── Styling ─────────
   classDef defn fill:#e8f0fe,stroke:#3b6db3,color:#111
   classDef thm fill:#e6f4ea,stroke:#2e7d32,color:#111
   classDef goal fill:#ffe082,stroke:#b26a00,stroke-width:3px,color:#111
   classDef iface fill:#f1e6fb,stroke:#6a3d9a,stroke-width:2px,color:#111
-  class EVAR,VAR,COV,KERNEL,KCONST,KINDEPSETS,KINDEP,KINDEPFUN,INDEPFUN,SMEAS,AESM,ELP,MEMLP,HFI,INTEGRABLE,LP,L1INT,BINT,SIMPLE,SLINT,LINT,OUTER,CARATH,MEASURE,ISFIN,ISPROB,DIRAC,AE,AEMEAS,MSPACE,GENFROM,BOREL,MEASURABLE,COMAP,NNREAL,WITHTOP,ENNREAL,ENNINST,NORMS,RPOWB,COUNTABLE,CLATT,FILTER,FCOUNT,TOPO,COMPLETE defn
-  class LEM_EVARMUL,LEM_VARMUL,LEM_VARCONGR,LEM_VAREQINT,LEM_COVSELF,LEM_COVCOMM,LEM_COVADDL,LEM_COVADDR,LEM_VARADD,LEM_COVSUB,LEM_COVZERO,THM_VARINDEP,LEM_KCOMP,LEM_INDEPMUL,LEM_PROBINDEP,LEM_INDEPINT,LEM_MEMLP,LEM_MEMLPINT,LEM_INTLIN,LEM_INTAE,LEM_LINT,LEM_AE,LEM_AEMEAS,LEM_MEASMUL,LEM_TOPO,LEM_ENNTOREAL,LEM_ENNMULEQ,LEM_ENORM thm
+  class PR_COV,PR_VAR,PR_INDEP,PR_L2,PR_MEAN,PR_INTEGRABLE,PR_NEG,PR_POS,PR_LINT,PR_SINT,PR_SIMPLE,PR_MEASFN,PR_BOREL,PR_PROB,PR_MEASURE,PR_MSPACE,PR_SIGMA,PR_ENNSUM,PR_ENNADD,PR_ENNORD,PR_ENNREAL,PR_NNREAL defn
+  class PR_VARSUM,PR_COVZERO,PR_COVDIFF,PR_VARMEAN,PR_INDEPMEAN,PR_L2LIN,PR_L2INT,PR_MEANLIN,PR_PARTS,PR_LINLINT,PR_MONO,PR_MEASARITH,PR_PROBLE1,PR_SIGMAINT,PR_ENNLUB thm
   class G goal
-  class IF_FSUMDEF,IF_FINITE,IF_OFIELD,IF_BOUNDS,IF_LATTICE,IF_LINORD,IF_PORD,IF_FIELD,IF_CRING defn
-  class IF_RCOMPLETE,IF_RFIELD,IF_NAT,IF_SUMPICK,IF_SUMDISJ,IF_FSUM,IF_FINSET,IF_QUOT,IF_DISJ,IF_SUBSET,IF_FUNEXT,IF_SETS,IF_CHOICE,IF_CASES,IF_EM,IF_EQ,IF_LOGIC iface
+  class IF_REALDEF,IF_NATDEF,IF_FSUMDEF,IF_FINITE,IF_CPLFIELD,IF_ABS,IF_OFIELD,IF_DIV,IF_FIELD,IF_POWER,IF_MINUS,IF_CRING,IF_GLB,IF_LUB,IF_BDDBELOW,IF_BDDABOVE,IF_LOWER,IF_UPPER,IF_MIN,IF_MAX,IF_LINORD,IF_LT,IF_PORD,IF_QUOTDEF,IF_EQREL,IF_DISJDEF,IF_CASESDEF,IF_PAIRWISE,IF_DISJOINT,IF_IUNION,IF_RANGE,IF_PREIMAGE,IF_IMAGE,IF_SINGLETON,IF_DIFF,IF_INTER,IF_UNION,IF_NONEMPTY,IF_SUBSETOF,IF_SET defn
+  class IF_RCOMPLETE,IF_RFIELD,IF_NAT,IF_SUMPICK,IF_SUMDISJ,IF_FSUM,IF_FINSET,IF_FSUMWD,IF_QUOT,IF_DISJ,IF_SUBSET,IF_FUNEXT,IF_SETS,IF_CHOICE,IF_CASES,IF_EM,IF_EQ,IF_LOGIC iface

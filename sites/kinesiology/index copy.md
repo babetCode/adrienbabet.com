@@ -1,6 +1,9 @@
 ---
 title: Philosophy
-label: philosophy
+label: page-philosophy
+subtitle: "Mental, physical, spiritual and social principles"
+subject: "Philosophy"
+description: "A draft page on a personal philosophy, a system of motivating beliefs, concepts and principles, organized as four principles: mental, physical, spiritual and social."
 ---
 
 > **Philosophy** (noun)

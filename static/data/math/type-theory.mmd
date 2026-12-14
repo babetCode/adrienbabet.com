@@ -11,8 +11,8 @@
 %% proof uses, -.-> to the lemmas, theorems and axioms its proof uses. Each item of the
 %% interface points with --> to the definitions that build it in Lean and with -.-> to the
 %% results that prove it, and each word of the interface's vocabulary points with --> to the
-%% Mathlib definition that realizes it. An item that a construction alone proves (Subsets as
-%% types: a subtype; Finite disjoint unions: an instance) has only --> arrows.
+%% Mathlib definition that realizes it. An item that a construction alone proves (Subsets are
+%% sets: a subtype; Finite disjoint unions: an instance) has only --> arrows.
 %% Shortcuts, each named on the pages: a commutative ring stands for the weaker classes
 %% Mathlib states its sums in; Fintype.sum_ite_eq is proved by list induction rather than
 %% Finset.sum_eq_single; and Finset.sum_comm by Multiset.sum_map_sum_map.
@@ -20,42 +20,80 @@
 %% release that lean_proofs/ builds against.
 flowchart TB
 
-  subgraph INUM["Interface: Numbers"]
-    IF_RCOMPLETE(["ℝ is complete: every nonempty set of real numbers<br/>that is bounded above has a least upper bound"])
+  subgraph INUM["Interface: Natural and real numbers"]
+    IF_RCOMPLETE(["ℝ is complete: every nonempty subset of ℝ that is bounded above<br/>has a least upper bound, so ℝ is a complete ordered field"])
     IF_RFIELD(["ℝ is an ordered field"])
-    IF_NAT(["ℕ: 0, the successor n + 1, induction and definition by recursion;<br/>+ and · associative, commutative and distributive,<br/>≤ a linear order compatible with + and ·"])
+    IF_NAT(["The natural numbers: a set ℕ of natural numbers; definition by recursion;<br/>m + 0 = m, m + (n + 1) = (m + n) + 1, m · 0 = 0, m · (n + 1) = m · n + m;<br/>+ and · associative and commutative, · distributive over +;<br/>≤ a linear order with 0 ≤ n, compatible with + and ·"])
+    IF_REALDEF["real numbers: the elements of ℝ, a complete ordered field"]
+    IF_NATDEF["natural numbers: a set ℕ with 0 and a successor n + 1 of each n,<br/>0 ≠ n + 1, m + 1 = n + 1 → m = n, and induction"]
   end
 
-  subgraph IS["Interface: Finite sums"]
-    IF_SUMPICK(["Picking one term: Σⱼ (if i = j then f j else 0) = f i<br/>and Σⱼ (if j = i then f j else 0) = f i"])
-    IF_SUMDISJ(["Sums over a disjoint union: Σₓ f x = Σₐ f (inl a) + Σ_b f (inr b)<br/>for finite types α and β and f on α ⊕ β"])
-    IF_FSUM(["Laws of finite sums: Σ (f + g) = Σ f + Σ g, Σ −f = −Σ f, Σ (f − g) = Σ f − Σ g,<br/>a · Σ f = Σ a · f, (Σ f) · a = Σ f · a, Σ 0 = 0, Σᵢ Σⱼ f i j = Σⱼ Σᵢ f i j,<br/>and Σ f = Σ g when f i = g i for every i in the set summed over"])
-    IF_FINSET(["Finite disjoint unions: α ⊕ β is finite when α and β are"])
-    IF_FSUMDEF["finite sum Σ_(i ∈ s) f i: the sum of the values of f<br/>on a finite set s, in a commutative ring"]
-    IF_FINITE["finite set: in bijection with {0, …, n − 1} for some n ∈ ℕ"]
+  subgraph IS["Interface: Finite sets and finite sums"]
+    IF_SUMPICK(["Picking one term: Σ_(j ∈ I) (f(j) if j = i, and 0 otherwise) = f(i)"])
+    IF_SUMDISJ(["Sums over a disjoint union: for finite sets A and B and f : A ⊔ B → R,<br/>Σ_(x ∈ A ⊔ B) f(x) = Σ_(a ∈ A) f(ι₁(a)) + Σ_(b ∈ B) f(ι₂(b))"])
+    IF_FSUM(["Laws of finite sums: Σ (f + g) = Σ f + Σ g, Σ −f = −Σ f, Σ (f − g) = Σ f − Σ g,<br/>a · Σ f = Σ a · f, (Σ f) · a = Σ f · a, Σ 0 = 0, Σᵢ Σⱼ hᵢ(j) = Σⱼ Σᵢ hᵢ(j),<br/>and Σ f = Σ g when f(i) = g(i) for every i in the set summed over"])
+    IF_FINSET(["Finite disjoint unions: A ⊔ B is finite when A and B are"])
+    IF_FSUMWD(["Finite sums are well defined: every two listings e and e′<br/>of a finite set S have the same length n and give the same sum"])
+    IF_FSUMDEF["finite sum: Σ_(i ∈ S) f(i) := sₙ, where s₀ := 0 and sₖ₊₁ := sₖ + f(e(k)),<br/>for f : S → R, R a commutative ring, and e as for a finite set"]
+    IF_FINITE["finite set: S with some e : {k ∈ ℕ : k #lt; n} → S, for some n ∈ ℕ,<br/>that takes every element of S as its value at exactly one k"]
   end
 
-  subgraph IV["Interface: Vocabulary of algebra and order"]
-    IF_OFIELD["ordered field: a field with a linear order such that a ≤ b → a + c ≤ b + c<br/>and 0 #lt; a → 0 #lt; b → 0 #lt; a · b; |a| := max(a, −a)"]
-    IF_BOUNDS["upper bound of a set S, bounded above,<br/>least upper bound sup S"]
-    IF_LATTICE["lattice: a partial order with joins a ⊔ b and meets a ⊓ b"]
-    IF_LINORD["linear order: a partial order with a ≤ b ∨ b ≤ a;<br/>min and max by cases"]
-    IF_PORD["partial order ≤: reflexive, transitive and antisymmetric;<br/>a #lt; b :⇔ a ≤ b ∧ ¬(b ≤ a)"]
-    IF_FIELD["field: a commutative ring with 0 ≠ 1 in which<br/>every a ≠ 0 has an inverse, a · a⁻¹ = 1"]
+  subgraph IV["Interface: Vocabulary of algebra"]
+    IF_CPLFIELD["complete ordered field: every nonempty subset<br/>that is bounded above has a least upper bound"]
+    IF_ABS["absolute value: |a| := max(a, −a)"]
+    IF_OFIELD["ordered field: a field with a linear order such that a ≤ b → a + c ≤ b + c<br/>and 0 #lt; a → 0 #lt; b → 0 #lt; a · b"]
+    IF_DIV["division: a / b := a · b⁻¹ for b ≠ 0"]
+    IF_FIELD["field: a commutative ring with 0 ≠ 1 and an inverse a⁻¹<br/>with a · a⁻¹ = 1 for every a ≠ 0"]
+    IF_POWER["power: a⁰ := 1 and aⁿ⁺¹ := aⁿ · a"]
+    IF_MINUS["subtraction: a − b := a + (−b)"]
     IF_CRING["commutative ring: 0, 1, +, · and − with + and · associative and commutative,<br/>0 + a = a, 1 · a = a, −a + a = 0, and · distributive over +"]
   end
 
+  subgraph IO["Interface: Vocabulary of order"]
+    IF_GLB["greatest lower bound of S: a lower bound u of S<br/>with v ≤ u for every lower bound v of S"]
+    IF_LUB["least upper bound of S: an upper bound u of S<br/>with u ≤ v for every upper bound v of S"]
+    IF_BDDBELOW["bounded below: S has a lower bound"]
+    IF_BDDABOVE["bounded above: S has an upper bound"]
+    IF_LOWER["lower bound of S ⊆ A: u ∈ A with u ≤ s for every s ∈ S"]
+    IF_UPPER["upper bound of S ⊆ A: u ∈ A with s ≤ u for every s ∈ S"]
+    IF_MIN["minimum: min(a, b) := a if a ≤ b, and b otherwise"]
+    IF_MAX["maximum: max(a, b) := b if a ≤ b, and a otherwise"]
+    IF_LINORD["linear order: a partial order with a ≤ b or b ≤ a"]
+    IF_LT["strict order: a #lt; b :⇔ a ≤ b and a ≠ b"]
+    IF_PORD["partial order ≤ on A: reflexive, transitive and antisymmetric"]
+  end
+
   subgraph IL["Interface: Logic, sets and functions"]
-    IF_QUOT(["Quotients: for an equivalence relation ≈ on α, a type with ⟦a⟧ for each a ∈ α,<br/>every element some ⟦a⟧, ⟦a⟧ = ⟦b⟧ ↔ a ≈ b, and each f with<br/>a ≈ b → f a = f b passing to it"])
-    IF_DISJ(["Disjoint unions: α ⊕ β with injective inl and inr, inl a ≠ inr b, every element<br/>some inl a or inr b, and functions on it from one on α and one on β;<br/>a type with exactly one element"])
-    IF_SUBSET(["Subsets as types: each set s of elements of α is a type<br/>whose elements are the x ∈ α with x ∈ s"])
-    IF_FUNEXT(["Function extensionality: if f x = g x for every x, then f = g"])
-    IF_SETS(["Sets: for each property p of elements of α, the set {x ∣ p x},<br/>with a ∈ {x ∣ p x} ↔ p a; sets with the same elements are equal"])
-    IF_CHOICE(["Choice: for every family of nonempty sets Aᵢ,<br/>some function c has c i ∈ Aᵢ for every i"])
-    IF_CASES(["Definition by cases: (if p then a else b) = a when p,<br/>and = b when ¬p"])
+    IF_QUOT(["Quotients: a quotient A/∼ for every equivalence relation ∼ on A;<br/>for f : A → B with a ∼ b → f(a) = f(b), some f̄ : A/∼ → B with f̄([a]) = f(a)"])
+    IF_DISJ(["Disjoint unions: a disjoint union A ⊔ B with ι₁ : A → A ⊔ B and ι₂ : B → A ⊔ B;<br/>for f : A → C and g : B → C, some [f, g] : A ⊔ B → C with [f, g](ι₁(a)) = f(a)<br/>and [f, g](ι₂(b)) = g(b); a set with exactly one element"])
+    IF_SUBSET(["Subsets are sets: every subset S of A is a set,<br/>and every f : A → B restricts to f|S : S → B"])
+    IF_FUNEXT(["Function extensionality: for f, g : A → B,<br/>if f(x) = g(x) for every x ∈ A, then f = g"])
+    IF_SETS(["Sets: for every set A and property p of its elements, the subset {x ∈ A : p(x)},<br/>with a ∈ {x ∈ A : p(x)} ↔ p(a) for a ∈ A; subsets of A with the same elements are equal"])
+    IF_CHOICE(["Choice: for every family of nonempty sets Aᵢ, i ∈ I,<br/>some function c on I has c(i) ∈ Aᵢ for every i ∈ I"])
+    IF_CASES(["Definition by cases: for every statement p and a, b ∈ A,<br/>an element of A that is a if p holds and b otherwise"])
     IF_EM(["Excluded middle: p ∨ ¬p for every statement p"])
-    IF_EQ(["Equality: a = a, a = b → b = a, a = b → b = c → a = c,<br/>and a = b → (P a → P b) for every property P"])
+    IF_EQ(["Equality: a = a, a = b → b = a, a = b → b = c → a = c,<br/>and a = b → (P(a) → P(b)) for every property P"])
     IF_LOGIC(["Classical logic: ¬, ∧, ∨, →, ↔, ∀, ∃ and =<br/>with the rules of first-order logic"])
+  end
+
+  subgraph ISV["Interface: Vocabulary of sets, functions and relations"]
+    IF_QUOTDEF["quotient A/∼: a set with [a] ∈ A/∼ for each a ∈ A,<br/>every element some [a], and [a] = [b] ↔ a ∼ b"]
+    IF_EQREL["equivalence relation ∼ on A: reflexive, symmetric and transitive"]
+    IF_DISJDEF["disjoint union A ⊔ B: a set with ι₁ : A → A ⊔ B and ι₂ : B → A ⊔ B, both one-to-one,<br/>ι₁(a) ≠ ι₂(b), and every element some ι₁(a) or some ι₂(b)"]
+    IF_CASESDEF["definition by cases: (a if p, and b otherwise)<br/>is a when p holds and b when it does not"]
+    IF_PAIRWISE["pairwise disjoint family: Aᵢ and Aⱼ disjoint<br/>for every two distinct i, j ∈ I"]
+    IF_DISJOINT["disjoint sets: no element of A is an element of B"]
+    IF_IUNION["indexed union: ⋃ᵢ Aᵢ := {x ∈ X : x ∈ Aᵢ for some i ∈ I}<br/>for subsets Aᵢ of X, i ∈ I"]
+    IF_RANGE["range: ran f := {b ∈ B : b = f(a) for some a ∈ A}<br/>for f : A → B"]
+    IF_PREIMAGE["preimage: f⁻¹[T] := {a ∈ A : f(a) ∈ T}<br/>for f : A → B and T ⊆ B"]
+    IF_IMAGE["image: f[S] := {b ∈ B : b = f(a) for some a ∈ S}<br/>for f : A → B and S ⊆ A"]
+    IF_SINGLETON["singleton: {a} := {x ∈ A : x = a} for a ∈ A"]
+    IF_DIFF["difference: A ∖ B := {x ∈ A : x ∉ B}"]
+    IF_INTER["intersection: A ∩ B := {x ∈ X : x ∈ A and x ∈ B} for A, B ⊆ X"]
+    IF_UNION["union: A ∪ B := {x ∈ X : x ∈ A or x ∈ B} for A, B ⊆ X"]
+    IF_NONEMPTY["nonempty set: a set with at least one element"]
+    IF_SUBSETOF["subset: S ⊆ A when every element of S is an element of A"]
+    IF_SET["set: a collection of objects, its elements; a ∈ A"]
   end
 
   %% ───────── Mathlib: multisets, finite sets and sums ─────────
@@ -366,31 +404,63 @@ flowchart TB
   %% ═════════ Edges: --> definitional, -.-> justificational ═════════
 
   %% The interface: --> to the vocabulary its statements use
-  IF_RCOMPLETE --> IF_RFIELD & IF_BOUNDS & IF_SETS
+  IF_RCOMPLETE --> IF_RFIELD & IF_NONEMPTY & IF_SUBSETOF & IF_BDDABOVE & IF_LUB & IF_CPLFIELD
   IF_RFIELD --> IF_OFIELD
-  IF_NAT --> IF_LINORD & IF_LOGIC
-  IF_SUMPICK --> IF_FSUMDEF & IF_CASES
-  IF_SUMDISJ --> IF_FSUMDEF & IF_DISJ & IF_FINITE
-  IF_FSUM --> IF_FSUMDEF
-  IF_FINSET --> IF_FINITE & IF_DISJ
-  IF_FSUMDEF --> IF_FINITE & IF_CRING & IF_SETS
-  IF_FINITE --> IF_NAT & IF_SETS
-  IF_OFIELD --> IF_FIELD & IF_LINORD & IF_CASES
-  IF_BOUNDS --> IF_PORD & IF_SETS
-  IF_LATTICE --> IF_PORD
-  IF_LINORD --> IF_PORD & IF_CASES
-  IF_PORD --> IF_LOGIC
-  IF_FIELD --> IF_CRING
-  IF_CRING --> IF_LOGIC
-  IF_QUOT --> IF_LOGIC
-  IF_DISJ --> IF_LOGIC
-  IF_SUBSET --> IF_SETS
-  IF_FUNEXT --> IF_LOGIC
-  IF_SETS --> IF_LOGIC
-  IF_CHOICE --> IF_SETS
-  IF_CASES --> IF_LOGIC
+  IF_NAT --> IF_NATDEF & IF_LINORD
+  IF_SUMPICK --> IF_FSUMDEF & IF_FINITE & IF_CASES
+  IF_SUMDISJ --> IF_FSUMDEF & IF_FINITE & IF_DISJDEF
+  IF_FSUM --> IF_FSUMDEF & IF_FINITE & IF_MINUS
+  IF_FINSET --> IF_FINITE & IF_DISJDEF
+  IF_FSUMWD --> IF_FSUMDEF & IF_FINITE
+  IF_QUOT --> IF_QUOTDEF & IF_EQREL
+  IF_DISJ --> IF_DISJDEF & IF_SET
+  IF_SUBSET --> IF_SUBSETOF & IF_SET
+  IF_FUNEXT --> IF_SET & IF_LOGIC
+  IF_SETS --> IF_SUBSETOF & IF_SET & IF_LOGIC
+  IF_CHOICE --> IF_NONEMPTY & IF_SET
+  IF_CASES --> IF_CASESDEF & IF_SET & IF_LOGIC
   IF_EM --> IF_LOGIC
   IF_EQ --> IF_LOGIC
+  IF_REALDEF --> IF_CPLFIELD
+  IF_NATDEF --> IF_SET & IF_LOGIC
+  IF_FSUMDEF --> IF_FINITE & IF_CRING & IF_NAT
+  IF_FINITE --> IF_NAT & IF_SETS & IF_LT
+  IF_CPLFIELD --> IF_OFIELD & IF_NONEMPTY & IF_SUBSETOF & IF_BDDABOVE & IF_LUB
+  IF_ABS --> IF_OFIELD & IF_MAX
+  IF_OFIELD --> IF_FIELD & IF_LINORD & IF_LT
+  IF_DIV --> IF_FIELD
+  IF_FIELD --> IF_CRING
+  IF_POWER --> IF_CRING & IF_NAT
+  IF_MINUS --> IF_CRING
+  IF_CRING --> IF_SET & IF_LOGIC
+  IF_GLB --> IF_LOWER & IF_PORD
+  IF_LUB --> IF_UPPER & IF_PORD
+  IF_BDDBELOW --> IF_LOWER
+  IF_BDDABOVE --> IF_UPPER
+  IF_LOWER --> IF_SUBSETOF & IF_PORD
+  IF_UPPER --> IF_SUBSETOF & IF_PORD
+  IF_MIN --> IF_LINORD & IF_CASES
+  IF_MAX --> IF_LINORD & IF_CASES
+  IF_LINORD --> IF_PORD
+  IF_LT --> IF_PORD
+  IF_PORD --> IF_SET & IF_LOGIC
+  IF_QUOTDEF --> IF_EQREL & IF_SET
+  IF_EQREL --> IF_SET & IF_LOGIC
+  IF_DISJDEF --> IF_SET & IF_LOGIC
+  IF_CASESDEF --> IF_SET & IF_LOGIC
+  IF_PAIRWISE --> IF_DISJOINT
+  IF_DISJOINT --> IF_SET
+  IF_IUNION --> IF_SUBSETOF & IF_SETS
+  IF_RANGE --> IF_SET & IF_SETS
+  IF_PREIMAGE --> IF_SUBSETOF & IF_SETS
+  IF_IMAGE --> IF_SUBSETOF & IF_SETS
+  IF_SINGLETON --> IF_SET & IF_SETS
+  IF_DIFF --> IF_SET & IF_SETS
+  IF_INTER --> IF_SUBSETOF & IF_SETS
+  IF_UNION --> IF_SUBSETOF & IF_SETS
+  IF_NONEMPTY --> IF_SET
+  IF_SUBSETOF --> IF_SET
+  IF_SET --> IF_LOGIC
 
   %% The interface, as type theory proves it: --> to the definitions that build each item
   %% and that realize each word of its vocabulary, -.-> to the results that prove it
@@ -407,22 +477,35 @@ flowchart TB
   IF_FSUM --> FSUM & FINSET
   IF_FSUM -.-> THM_FSUM
   IF_FINSET --> FINTYPESUM & FINTYPE & SUMTYPE
+  IF_FSUMWD --> FSUM & MSSUM
+  IF_FSUMWD -.-> LEM_PERMFOLDR
   IF_FSUMDEF --> FSUM
   IF_FINITE --> FINTYPE & FINSET
-  IF_OFIELD --> FIELD & LINORD & ISOR & ABS
-  IF_BOUNDS --> BOUNDS
-  IF_LATTICE --> LATTICE
+  IF_OFIELD --> FIELD & LINORD & ISOR
+  IF_ABS --> ABS
+  IF_UPPER --> BOUNDS
+  IF_LOWER --> BOUNDS
+  IF_BDDABOVE --> BOUNDS
+  IF_BDDBELOW --> BOUNDS
+  IF_LUB --> BOUNDS
+  IF_GLB --> BOUNDS
   IF_LINORD --> LINORD
+  IF_MAX --> LINORD
+  IF_MIN --> LINORD
   IF_PORD --> PORD
+  IF_LT --> PORD
   IF_FIELD --> FIELD
+  IF_DIV --> FIELD
   IF_CRING --> COMMRING
+  IF_MINUS --> COMMRING
+  IF_POWER --> COMMRING
   IF_QUOT --> QUOTIENT & SETOID & QMAP & QUOT
   IF_QUOT -.-> LEM_QEQ
   IF_DISJ --> SUMTYPE & UNIT
   IF_DISJ -.-> LEM_SUMINJ
   IF_SUBSET --> SUBTYPE & SETDEFS
   IF_FUNEXT -.-> THM_FUNEXT
-  IF_SETS --> SETDEFS & SETOPS
+  IF_SETS --> SETDEFS
   IF_SETS -.-> LEM_SETEXT
   IF_CHOICE --> NONEMPTY & PI
   IF_CHOICE -.-> AX_CHOICE
@@ -433,6 +516,24 @@ flowchart TB
   IF_EQ -.-> LEM_EQ
   IF_LOGIC --> TRUE & FALSE & NOT & AND & OR & IFF & EXISTS & EQ & PI
   IF_LOGIC -.-> THM_EM
+  IF_CPLFIELD --> CCLO
+  IF_REALDEF --> REAL
+  IF_NATDEF --> NAT
+  IF_SET --> SORT
+  IF_SUBSETOF --> SETDEFS & SETOPS
+  IF_NONEMPTY --> NONEMPTY
+  IF_UNION --> SETOPS
+  IF_INTER --> SETOPS
+  IF_SINGLETON --> SETOPS
+  IF_PREIMAGE --> SETOPS
+  IF_RANGE --> SETOPS
+  IF_IUNION --> SETOPS
+  IF_DISJOINT --> SETOPS
+  IF_PAIRWISE --> SETOPS
+  IF_CASESDEF --> ITE
+  IF_DISJDEF --> SUMTYPE
+  IF_EQREL --> SETOID
+  IF_QUOTDEF --> QUOTIENT
 
   %% Mathlib: multisets, finite sets and sums
   LCOMM --> INDT & SORT & PI & EQ
@@ -855,5 +956,5 @@ flowchart TB
   class RINST_RING,RINST_PORD,RINST_LAT,RINST_ORD,RINST_FIELD,RFLOOR,RINST_CCLO,COMMRING,FIELD,NNRAT,LINORD,ISOR,PORD,LATTICE,LINLAT,TOLINORD,ISABV,ARCH,FLOORRING,SETDEFS,BOUNDS,CCLO,NINST_ORD,ZINST_RING,ZINST_ORD,ZGREATEST,NFIND,REAL,ROPS,RINV_R,RMK,RLT,RLAT,RSSUP,ISCAU,CAUSEQ,CSOPS,LIMZERO,CSEQUIV,POS,CSLAT,CSINV,CAUCHY,CAUOPS,CAUINV,INST_RING,INST_FIELD,INST_ORD,ABS,QFLOOR,RAT,NORMALIZE,RNUM,RADD,RSUB,RNEG,RMUL,RINV,RDIV,RPOW,RBLT,RLE,RDEC,QFLOORFN,INT,ZNUM,NEGOFNAT,ZNEG,SUBNATNAT,ZADD,ZMUL,ZSUB,NATABS,ZPOW,ZEDIV,ZEMOD,ZTONAT,ZDVD,NONNEG,ZLE,ZLT,DECLE,DECEQZ,NAT,NADD,NMUL,NPRED,NSUB,NPOW,NLE,NLT,NBEQ,NBLE,DECEQN,DECLEN,NMOD,NDIV,NDVD,NGCD,NCOPRIME,NONEMPTY,SETOID,QUOTIENT,QMAP,CHOOSE,PROPDEC,EQ,TRUE,FALSE,NOT,AND,OR,IFF,EXISTS,ACC,SUBTYPE,BOOL,BAND,REFLECTS,DECIDABLE,ISTRUE,ITE,ORDERING,CMPLE,LCOMM,MULTISET,MSOPS,MSSUM,FINSET,FINTYPE,FSUM,FINTYPESUM,LIST,LISTOPS,LISTMEM,NODUP,PERM,SUMTYPE,SETOPS,OPTION,UNIT defn
   class THM_RSORI,THM_ARCH,LEM_OFMULPOS,LEM_MAXMIN,LEM_FORALLGE,LEM_DENSE,LEM_SUPMAX,LEM_ABV,LEM_EXNAT,LEM_ARCHIFF,LEM_FLOOR,LEM_EXFLOOR,THM_ZSOR,LEM_INTGREATEST,LEM_NFIND,LEM_REXT,LEM_LTWD,THM_RRING,THM_RORD,THM_RLAT,THM_RSOR,THM_RFIELD,LEM_MKLE,THM_LUB,THM_CSUP,LEM_RATCONT,LEM_CSCLOSED,THM_CSRING,LEM_LIMZERO,LEM_POS,LEM_ABVPOS,THM_TRICH,THM_CSORD,LEM_SUPCONT,THM_CSLAT,LEM_EQUIVOPS,LEM_INVAUX,LEM_CSINV,THM_CAURING,LEM_CAUINVWD,THM_CAUFIELD,THM_QSOR,THM_ABSABV,LEM_ABS,LEM_RATEXT,LEM_SCALE,LEM_NORMSELF,LEM_NORMSCALE,LEM_NORMEQ,LEM_RDEF,LEM_RBLT,THM_QRING,THM_QFIELD,THM_QORD,LEM_QFLOOR,LEM_QFLOORLE,LEM_INTINJ,LEM_NONNEG,LEM_SUBNATNAT,LEM_NEGOFNAT,THM_ZRING,LEM_ZPOW,THM_ZORD,LEM_ZDIV,LEM_POWCOP,LEM_ZDIVLE,LEM_TONAT,THM_NIND,THM_SIND,LEM_NATINJ,THM_NARITH,THM_NORD,LEM_BEQ,LEM_BLE,LEM_MODEQ,LEM_PARITY,LEM_DIVMOD,LEM_GCD,LEM_GCDFACTS,LEM_QEQ,THM_FUNEXT,THM_EM,LEM_EQ,LEM_ITE,LEM_PERMFOLDR,LEM_MSIND,THM_MSSUM,THM_FSUM,LEM_SUMSUMTYPE,LEM_SUMITE,LEM_LISTLAWS,THM_PERMEQV,LEM_PERM,LEM_PERMINV,LEM_PERMNODUP,LEM_SUMINJ,LEM_SETEXT thm
   class AX_SOUND,AX_PROPEXT,AX_CHOICE axiom
-  class IF_FSUMDEF,IF_FINITE,IF_OFIELD,IF_BOUNDS,IF_LATTICE,IF_LINORD,IF_PORD,IF_FIELD,IF_CRING defn
-  class IF_RCOMPLETE,IF_RFIELD,IF_NAT,IF_SUMPICK,IF_SUMDISJ,IF_FSUM,IF_FINSET,IF_QUOT,IF_DISJ,IF_SUBSET,IF_FUNEXT,IF_SETS,IF_CHOICE,IF_CASES,IF_EM,IF_EQ,IF_LOGIC iface
+  class IF_REALDEF,IF_NATDEF,IF_FSUMDEF,IF_FINITE,IF_CPLFIELD,IF_ABS,IF_OFIELD,IF_DIV,IF_FIELD,IF_POWER,IF_MINUS,IF_CRING,IF_GLB,IF_LUB,IF_BDDBELOW,IF_BDDABOVE,IF_LOWER,IF_UPPER,IF_MIN,IF_MAX,IF_LINORD,IF_LT,IF_PORD,IF_QUOTDEF,IF_EQREL,IF_DISJDEF,IF_CASESDEF,IF_PAIRWISE,IF_DISJOINT,IF_IUNION,IF_RANGE,IF_PREIMAGE,IF_IMAGE,IF_SINGLETON,IF_DIFF,IF_INTER,IF_UNION,IF_NONEMPTY,IF_SUBSETOF,IF_SET defn
+  class IF_RCOMPLETE,IF_RFIELD,IF_NAT,IF_SUMPICK,IF_SUMDISJ,IF_FSUM,IF_FINSET,IF_FSUMWD,IF_QUOT,IF_DISJ,IF_SUBSET,IF_FUNEXT,IF_SETS,IF_CHOICE,IF_CASES,IF_EM,IF_EQ,IF_LOGIC iface

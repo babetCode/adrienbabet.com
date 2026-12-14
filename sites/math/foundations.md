@@ -1,8 +1,12 @@
 ---
 title: Foundations
+subtitle: The definitions and facts that every later chapter rests on
+label: page-foundations
+subject: Foundations of mathematics
+description: "The interface of the math book: the definitions, and the facts about logic, sets, functions, quotients, natural and real numbers and finite sums, that every later chapter assumes. Set theory and type theory each prove all of these facts, so the later chapters read the same over either foundation."
 ---
 
-Every chapter after this part rests on the definitions and facts on this page, the *interface*, and on nothing else. Below the interface are two foundations, two ways of building mathematics from nothing, and each one proves every item of the interface. [Set theory](foundations/set-theory.md) builds it from the axioms of ZFC. [Type theory](foundations/type-theory.md) builds it from the kernel of the Lean proof assistant and the definitions of its library, Mathlib. You can take the interface on trust and skip both foundations, or read either one to see how the numbers, sets and sums of the later chapters are built from the ground up.
+Every chapter after this part rests on the definitions and facts on this page, the *interface*, and on nothing else. Below the interface are two foundations, two ways of building mathematics from nothing, and each one proves every item of the interface. [Set theory](#page-set-theory) builds it from the axioms of ZFC. [Type theory](#page-type-theory) builds it from the kernel of the Lean proof assistant and the definitions of its library, Mathlib. You can take the interface on trust and skip both foundations, or read either one to see how the numbers, sets and sums of the later chapters are built from the ground up.
 
 ```mermaid
 flowchart TB
@@ -14,15 +18,19 @@ flowchart TB
 
 The two foundations build the same objects in different ways. In set theory the natural number $2$ is the set $\{\emptyset, \{\emptyset\}\}$, and in type theory it is `succ (succ zero)`, an element of an inductive type. A theorem about matrices never needs to know which, because its proof uses only facts that hold in both foundations, and the interface lists those facts. Seen from a later chapter, each item of the interface is an assumption: the chapter's dependency diagram ends at the interface's nodes, as it would at axioms. Seen from a foundation, each item is a theorem: the foundation's diagram has the interface's nodes at the top, each pointing to what proves it. So the interface is a cut through the dependency graph of the whole book. Above the cut, the graph is the same whichever foundation is below it.
 
-Both foundations are classical, and both have the axiom of choice: ZFC has the [Axiom of Choice](#st-ax-choice), and Lean has [Classical.choice](#ax-choice), from which it proves [excluded middle](#thm-em). That is why the interface can include [Excluded middle](#if-em) and [Choice](#if-choice). Over a foundation without the axiom of choice, such as ZF, the item Choice would have no proof, and neither would the results of the later chapters that use it.
+Both foundations are classical, and both have the axiom of choice: ZFC has the [Axiom of Choice](#set-theory-axiom-choice), and Lean has [Classical.choice](#type-theory-axiom-choice), from which it proves [excluded middle](#type-theory-theorem-excluded-middle). That is why the interface can include [Excluded middle](#interface-excluded-middle) and [Choice](#interface-choice). Over a foundation without the axiom of choice, such as ZF, the item Choice would have no proof, and neither would the results of the later chapters that use it.
 
-The later chapters follow Mathlib's names and notation, so that each page can be compared with the Lean proofs on this site. A *type*, in those chapters, is a collection of elements: a set in set theory, and a type in type theory. The interface says what can be done with types and their elements, in terms that fit both.
+The interface is written in the ordinary language of sets, functions and numbers, as the later chapters are, and each foundation proves its items as they are stated here. Set theory reads that language as it stands. Type theory reads a set as a type, and a subset of a set as one of Mathlib's sets of elements of a type, which it turns into a type of its own when a subset is used as a set ([Subsets are sets](#interface-subsets)).
 
 ## Vocabulary
 
 These are the interface's definitions. Each foundation builds objects that fit them.
 
-(if-def-set)=
+### Sets, functions and relations
+
+The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B$, $f(a)$ for its value at $a \in A$, and $(A_i)_{i \in I}$ for the family that has the value $A_i$ at each $i \in I$, which is a function on $I$.
+
+(interface-def-set)=
 ::::{div}
 :::{admonition}
 :class: dictionary
@@ -30,16 +38,107 @@ These are the interface's definitions. Each foundation builds objects that fit t
 :::
 ::::
 
-(if-def-setops)=
+(interface-def-subset)=
 ::::{div}
 :::{admonition}
 :class: dictionary
-```{embed} #term-set operations
+![](#term-subset)
+:::
+::::
+
+(interface-def-nonempty-set)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-nonempty set
 ```
 :::
 ::::
 
-(if-def-cases)=
+(interface-def-union)=
+::::{div}
+:::{admonition}
+:class: dictionary
+![](#term-union)
+:::
+::::
+
+(interface-def-intersection)=
+::::{div}
+:::{admonition}
+:class: dictionary
+![](#term-intersection)
+:::
+::::
+
+(interface-def-difference)=
+::::{div}
+:::{admonition}
+:class: dictionary
+![](#term-difference)
+:::
+::::
+
+(interface-def-singleton)=
+::::{div}
+:::{admonition}
+:class: dictionary
+![](#term-singleton)
+:::
+::::
+
+(interface-def-image)=
+::::{div}
+:::{admonition}
+:class: dictionary
+![](#term-image)
+:::
+::::
+
+(interface-def-preimage)=
+::::{div}
+:::{admonition}
+:class: dictionary
+![](#term-preimage)
+:::
+::::
+
+(interface-def-range)=
+::::{div}
+:::{admonition}
+:class: dictionary
+![](#term-range)
+:::
+::::
+
+(interface-def-indexed-union)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-indexed union
+```
+:::
+::::
+
+(interface-def-disjoint-sets)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-disjoint sets
+```
+:::
+::::
+
+(interface-def-pairwise-disjoint-family)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-pairwise disjoint family
+```
+:::
+::::
+
+(interface-def-definition-by-cases)=
 ::::{div}
 :::{admonition}
 :class: dictionary
@@ -48,7 +147,7 @@ These are the interface's definitions. Each foundation builds objects that fit t
 :::
 ::::
 
-(if-def-disj)=
+(interface-def-disjoint-union)=
 ::::{div}
 :::{admonition}
 :class: dictionary
@@ -57,7 +156,16 @@ These are the interface's definitions. Each foundation builds objects that fit t
 :::
 ::::
 
-(if-def-quot)=
+(interface-def-equivalence-relation)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-equivalence relation
+```
+:::
+::::
+
+(interface-def-quotient)=
 ::::{div}
 :::{admonition}
 :class: dictionary
@@ -65,33 +173,9 @@ These are the interface's definitions. Each foundation builds objects that fit t
 :::
 ::::
 
-(if-def-nat)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-natural number
-```
-:::
-::::
+### Order
 
-(if-def-cring)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-commutative ring
-```
-:::
-::::
-
-(if-def-field)=
-::::{div}
-:::{admonition}
-:class: dictionary
-![](#term-field)
-:::
-::::
-
-(if-def-pord)=
+(interface-def-partial-order)=
 ::::{div}
 :::{admonition}
 :class: dictionary
@@ -100,7 +184,16 @@ These are the interface's definitions. Each foundation builds objects that fit t
 :::
 ::::
 
-(if-def-linord)=
+(interface-def-strict-order)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-strict order
+```
+:::
+::::
+
+(interface-def-linear-order)=
 ::::{div}
 :::{admonition}
 :class: dictionary
@@ -109,24 +202,120 @@ These are the interface's definitions. Each foundation builds objects that fit t
 :::
 ::::
 
-(if-def-lattice)=
+(interface-def-maximum)=
 ::::{div}
 :::{admonition}
 :class: dictionary
-![](#term-lattice)
+![](#term-maximum)
 :::
 ::::
 
-(if-def-bounds)=
+(interface-def-minimum)=
 ::::{div}
 :::{admonition}
 :class: dictionary
-```{embed} #term-upper and lower bounds
+![](#term-minimum)
+:::
+::::
+
+(interface-def-upper-bound)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-upper bound
 ```
 :::
 ::::
 
-(if-def-ofield)=
+(interface-def-lower-bound)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-lower bound
+```
+:::
+::::
+
+(interface-def-bounded-above)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-bounded above
+```
+:::
+::::
+
+(interface-def-bounded-below)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-bounded below
+```
+:::
+::::
+
+(interface-def-least-upper-bound)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-least upper bound
+```
+:::
+::::
+
+(interface-def-greatest-lower-bound)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-greatest lower bound
+```
+:::
+::::
+
+### Algebra
+
+(interface-def-commutative-ring)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-commutative ring
+```
+:::
+::::
+
+(interface-def-subtraction)=
+::::{div}
+:::{admonition}
+:class: dictionary
+![](#term-subtraction)
+:::
+::::
+
+(interface-def-power)=
+::::{div}
+:::{admonition}
+:class: dictionary
+![](#term-power)
+:::
+::::
+
+(interface-def-field)=
+::::{div}
+:::{admonition}
+:class: dictionary
+![](#term-field)
+:::
+::::
+
+(interface-def-division)=
+::::{div}
+:::{admonition}
+:class: dictionary
+![](#term-division)
+:::
+::::
+
+(interface-def-ordered-field)=
 ::::{div}
 :::{admonition}
 :class: dictionary
@@ -135,7 +324,36 @@ These are the interface's definitions. Each foundation builds objects that fit t
 :::
 ::::
 
-(if-def-real)=
+(interface-def-absolute-value)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-absolute value
+```
+:::
+::::
+
+(interface-def-complete-ordered-field)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-complete ordered field
+```
+:::
+::::
+
+### Natural and real numbers
+
+(interface-def-natural-number)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-natural number
+```
+:::
+::::
+
+(interface-def-real-number)=
 ::::{div}
 :::{admonition}
 :class: dictionary
@@ -144,7 +362,9 @@ These are the interface's definitions. Each foundation builds objects that fit t
 :::
 ::::
 
-(if-def-finite)=
+### Finite sets and sums
+
+(interface-def-finite-set)=
 ::::{div}
 :::{admonition}
 :class: dictionary
@@ -153,7 +373,7 @@ These are the interface's definitions. Each foundation builds objects that fit t
 :::
 ::::
 
-(if-def-fsum)=
+(interface-def-finite-sum)=
 ::::{div}
 :::{admonition}
 :class: dictionary
@@ -162,187 +382,197 @@ These are the interface's definitions. Each foundation builds objects that fit t
 :::
 ::::
 
+Here $e$ lists the elements of $S$ as $e(0), \ldots, e(n - 1)$, and $s_n$ adds up their values from the left. The item [Finite sums are well defined](#interface-finite-sums-well-defined) below states that $n$ and $s_n$ are the same for every such $e$, so the sum depends only on $S$ and $f$.
+
 ## The items
 
 :::{figure}
-:label: fig-interface
-:class: col-page-right
+:label: figure-interface-dependency-graph
 
 ```{anywidget} ../../static/widgets/mermaid/mermaid.mjs
 :css: ../../static/widgets/mermaid/mermaid.css
-{ "src": "/data/math/interface.mmd", "label": "The interface of the math book: its vocabulary of algebra and order, finite sets and finite sums, and its items about logic, sets, functions, quotients, the natural numbers, the real numbers and finite sums, which the later chapters assume and each foundation proves" }
+{ "src": "/data/math/interface.mmd", "label": "The interface of the math book: its vocabulary of sets, functions, relations, order, algebra, numbers and finite sums, and its items about logic, sets, functions, quotients, the natural numbers, the real numbers and finite sums, which the later chapters assume and each foundation proves" }
 ```
 
-The interface. The rectangles are its vocabulary, defined above, and the rounded boxes are its items, stated below. Each arrow points from a node to a {term}`definition` its statement uses. Neither foundation appears here: each one's diagram contains this one and adds, for every item, dashed arrows to what proves it. Drag to pan, pinch or hold Ctrl/⌘ and scroll to zoom, and press Fit to see the whole graph again.
+The interface. The rectangles are its vocabulary, defined above, and the rounded boxes are its items, stated below. Each arrow points from a node to a {term}`definition` that its statement uses, or to an item that provides an object it uses. Neither foundation appears here: each one's diagram contains this one and adds, for every item, solid arrows to the definitions that build it and dashed arrows to the results that prove it. Drag to pan, pinch or hold Ctrl/⌘ and scroll to zoom, and press Fit to see the whole graph again.
 :::
 
 Each item below is stated once and proved twice, and each says where each foundation proves it. The later chapters link to these items, never to a foundation.
 
 ### Logic
 
-(if-logic)=
+(interface-classical-logic)=
 :::{prf:assumption} Classical logic
 :enumerated: false
 
 Statements are built from $\lnot$, $\land$, $\lor$, $\to$, $\leftrightarrow$, $\forall$, $\exists$ and $=$, and proofs follow the rules of classical first-order logic.
 
-*Set theory:* ZFC is a theory in [first-order logic with one relation, $\in$](#st-def-logic). *Type theory:* [True](#def-true), [False](#def-false), [negation](#def-not), [conjunction](#def-and), [disjunction](#def-or), [logical equivalence](#def-iff) and [the existential quantifier](#def-exists) are inductive types, $\forall$ and $\to$ are dependent function types, and [Classical.em](#thm-em) makes the logic classical.
+*Set theory:* ZFC is a theory in [first-order logic with one relation, $\in$](#set-theory-def-formula). *Type theory:* [True](#type-theory-def-true), [False](#type-theory-def-false), [negation](#type-theory-def-negation), [conjunction](#type-theory-def-conjunction), [disjunction](#type-theory-def-disjunction), [logical equivalence](#type-theory-def-logical-equivalence) and [the existential quantifier](#type-theory-def-existential-quantifier) are inductive types, $\forall$ and $\to$ are dependent function types, and [Classical.em](#type-theory-theorem-excluded-middle) makes the logic classical.
 :::
 
-(if-eq)=
+(interface-equality)=
 :::{prf:assumption} Equality
 :enumerated: false
 
-For all $a$, $b$ and $c$: $a = a$; $a = b$ implies $b = a$; $a = b$ and $b = c$ imply $a = c$; and for every property $P$, $a = b$ and $P\,a$ imply $P\,b$.
+For all objects $a$, $b$ and $c$: $a = a$; $a = b$ implies $b = a$; $a = b$ and $b = c$ imply $a = c$; and for every property $P$, $a = b$ and $P(a)$ imply $P(b)$.
 
-*Set theory:* the [Equality laws in ZFC](#st-thm-eq), from Extensionality. *Type theory:* the [equality laws](#lem-eq), from the recursor of {term}`equality <Equality>`.
+*Set theory:* the [Equality laws in ZFC](#set-theory-theorem-equality-laws), from Extensionality. *Type theory:* the [equality laws](#type-theory-lemma-equality-laws), from the recursor of {term}`equality <Equality in Lean>`.
 :::
 
-(if-em)=
+(interface-excluded-middle)=
 :::{prf:assumption} Excluded middle
 :enumerated: false
 
 For every statement $p$, $p \lor \lnot p$.
 
-*Set theory:* [Excluded middle in ZFC](#st-thm-em), a law of classical logic. *Type theory:* [Classical.em](#thm-em), from the axiom of choice.
+*Set theory:* [Excluded middle in ZFC](#set-theory-theorem-excluded-middle), a law of classical logic. *Type theory:* [Classical.em](#type-theory-theorem-excluded-middle), from the axiom of choice.
 :::
 
-(if-cases)=
+(interface-definition-by-cases)=
 :::{prf:assumption} Definition by cases
 :enumerated: false
 
-For every statement $p$ and all $a$ and $b$ of the same type, there is a value `if p then a else b` that equals $a$ when $p$ holds and $b$ when $\lnot p$ holds ({term}`definition by cases`).
+For every statement $p$ and all elements $a$ and $b$ of a {term}`set <Set>` $A$, some element of $A$ equals $a$ if $p$ holds and $b$ if $p$ does not hold. It is written $\begin{cases} a & \text{if } p, \\ b & \text{otherwise} \end{cases}$ ({term}`definition by cases`).
 
-*Set theory:* [Definition by cases in ZFC](#st-thm-cases), from Separation, Pairing and Union. *Type theory:* [if-then-else](#def-ite) with [classical decidability](#def-propdec), and [dite_eq_left, dite_eq_right, ite_eq_left, ite_eq_right](#lem-ite).
+*Set theory:* [Definition by cases in ZFC](#set-theory-theorem-definition-by-cases), from Separation, Pairing and Union. *Type theory:* [if-then-else](#type-theory-def-if-then-else), `if p then a else b`, with [classical decidability](#type-theory-def-classical-decidability), and [dite_eq_left, dite_eq_right, ite_eq_left, ite_eq_right](#type-theory-lemma-if-then-else).
 :::
 
-(if-choice)=
+(interface-choice)=
 :::{prf:assumption} Choice
 :enumerated: false
 
-For every family $(A_i)_{i \in I}$ of nonempty sets, some function $c$ on $I$ has $c\,i \in A_i$ for every $i \in I$.
+For every family $(A_i)_{i \in I}$ of {term}`nonempty <Nonempty set>` {term}`sets <Set>`, some function $c$ on $I$ has $c(i) \in A_i$ for every $i \in I$.
 
-*Set theory:* the [Axiom of Choice](#st-ax-choice). *Type theory:* $c := i \mapsto$ `Classical.choice` $h_i$, where $h_i$ is the proof that $A_i$ is nonempty, by [Classical.choice](#ax-choice).
+*Set theory:* the [Axiom of Choice](#set-theory-axiom-choice). *Type theory:* $c := i \mapsto$ `Classical.choice` $h_i$, where $h_i$ is the proof that $A_i$ is nonempty, by [Classical.choice](#type-theory-axiom-choice).
 :::
 
 ### Sets and functions
 
-(if-sets)=
+(interface-sets)=
 :::{prf:assumption} Sets
 :enumerated: false
 
-For every type $\alpha$ and every property $p$ of its elements, there is a {term}`set <Set>` $\{x \mid p\,x\}$ of elements of $\alpha$ with $a \in \{x \mid p\,x\} \leftrightarrow p\,a$ for every $a$, and two sets of elements of $\alpha$ with the same elements are equal.
+For every {term}`set <Set>` $A$ and every property $p$ of elements of $A$, there is a {term}`subset` $\{x \in A : p(x)\}$ of $A$ whose elements are the $x \in A$ with $p(x)$: for every $a \in A$, $a \in \{x \in A : p(x)\}$ exactly when $p(a)$. Two subsets of $A$ with the same elements are equal.
 
-*Set theory:* [Separation](#st-ax-sep) and the [definition of equality](#st-def-eq). *Type theory:* [Set.ext and Set.mem_ofPred](#lem-setext), for Mathlib's [sets](#def-setdefs).
+*Set theory:* [Separation](#set-theory-axiom-separation) and the [definition of equality](#set-theory-def-equality). *Type theory:* [Set.ext and Set.mem_ofPred](#type-theory-lemma-set-extensionality), for Mathlib's [sets](#type-theory-def-set) `{x | p x}`.
 :::
 
-(if-funext)=
+(interface-function-extensionality)=
 :::{prf:assumption} Function extensionality
 :enumerated: false
 
-For all functions $f$ and $g$ on a type $\alpha$: if $f\,x = g\,x$ for every $x \in \alpha$, then $f = g$.
+For all functions $f$ and $g$ from a {term}`set <Set>` $A$ to a set $B$: if $f(x) = g(x)$ for every $x \in A$, then $f = g$.
 
-*Set theory:* [Function extensionality in ZFC](#st-thm-funext), since a function is the set of its pairs. *Type theory:* [funext](#thm-funext), from the quotient axiom.
+*Set theory:* [Function extensionality in ZFC](#set-theory-theorem-function-extensionality), since a function is the set of its pairs. *Type theory:* [funext](#type-theory-theorem-function-extensionality), from the quotient axiom.
 :::
 
-(if-subset)=
-:::{prf:assumption} Subsets as types
+(interface-subsets)=
+:::{prf:assumption} Subsets are sets
 :enumerated: false
 
-For every {term}`set <Set>` $s$ of elements of a type $\alpha$, there is a type whose elements are the $x \in \alpha$ with $x \in s$, and functions and properties on $\alpha$ restrict to it.
+Every {term}`subset` $S$ of a {term}`set <Set>` $A$ is itself a set, whose elements are the elements of $A$ that are in $S$. Every function $f : A \to B$ restricts to $S$: some function $f|_S : S \to B$ has $f|_S(x) = f(x)$ for every $x \in S$.
 
-*Set theory:* $s$ is already a set, whose elements are those of $\alpha$ in $s$ ([Separation](#st-ax-sep)). *Type theory:* the [subtype](#def-subtype) `{x // x ∈ s}`, whose elements pair an $x$ with a proof of $x \in s$.
+*Set theory:* $S$ is already a set ([Separation](#set-theory-axiom-separation)), and $f|_S$ is the [restriction](#set-theory-def-set-operations) $\{p \in f : p = (a, f(a)) \text{ for some } a \in S\}$. *Type theory:* the [subtype](#type-theory-def-subtype) `{x // x ∈ S}`, whose elements pair an $x$ with a proof of $x \in S$, and $f|_S$ applies $f$ to the first component.
 :::
 
-(if-disj)=
+(interface-disjoint-unions)=
 :::{prf:assumption} Disjoint unions
 :enumerated: false
 
-For all types $\alpha$ and $\beta$, there is a type $\alpha \oplus \beta$ with functions `inl` on $\alpha$ and `inr` on $\beta$ that are injective, with `inl a` $\ne$ `inr b` for all $a$ and $b$, and with every element equal to some `inl a` or some `inr b`. For all functions $f$ on $\alpha$ and $g$ on $\beta$ with values in one type, a function `Sum.elim f g` on $\alpha \oplus \beta$ sends `inl a` to $f\,a$ and `inr b` to $g\,b$ ({term}`disjoint union`). There is a type with exactly one element.
+For all {term}`sets <Set>` $A$ and $B$, there is a {term}`disjoint union` $A \sqcup B$ of $A$ and $B$, with functions $\iota_1 : A \to A \sqcup B$ and $\iota_2 : B \to A \sqcup B$. For all functions $f : A \to C$ and $g : B \to C$, some function $[f, g] : A \sqcup B \to C$ has $[f, g](\iota_1(a)) = f(a)$ for every $a \in A$ and $[f, g](\iota_2(b)) = g(b)$ for every $b \in B$. Some set has exactly one element.
 
-*Set theory:* [Disjoint unions in ZFC](#st-thm-disj), with $\alpha \oplus \beta := (\{0\} \times \alpha) \cup (\{1\} \times \beta)$ and the one-element set $1 = \{\emptyset\}$. *Type theory:* the [sum type](#def-sumtype) with [Sum.inl.inj, Sum.inr.inj, Sum.inl_ne_inr](#lem-suminj), and the type [Unit](#def-unit).
+*Set theory:* [Disjoint unions in ZFC](#set-theory-theorem-disjoint-unions), with $A \sqcup B := (\{0\} \times A) \cup (\{1\} \times B)$, $\iota_1(a) := (0, a)$ and $\iota_2(b) := (1, b)$, and the one-element set $1 = \{\emptyset\}$. *Type theory:* the [sum type](#type-theory-def-sum-type) `A ⊕ B`, with `inl` and `inr` for $\iota_1$ and $\iota_2$ and `Sum.elim f g` for $[f, g]$, [Sum.inl.inj, Sum.inr.inj, Sum.inl_ne_inr](#type-theory-lemma-sum-type-injections), and the type [Unit](#type-theory-def-unit-type).
 :::
 
-(if-quot)=
+(interface-quotients)=
 :::{prf:assumption} Quotients
 :enumerated: false
 
-For every equivalence relation $\approx$ on a type $\alpha$, there is a type with an element $⟦a⟧$ for each $a \in \alpha$ such that every element is some $⟦a⟧$, and $⟦a⟧ = ⟦b⟧ \leftrightarrow a \approx b$. Every function $f$ on $\alpha$ with $f\,a = f\,b$ whenever $a \approx b$ gives a function on the quotient that sends $⟦a⟧$ to $f\,a$ ({term}`quotient`).
+For every {term}`equivalence relation` $\sim$ on a {term}`set <Set>` $A$, there is a {term}`quotient` $A/{\sim}$ of $A$ by $\sim$, with an element $[a]$ for each $a \in A$. For every function $f : A \to B$ with $f(a) = f(b)$ whenever $a \sim b$, some function $\bar f : A/{\sim} \to B$ has $\bar f([a]) = f(a)$ for every $a \in A$.
 
-*Set theory:* [Quotients in ZFC](#st-thm-quot), whose elements are the equivalence classes. *Type theory:* the [quotient](#def-quotient), with [Quotient.eq](#lem-qeq) and the [quotient lifts](#def-qmap). Every element is some $⟦a⟧$ by the kernel's `Quot.ind`.
+*Set theory:* [Quotients in ZFC](#set-theory-theorem-quotients), whose elements are the equivalence classes. *Type theory:* the [quotient](#type-theory-def-quotient), with `⟦a⟧` for $[a]$, [Quotient.eq](#type-theory-lemma-quotient-equality) and the [quotient lifts](#type-theory-def-quotient-lifts-and-maps), with `Quotient.lift f _` for $\bar f$. Every element is some `⟦a⟧` by the kernel's `Quot.ind`.
 :::
 
 ### Numbers
 
-(if-nat)=
+(interface-natural-numbers)=
 :::{prf:assumption} The natural numbers
 :enumerated: false
 
-There is a type $\mathbb N$ of {term}`natural numbers <Natural number>`, with $0$ and a successor $n + 1$ of each $n$ such that $0$ is not a successor and different numbers have different successors. Every property that holds of $0$, and of $n + 1$ whenever it holds of $n$, holds of every natural number. A function on $\mathbb N$ can be defined by its value at $0$ and a rule for its value at $n + 1$. Addition and multiplication on $\mathbb N$ are associative and commutative, multiplication distributes over addition, and $\le$ is a {term}`linear order` with $m \le n \to m + k \le n + k$ and $m \le n \to m \cdot k \le n \cdot k$.
+There is a {term}`set <Set>` $\mathbb N$ of {term}`natural numbers <Natural number>`, with its element $0$ and the successor $n + 1$ of each $n \in \mathbb N$. A function on $\mathbb N$ can be defined by recursion: for every set $A$, every $a \in A$ and every family $(h_n)_{n \in \mathbb N}$ of functions $h_n : A \to A$, exactly one function $f : \mathbb N \to A$ has $f(0) = a$ and $f(n + 1) = h_n(f(n))$ for every $n \in \mathbb N$. Addition and multiplication on $\mathbb N$ satisfy $m + 0 = m$, $m + (n + 1) = (m + n) + 1$, $m \cdot 0 = 0$ and $m \cdot (n + 1) = m \cdot n + m$ for all $m, n \in \mathbb N$; both are associative and commutative, and multiplication distributes over addition. The order $\le$ on $\mathbb N$ is a {term}`linear order` with $0 \le n$, in which $m \le n$ implies $m + k \le n + k$ and $m \cdot k \le n \cdot k$, for all $k, m, n \in \mathbb N$.
 
-*Set theory:* the [natural numbers in ZFC](#st-def-nat), with [Induction](#st-thm-ind), [Successors](#st-lem-succ), the [Recursion Theorem](#st-thm-rec), [Arithmetic on ℕ in ZFC](#st-thm-narith) and [Order on ℕ in ZFC](#st-thm-nord). *Type theory:* the inductive type [Nat](#def-nat) and its recursor, with [Induction](#thm-nind), [succ is injective](#lem-natinj), [Arithmetic on ℕ](#thm-narith) and [Order on ℕ](#thm-nord).
+*Set theory:* the [natural numbers in ZFC](#set-theory-def-natural-number), with [Induction](#set-theory-theorem-induction), [Successors](#set-theory-lemma-successors), the [Recursion Theorem](#set-theory-theorem-recursion), [Arithmetic on ℕ in ZFC](#set-theory-theorem-natural-number-arithmetic) and [Order on ℕ in ZFC](#set-theory-theorem-natural-number-order). *Type theory:* the inductive type [Nat](#type-theory-def-natural-number) and its recursor, with [Induction](#type-theory-theorem-induction), [succ is injective](#type-theory-lemma-successor-injective), [Arithmetic on ℕ](#type-theory-theorem-natural-number-arithmetic) and [Order on ℕ](#type-theory-theorem-natural-number-order).
 :::
 
-(if-rfield)=
+(interface-real-ordered-field)=
 :::{prf:assumption} ℝ is an ordered field
 :enumerated: false
 
-There is a type $\mathbb R$ of {term}`real numbers <Real number>` that is an {term}`ordered field`.
+There is an {term}`ordered field` $\mathbb R$.
 
-*Set theory:* [ℝ is an ordered field](#st-thm-rfield), for the Dedekind cuts. *Type theory:* [the laws in Real.commRing](#thm-rring), [the order](#thm-rord), [Real.zero_lt_one, Real.instIsOrderedAddMonoid, Real.mk_pos](#thm-rsor), [the laws in Real.instField](#thm-rfield) and [Real.instIsStrictOrderedRing](#thm-rsori), for the Cauchy completion of $\mathbb Q$.
+*Set theory:* [ℝ is an ordered field](#set-theory-theorem-reals-ordered-field), for the Dedekind cuts. *Type theory:* [the laws in Real.commRing](#type-theory-theorem-real-commutative-ring), [the order](#type-theory-theorem-real-order), [Real.zero_lt_one, Real.instIsOrderedAddMonoid, Real.mk_pos](#type-theory-theorem-real-order-and-arithmetic), [the laws in Real.instField](#type-theory-theorem-real-field) and [Real.instIsStrictOrderedRing](#type-theory-theorem-real-strict-ordered-ring), for the Cauchy completion of $\mathbb Q$.
 :::
 
-(if-rcomplete)=
+(interface-real-completeness)=
 :::{prf:assumption} ℝ is complete
 :enumerated: false
 
-Every nonempty set of real numbers that is bounded above has a least upper bound ({term}`upper and lower bounds`).
+Every {term}`nonempty <Nonempty set>` {term}`subset` of $\mathbb R$ that is {term}`bounded above` has a {term}`least upper bound`. So $\mathbb R$ is a {term}`complete ordered field`.
 
-*Set theory:* [Least upper bounds in ZFC](#st-thm-lub): the least upper bound of a set of cuts is their union. *Type theory:* [Real.exists_isLUB](#thm-lub).
+*Set theory:* [Least upper bounds in ZFC](#set-theory-theorem-least-upper-bounds): the least upper bound of a set of cuts is their union. *Type theory:* [Real.exists_isLUB](#type-theory-theorem-real-least-upper-bound).
 :::
 
 ### Finite sums
 
-(if-finset)=
+(interface-finite-sums-well-defined)=
+:::{prf:assumption} Finite sums are well defined
+:enumerated: false
+
+Let $S$ be a {term}`finite set`, and let $e$ from $\{k \in \mathbb N : k < n\}$ to $S$ and $e'$ from $\{k \in \mathbb N : k < n'\}$ to $S$ be functions that each take every element of $S$ as their value at exactly one $k$. Then $n = n'$, and for every function $f$ from $S$ to a {term}`commutative ring`, $e$ and $e'$ give the same {term}`finite sum` $\sum_{i \in S} f(i)$.
+
+*Set theory:* the [pigeonhole lemma](#set-theory-lemma-pigeonhole) and [generalized commutativity](#set-theory-lemma-generalized-commutativity), in the definition of the [finite sum in ZFC](#set-theory-def-finite-sum). *Type theory:* the [sum over a finite set](#type-theory-def-sum-over-finite-set) is a [multiset sum](#type-theory-def-multiset-sum), the same for every order of the list of elements by [List.Perm.foldr_eq](#type-theory-lemma-permutation-fold).
+:::
+
+(interface-finite-disjoint-unions)=
 :::{prf:assumption} Finite disjoint unions
 :enumerated: false
 
-For all {term}`finite <Finite set>` types $\alpha$ and $\beta$, the {term}`disjoint union` $\alpha \oplus \beta$ is finite.
+For all {term}`finite sets <Finite set>` $A$ and $B$, the {term}`disjoint union` $A \sqcup B$ is finite.
 
-*Set theory:* [Finite disjoint unions in ZFC](#st-thm-finset). *Type theory:* the [sum of finite types](#def-fintypesum).
+*Set theory:* [Finite disjoint unions in ZFC](#set-theory-theorem-finite-disjoint-unions). *Type theory:* the [sum of finite types](#type-theory-def-sum-of-finite-types).
 :::
 
-(if-fsum)=
+(interface-finite-sum-laws)=
 :::{prf:assumption} Laws of finite sums
 :enumerated: false
 
-For a {term}`commutative ring` $R$, all {term}`finite sets <Finite set>` $s$ and $t$, all functions $f$ and $g$ to $R$ and every $a \in R$ ({term}`finite sum`):
+For a {term}`commutative ring` $R$, all {term}`finite sets <Finite set>` $S$ and $T$, all functions $f, g : S \to R$, every family $(h_i)_{i \in S}$ of functions $h_i : T \to R$ and every $a \in R$ ({term}`finite sum`, {term}`subtraction`):
 
-1. $\sum_{i \in s} (f\,i + g\,i) = \sum_{i \in s} f\,i + \sum_{i \in s} g\,i$, $\sum_{i \in s} -f\,i = -\sum_{i \in s} f\,i$ and $\sum_{i \in s} (f\,i - g\,i) = \sum_{i \in s} f\,i - \sum_{i \in s} g\,i$;
-2. $a \cdot \sum_{i \in s} f\,i = \sum_{i \in s} a \cdot f\,i$ and $(\sum_{i \in s} f\,i) \cdot a = \sum_{i \in s} f\,i \cdot a$;
-3. $\sum_{i \in s} 0 = 0$;
-4. $\sum_{i \in s} \sum_{j \in t} f\,i\,j = \sum_{j \in t} \sum_{i \in s} f\,i\,j$;
-5. if $f\,i = g\,i$ for every $i \in s$, then $\sum_{i \in s} f\,i = \sum_{i \in s} g\,i$.
+1. $\sum_{i \in S} (f(i) + g(i)) = \sum_{i \in S} f(i) + \sum_{i \in S} g(i)$, $\sum_{i \in S} (-f(i)) = -\sum_{i \in S} f(i)$ and $\sum_{i \in S} (f(i) - g(i)) = \sum_{i \in S} f(i) - \sum_{i \in S} g(i)$;
+2. $a \cdot \sum_{i \in S} f(i) = \sum_{i \in S} a \cdot f(i)$ and $\left(\sum_{i \in S} f(i)\right) \cdot a = \sum_{i \in S} f(i) \cdot a$;
+3. $\sum_{i \in S} 0 = 0$;
+4. $\sum_{i \in S} \sum_{j \in T} h_i(j) = \sum_{j \in T} \sum_{i \in S} h_i(j)$;
+5. if $f(i) = g(i)$ for every $i \in S$, then $\sum_{i \in S} f(i) = \sum_{i \in S} g(i)$.
 
-*Set theory:* [Laws of finite sums in ZFC](#st-thm-fsum). *Type theory:* [Finset.sum_add_distrib, …, Finset.sum_congr](#thm-fsum).
+*Set theory:* [Laws of finite sums in ZFC](#set-theory-theorem-finite-sum-laws). *Type theory:* [Finset.sum_add_distrib, …, Finset.sum_congr](#type-theory-theorem-finite-sum-laws).
 :::
 
-(if-sumdisj)=
+(interface-sums-over-disjoint-unions)=
 :::{prf:assumption} Sums over a disjoint union
 :enumerated: false
 
-For finite types $\alpha$ and $\beta$, a commutative ring $R$ and every function $f$ from $\alpha \oplus \beta$ to $R$, $\sum_{x} f\,x = \sum_{a} f\,(\mathtt{inl}\,a) + \sum_{b} f\,(\mathtt{inr}\,b)$.
+For {term}`finite sets <Finite set>` $A$ and $B$, a {term}`commutative ring` $R$ and every function $f : A \sqcup B \to R$, $\sum_{x \in A \sqcup B} f(x) = \sum_{a \in A} f(\iota_1(a)) + \sum_{b \in B} f(\iota_2(b))$ ({term}`disjoint union`, {term}`finite sum`).
 
-*Set theory:* [Sums over a disjoint union in ZFC](#st-thm-sumdisj). *Type theory:* [Fintype.sum_sum_type](#lem-sumsumtype).
+*Set theory:* [Sums over a disjoint union in ZFC](#set-theory-theorem-sums-over-disjoint-unions). *Type theory:* [Fintype.sum_sum_type](#type-theory-lemma-sums-over-sum-type).
 :::
 
-(if-sumpick)=
+(interface-picking-one-term)=
 :::{prf:assumption} Picking one term
 :enumerated: false
 
-For a finite type $\iota$, a commutative ring $R$, every $i \in \iota$ and every function $f$ from $\iota$ to $R$: $\sum_j (\text{if } i = j \text{ then } f\,j \text{ else } 0) = f\,i$, and $\sum_j (\text{if } j = i \text{ then } f\,j \text{ else } 0) = f\,i$ ({term}`definition by cases`).
+For a {term}`finite set` $I$, a {term}`commutative ring` $R$, every $i \in I$ and every function $f : I \to R$: $\sum_{j \in I} \begin{cases} f(j) & \text{if } j = i, \\ 0 & \text{otherwise} \end{cases} = f(i)$ ({term}`definition by cases`, {term}`finite sum`).
 
-*Set theory:* [Picking one term in ZFC](#st-thm-sumpick). *Type theory:* [Fintype.sum_ite_eq, Fintype.sum_ite_eq'](#lem-sumite).
+*Set theory:* [Picking one term in ZFC](#set-theory-theorem-picking-one-term). *Type theory:* [Fintype.sum_ite_eq, Fintype.sum_ite_eq'](#type-theory-lemma-picking-one-term).
 :::
 
-Later chapters will add items as they need them: the Calculus chapter, for instance, will need limits of sequences, which follow from [ℝ is complete](#if-rcomplete) but are not stated here yet.
+Later chapters will add items as they need them. The Calculus chapter will need limits of sequences, which follow from [ℝ is complete](#interface-real-completeness) but are not stated here yet.

@@ -1,189 +1,264 @@
-%% Mathlib's Schur complement theorem for positive semidefinite block matrices, from the
-%% interface: Matrix.PosDef.fromBlocks₂₂, through block matrices, matrix products and
-%% transposes, dot products and finite sums. Below the interface (interface.mmd, whole here),
-%% either foundation proves its items: set-theory.mmd and type-theory.mmd.
+%% The Schur complement theorem for positive semidefinite block matrices, from the interface:
+%% the goal G, through block matrices, inverses, transposes, products of matrices and vectors,
+%% dot products and finite sums. Below the interface (interface.mmd, whole here), either
+%% foundation proves its items: set-theory.mmd and type-theory.mmd.
 %% contains: interface.mmd
 %% assumes: interface.mmd
 %% Drawn by the zoomable Mermaid widget (static/widgets/mermaid/) on sites/math/linalg.md.
 %% Each node points to what it depends on: --> to the definitions its statement, definiens or
 %% proof uses, -.-> to the lemmas, theorems and items its proof uses. An arrow --> to an item
-%% of the interface goes to the item that provides an object the node uses (ℝ, α ⊕ β, a
-%% finite sum, definition by cases), and an arrow -.-> to one goes to the item whose facts
-%% its proof uses.
-%% Shortcuts, each named on the pages: entries are real and index types finite, so the goal
-%% uses Mᵀ for Mᴴ, the finite-index forms of PosSemidef and PosDef, and ⅟D for D⁻¹
-%% (Matrix.invOf_eq_nonsing_inv); a commutative ring stands for the weaker classes Mathlib
-%% states its sums and products in; and the swap of the blocks reindexes sums by splitting
-%% them over the disjoint union rather than by Equiv.sum_comp.
-%% A generic Mathlib lemma used at ℝ (add_nonneg, neg_add_cancel, …) points to the item
-%% "ℝ is an ordered field"; one used in every commutative ring (mul_assoc, neg_mul, …) points
-%% to the definition of a commutative ring, whose laws it follows from.
-%% Mathlib definitions and lemmas follow Mathlib v4.36.0, the release lean_proofs/ builds against.
+%% of the interface goes to the item that provides an object the node uses (ℝ, I ⊔ J with
+%% [f, g], an element defined by cases), and an arrow -.-> to one goes to the item whose facts
+%% its proof uses. The definition of the inverse points with -.-> to the uniqueness of
+%% inverses, which makes it well defined.
+%% In the labels, (A B; C D) is the block matrix with A and B over C and D, [x, y] is the
+%% vector on I ⊔ J that is x through ι₁ and y through ι₂, and 1 is the identity matrix.
+%% A law of ℝ that a proof uses (associativity, (a + b) − b = a, …) points to the item
+%% "ℝ is an ordered field", from whose laws it follows.
 flowchart TB
 
   %% ───────── Goal ─────────
-  G{{"Matrix.PosDef.fromBlocks₂₂, over ℝ with Fintype indices: for D.PosDef with Invertible D,<br/>(fromBlocks A B Bᵀ D).PosSemidef ↔ (A − B * ⅟D * Bᵀ).PosSemidef"}}
+  G{{"The Schur complement theorem: for a positive definite, invertible D,<br/>(A B; Bᵀ D) is positive semidefinite exactly when A − BD⁻¹Bᵀ is"}}
 
-  %% ───────── Mathlib: the Schur complement ─────────
-  subgraph LS["Mathlib: positive semidefinite matrices and the Schur complement"]
-    HERM["M.IsHermitian :⇔ Mᴴ = M, where Mᴴ is Mᵀ with star on each entry<br/>on ℝ, star is the identity (instStarRingReal := starRingOfComm), so Mᴴ = Mᵀ"]
-    PSD["M.PosSemidef :⇔ M.IsHermitian ∧ ∀ x, 0 ≤ x ⬝ᵥ M *ᵥ x, for M : Matrix n n ℝ with Fintype n<br/>(Mathlib: any index type, vectors with finitely many nonzero entries)"]
-    PD["M.PosDef :⇔ M.IsHermitian ∧ ∀ x ≠ 0, 0 #lt; x ⬝ᵥ M *ᵥ x, for M : Matrix n n ℝ with Fintype n<br/>(Mathlib: any index type, vectors with finitely many nonzero entries)"]
-    LEM_PDPSD(["Lemma (Matrix.PosDef.posSemidef): M.PosDef → M.PosSemidef"])
-    LEM_SYMMBLOCK(["Lemma (Matrix.isHermitian_conjTranspose_mul_mul, Matrix.isHermitian_fromBlocks_iff, Matrix.IsHermitian.fromBlocks₁₁),<br/>over ℝ: Mᵀ = M → (Bᵀ * M * B)ᵀ = Bᵀ * M * B,<br/>(fromBlocks A B C D)ᵀ = fromBlocks A B C D ↔ Aᵀ = A ∧ Bᵀ = C ∧ Cᵀ = B ∧ Dᵀ = D,<br/>for Invertible A with Aᵀ = A: (fromBlocks A B Bᵀ D)ᵀ = fromBlocks A B Bᵀ D ↔<br/>(D − Bᵀ * ⅟A * B)ᵀ = D − Bᵀ * ⅟A * B"])
-    THM_SCHUREQ(["Theorem (Matrix.schur_complement_eq₁₁), over ℝ, for Invertible A with Aᵀ = A:<br/>(x ⊕ᵥ y) ᵥ* fromBlocks A B Bᵀ D ⬝ᵥ (x ⊕ᵥ y) =<br/>(x + v) ᵥ* A ⬝ᵥ (x + v) + y ᵥ* (D − Bᵀ * ⅟A * B) ⬝ᵥ y, where v := (⅟A * B) *ᵥ y<br/>(completing the square)"])
-    THM_FB11(["Theorem (Matrix.PosDef.fromBlocks₁₁), over ℝ with Fintype indices: for A.PosDef with Invertible A,<br/>(fromBlocks A B Bᵀ D).PosSemidef ↔ (D − Bᵀ * ⅟A * B).PosSemidef"])
-    LEM_PSDSWAP(["Lemma (Matrix.posSemidef_submatrix_equiv, for Sum.swap):<br/>(M.submatrix swap swap).PosSemidef ↔ M.PosSemidef"])
+  %% ───────── The Schur complement ─────────
+  subgraph LS["Positive semidefinite matrices and the Schur complement"]
+    SYMM["symmetric matrix: an I × I matrix M with Mᵀ = M"]
+    PSD["positive semidefinite matrix: a symmetric I × I matrix M, for I finite,<br/>with 0 ≤ x · Mx for every vector x on I"]
+    PD["positive definite matrix: a symmetric I × I matrix M, for I finite,<br/>with 0 #lt; x · Mx for every vector x on I with xᵢ ≠ 0 for some i ∈ I"]
+    LEM_PDPSD(["Positive definite matrices are positive semidefinite"])
+    LEM_SYMMBLOCK(["Symmetric block matrices: Pᵀ = P → (BᵀPB)ᵀ = BᵀPB;<br/>(A B; C D) is symmetric ↔ Aᵀ = A, Bᵀ = C, Cᵀ = B and Dᵀ = D;<br/>for a symmetric, invertible A, (A B; Bᵀ D) is symmetric ↔ D − BᵀA⁻¹B is"])
+    THM_SCHUREQ(["The Schur complement identity: for a symmetric, invertible A and v := A⁻¹(By),<br/>[x, y] · (A B; Bᵀ D)[x, y] = (x + v) · A(x + v) + y · (D − BᵀA⁻¹B)y"])
+    THM_FB11(["Schur complement of the upper left block: for a positive definite, invertible A,<br/>(A B; Bᵀ D) is positive semidefinite exactly when D − BᵀA⁻¹B is"])
+    LEM_PSDSWAP(["Swapping the blocks: (A B; C D) is positive semidefinite<br/>exactly when (D C; B A) is"])
   end
 
-  %% ───────── Mathlib: block matrices ─────────
-  subgraph BK["Mathlib: block matrices"]
-    FROMBLOCKS["fromBlocks A B C D := of ((i ↦ A i ⊕ᵥ B i) ⊕ᵥ (i ↦ C i ⊕ᵥ D i)) : Matrix (n ⊕ o) (l ⊕ m) α<br/>the matrix with A and B over C and D"]
-    SUBMATRIX["M.submatrix r c := of (i j ↦ M (r i) (c j))"]
-    LEM_SUMELIM(["Lemma (Sum.elim_comp_inl_inr, Sum.elim_comp_inl, Sum.elim_comp_inr, Sum.swap_swap):<br/>(z ∘ inl) ⊕ᵥ (z ∘ inr) = z, (f ⊕ᵥ g) ∘ inl = f, (f ⊕ᵥ g) ∘ inr = g, swap (swap x) = x"])
-    LEM_BLOCKVEC(["Lemma (Matrix.vecMul_fromBlocks, sumElim_dotProduct_sumElim):<br/>x ᵥ* fromBlocks A B C D = ((x ∘ inl) ᵥ* A + (x ∘ inr) ᵥ* C) ⊕ᵥ ((x ∘ inl) ᵥ* B + (x ∘ inr) ᵥ* D),<br/>(u ⊕ᵥ x) ⬝ᵥ (v ⊕ᵥ y) = u ⬝ᵥ v + x ⬝ᵥ y"])
-    LEM_BLOCKT(["Lemma (Matrix.fromBlocks_transpose, Matrix.fromBlocks_inj, Matrix.fromBlocks_submatrix_sum_swap_sum_swap,<br/>Matrix.transpose_submatrix, Matrix.submatrix_submatrix): (fromBlocks A B C D)ᵀ = fromBlocks Aᵀ Cᵀ Bᵀ Dᵀ,<br/>fromBlocks A B C D = fromBlocks A′ B′ C′ D′ ↔ A = A′ ∧ B = B′ ∧ C = C′ ∧ D = D′,<br/>(fromBlocks A B C D).submatrix swap swap = fromBlocks D C B A,<br/>(M.submatrix r c)ᵀ = Mᵀ.submatrix c r, (M.submatrix r c).submatrix r′ c′ = M.submatrix (r ∘ r′) (c ∘ c′)"])
-    LEM_SUMSWAP(["Lemma (Equiv.sum_comp, for Sum.swap): ∑ i : n ⊕ m, f (swap i) = ∑ k : m ⊕ n, f k<br/>(by sums over a disjoint union, on both sides)"])
+  %% ───────── Block matrices ─────────
+  subgraph BK["Block matrices"]
+    BLOCK["block matrix (A B; C D): the (I₁ ⊔ I₂) × (J₁ ⊔ J₂) matrix<br/>with row [Aᵢ, Bᵢ] at ι₁(i) and row [Cᵢ, Dᵢ] at ι₂(i)"]
+    LEM_DISJFUN(["Functions on a disjoint union: z = [z ∘ ι₁, z ∘ ι₂] for every z : K ⊔ L → Y"])
+    LEM_BLOCKVEC(["Products with block matrices: (A B; C D)[x, y] = [Ax + By, Cx + Dy],<br/>[u, w] · [u′, w′] = u · u′ + w · w′,<br/>[x, y] · (A B; C D)[x, y] = x · Ax + x · By + y · Cx + y · Dy"])
+    LEM_BLOCKT(["Transposes of block matrices: (A B; C D)ᵀ = (Aᵀ Cᵀ; Bᵀ Dᵀ),<br/>and (A B; C D) = (A′ B′; C′ D′) ↔ A = A′, B = B′, C = C′ and D = D′"])
   end
 
-  %% ───────── Mathlib: vectors and matrices ─────────
-  subgraph MX["Mathlib: vectors and matrices"]
-    MATRIX["Matrix m n α := m → n → α, Matrix.of f := f, vectors v : m → α<br/>over a CommRing, +, −, negation and 0 entry by entry: (M + N) i j := M i j + N i j, …"]
-    TRANSPOSE["Mᵀ := of (i j ↦ M j i)"]
-    DOT["v ⬝ᵥ w := ∑ i, v i · w i  (dotProduct, for Fintype m)"]
-    MATMUL["(M *ᵥ v) i := (j ↦ M i j) ⬝ᵥ v, (v ᵥ* M) j := v ⬝ᵥ (i ↦ M i j),<br/>(M * N) i k := (j ↦ M i j) ⬝ᵥ (j ↦ N j k)"]
-    DIAG["diagonal d := of (i j ↦ if i = j then d i else 0)<br/>1 := diagonal (_ ↦ 1)"]
-    INVERTIBLE["class Invertible a, for a type with · and 1<br/>⅟a, with ⅟a · a = 1 and a · ⅟a = 1"]
-    THM_DOT(["Theorem (dotProduct_comm, add_dotProduct, dotProduct_add, neg_dotProduct, dotProduct_neg,<br/>sub_dotProduct, dotProduct_sub, dotProduct_zero, dotProduct_assoc): v ⬝ᵥ w = w ⬝ᵥ v,<br/>(u + v) ⬝ᵥ w = u ⬝ᵥ w + v ⬝ᵥ w and likewise on the right, for −v and for u − v, v ⬝ᵥ 0 = 0,<br/>(j ↦ u ⬝ᵥ (i ↦ M i j)) ⬝ᵥ w = u ⬝ᵥ (i ↦ M i ⬝ᵥ w)"])
-    THM_MATMUL(["Theorem (Matrix.mul_assoc, Matrix.vecMul_vecMul, Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,<br/>Matrix.add_vecMul, Matrix.vecMul_add, Matrix.vecMul_sub): L * M * N = L * (M * N),<br/>v ᵥ* M ᵥ* N = v ᵥ* (M * N), M *ᵥ N *ᵥ v = (M * N) *ᵥ v, v ⬝ᵥ A *ᵥ w = v ᵥ* A ⬝ᵥ w,<br/>(x + y) ᵥ* A = x ᵥ* A + y ᵥ* A, x ᵥ* (A + B) = x ᵥ* A + x ᵥ* B, x ᵥ* (A − B) = x ᵥ* A − x ᵥ* B"])
-    THM_MATONE(["Theorem (Matrix.diagonal_mul, Matrix.mul_diagonal, Matrix.one_mul, Matrix.mul_one):<br/>(diagonal d * M) i j = d i · M i j, (M * diagonal d) i j = M i j · d j, 1 * M = M, M * 1 = M"])
-    THM_TRANSPOSE(["Theorem (Matrix.transpose_transpose, Matrix.transpose_mul, Matrix.transpose_one, Matrix.transpose_add,<br/>Matrix.transpose_sub, Matrix.vecMul_transpose, Matrix.mulVec_transpose): Mᵀᵀ = M, (M * N)ᵀ = Nᵀ * Mᵀ,<br/>1ᵀ = 1, (M + N)ᵀ = Mᵀ + Nᵀ, (M − N)ᵀ = Mᵀ − Nᵀ, x ᵥ* Aᵀ = A *ᵥ x, Aᵀ *ᵥ x = x ᵥ* A"])
-    LEM_INVOF(["Lemma (invOf_eq_left_inv, Matrix.transpose_invOf): for a square matrix A with Invertible A,<br/>C * A = 1 → ⅟A = C, and Aᵀ = A → (⅟A)ᵀ = ⅟A"])
+  %% ───────── Vectors and matrices ─────────
+  subgraph MX["Vectors and matrices"]
+    VECTOR["vector on I: a function x : I → ℝ, with entries xᵢ := x(i)"]
+    MATRIX["I × J matrix: a family (Mᵢ)_(i ∈ I) of vectors on J, its rows,<br/>with entries Mᵢⱼ := Mᵢ(j)"]
+    VECSUM["vector sum: (x + y)ᵢ := xᵢ + yᵢ"]
+    MATDIFF["matrix difference: (M − N)ᵢⱼ := Mᵢⱼ − Nᵢⱼ"]
+    TRANSPOSE["transpose: the J × I matrix Mᵀ with (Mᵀ)ⱼᵢ := Mᵢⱼ"]
+    DOT["dot product: u · v := Σ_(i ∈ I) uᵢvᵢ, for I finite"]
+    MATVEC["matrix-vector product: (Mx)ᵢ := Σ_(j ∈ J) Mᵢⱼxⱼ, for J finite"]
+    MATMUL["matrix product: (MN)ᵢₖ := Σ_(j ∈ J) MᵢⱼNⱼₖ, for J finite"]
+    IDENTITY["identity matrix 1 on I: 1ᵢⱼ := 1 if i = j, and 0 otherwise"]
+    INVERTIBLE["invertible matrix: an I × I matrix A, for I finite,<br/>with AB = 1 and BA = 1 for some I × I matrix B"]
+    INVERSE["inverse of an invertible A: the I × I matrix A⁻¹<br/>with AA⁻¹ = 1 and A⁻¹A = 1"]
+    THM_DOT(["Laws of the dot product: u · v = v · u, (u + v) · w = u · w + v · w,<br/>u · (v + w) = u · v + u · w, and u · v = 0 when uᵢ = 0 for every i"])
+    THM_MATMUL(["Laws of products: (MN)P = M(NP), (MN)z = M(Nz), M(x + y) = Mx + My,<br/>u · (M − M′)x = u · Mx − u · M′x"])
+    THM_MATONE(["Laws of the identity matrix: 1M = M, M1 = M and 1x = x"])
+    THM_TRANSPOSE(["Laws of the transpose: (Mᵀ)ᵀ = M, (M − M′)ᵀ = Mᵀ − M′ᵀ,<br/>(MN)ᵀ = NᵀMᵀ, 1ᵀ = 1 and u · Mᵀw = w · Mu"])
+    LEM_INVUNIQUE(["Uniqueness of inverses: AB = 1 and CA = 1 imply C = B"])
+    LEM_INVERSE(["Laws of the inverse: CA = 1 implies C = A⁻¹,<br/>and Aᵀ = A implies (A⁻¹)ᵀ = A⁻¹"])
   end
 
-  subgraph INUM["Interface: Numbers"]
-    IF_RCOMPLETE(["ℝ is complete: every nonempty set of real numbers<br/>that is bounded above has a least upper bound"])
+  subgraph INUM["Interface: Natural and real numbers"]
+    IF_RCOMPLETE(["ℝ is complete: every nonempty subset of ℝ that is bounded above<br/>has a least upper bound, so ℝ is a complete ordered field"])
     IF_RFIELD(["ℝ is an ordered field"])
-    IF_NAT(["ℕ: 0, the successor n + 1, induction and definition by recursion;<br/>+ and · associative, commutative and distributive,<br/>≤ a linear order compatible with + and ·"])
+    IF_NAT(["The natural numbers: a set ℕ of natural numbers; definition by recursion;<br/>m + 0 = m, m + (n + 1) = (m + n) + 1, m · 0 = 0, m · (n + 1) = m · n + m;<br/>+ and · associative and commutative, · distributive over +;<br/>≤ a linear order with 0 ≤ n, compatible with + and ·"])
+    IF_REALDEF["real numbers: the elements of ℝ, a complete ordered field"]
+    IF_NATDEF["natural numbers: a set ℕ with 0 and a successor n + 1 of each n,<br/>0 ≠ n + 1, m + 1 = n + 1 → m = n, and induction"]
   end
 
-  subgraph IS["Interface: Finite sums"]
-    IF_SUMPICK(["Picking one term: Σⱼ (if i = j then f j else 0) = f i<br/>and Σⱼ (if j = i then f j else 0) = f i"])
-    IF_SUMDISJ(["Sums over a disjoint union: Σₓ f x = Σₐ f (inl a) + Σ_b f (inr b)<br/>for finite types α and β and f on α ⊕ β"])
-    IF_FSUM(["Laws of finite sums: Σ (f + g) = Σ f + Σ g, Σ −f = −Σ f, Σ (f − g) = Σ f − Σ g,<br/>a · Σ f = Σ a · f, (Σ f) · a = Σ f · a, Σ 0 = 0, Σᵢ Σⱼ f i j = Σⱼ Σᵢ f i j,<br/>and Σ f = Σ g when f i = g i for every i in the set summed over"])
-    IF_FINSET(["Finite disjoint unions: α ⊕ β is finite when α and β are"])
-    IF_FSUMDEF["finite sum Σ_(i ∈ s) f i: the sum of the values of f<br/>on a finite set s, in a commutative ring"]
-    IF_FINITE["finite set: in bijection with {0, …, n − 1} for some n ∈ ℕ"]
+  subgraph IS["Interface: Finite sets and finite sums"]
+    IF_SUMPICK(["Picking one term: Σ_(j ∈ I) (f(j) if j = i, and 0 otherwise) = f(i)"])
+    IF_SUMDISJ(["Sums over a disjoint union: for finite sets A and B and f : A ⊔ B → R,<br/>Σ_(x ∈ A ⊔ B) f(x) = Σ_(a ∈ A) f(ι₁(a)) + Σ_(b ∈ B) f(ι₂(b))"])
+    IF_FSUM(["Laws of finite sums: Σ (f + g) = Σ f + Σ g, Σ −f = −Σ f, Σ (f − g) = Σ f − Σ g,<br/>a · Σ f = Σ a · f, (Σ f) · a = Σ f · a, Σ 0 = 0, Σᵢ Σⱼ hᵢ(j) = Σⱼ Σᵢ hᵢ(j),<br/>and Σ f = Σ g when f(i) = g(i) for every i in the set summed over"])
+    IF_FINSET(["Finite disjoint unions: A ⊔ B is finite when A and B are"])
+    IF_FSUMWD(["Finite sums are well defined: every two listings e and e′<br/>of a finite set S have the same length n and give the same sum"])
+    IF_FSUMDEF["finite sum: Σ_(i ∈ S) f(i) := sₙ, where s₀ := 0 and sₖ₊₁ := sₖ + f(e(k)),<br/>for f : S → R, R a commutative ring, and e as for a finite set"]
+    IF_FINITE["finite set: S with some e : {k ∈ ℕ : k #lt; n} → S, for some n ∈ ℕ,<br/>that takes every element of S as its value at exactly one k"]
   end
 
-  subgraph IV["Interface: Vocabulary of algebra and order"]
-    IF_OFIELD["ordered field: a field with a linear order such that a ≤ b → a + c ≤ b + c<br/>and 0 #lt; a → 0 #lt; b → 0 #lt; a · b; |a| := max(a, −a)"]
-    IF_BOUNDS["upper bound of a set S, bounded above,<br/>least upper bound sup S"]
-    IF_LATTICE["lattice: a partial order with joins a ⊔ b and meets a ⊓ b"]
-    IF_LINORD["linear order: a partial order with a ≤ b ∨ b ≤ a;<br/>min and max by cases"]
-    IF_PORD["partial order ≤: reflexive, transitive and antisymmetric;<br/>a #lt; b :⇔ a ≤ b ∧ ¬(b ≤ a)"]
-    IF_FIELD["field: a commutative ring with 0 ≠ 1 in which<br/>every a ≠ 0 has an inverse, a · a⁻¹ = 1"]
+  subgraph IV["Interface: Vocabulary of algebra"]
+    IF_CPLFIELD["complete ordered field: every nonempty subset<br/>that is bounded above has a least upper bound"]
+    IF_ABS["absolute value: |a| := max(a, −a)"]
+    IF_OFIELD["ordered field: a field with a linear order such that a ≤ b → a + c ≤ b + c<br/>and 0 #lt; a → 0 #lt; b → 0 #lt; a · b"]
+    IF_DIV["division: a / b := a · b⁻¹ for b ≠ 0"]
+    IF_FIELD["field: a commutative ring with 0 ≠ 1 and an inverse a⁻¹<br/>with a · a⁻¹ = 1 for every a ≠ 0"]
+    IF_POWER["power: a⁰ := 1 and aⁿ⁺¹ := aⁿ · a"]
+    IF_MINUS["subtraction: a − b := a + (−b)"]
     IF_CRING["commutative ring: 0, 1, +, · and − with + and · associative and commutative,<br/>0 + a = a, 1 · a = a, −a + a = 0, and · distributive over +"]
   end
 
+  subgraph IO["Interface: Vocabulary of order"]
+    IF_GLB["greatest lower bound of S: a lower bound u of S<br/>with v ≤ u for every lower bound v of S"]
+    IF_LUB["least upper bound of S: an upper bound u of S<br/>with u ≤ v for every upper bound v of S"]
+    IF_BDDBELOW["bounded below: S has a lower bound"]
+    IF_BDDABOVE["bounded above: S has an upper bound"]
+    IF_LOWER["lower bound of S ⊆ A: u ∈ A with u ≤ s for every s ∈ S"]
+    IF_UPPER["upper bound of S ⊆ A: u ∈ A with s ≤ u for every s ∈ S"]
+    IF_MIN["minimum: min(a, b) := a if a ≤ b, and b otherwise"]
+    IF_MAX["maximum: max(a, b) := b if a ≤ b, and a otherwise"]
+    IF_LINORD["linear order: a partial order with a ≤ b or b ≤ a"]
+    IF_LT["strict order: a #lt; b :⇔ a ≤ b and a ≠ b"]
+    IF_PORD["partial order ≤ on A: reflexive, transitive and antisymmetric"]
+  end
+
   subgraph IL["Interface: Logic, sets and functions"]
-    IF_QUOT(["Quotients: for an equivalence relation ≈ on α, a type with ⟦a⟧ for each a ∈ α,<br/>every element some ⟦a⟧, ⟦a⟧ = ⟦b⟧ ↔ a ≈ b, and each f with<br/>a ≈ b → f a = f b passing to it"])
-    IF_DISJ(["Disjoint unions: α ⊕ β with injective inl and inr, inl a ≠ inr b, every element<br/>some inl a or inr b, and functions on it from one on α and one on β;<br/>a type with exactly one element"])
-    IF_SUBSET(["Subsets as types: each set s of elements of α is a type<br/>whose elements are the x ∈ α with x ∈ s"])
-    IF_FUNEXT(["Function extensionality: if f x = g x for every x, then f = g"])
-    IF_SETS(["Sets: for each property p of elements of α, the set {x ∣ p x},<br/>with a ∈ {x ∣ p x} ↔ p a; sets with the same elements are equal"])
-    IF_CHOICE(["Choice: for every family of nonempty sets Aᵢ,<br/>some function c has c i ∈ Aᵢ for every i"])
-    IF_CASES(["Definition by cases: (if p then a else b) = a when p,<br/>and = b when ¬p"])
+    IF_QUOT(["Quotients: a quotient A/∼ for every equivalence relation ∼ on A;<br/>for f : A → B with a ∼ b → f(a) = f(b), some f̄ : A/∼ → B with f̄([a]) = f(a)"])
+    IF_DISJ(["Disjoint unions: a disjoint union A ⊔ B with ι₁ : A → A ⊔ B and ι₂ : B → A ⊔ B;<br/>for f : A → C and g : B → C, some [f, g] : A ⊔ B → C with [f, g](ι₁(a)) = f(a)<br/>and [f, g](ι₂(b)) = g(b); a set with exactly one element"])
+    IF_SUBSET(["Subsets are sets: every subset S of A is a set,<br/>and every f : A → B restricts to f|S : S → B"])
+    IF_FUNEXT(["Function extensionality: for f, g : A → B,<br/>if f(x) = g(x) for every x ∈ A, then f = g"])
+    IF_SETS(["Sets: for every set A and property p of its elements, the subset {x ∈ A : p(x)},<br/>with a ∈ {x ∈ A : p(x)} ↔ p(a) for a ∈ A; subsets of A with the same elements are equal"])
+    IF_CHOICE(["Choice: for every family of nonempty sets Aᵢ, i ∈ I,<br/>some function c on I has c(i) ∈ Aᵢ for every i ∈ I"])
+    IF_CASES(["Definition by cases: for every statement p and a, b ∈ A,<br/>an element of A that is a if p holds and b otherwise"])
     IF_EM(["Excluded middle: p ∨ ¬p for every statement p"])
-    IF_EQ(["Equality: a = a, a = b → b = a, a = b → b = c → a = c,<br/>and a = b → (P a → P b) for every property P"])
+    IF_EQ(["Equality: a = a, a = b → b = a, a = b → b = c → a = c,<br/>and a = b → (P(a) → P(b)) for every property P"])
     IF_LOGIC(["Classical logic: ¬, ∧, ∨, →, ↔, ∀, ∃ and =<br/>with the rules of first-order logic"])
+  end
+
+  subgraph ISV["Interface: Vocabulary of sets, functions and relations"]
+    IF_QUOTDEF["quotient A/∼: a set with [a] ∈ A/∼ for each a ∈ A,<br/>every element some [a], and [a] = [b] ↔ a ∼ b"]
+    IF_EQREL["equivalence relation ∼ on A: reflexive, symmetric and transitive"]
+    IF_DISJDEF["disjoint union A ⊔ B: a set with ι₁ : A → A ⊔ B and ι₂ : B → A ⊔ B, both one-to-one,<br/>ι₁(a) ≠ ι₂(b), and every element some ι₁(a) or some ι₂(b)"]
+    IF_CASESDEF["definition by cases: (a if p, and b otherwise)<br/>is a when p holds and b when it does not"]
+    IF_PAIRWISE["pairwise disjoint family: Aᵢ and Aⱼ disjoint<br/>for every two distinct i, j ∈ I"]
+    IF_DISJOINT["disjoint sets: no element of A is an element of B"]
+    IF_IUNION["indexed union: ⋃ᵢ Aᵢ := {x ∈ X : x ∈ Aᵢ for some i ∈ I}<br/>for subsets Aᵢ of X, i ∈ I"]
+    IF_RANGE["range: ran f := {b ∈ B : b = f(a) for some a ∈ A}<br/>for f : A → B"]
+    IF_PREIMAGE["preimage: f⁻¹[T] := {a ∈ A : f(a) ∈ T}<br/>for f : A → B and T ⊆ B"]
+    IF_IMAGE["image: f[S] := {b ∈ B : b = f(a) for some a ∈ S}<br/>for f : A → B and S ⊆ A"]
+    IF_SINGLETON["singleton: {a} := {x ∈ A : x = a} for a ∈ A"]
+    IF_DIFF["difference: A ∖ B := {x ∈ A : x ∉ B}"]
+    IF_INTER["intersection: A ∩ B := {x ∈ X : x ∈ A and x ∈ B} for A, B ⊆ X"]
+    IF_UNION["union: A ∪ B := {x ∈ X : x ∈ A or x ∈ B} for A, B ⊆ X"]
+    IF_NONEMPTY["nonempty set: a set with at least one element"]
+    IF_SUBSETOF["subset: S ⊆ A when every element of S is an element of A"]
+    IF_SET["set: a collection of objects, its elements; a ∈ A"]
   end
 
   %% ═════════ Edges: --> definitional, -.-> justificational ═════════
 
   %% Goal
-  G --> PSD & PD & FROMBLOCKS & INVERTIBLE & MATMUL & TRANSPOSE & IF_LOGIC & IF_RFIELD
-  G -.-> LEM_PSDSWAP & LEM_BLOCKT & THM_TRANSPOSE & THM_FB11 & IF_EQ
+  G --> PSD & PD & BLOCK & INVERSE & INVERTIBLE & MATMUL & MATDIFF & TRANSPOSE & IF_LOGIC
+  G -.-> LEM_PSDSWAP & THM_TRANSPOSE & THM_FB11 & IF_EQ
 
-  %% Mathlib: positive semidefinite matrices and the Schur complement
-  HERM --> TRANSPOSE & MATRIX & IF_LOGIC & IF_RFIELD
-  PSD --> HERM & DOT & MATMUL & IF_FINITE & IF_RFIELD & IF_LOGIC
-  PD --> HERM & DOT & MATMUL & IF_FINITE & IF_RFIELD & IF_LOGIC
-  LEM_PDPSD --> PD & PSD
-  LEM_PDPSD -.-> IF_EM & THM_DOT & IF_FUNEXT & IF_RFIELD & IF_EQ
-  LEM_SYMMBLOCK --> HERM & FROMBLOCKS & TRANSPOSE & MATMUL & INVERTIBLE & IF_RFIELD & IF_LOGIC
-  LEM_SYMMBLOCK -.-> THM_TRANSPOSE & THM_MATMUL & LEM_BLOCKT & LEM_INVOF & IF_RFIELD & IF_EQ
-  THM_SCHUREQ --> FROMBLOCKS & MATMUL & DOT & TRANSPOSE & INVERTIBLE & IF_DISJ & IF_RFIELD & IF_LOGIC
-  THM_SCHUREQ -.-> LEM_BLOCKVEC & LEM_SUMELIM & THM_DOT & THM_MATMUL & THM_MATONE & THM_TRANSPOSE & IF_RFIELD & IF_EQ
-  THM_FB11 --> PSD & PD & FROMBLOCKS & INVERTIBLE & MATMUL & TRANSPOSE & IF_DISJ & IF_RFIELD & IF_LOGIC
-  THM_FB11 -.-> LEM_SYMMBLOCK & THM_SCHUREQ & THM_MATMUL & LEM_SUMELIM & LEM_PDPSD & THM_DOT & IF_RFIELD & IF_EQ
-  LEM_PSDSWAP --> PSD & SUBMATRIX & IF_DISJ & IF_LOGIC
-  LEM_PSDSWAP -.-> LEM_BLOCKT & LEM_SUMELIM & LEM_SUMSWAP & IF_FUNEXT & IF_EQ
+  %% Positive semidefinite matrices and the Schur complement
+  SYMM --> MATRIX & TRANSPOSE
+  PSD --> SYMM & DOT & MATVEC & VECTOR & IF_FINITE & IF_RFIELD & IF_LOGIC
+  PD --> SYMM & DOT & MATVEC & VECTOR & IF_FINITE & IF_LT & IF_RFIELD & IF_LOGIC
+  LEM_PDPSD --> PD & PSD & SYMM & IF_LT & IF_LOGIC
+  LEM_PDPSD -.-> IF_EM & THM_DOT & IF_RFIELD & IF_EQ
+  LEM_SYMMBLOCK --> SYMM & BLOCK & TRANSPOSE & MATMUL & MATDIFF & INVERSE & INVERTIBLE & IF_CRING & IF_LOGIC
+  LEM_SYMMBLOCK -.-> THM_TRANSPOSE & THM_MATMUL & LEM_BLOCKT & LEM_INVERSE & IF_RFIELD & IF_FUNEXT & IF_EQ
+  THM_SCHUREQ --> BLOCK & SYMM & INVERSE & INVERTIBLE & MATVEC & MATMUL & MATDIFF & TRANSPOSE & VECSUM & DOT & IF_DISJ & IF_CRING
+  THM_SCHUREQ -.-> LEM_BLOCKVEC & THM_DOT & THM_MATMUL & THM_MATONE & THM_TRANSPOSE & IF_RFIELD & IF_EQ
+  THM_FB11 --> PSD & PD & SYMM & BLOCK & INVERSE & INVERTIBLE & MATMUL & MATDIFF & TRANSPOSE & IF_DISJ & IF_CRING & IF_OFIELD & IF_LOGIC
+  THM_FB11 -.-> LEM_SYMMBLOCK & THM_SCHUREQ & LEM_DISJFUN & LEM_PDPSD & THM_DOT & IF_RFIELD & IF_EQ
+  LEM_PSDSWAP --> PSD & SYMM & BLOCK & IF_DISJ & IF_LOGIC
+  LEM_PSDSWAP -.-> LEM_SYMMBLOCK & LEM_BLOCKVEC & LEM_DISJFUN & IF_RFIELD & IF_EQ
 
-  %% Mathlib: block matrices
-  FROMBLOCKS --> MATRIX & IF_DISJ
-  SUBMATRIX --> MATRIX & IF_LOGIC
-  LEM_SUMELIM --> IF_DISJ & IF_LOGIC
-  LEM_SUMELIM -.-> IF_DISJ & IF_FUNEXT & IF_EQ
-  LEM_BLOCKVEC --> FROMBLOCKS & MATMUL & DOT & IF_DISJ & IF_FINSET & IF_LOGIC
-  LEM_BLOCKVEC -.-> IF_SUMDISJ & IF_DISJ & IF_FUNEXT & IF_EQ
-  LEM_BLOCKT --> FROMBLOCKS & SUBMATRIX & TRANSPOSE & IF_DISJ & IF_LOGIC
+  %% Block matrices
+  BLOCK --> MATRIX & IF_DISJDEF & IF_DISJ
+  LEM_DISJFUN --> VECTOR & IF_DISJDEF & IF_DISJ & IF_LOGIC
+  LEM_DISJFUN -.-> IF_DISJ & IF_FUNEXT & IF_EQ
+  LEM_BLOCKVEC --> BLOCK & MATVEC & VECSUM & DOT & IF_DISJDEF & IF_DISJ & IF_LOGIC
+  LEM_BLOCKVEC -.-> IF_FINSET & IF_SUMDISJ & IF_DISJ & IF_FUNEXT & THM_DOT & IF_EQ
+  LEM_BLOCKT --> BLOCK & TRANSPOSE & IF_DISJDEF & IF_DISJ & IF_LOGIC
   LEM_BLOCKT -.-> IF_DISJ & IF_FUNEXT & IF_EQ
-  LEM_SUMSWAP --> IF_FSUMDEF & IF_FINSET & IF_DISJ & IF_CRING & IF_LOGIC
-  LEM_SUMSWAP -.-> IF_SUMDISJ & IF_DISJ & IF_EQ
 
-  %% Mathlib: vectors and matrices
-  MATRIX --> IF_LOGIC & IF_CRING
+  %% Vectors and matrices
+  VECTOR --> IF_SET & IF_REALDEF & IF_RFIELD
+  MATRIX --> VECTOR & IF_SET
+  VECSUM --> VECTOR & IF_RFIELD
+  MATDIFF --> MATRIX & IF_MINUS & IF_RFIELD
   TRANSPOSE --> MATRIX
-  DOT --> IF_FSUMDEF & IF_FINITE & MATRIX & IF_CRING
-  MATMUL --> DOT & MATRIX & IF_FINITE
-  DIAG --> MATRIX & IF_CASES & IF_LOGIC & IF_CRING
-  INVERTIBLE --> IF_LOGIC
-  THM_DOT --> DOT & MATRIX & IF_CRING & IF_LOGIC
-  THM_DOT -.-> IF_FSUM & IF_EQ
-  THM_MATMUL --> MATMUL & MATRIX & DOT & IF_LOGIC
-  THM_MATMUL -.-> THM_DOT & IF_FSUM & IF_FUNEXT & IF_EQ
-  THM_MATONE --> MATMUL & DIAG & MATRIX & IF_CRING & IF_CASES & IF_LOGIC
-  THM_MATONE -.-> IF_SUMPICK & IF_FSUM & IF_EM & IF_CASES & IF_FUNEXT & IF_EQ
-  THM_TRANSPOSE --> TRANSPOSE & MATMUL & DIAG & MATRIX & IF_LOGIC
-  THM_TRANSPOSE -.-> THM_DOT & IF_EM & IF_CASES & IF_FUNEXT & IF_EQ
-  LEM_INVOF --> INVERTIBLE & MATMUL & DIAG & TRANSPOSE & MATRIX & IF_LOGIC
-  LEM_INVOF -.-> THM_MATMUL & THM_MATONE & THM_TRANSPOSE & IF_EQ
+  DOT --> VECTOR & IF_FSUMDEF & IF_FINITE & IF_RFIELD
+  MATVEC --> MATRIX & VECTOR & IF_FSUMDEF & IF_FINITE & IF_RFIELD
+  MATMUL --> MATRIX & IF_FSUMDEF & IF_FINITE & IF_RFIELD
+  IDENTITY --> MATRIX & IF_CASESDEF & IF_CASES & IF_RFIELD
+  INVERTIBLE --> MATMUL & IDENTITY & IF_FINITE & IF_LOGIC
+  INVERSE --> INVERTIBLE & MATMUL & IDENTITY
+  INVERSE -.-> LEM_INVUNIQUE
+  THM_DOT --> DOT & VECSUM & IF_FSUMDEF & IF_CRING & IF_LOGIC
+  THM_DOT -.-> IF_FSUM & IF_RFIELD & IF_EQ
+  THM_MATMUL --> MATMUL & MATVEC & VECSUM & MATDIFF & DOT & IF_FSUMDEF & IF_CRING
+  THM_MATMUL -.-> IF_FSUM & IF_RFIELD & IF_FUNEXT & IF_EQ
+  THM_MATONE --> IDENTITY & MATMUL & MATVEC & IF_CASESDEF & IF_CRING
+  THM_MATONE -.-> IF_EM & IF_CASES & IF_SUMPICK & IF_FSUM & IF_RFIELD & IF_FUNEXT & IF_EQ
+  THM_TRANSPOSE --> TRANSPOSE & MATDIFF & MATMUL & IDENTITY & MATVEC & DOT & IF_CRING
+  THM_TRANSPOSE -.-> IF_EM & IF_CASES & IF_FSUM & IF_RFIELD & IF_FUNEXT & IF_EQ
+  LEM_INVUNIQUE --> MATMUL & IDENTITY & IF_LOGIC
+  LEM_INVUNIQUE -.-> THM_MATMUL & THM_MATONE & IF_EQ
+  LEM_INVERSE --> INVERSE & INVERTIBLE & MATMUL & IDENTITY & TRANSPOSE & IF_LOGIC
+  LEM_INVERSE -.-> LEM_INVUNIQUE & THM_TRANSPOSE & IF_EQ
 
   %% The interface
-  IF_RCOMPLETE --> IF_RFIELD & IF_BOUNDS & IF_SETS
+  IF_RCOMPLETE --> IF_RFIELD & IF_NONEMPTY & IF_SUBSETOF & IF_BDDABOVE & IF_LUB & IF_CPLFIELD
   IF_RFIELD --> IF_OFIELD
-  IF_NAT --> IF_LINORD & IF_LOGIC
-  IF_SUMPICK --> IF_FSUMDEF & IF_CASES
-  IF_SUMDISJ --> IF_FSUMDEF & IF_DISJ & IF_FINITE
-  IF_FSUM --> IF_FSUMDEF
-  IF_FINSET --> IF_FINITE & IF_DISJ
-  IF_FSUMDEF --> IF_FINITE & IF_CRING & IF_SETS
-  IF_FINITE --> IF_NAT & IF_SETS
-  IF_OFIELD --> IF_FIELD & IF_LINORD & IF_CASES
-  IF_BOUNDS --> IF_PORD & IF_SETS
-  IF_LATTICE --> IF_PORD
-  IF_LINORD --> IF_PORD & IF_CASES
-  IF_PORD --> IF_LOGIC
-  IF_FIELD --> IF_CRING
-  IF_CRING --> IF_LOGIC
-  IF_QUOT --> IF_LOGIC
-  IF_DISJ --> IF_LOGIC
-  IF_SUBSET --> IF_SETS
-  IF_FUNEXT --> IF_LOGIC
-  IF_SETS --> IF_LOGIC
-  IF_CHOICE --> IF_SETS
-  IF_CASES --> IF_LOGIC
+  IF_NAT --> IF_NATDEF & IF_LINORD
+  IF_SUMPICK --> IF_FSUMDEF & IF_FINITE & IF_CASES
+  IF_SUMDISJ --> IF_FSUMDEF & IF_FINITE & IF_DISJDEF
+  IF_FSUM --> IF_FSUMDEF & IF_FINITE & IF_MINUS
+  IF_FINSET --> IF_FINITE & IF_DISJDEF
+  IF_FSUMWD --> IF_FSUMDEF & IF_FINITE
+  IF_QUOT --> IF_QUOTDEF & IF_EQREL
+  IF_DISJ --> IF_DISJDEF & IF_SET
+  IF_SUBSET --> IF_SUBSETOF & IF_SET
+  IF_FUNEXT --> IF_SET & IF_LOGIC
+  IF_SETS --> IF_SUBSETOF & IF_SET & IF_LOGIC
+  IF_CHOICE --> IF_NONEMPTY & IF_SET
+  IF_CASES --> IF_CASESDEF & IF_SET & IF_LOGIC
   IF_EM --> IF_LOGIC
   IF_EQ --> IF_LOGIC
+  IF_REALDEF --> IF_CPLFIELD
+  IF_NATDEF --> IF_SET & IF_LOGIC
+  IF_FSUMDEF --> IF_FINITE & IF_CRING & IF_NAT
+  IF_FINITE --> IF_NAT & IF_SETS & IF_LT
+  IF_CPLFIELD --> IF_OFIELD & IF_NONEMPTY & IF_SUBSETOF & IF_BDDABOVE & IF_LUB
+  IF_ABS --> IF_OFIELD & IF_MAX
+  IF_OFIELD --> IF_FIELD & IF_LINORD & IF_LT
+  IF_DIV --> IF_FIELD
+  IF_FIELD --> IF_CRING
+  IF_POWER --> IF_CRING & IF_NAT
+  IF_MINUS --> IF_CRING
+  IF_CRING --> IF_SET & IF_LOGIC
+  IF_GLB --> IF_LOWER & IF_PORD
+  IF_LUB --> IF_UPPER & IF_PORD
+  IF_BDDBELOW --> IF_LOWER
+  IF_BDDABOVE --> IF_UPPER
+  IF_LOWER --> IF_SUBSETOF & IF_PORD
+  IF_UPPER --> IF_SUBSETOF & IF_PORD
+  IF_MIN --> IF_LINORD & IF_CASES
+  IF_MAX --> IF_LINORD & IF_CASES
+  IF_LINORD --> IF_PORD
+  IF_LT --> IF_PORD
+  IF_PORD --> IF_SET & IF_LOGIC
+  IF_QUOTDEF --> IF_EQREL & IF_SET
+  IF_EQREL --> IF_SET & IF_LOGIC
+  IF_DISJDEF --> IF_SET & IF_LOGIC
+  IF_CASESDEF --> IF_SET & IF_LOGIC
+  IF_PAIRWISE --> IF_DISJOINT
+  IF_DISJOINT --> IF_SET
+  IF_IUNION --> IF_SUBSETOF & IF_SETS
+  IF_RANGE --> IF_SET & IF_SETS
+  IF_PREIMAGE --> IF_SUBSETOF & IF_SETS
+  IF_IMAGE --> IF_SUBSETOF & IF_SETS
+  IF_SINGLETON --> IF_SET & IF_SETS
+  IF_DIFF --> IF_SET & IF_SETS
+  IF_INTER --> IF_SUBSETOF & IF_SETS
+  IF_UNION --> IF_SUBSETOF & IF_SETS
+  IF_NONEMPTY --> IF_SET
+  IF_SUBSETOF --> IF_SET
+  IF_SET --> IF_LOGIC
 
   %% ───────── Styling ─────────
   classDef defn fill:#e8f0fe,stroke:#3b6db3,color:#111
   classDef thm fill:#e6f4ea,stroke:#2e7d32,color:#111
   classDef goal fill:#ffe082,stroke:#b26a00,stroke-width:3px,color:#111
   classDef iface fill:#f1e6fb,stroke:#6a3d9a,stroke-width:2px,color:#111
-  class HERM,PSD,PD,FROMBLOCKS,SUBMATRIX,MATRIX,TRANSPOSE,DOT,MATMUL,DIAG,INVERTIBLE defn
-  class LEM_PDPSD,LEM_SYMMBLOCK,THM_SCHUREQ,THM_FB11,LEM_PSDSWAP,LEM_SUMELIM,LEM_BLOCKVEC,LEM_BLOCKT,LEM_SUMSWAP,THM_DOT,THM_MATMUL,THM_MATONE,THM_TRANSPOSE,LEM_INVOF thm
+  class SYMM,PSD,PD,BLOCK,VECTOR,MATRIX,VECSUM,MATDIFF,TRANSPOSE,DOT,MATVEC,MATMUL,IDENTITY,INVERTIBLE,INVERSE defn
+  class LEM_PDPSD,LEM_SYMMBLOCK,THM_SCHUREQ,THM_FB11,LEM_PSDSWAP,LEM_DISJFUN,LEM_BLOCKVEC,LEM_BLOCKT,THM_DOT,THM_MATMUL,THM_MATONE,THM_TRANSPOSE,LEM_INVUNIQUE,LEM_INVERSE thm
   class G goal
-  class IF_FSUMDEF,IF_FINITE,IF_OFIELD,IF_BOUNDS,IF_LATTICE,IF_LINORD,IF_PORD,IF_FIELD,IF_CRING defn
-  class IF_RCOMPLETE,IF_RFIELD,IF_NAT,IF_SUMPICK,IF_SUMDISJ,IF_FSUM,IF_FINSET,IF_QUOT,IF_DISJ,IF_SUBSET,IF_FUNEXT,IF_SETS,IF_CHOICE,IF_CASES,IF_EM,IF_EQ,IF_LOGIC iface
+  class IF_REALDEF,IF_NATDEF,IF_FSUMDEF,IF_FINITE,IF_CPLFIELD,IF_ABS,IF_OFIELD,IF_DIV,IF_FIELD,IF_POWER,IF_MINUS,IF_CRING,IF_GLB,IF_LUB,IF_BDDBELOW,IF_BDDABOVE,IF_LOWER,IF_UPPER,IF_MIN,IF_MAX,IF_LINORD,IF_LT,IF_PORD,IF_QUOTDEF,IF_EQREL,IF_DISJDEF,IF_CASESDEF,IF_PAIRWISE,IF_DISJOINT,IF_IUNION,IF_RANGE,IF_PREIMAGE,IF_IMAGE,IF_SINGLETON,IF_DIFF,IF_INTER,IF_UNION,IF_NONEMPTY,IF_SUBSETOF,IF_SET defn
+  class IF_RCOMPLETE,IF_RFIELD,IF_NAT,IF_SUMPICK,IF_SUMDISJ,IF_FSUM,IF_FINSET,IF_FSUMWD,IF_QUOT,IF_DISJ,IF_SUBSET,IF_FUNEXT,IF_SETS,IF_CHOICE,IF_CASES,IF_EM,IF_EQ,IF_LOGIC iface

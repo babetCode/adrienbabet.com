@@ -1,26 +1,30 @@
 ---
 title: "The Schur complement"
+subtitle: When a symmetric block matrix is positive semidefinite
+label: page-schur-complement
+subject: Linear algebra
+description: "Symmetric, positive semidefinite and positive definite matrices, completing the square in the quadratic form of a block matrix, and the Schur complement theorem: with a positive definite, invertible block D, a block matrix is positive semidefinite exactly when its Schur complement is."
 ---
 
-A real symmetric matrix $M$ is positive semidefinite when its quadratic form $x \mapsto x \dotv M *ᵥ x$ never takes a negative value. This page proves the chapter's goal, Mathlib's `Matrix.PosDef.fromBlocks₂₂`: if $D$ is positive definite and invertible, then the block matrix $\begin{pmatrix} A & B \\ B^\top & D \end{pmatrix}$ is positive semidefinite exactly when its Schur complement $A - B * \invof D * B^\top$ is. The proof completes the square in the quadratic form of the block matrix, first with the invertible block on top, and then moves that block to the bottom by swapping the blocks.
+The positive semidefinite matrices, defined below, are the real symmetric matrices $M$ whose quadratic form $x \mapsto x \cdot Mx$ never takes a negative value. This page proves the chapter's goal: if $D$ is positive definite and invertible, then the block matrix $\begin{pmatrix} A & B \\ B^\top & D \end{pmatrix}$ is positive semidefinite exactly when its Schur complement $A - B D^{-1} B^\top$ is. The proof completes the square in the quadratic form of the block matrix, first with the invertible block at the upper left, and then moves that block to the lower right by swapping the blocks.
 
-## Positive semidefinite matrices (Mathlib)
+## Positive semidefinite matrices
 
-Mathlib states its definitions for matrices whose entries lie in an ordered ring with a `star` operation, for the complex numbers, where $M^{\mathsf H}$ conjugates each entry. On $\mathbb R$, `star` is the identity, so $M^{\mathsf H} = M^\top$, and this chapter writes $M^\top$.
+Over the complex numbers, the definitions below use the conjugate transpose in place of the transpose, and symmetric matrices become Hermitian ones. The entries here are real, and the conjugate transpose of a real matrix is its transpose.
 
-(def-hermitian)=
+(def-symmetric-matrix)=
 ::::{div}
+% lean: Matrix.IsSymm, Matrix.IsHermitian, Matrix.isHermitian_iff_isSymm
 :::{admonition}
 :class: dictionary
-```{embed} #term-hermitian matrix
+```{embed} #term-symmetric matrix
 ```
 :::
 ::::
 
-The next two definitions are stated for a finite type of indices. Mathlib's own definitions also cover infinite index types, by quantifying over the vectors with finitely many nonzero entries. For a finite type of indices every vector is one of those, and `Matrix.posSemidef_iff_dotProduct_mulVec` and `Matrix.posDef_iff_dotProduct_mulVec` turn Mathlib's definitions into these. The Lean file [SchurComplement.lean](../../../static/data/math/SchurComplement.lean) checks that the two forms agree on real matrices, as `posSemidef_iff` and `posDef_iff`.
-
-(def-psd)=
+(def-positive-semidefinite-matrix)=
 ::::{div}
+% lean: Matrix.PosSemidef, Matrix.posSemidef_iff_dotProduct_mulVec, LeanProofs.SchurComplement.posSemidef, LeanProofs.SchurComplement.posSemidef_iff
 :::{admonition}
 :class: dictionary
 ```{embed} #term-positive semidefinite matrix
@@ -28,8 +32,11 @@ The next two definitions are stated for a finite type of indices. Mathlib's own 
 :::
 ::::
 
-(def-pd)=
+In the next definition, $x_i \neq 0$ for some $i \in I$ says that $x$ is not the vector whose entries are all $0$.
+
+(def-positive-definite-matrix)=
 ::::{div}
+% lean: Matrix.PosDef, Matrix.posDef_iff_dotProduct_mulVec, LeanProofs.SchurComplement.posDef, LeanProofs.SchurComplement.posDef_iff
 :::{admonition}
 :class: dictionary
 ```{embed} #term-positive definite matrix
@@ -37,9 +44,10 @@ The next two definitions are stated for a finite type of indices. Mathlib's own 
 :::
 ::::
 
-(lem-pdpsd)=
-::::{prf:lemma} Matrix.PosDef.posSemidef
+(lemma-positive-definite-is-semidefinite)=
+::::{prf:lemma} Positive definite matrices are positive semidefinite
 :enumerated: false
+% lean: Matrix.PosDef.posSemidef, LeanProofs.SchurComplement.posDef.posSemidef
 
 Every {term}`positive definite matrix` is a {term}`positive semidefinite matrix`.
 
@@ -47,142 +55,145 @@ Every {term}`positive definite matrix` is a {term}`positive semidefinite matrix`
 :enumerated: false
 :class: dropdown
 
-Let $M$ be positive definite. It is symmetric by definition. For a vector $x$, Mathlib takes the cases $x = 0$ and $x \ne 0$ (`eq_or_ne`, by [Excluded middle](#if-em)). If $x = 0$, then $M *ᵥ 0 = 0$ and $0 \dotv 0 = 0$, by `dotProduct_zero` in the [dot product laws](#thm-dot) applied to each entry and then to the whole, and $0 \le 0$ by reflexivity of the order, since [ℝ is an ordered field](#if-rfield). If $x \ne 0$, then $0 < x \dotv M *ᵥ x$, which gives $0 \le x \dotv M *ᵥ x$ (`le_of_lt`), since $a < b$ means $a \le b \land \lnot(b \le a)$ in a {term}`partial order`. Rewriting uses the [laws of equality](#if-eq).
+Let $M$ be a positive definite $I \times I$ matrix. It is {term}`symmetric <Symmetric matrix>` by definition. Let $x$ be a vector on $I$. By [Excluded middle](#interface-excluded-middle), either $x_i \neq 0$ for some $i \in I$, or not.
+
+In the first case, $0 < x \cdot Mx$, which gives $0 \le x \cdot Mx$, since $a < b$ means that $a \le b$ and $a \neq b$ ({term}`strict order`).
+
+In the second case, $x_i = 0$ for every $i \in I$: by Excluded middle, $x_i = 0$ or $x_i \neq 0$, and the second would contradict the case. Then $x \cdot Mx = 0$ by part 3 of the [laws of the dot product](#theorem-dot-product-laws), and $0 \le 0$, since $\le$ is reflexive on the [ordered field](#interface-real-ordered-field) $\mathbb R$. Rewriting uses the [laws of equality](#interface-equality).
 :::
 ::::
 
-## Symmetric block matrices (Mathlib)
+## Symmetric block matrices
 
 A block matrix is symmetric when its diagonal blocks are and its two other blocks are transposes of each other. When the upper left block is symmetric and invertible, the block matrix is symmetric exactly when its Schur complement is.
 
-(lem-symmblock)=
-::::{prf:lemma} Matrix.isHermitian_conjTranspose_mul_mul, Matrix.isHermitian_fromBlocks_iff, Matrix.IsHermitian.fromBlocks₁₁
+(lemma-symmetric-block-matrices)=
+::::{prf:lemma} Symmetric block matrices
 :enumerated: false
+% lean: Matrix.isHermitian_conjTranspose_mul_mul, Matrix.isHermitian_fromBlocks_iff, Matrix.isSymm_fromBlocks_iff, Matrix.IsHermitian.fromBlocks₁₁, LeanProofs.SchurComplement.transpose_mul_mul_symm, LeanProofs.SchurComplement.fromBlocks_symm_iff, LeanProofs.SchurComplement.fromBlocks₁₁_symm_iff
 
-For real {term}`matrices <Matrix>` with {term}`finite <Finite set>` types of indices ({term}`Hermitian matrix`, {term}`block matrix`):
+For {term}`finite sets <Finite set>` $I$ and $J$, an $I \times I$ {term}`matrix <Matrix>` $A$, an $I \times J$ matrix $B$, a $J \times I$ matrix $C$ and a $J \times J$ matrix $D$ ({term}`symmetric matrix`, {term}`block matrix`, {term}`matrix transpose`, {term}`matrix multiplication`, {term}`matrix difference`):
 
-1. if $M^\top = M$, then $(B^\top * M * B)^\top = B^\top * M * B$;
-2. $\mathtt{fromBlocks}\,A\,B\,C\,D$ is symmetric if and only if $A^\top = A$, $B^\top = C$, $C^\top = B$ and $D^\top = D$;
-3. if $A^\top = A$ and $A$ is {term}`invertible <Invertible element>`, then $\mathtt{fromBlocks}\,A\,B\,B^\top\,D$ is symmetric if and only if $D - B^\top * \invof A * B$ is.
+1. if an $I \times I$ matrix $P$ is symmetric, then so is $B^\top P B$;
+2. $\begin{pmatrix} A & B \\ C & D \end{pmatrix}$ is symmetric if and only if $A^\top = A$, $B^\top = C$, $C^\top = B$ and $D^\top = D$;
+3. if $A$ is symmetric and {term}`invertible <Invertible matrix>`, then $\begin{pmatrix} A & B \\ B^\top & D \end{pmatrix}$ is symmetric if and only if $D - B^\top A^{-1} B$ is ({term}`inverse matrix`).
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-The algebra of transposes is the [transpose laws](#thm-transpose), and rewriting uses the [laws of equality](#if-eq).
+The algebra of transposes is the [laws of the transpose](#theorem-transpose-laws), and rewriting uses the [laws of equality](#interface-equality).
 
-*Part 1.* By `transpose_mul` twice, $(B^\top * M * B)^\top = B^\top * M^\top * (B^\top)^\top$, which is $B^\top * M * B$ by $M^\top = M$ and `transpose_transpose`. Mathlib also uses [Matrix.mul_assoc](#thm-matmul) to group the products.
+*Part 1.* By part 2 of the laws of the transpose, twice, $((B^\top P) B)^\top = B^\top (B^\top P)^\top = B^\top (P^\top (B^\top)^\top)$, which is $B^\top (P B)$ by $P^\top = P$ and part 1 of the laws of the transpose. Part 1 of the [laws of products](#theorem-matrix-multiplication-laws) regroups it as $(B^\top P) B$.
 
-*Part 2.* By `fromBlocks_transpose` in the [block lemmas](#lem-blockt), the transpose is $\mathtt{fromBlocks}\,A^\top\,C^\top\,B^\top\,D^\top$, and by `fromBlocks_inj` it equals $\mathtt{fromBlocks}\,A\,B\,C\,D$ exactly when the four blocks do: $A^\top = A$, $C^\top = B$, $B^\top = C$ and $D^\top = D$.
+*Part 2.* By part 1 of [Transposes of block matrices](#lemma-block-transpose), the transpose of the block matrix is $\begin{pmatrix} A^\top & C^\top \\ B^\top & D^\top \end{pmatrix}$, and by part 2 of that lemma it equals $\begin{pmatrix} A & B \\ C & D \end{pmatrix}$ exactly when $A^\top = A$, $C^\top = B$, $B^\top = C$ and $D^\top = D$.
 
-*Part 3.* Let $S := B^\top * \invof A * B$. Since $A$ is symmetric, so is $\invof A$, by [Matrix.transpose_invOf](#lem-invof), and so $S$ is symmetric by part 1. By part 2, the block matrix is symmetric exactly when $A^\top = A$, $B^\top = B^\top$, $(B^\top)^\top = B$ and $D^\top = D$, and the first three hold, the second by reflexivity of equality and the third by `transpose_transpose`. If $D^\top = D$, then $(D - S)^\top = D^\top - S^\top = D - S$ by `transpose_sub`. Conversely, if $(D - S)^\top = D - S$, then $D = (D - S) + S$ (`sub_add_cancel`, a law of every ring, entry by entry), so $D^\top = (D - S)^\top + S^\top = (D - S) + S = D$ by `transpose_add`.
+*Part 3.* Let $S := B^\top A^{-1} B$. Since $A$ is symmetric, so is $A^{-1}$, by part 2 of the [laws of the inverse](#lemma-inverse-laws), and so $S$ is symmetric by part 1. By part 2, the block matrix is symmetric exactly when $A^\top = A$, $B^\top = B^\top$, $(B^\top)^\top = B$ and $D^\top = D$. The first three hold: the first by hypothesis, the second by the laws of equality, and the third by part 1 of the laws of the transpose. It remains to show that $D^\top = D$ exactly when $(D - S)^\top = D - S$. By part 1 of the laws of the transpose, $(D - S)^\top = D^\top - S^\top = D^\top - S$. If $D^\top = D$, this is $D - S$. Conversely, if $D^\top - S = D - S$, then $(D^\top)_{ij} - S_{ij} = D_{ij} - S_{ij}$ for all $i, j \in J$, so $(D^\top)_{ij} = D_{ij}$, by adding $S_{ij}$ to both sides in the {term}`commutative ring` $\mathbb R$ ([ℝ is an ordered field](#interface-real-ordered-field)), and $D^\top = D$ by [function extensionality](#interface-function-extensionality).
 :::
 ::::
 
-## Completing the square (Mathlib)
+## Completing the square
 
-The quadratic form of the block matrix $\begin{pmatrix} A & B \\ B^\top & D \end{pmatrix}$ at the vector $(x, y)$ is $x A x + 2\,x B y + y D y$, written with the products of the next identity. When $A$ is invertible, the cross term $2\,x B y$ can be absorbed into the first term, by replacing $x$ with $x + \invof A B y$. What is left over is the quadratic form of the Schur complement $D - B^\top \invof A B$ at $y$. This is the matrix form of completing the square, $a x^2 + 2 b x y + d y^2 = a (x + \tfrac{b}{a} y)^2 + (d - \tfrac{b^2}{a}) y^2$.
+The quadratic form of the block matrix $\begin{pmatrix} A & B \\ B^\top & D \end{pmatrix}$ at the vector $[x, y]$ is $x \cdot Ax + 2\, x \cdot By + y \cdot Dy$, as the proof below shows. When $A$ is invertible, the cross term $2\, x \cdot By$ can be absorbed into the first term, by replacing $x$ with $x + A^{-1}(By)$. What is left over is the quadratic form of the Schur complement $D - B^\top A^{-1} B$ at $y$. This is the matrix form of completing the square, $a s^2 + 2 b s t + d t^2 = a (s + \tfrac{b}{a} t)^2 + (d - \tfrac{b^2}{a}) t^2$ for real numbers $a, b, d, s, t$ with $a \neq 0$.
 
-(thm-schureq)=
-::::{prf:theorem} Matrix.schur_complement_eq₁₁
+(theorem-schur-complement-identity)=
+::::{prf:theorem} The Schur complement identity
 :enumerated: false
+% lean: Matrix.schur_complement_eq₁₁, LeanProofs.SchurComplement.schur_complement_eq₁₁
 
-For real {term}`matrices <Matrix>` $A$ : `Matrix m m ℝ`, $B$ : `Matrix m n ℝ` and $D$ : `Matrix n n ℝ`, with {term}`finite <Finite set>` types $m$ and $n$, with $A$ {term}`invertible <Invertible element>` and $A^\top = A$, and for all vectors $x : m \to \mathbb R$ and $y : n \to \mathbb R$ ({term}`block matrix`, {term}`matrix multiplication`, {term}`dot product`):
+For {term}`finite sets <Finite set>` $I$ and $J$, a {term}`symmetric <Symmetric matrix>` and {term}`invertible <Invertible matrix>` $I \times I$ {term}`matrix <Matrix>` $A$, an $I \times J$ matrix $B$, a $J \times J$ matrix $D$, and {term}`vectors <Vector>` $x$ on $I$ and $y$ on $J$, let $v := A^{-1}(By)$ ({term}`block matrix`, {term}`inverse matrix`, {term}`matrix-vector product`, {term}`matrix multiplication`, {term}`matrix difference`, {term}`matrix transpose`, {term}`vector sum`, {term}`dot product`). Then
 
-$$\begin{aligned}
-&(x ⊕ᵥ y) \vecmul \mathtt{fromBlocks}\,A\,B\,B^\top\,D \dotv (x ⊕ᵥ y) \\
-&\quad = (x + v) \vecmul A \dotv (x + v) + y \vecmul (D - B^\top * \invof A * B) \dotv y,
-\end{aligned}$$
-
-where $v := (\invof A * B) *ᵥ y$.
+$$[x, y] \cdot \begin{pmatrix} A & B \\ B^\top & D \end{pmatrix} [x, y] = (x + v) \cdot A(x + v) + y \cdot (D - B^\top A^{-1} B)\, y.$$
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Mathlib's proof rewrites both sides with the lemmas below and then calls `abel`, a tactic that proves equations in commutative additive groups from their laws, which here are the laws of $\mathbb R$ as an [ordered field](#if-rfield). The steps are these. Rewriting uses the [laws of equality](#if-eq).
+Rewriting uses the [laws of equality](#interface-equality). The parts cited below are those of the [laws of the dot product](#theorem-dot-product-laws), of the [laws of products](#theorem-matrix-multiplication-laws) and of the [laws of the transpose](#theorem-transpose-laws).
 
-*The vector $v$ completes the square:* $A *ᵥ v = B *ᵥ y$ and $v \vecmul A = B *ᵥ y$. By `mulVec_mulVec` and `mul_assoc` in the [product laws](#thm-matmul), $A *ᵥ v = (A * \invof A * B) *ᵥ y$, and $A * \invof A = 1$ by the {term}`invertible element`, so this is $(1 * B) *ᵥ y = B *ᵥ y$ by [Matrix.one_mul](#thm-matone). By `mulVec_transpose` in the [transpose laws](#thm-transpose), $v \vecmul A = A^\top *ᵥ v = A *ᵥ v$.
+*The vector $v$ completes the square.* By part 2 of the laws of products, the definition of $A^{-1}$ and the [laws of the identity matrix](#theorem-identity-matrix-laws),
 
-*Expanding the left side.* By [Matrix.vecMul_fromBlocks](#lem-blockvec), with [Sum.elim_comp_inl and Sum.elim_comp_inr](#lem-sumelim) for the halves of $x ⊕ᵥ y$, the row vector $(x ⊕ᵥ y) \vecmul \mathtt{fromBlocks}\,A\,B\,B^\top\,D$ is $(x \vecmul A + y \vecmul B^\top) ⊕ᵥ (x \vecmul B + y \vecmul D)$. By `sumElim_dotProduct_sumElim` and `add_dotProduct` in the [dot product laws](#thm-dot), the left side is
+$$Av = A(A^{-1}(By)) = (A A^{-1})(By) = \mathbf 1_I (By) = By.$$
 
-$$x \vecmul A \dotv x + y \vecmul B^\top \dotv x + x \vecmul B \dotv y + y \vecmul D \dotv y.$$
+So, for every vector $u$ on $I$, $u \cdot Av = u \cdot By$, and part 3 of the laws of the transpose, with $A^\top = A$, gives $v \cdot Au = v \cdot A^\top u = u \cdot Av = u \cdot By$.
 
-*Expanding the right side.* By `add_vecMul`, `vecMul_sub`, `add_dotProduct`, `dotProduct_add` and `sub_dotProduct`, and with $v \vecmul A = B *ᵥ y$, the right side is
+*The left side.* By part 3 of [Products with block matrices](#lemma-block-vector-products), the left side is $x \cdot Ax + x \cdot By + y \cdot B^\top x + y \cdot Dy$, and $y \cdot B^\top x = x \cdot By$ by part 3 of the laws of the transpose. So the left side is
 
-$$\begin{aligned}
-&x \vecmul A \dotv x + x \vecmul A \dotv v + B *ᵥ y \dotv x + B *ᵥ y \dotv v \\
-&\quad + y \vecmul D \dotv y - y \vecmul (B^\top * \invof A * B) \dotv y.
-\end{aligned}$$
+$$x \cdot Ax + x \cdot By + x \cdot By + y \cdot Dy.$$
 
-*Matching the terms.* Three equations remain, each from the laws of products and transposes:
+*The first term on the right.* By part 3 of the laws of products, $A(x + v) = Ax + Av$, and part 2 of the laws of the dot product, applied to each argument in turn, expands $(x + v) \cdot (Ax + Av)$ into $x \cdot Ax + v \cdot Ax + x \cdot Av + v \cdot Av$. By the first step, with $u := x$ and then with $u := v$, this is
 
-1. $x \vecmul A \dotv v = x \vecmul B \dotv y$: by `dotProduct_mulVec`, the left side is $x \dotv A *ᵥ v = x \dotv B *ᵥ y$, which is $x \vecmul B \dotv y$ by `dotProduct_mulVec` again.
-2. $B *ᵥ y \dotv x = y \vecmul B^\top \dotv x$, since $B *ᵥ y = y \vecmul B^\top$ by `vecMul_transpose`.
-3. $B *ᵥ y \dotv v = y \vecmul (B^\top * \invof A * B) \dotv y$: with $B *ᵥ y = y \vecmul B^\top$, `dotProduct_mulVec` turns the left side into $(y \vecmul B^\top) \vecmul (\invof A * B) \dotv y$, and `vecMul_vecMul` and `mul_assoc` into the right side.
+$$x \cdot Ax + x \cdot By + x \cdot By + v \cdot By.$$
 
-After these rewrites, the two sides consist of the same real numbers, added in a different order, with the term $B *ᵥ y \dotv v$ added and then subtracted on the right. They are equal by associativity and commutativity of $+$ and $a + (-a) = 0$, which is the step that `abel` takes.
+*The second term on the right.* By part 4 of the laws of products, $y \cdot (D - B^\top A^{-1} B)\, y = y \cdot Dy - y \cdot (B^\top A^{-1} B)\, y$. By part 2 of the laws of products, twice, $(B^\top A^{-1} B)\, y = (B^\top A^{-1})(By) = B^\top (A^{-1}(By)) = B^\top v$, and $y \cdot B^\top v = v \cdot By$ by part 3 of the laws of the transpose. So the second term is $y \cdot Dy - v \cdot By$.
+
+*Adding up.* The right side is $x \cdot Ax + x \cdot By + x \cdot By + v \cdot By + y \cdot Dy - v \cdot By$. This is the left side, since $(a + b) - b = a$ and $+$ is associative and commutative in the {term}`commutative ring` $\mathbb R$ ([ℝ is an ordered field](#interface-real-ordered-field)).
 :::
 ::::
 
-## The Schur complement theorems (Mathlib)
+## The Schur complement theorem
 
-With the square completed, positivity of the block matrix and positivity of the Schur complement are two views of the same quadratic form. Choosing $x := -v$ removes the first square, and every vector splits into its two halves.
+With the square completed, positivity of the block matrix and positivity of the Schur complement are two views of the same quadratic form. Choosing $x$ so that every entry of $x + v$ is $0$ removes the first square, and every vector on $I \sqcup J$ splits into its two halves.
 
-(thm-fb11)=
-::::{prf:theorem} Matrix.PosDef.fromBlocks₁₁
+(theorem-positive-definite-blocks-upper-left)=
+::::{prf:theorem} Schur complement of the upper left block
 :enumerated: false
+% lean: Matrix.PosDef.fromBlocks₁₁, LeanProofs.SchurComplement.fromBlocks₁₁
 
-For real {term}`matrices <Matrix>` $A$ : `Matrix m m ℝ`, $B$ : `Matrix m n ℝ` and $D$ : `Matrix n n ℝ`, with {term}`finite <Finite set>` types $m$ and $n$: if $A$ is a {term}`positive definite matrix` and {term}`invertible <Invertible element>`, then $\mathtt{fromBlocks}\,A\,B\,B^\top\,D$ is a {term}`positive semidefinite matrix` if and only if $D - B^\top * \invof A * B$ is.
+For {term}`finite sets <Finite set>` $I$ and $J$, an $I \times I$ {term}`matrix <Matrix>` $A$, an $I \times J$ matrix $B$ and a $J \times J$ matrix $D$: if $A$ is a {term}`positive definite matrix` and {term}`invertible <Invertible matrix>`, then the {term}`block matrix` $\begin{pmatrix} A & B \\ B^\top & D \end{pmatrix}$ is a {term}`positive semidefinite matrix` if and only if $D - B^\top A^{-1} B$ is ({term}`inverse matrix`, {term}`matrix transpose`, {term}`matrix multiplication`, {term}`matrix difference`).
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Mathlib proves the case of finite index types, which is the statement here, as the step `aux` of its proof, and reduces index types that are not finite to it. Both sides of the claim say that a matrix is symmetric and that its quadratic form is nonnegative. The two symmetry conditions are equivalent by [Matrix.IsHermitian.fromBlocks₁₁](#lem-symmblock), since $A$ is symmetric by definition. For the quadratic forms, [Matrix.dotProduct_mulVec](#thm-matmul) rewrites $z \dotv M *ᵥ z$ as $z \vecmul M \dotv z$, the form in [Matrix.schur_complement_eq₁₁](#thm-schureq). Rewriting uses the [laws of equality](#if-eq).
+Let $M := \begin{pmatrix} A & B \\ B^\top & D \end{pmatrix}$ and $S := D - B^\top A^{-1} B$, and for each vector $y$ on $J$ let $v_y := A^{-1}(By)$. Both sides of the claim say that a matrix is {term}`symmetric <Symmetric matrix>` and that its quadratic form is nonnegative. Since $A$ is symmetric, by the definition of a positive definite matrix, $M$ is symmetric exactly when $S$ is, by part 3 of [Symmetric block matrices](#lemma-symmetric-block-matrices). Rewriting uses the [laws of equality](#interface-equality).
 
-*If the block matrix is positive semidefinite,* let $y : n \to \mathbb R$, and apply the hypothesis to the vector $(-v) ⊕ᵥ y$, with $v := (\invof A * B) *ᵥ y$. By Matrix.schur_complement_eq₁₁ with $x := -v$, its quadratic form is $(-v + v) \vecmul A \dotv (-v + v) + y \vecmul (D - B^\top * \invof A * B) \dotv y$. Since $-v + v = 0$ (entry by entry, a law of the field $\mathbb R$), the first term is $0$ by `dotProduct_zero` in the [dot product laws](#thm-dot), and $0 + a = a$. So $0 \le y \vecmul (D - B^\top * \invof A * B) \dotv y$.
+*If $M$ is positive semidefinite,* let $y$ be a vector on $J$, and let $x$ be the vector on $I$ with $x_i := -(v_y)_i$. Then $(x + v_y)_i = -(v_y)_i + (v_y)_i = 0$ for every $i \in I$, by the laws of the {term}`commutative ring` $\mathbb R$ ([ℝ is an ordered field](#interface-real-ordered-field)), so $(x + v_y) \cdot A(x + v_y) = 0$ by part 3 of the [laws of the dot product](#theorem-dot-product-laws). By [the Schur complement identity](#theorem-schur-complement-identity), $0 \le [x, y] \cdot M[x, y] = 0 + y \cdot Sy = y \cdot Sy$.
 
-*If the Schur complement is positive semidefinite,* let $z : m \oplus n \to \mathbb R$. By [Sum.elim_comp_inl_inr](#lem-sumelim), $z = x ⊕ᵥ y$ with $x := z \circ \mathtt{inl}$ and $y := z \circ \mathtt{inr}$. By Matrix.schur_complement_eq₁₁, the quadratic form at $z$ is $(x + v) \vecmul A \dotv (x + v) + y \vecmul (D - B^\top * \invof A * B) \dotv y$. The first term is nonnegative because $A$ is positive semidefinite, by [Matrix.PosDef.posSemidef](#lem-pdpsd), and the second by the hypothesis. A sum of two nonnegative real numbers is nonnegative (`add_nonneg`, which follows from the laws of an {term}`ordered field`, and [ℝ is one](#if-rfield)).
+*If $S$ is positive semidefinite,* let $z$ be a vector on $I \sqcup J$. By [Functions on a disjoint union](#lemma-functions-on-disjoint-unions), $z = [x, y]$ for a vector $x$ on $I$ and a vector $y$ on $J$. By the Schur complement identity, $z \cdot Mz = (x + v_y) \cdot A(x + v_y) + y \cdot Sy$. The first term is nonnegative because $A$ is positive semidefinite, by [Positive definite matrices are positive semidefinite](#lemma-positive-definite-is-semidefinite), and the second by the hypothesis on $S$. A sum of two nonnegative real numbers is nonnegative: for $0 \le a$ and $0 \le b$, $0 = 0 + 0 \le a + 0 \le a + b$, by the laws of an {term}`ordered field`, which $\mathbb R$ is.
 :::
 ::::
 
-Swapping the rows and the columns of a matrix in the same way keeps its quadratic forms, only reindexed, so it keeps positive semidefiniteness.
+Swapping the two blocks of indices reindexes the quadratic form, so it keeps a block matrix positive semidefinite.
 
-(lem-psdswap)=
-::::{prf:lemma} Matrix.posSemidef_submatrix_equiv, for Sum.swap
+(lemma-semidefinite-under-swap)=
+::::{prf:lemma} Swapping the blocks
 :enumerated: false
+% lean: Matrix.posSemidef_submatrix_equiv, Matrix.fromBlocks_submatrix_sum_swap_sum_swap, LeanProofs.SchurComplement.posSemidef_submatrix_swap
 
-For finite types $m$ and $n$ and every real {term}`matrix <Matrix>` $M$ : `Matrix (m ⊕ n) (m ⊕ n) ℝ`, `M.submatrix swap swap` is a {term}`positive semidefinite matrix` if and only if $M$ is ({term}`submatrix`, {term}`disjoint union`).
+For {term}`finite sets <Finite set>` $I$ and $J$, an $I \times I$ {term}`matrix <Matrix>` $A$, an $I \times J$ matrix $B$, a $J \times I$ matrix $C$ and a $J \times J$ matrix $D$: the {term}`block matrix` $\begin{pmatrix} A & B \\ C & D \end{pmatrix}$, with rows and columns indexed by $I \sqcup J$, is a {term}`positive semidefinite matrix` if and only if $\begin{pmatrix} D & C \\ B & A \end{pmatrix}$, with rows and columns indexed by $J \sqcup I$, is.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Mathlib proves it for every equivalence of types in place of `swap`, through `Equiv.sum_comp`. For `swap`, the same steps use the [sum over a swap](#lem-sumswap). Rewriting uses the [laws of equality](#if-eq).
+Let $M := \begin{pmatrix} A & B \\ C & D \end{pmatrix}$ and $M' := \begin{pmatrix} D & C \\ B & A \end{pmatrix}$. Rewriting uses the [laws of equality](#interface-equality).
 
-*Symmetry.* By `transpose_submatrix` in the [block lemmas](#lem-blockt), `(M.submatrix swap swap)ᵀ = Mᵀ.submatrix swap swap`. So $M^\top = M$ makes the submatrix symmetric. Conversely, if the submatrix is symmetric, then `Mᵀ.submatrix swap swap = M.submatrix swap swap`, and taking `submatrix swap swap` of both sides gives $M^\top = M$, by `submatrix_submatrix` and `Sum.swap_swap` ([Sum.swap_swap](#lem-sumelim)), with [Function extensionality](#if-funext) for `swap ∘ swap = id`.
+*Symmetry.* By part 2 of [Symmetric block matrices](#lemma-symmetric-block-matrices), $M$ is {term}`symmetric <Symmetric matrix>` exactly when $A^\top = A$, $B^\top = C$, $C^\top = B$ and $D^\top = D$, and $M'$ is symmetric exactly when $D^\top = D$, $C^\top = B$, $B^\top = C$ and $A^\top = A$: the same four conditions.
 
-*Quadratic forms.* For every $x : n \oplus m \to \mathbb R$, $x \dotv (M.\mathtt{submatrix}\,\mathtt{swap}\,\mathtt{swap}) *ᵥ x = (x \circ \mathtt{swap}) \dotv M *ᵥ (x \circ \mathtt{swap})$. The left side is $\sum_i x\,i \cdot \sum_j M\,(\mathtt{swap}\,i)\,(\mathtt{swap}\,j) \cdot x\,j$. On the right side, the [sum over a swap](#lem-sumswap), applied to the outer sum and then to each inner sum, reindexes $k$ as $\mathtt{swap}\,i$ and $l$ as $\mathtt{swap}\,j$, and `swap (swap i) = i` turns $x\,(\mathtt{swap}\,(\mathtt{swap}\,i))$ into $x\,i$. So if $M$ is positive semidefinite, the quadratic form of the submatrix at $x$ is that of $M$ at $x \circ \mathtt{swap}$, which is nonnegative. Conversely, the quadratic form of $M$ at $y$ is that of the submatrix at $y \circ \mathtt{swap}$, since $(y \circ \mathtt{swap}) \circ \mathtt{swap} = y$.
+*Quadratic forms.* For vectors $x$ on $I$ and $y$ on $J$, part 3 of [Products with block matrices](#lemma-block-vector-products) gives
+
+$$[x, y] \cdot M[x, y] = x \cdot Ax + x \cdot By + y \cdot Cx + y \cdot Dy \quad \text{and} \quad [y, x] \cdot M'[y, x] = y \cdot Dy + y \cdot Cx + x \cdot By + x \cdot Ax,$$
+
+which are equal by associativity and commutativity of $+$ in $\mathbb R$ ([ℝ is an ordered field](#interface-real-ordered-field)). If $M$ is positive semidefinite, then every vector on $J \sqcup I$ is $[y, x]$ for a vector $y$ on $J$ and a vector $x$ on $I$, by [Functions on a disjoint union](#lemma-functions-on-disjoint-unions), so its value under the quadratic form of $M'$ is that of $[x, y]$ under $M$, which is nonnegative. The converse is the same argument with $M$ and $M'$ exchanged.
 :::
 ::::
 
-The goal is the Schur complement theorem with the invertible block at the bottom right. Swapping the blocks moves it to the top left, where Matrix.PosDef.fromBlocks₁₁ applies.
+The goal is the Schur complement theorem with the invertible block at the lower right. Swapping the blocks moves it to the upper left, where the [Schur complement of the upper left block](#theorem-positive-definite-blocks-upper-left) applies.
 
-(thm-fb22)=
-::::{prf:theorem} Matrix.PosDef.fromBlocks₂₂
+(theorem-positive-definite-blocks-lower-right)=
+::::{prf:theorem} The Schur complement theorem
 :enumerated: false
+% lean: Matrix.PosDef.fromBlocks₂₂, LeanProofs.SchurComplement.fromBlocks₂₂, LeanProofs.SchurComplement.fromBlocks₂₂_iff_mathlib
 
-For real {term}`matrices <Matrix>` $A$ : `Matrix m m ℝ`, $B$ : `Matrix m n ℝ` and $D$ : `Matrix n n ℝ`, with {term}`finite <Finite set>` types $m$ and $n$: if $D$ is a {term}`positive definite matrix` and {term}`invertible <Invertible element>`, then $\mathtt{fromBlocks}\,A\,B\,B^\top\,D$ is a {term}`positive semidefinite matrix` if and only if $A - B * \invof D * B^\top$ is.
+For {term}`finite sets <Finite set>` $I$ and $J$, an $I \times I$ {term}`matrix <Matrix>` $A$, an $I \times J$ matrix $B$ and a $J \times J$ matrix $D$: if $D$ is a {term}`positive definite matrix` and {term}`invertible <Invertible matrix>`, then the {term}`block matrix` $\begin{pmatrix} A & B \\ B^\top & D \end{pmatrix}$ is a {term}`positive semidefinite matrix` if and only if $A - B D^{-1} B^\top$ is ({term}`inverse matrix`, {term}`matrix transpose`, {term}`matrix multiplication`, {term}`matrix difference`).
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-By [Matrix.posSemidef_submatrix_equiv](#lem-psdswap), the block matrix is positive semidefinite exactly when `(fromBlocks A B Bᵀ D).submatrix swap swap` is, and that matrix is $\mathtt{fromBlocks}\,D\,B^\top\,B\,A$ by `fromBlocks_submatrix_sum_swap_sum_swap` in the [block lemmas](#lem-blockt). Since $B = (B^\top)^\top$ by `transpose_transpose` ([transpose laws](#thm-transpose)), it is $\mathtt{fromBlocks}\,D\,B^\top\,(B^\top)^\top\,A$. [Matrix.PosDef.fromBlocks₁₁](#thm-fb11), with $D$ in place of $A$, $B^\top$ in place of $B$ and $A$ in place of $D$, says that this matrix is positive semidefinite exactly when $A - (B^\top)^\top * \invof D * B^\top$ is, and $(B^\top)^\top = B$ again. Rewriting uses the [laws of equality](#if-eq).
+By [Swapping the blocks](#lemma-semidefinite-under-swap), the block matrix is positive semidefinite exactly when $\begin{pmatrix} D & B^\top \\ B & A \end{pmatrix}$ is. Since $B = (B^\top)^\top$, by part 1 of the [laws of the transpose](#theorem-transpose-laws), that matrix is $\begin{pmatrix} D & B^\top \\ (B^\top)^\top & A \end{pmatrix}$. The [Schur complement of the upper left block](#theorem-positive-definite-blocks-upper-left), with $J$, $I$, $D$, $B^\top$ and $A$ in place of $I$, $J$, $A$, $B$ and $D$, says that this matrix is positive semidefinite exactly when $A - (B^\top)^\top D^{-1} B^\top$ is, and $(B^\top)^\top = B$ again. Rewriting uses the [laws of equality](#interface-equality).
 :::
 ::::
 
-Mathlib states the goal with $B^{\mathsf H}$ and $D^{-1}$: `(fromBlocks A B Bᴴ D).PosSemidef ↔ (A - B * D⁻¹ * Bᴴ).PosSemidef`. Over $\mathbb R$, $B^{\mathsf H} = B^\top$, and $D^{-1} = \invof D$ by `Matrix.invOf_eq_nonsing_inv`. SchurComplement.lean proves the goal as this page does and checks that the two statements agree, as `fromBlocks₂₂_iff_mathlib`.
-
-This is the algebra behind the update step of a Kalman filter. Take $A := P$, the covariance of the state before a measurement, $B := P H^\top$ for a measurement matrix $H$, and $D := S := H P H^\top + R$, the covariance of the innovation, which is positive definite when $P$ is positive semidefinite and the measurement noise covariance $R$ is positive definite. Then $\begin{pmatrix} P & P H^\top \\ H P & S \end{pmatrix}$ is the covariance of the state together with the predicted measurement, and its Schur complement $P - P H^\top \invof S H P$, using $P^\top = P$, is the covariance of the state after the update. Matrix.PosDef.fromBlocks₂₂ says that the updated covariance is positive semidefinite exactly when the joint covariance is.
+This is the algebra behind the update step of a Kalman filter. Take $A := P$, the covariance of the state before a measurement, $B := P H^\top$ for a measurement matrix $H$, and $D := S := H P H^\top + R$, the covariance of the innovation, which is positive definite when $P$ is positive semidefinite and the covariance $R$ of the measurement noise is positive definite. Then, since $P^\top = P$, the block matrix $\begin{pmatrix} P & P H^\top \\ H P & S \end{pmatrix}$ is the covariance of the state together with the predicted measurement, and its Schur complement $P - P H^\top S^{-1} H P$ is the covariance of the state after the update. [The Schur complement theorem](#theorem-positive-definite-blocks-lower-right) says that the updated covariance is positive semidefinite exactly when the joint covariance is.

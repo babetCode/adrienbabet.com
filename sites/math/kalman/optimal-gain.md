@@ -1,143 +1,163 @@
 ---
 title: Optimal Gain
+subtitle: The blend of two estimates with independent errors that has the smallest variance
+label: page-optimal-gain
+subject: Kalman filter
+description: "Two estimates of the same quantity, with independent errors of variances P and R, are blended as (1 − a) X + a Y. This chapter proves that the variance of the blend is smallest exactly at the gain a = P / (P + R), where it is P R / (P + R), below both P and R."
 ---
 
 :::{figure}
-:label: fig-optimal-gain-dag
-:class: col-page-right
+:label: figure-optimal-gain-dependency-graph
 
 ```{anywidget} ../../../static/widgets/mermaid/mermaid.mjs
 :css: ../../../static/widgets/mermaid/mermaid.css
-{ "src": "/data/math/optimal-gain.mmd", "label": "Dependency graph of the optimal gain for blending two estimates with independent errors, on top of Mathlib's variance of a sum of independent random variables, down to the interface that either foundation proves" }
+{ "src": "/data/math/optimal-gain.mmd", "label": "Dependency graph of the optimal gain for blending two estimates with independent errors, on top of the variance of a combination of independent random variables from the Probabilities chapter, down to the interface that either foundation proves" }
 ```
 
-The optimal gain for blending two estimates with independent errors, on top of the whole [Probabilities](../probabilities.md) diagram and, beneath it, the [interface](../foundations.md). The variance of the blend $(1 - a) X + a Y$ is $(1 - a)^2 P + a^2 R$, where $P$ and $R$ are the variances of $X$ and $Y$. It is smallest exactly at the gain $a = P / (P + R)$, where it is $P R / (P + R)$, below both $P$ and $R$. Lean checks every theorem in this layer against Mathlib. As in the chapters below it, solid arrows go to the {term}`definitions <definition>` that a node uses, and dashed arrows go to the lemmas and theorems that its proof uses. Drag to pan, pinch or hold Ctrl/⌘ and scroll to zoom, and press Fit to see the whole graph again.
+The optimal gain for blending two estimates with independent errors, on top of the whole [Probabilities](#page-probabilities) diagram and, beneath it, the [interface](#page-foundations). The variance of the blend $(1 - a) X + a Y$ is $v(a) = (1 - a)^2 P + a^2 R$, where $P$ and $R$ are the variances of $X$ and $Y$. It is smallest exactly at the gain $a = P / (P + R)$, where it is $P R / (P + R)$, below both $P$ and $R$. As in the chapters below it, solid arrows go to the {term}`definitions <definition>` that a node uses, and dashed arrows go to the lemmas and theorems that its proof uses. Drag to pan, pinch or hold Ctrl/⌘ and scroll to zoom, and press Fit to see the whole graph again.
 :::
 
 Two measurements $X$ and $Y$ of the same unknown quantity have independent errors, with variances $P > 0$ and $R > 0$. Blending them as $(1 - a) X + a Y$ gives another estimate, and the *gain* $a$ says how far it moves from $X$ toward $Y$. This chapter finds the gain whose blend has the smallest variance. It is the step at the heart of the Kalman filter, where $P$ is the variance of the prediction and $R$ the variance of the measurement.
 
-Every theorem below is checked by Lean: the file [OptimalGain.lean](../../../static/data/math/OptimalGain.lean) states and proves each one, against Mathlib v4.36.0, and `make lean-check` builds it with every warning treated as an error. The proofs here follow the Lean proofs. Those use four of Mathlib's tactics, which find a proof by themselves and check it with Mathlib's lemmas: `positivity` proves that an expression is positive, `field_simp` clears denominators, `ring` proves identities in a commutative ring, and `nlinarith` proves inequalities by adding up products of hypotheses. The lemmas they use are generic lemmas about ordered fields, so their arrows go to the item [ℝ is an ordered field](#if-rfield) of the interface, from whose laws they follow. In the [type-theory](../foundations/type-theory.md) foundation, which Lean checks here, those laws are Mathlib's instances on `Real`.
+The file [OptimalGain.lean](../../../static/data/math/OptimalGain.lean) states and proves each theorem of this chapter in the Lean proof assistant, which checks it against the Mathlib library.
 
-## The optimal gain (LeanProofs.OptimalGain)
+## The optimal gain
 
-The first theorem turns the probability into algebra: the variance of the blend is a quadratic in the gain. The others study that quadratic.
+The first theorem turns the probability into algebra: the variance of the blend is a quadratic function of the gain. The others study that function, by computations in the ordered field $\mathbb R$ with the laws of [ℝ is an ordered field](#interface-real-ordered-field). Throughout, $P > 0$ and $R > 0$ are real numbers, $s := P + R$, and $\alpha := P / s$. Then $0 < s$, since a sum of positive numbers in an ordered field is positive, so $s \neq 0$ and $\alpha$ is defined.
 
-(def-blendvar)=
+(def-blended-variance)=
 ::::{div}
+% lean: LeanProofs.blendVar
 :::{admonition}
 :class: dictionary
 ```{embed} #term-blended variance
 ```
 
-The square is the power $a^2 = a \cdot a$ in the [ordered field ℝ](#if-rfield) (Mathlib's `npow`).
+The squares are the powers $a^2 = a \cdot a$ in the [ordered field ℝ](#interface-real-ordered-field).
 :::
 ::::
 
-(thm-varblend)=
-::::{prf:theorem} variance_blend
+(theorem-variance-of-blend)=
+::::{prf:theorem} Variance of the blend
 :enumerated: false
+% lean: LeanProofs.variance_blend
 
-Let $\mu$ be a measure, and let $X$ and $Y$ be real random variables in $L^2$ for $\mu$ with `X ⟂ᵢ[μ] Y`. For every real $a$, `Var[ω ↦ (1 − a) · X ω + a · Y ω; μ] = blendVar Var[X; μ] Var[Y; μ] a`.
+Let $\mu$ be a {term}`probability measure`, and let $X, Y \in L^2(\mu)$ ({term}`square-integrable functions <Square-integrable function>`) be {term}`independent <Independent functions>`. Let $v$ be the {term}`blended variance` for $P := \operatorname{Var}_\mu(X)$ and $R := \operatorname{Var}_\mu(Y)$ ({term}`variance`). For every real number $a$:
+
+$$\operatorname{Var}_\mu\big((1 - a) X + a Y\big) = v(a).$$
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-The functions $x \mapsto (1 - a) \cdot x$ and $x \mapsto a \cdot x$ are measurable ([measurable_const_mul](#lem-measmul)), so [IndepFun.comp](#lem-kcomp) makes $\omega \mapsto (1 - a) \cdot X\,\omega$ and $\omega \mapsto a \cdot Y\,\omega$ independent. They are in $L^2$ by `MemLp.const_mul` in the [lemmas on Lᵖ](#lem-memlp). So [IndepFun.variance_fun_add](#thm-varindep) splits the variance into `Var[ω ↦ (1 − a) · X ω; μ] + Var[ω ↦ a · Y ω; μ]`, and [variance_const_mul](#lem-varmul), used twice, gives $(1 - a)^2 \cdot \mathrm{Var}[X] + a^2 \cdot \mathrm{Var}[Y]$, which is the [blended variance](#def-blendvar) by definition. Lean does this rewriting with `rw`, using the [laws of equality](#if-eq).
+[Variance of a combination of independent random variables](#theorem-variance-of-combination), with $1 - a$ and $a$ as its two coefficients, gives $\operatorname{Var}_\mu((1 - a) X + a Y) = (1 - a)^2 \operatorname{Var}_\mu(X) + a^2 \operatorname{Var}_\mu(Y)$, which is $v(a)$ by the definition of the {term}`blended variance`.
 :::
 ::::
 
-(thm-excess)=
-::::{prf:theorem} blendVar_sub_blendVar_optimal
+(theorem-excess-variance)=
+::::{prf:theorem} Excess variance of a gain
 :enumerated: false
+% lean: LeanProofs.blendVar_sub_blendVar_optimal
 
-For all reals $P > 0$, $R > 0$ and $a$, with $\alpha := P / (P + R)$:
+For real numbers $P > 0$ and $R > 0$, let $v$ be the {term}`blended variance`, $s := P + R$ and $\alpha := P / s$. For every real number $a$:
 
-`blendVar P R a − blendVar P R α = (P + R) · (a − α) ^ 2`.
+$$v(a) - v(\alpha) = s \, (a - \alpha)^2.$$
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Let $s := P + R$. Then $s \neq 0$, because $0 < s$ (`positivity`, from `add_pos` in the [ordered field ℝ](#if-rfield)). Unfold the [blended variance](#def-blendvar). `field_simp` multiplies both sides by the powers of $s$ in the denominators, which it may do because $s \neq 0$, with the laws of the [field ℝ](#if-rfield). This leaves an identity between polynomials in $P$, $R$ and $a$, which `ring` proves with [the field laws of ℝ](#if-rfield). By hand: $1 - \alpha = R / s$, so
+We complete the square. Expanding $v$, and using $s \alpha = P$ and $s \alpha^2 = P^2 / s$,
 
-`blendVar P R α` $= \dfrac{R^2 P + P^2 R}{s^2} = \dfrac{P R}{s}$,
+$$v(a) = P - 2 a P + a^2 P + a^2 R = s a^2 - 2 a P + P = s \, (a - \alpha)^2 + P - \frac{P^2}{s},$$
 
-and both sides equal $s a^2 - 2 a P + P^2 / s$. The rewriting uses the [laws of equality](#if-eq).
+because $s \, (a - \alpha)^2 = s a^2 - 2 a \, s \alpha + s \alpha^2 = s a^2 - 2 a P + P^2 / s$. The constant $P - P^2 / s$ doesn't depend on $a$, and $(\alpha - \alpha)^2 = 0$, so $v(\alpha) = P - P^2 / s$ and $v(a) - v(\alpha) = s \, (a - \alpha)^2$. Each step uses the laws of [ℝ is an ordered field](#interface-real-ordered-field), with $s \neq 0$.
 :::
 ::::
 
-(thm-optgain)=
-::::{prf:theorem} optimal_gain
+(theorem-optimal-gain)=
+::::{prf:theorem} The gain P / (P + R) gives the smallest variance
 :enumerated: false
+% lean: LeanProofs.optimal_gain
 
-For all reals $P > 0$, $R > 0$ and $a$: `blendVar P R (P / (P + R)) ≤ blendVar P R a`.
+For real numbers $P > 0$ and $R > 0$, let $v$ be the {term}`blended variance`. For every real number $a$: $v\big(P / (P + R)\big) \le v(a)$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Let $\alpha := P / (P + R)$. By [blendVar_sub_blendVar_optimal](#thm-excess), the difference `blendVar P R a − blendVar P R α` is $(P + R) \cdot (a - \alpha)^2$. Lean's `nlinarith` proves the claim from this and from $0 \le (a - \alpha)^2$ (`sq_nonneg`, by [ℝ is an ordered field](#if-rfield)): the products $P \cdot (a - \alpha)^2 \ge 0$ and $R \cdot (a - \alpha)^2 \ge 0$ of hypotheses add up to $(P + R) \cdot (a - \alpha)^2 \ge 0$, by the laws of an {term}`ordered field`, and a linear combination with the difference gives the inequality, checked with the order and the field laws of [ℝ](#if-rfield).
+Let $s := P + R$ and $\alpha := P / s$. By [Excess variance of a gain](#theorem-excess-variance), $v(a) - v(\alpha) = s \, (a - \alpha)^2$. In an ordered field a square is nonnegative, since it is $c \cdot c$ or $(-c) \cdot (-c)$ for some $c \ge 0$, and a product of nonnegative numbers is nonnegative. So $(a - \alpha)^2 \ge 0$, and with $s > 0$, $s \, (a - \alpha)^2 \ge 0$. Adding $v(\alpha)$ to both sides gives $v(a) \ge v(\alpha)$. All of this uses the laws of [ℝ is an ordered field](#interface-real-ordered-field).
 :::
 ::::
 
-(thm-unique)=
-::::{prf:theorem} blendVar_eq_optimal_iff
+(theorem-optimal-gain-unique)=
+::::{prf:theorem} The optimal gain is unique
 :enumerated: false
+% lean: LeanProofs.blendVar_eq_optimal_iff
 
-For all reals $P > 0$, $R > 0$ and $a$: `blendVar P R a = blendVar P R (P / (P + R))` exactly when $a = P / (P + R)$. So the optimal gain is unique.
+For real numbers $P > 0$ and $R > 0$, let $v$ be the {term}`blended variance`. For every real number $a$: $v(a) = v\big(P / (P + R)\big)$ exactly when $a = P / (P + R)$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Let $\alpha := P / (P + R)$, and note $P + R \neq 0$ (`positivity`, by [ℝ is an ordered field](#if-rfield)).
+Let $s := P + R$ and $\alpha := P / s$.
 
-*If the two variances are equal,* their difference is $0$ (`sub_self`, by [the field laws of ℝ](#if-rfield)), so [blendVar_sub_blendVar_optimal](#thm-excess) gives $0 = (P + R) \cdot (a - \alpha)^2$. A product in a field is $0$ only if a factor is (`mul_eq_zero`, by [ℝ is an ordered field](#if-rfield)), and $P + R \neq 0$, so $(a - \alpha)^2 = 0$. A power is $0$ only if its base is (`pow_eq_zero_iff`), so $a - \alpha = 0$, and $a = \alpha$ (`sub_eq_zero`).
+*If $v(a) = v(\alpha)$,* then $v(a) - v(\alpha) = 0$, so [Excess variance of a gain](#theorem-excess-variance) gives $s \, (a - \alpha)^2 = 0$. In a field a product is $0$ only if a factor is, since otherwise multiplying by the inverses of both factors would give $1 = 0$. As $s \neq 0$, $(a - \alpha)^2 = 0$, so $a - \alpha = 0$ by the same reason, and $a = \alpha$.
 
-*If $a = \alpha$,* both sides are the same (`rfl`, with the [laws of equality](#if-eq)).
+*If $a = \alpha$,* then $v(a) = v(\alpha)$, since both sides are the same number.
+
+Both directions use the laws of [ℝ is an ordered field](#interface-real-ordered-field).
 :::
 ::::
 
-(thm-minval)=
-::::{prf:theorem} blendVar_optimal
+(theorem-minimal-variance)=
+::::{prf:theorem} The smallest variance
 :enumerated: false
+% lean: LeanProofs.blendVar_optimal
 
-For all reals $P > 0$ and $R > 0$: `blendVar P R (P / (P + R)) = P · R / (P + R)`.
+For real numbers $P > 0$ and $R > 0$, let $v$ be the {term}`blended variance`. Then $v\big(P / (P + R)\big) = P R / (P + R)$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-As in the proof of blendVar_sub_blendVar_optimal: $P + R \neq 0$ by `positivity`, `field_simp` clears the denominators, and `ring` proves the remaining identity, $(R^2 P + P^2 R) = P R (P + R)$ up to the common denominator, all with the laws of the [ordered field ℝ](#if-rfield). The rewriting uses the [laws of equality](#if-eq).
+Let $s := P + R$ and $\alpha := P / s$. Then $1 - \alpha = (s - P) / s = R / s$, so
+
+$$v(\alpha) = \frac{R^2}{s^2} \, P + \frac{P^2}{s^2} \, R = \frac{P R \, (R + P)}{s^2} = \frac{P R}{s},$$
+
+by the laws of [ℝ is an ordered field](#interface-real-ordered-field), with $s \neq 0$.
 :::
 ::::
 
-(thm-below)=
-::::{prf:theorem} blendVar_optimal_lt_left, blendVar_optimal_lt_right
+(theorem-blend-beats-both-estimates)=
+::::{prf:theorem} The blend beats both estimates
 :enumerated: false
+% lean: LeanProofs.blendVar_optimal_lt_left, LeanProofs.blendVar_optimal_lt_right
 
-For all reals $P > 0$ and $R > 0$: `blendVar P R (P / (P + R)) < P` and `blendVar P R (P / (P + R)) < R`. Blending does better than either estimate alone.
+For real numbers $P > 0$ and $R > 0$, let $v$ be the {term}`blended variance`. Then $v\big(P / (P + R)\big) < P$ and $v\big(P / (P + R)\big) < R$. Blending does better than either estimate alone.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-By [blendVar_optimal](#thm-minval), the left side is $P R / (P + R)$. Since $0 < P + R$ (`positivity`, by [ℝ is an ordered field](#if-rfield)), `div_lt_iff₀` turns $P R / (P + R) < P$ into $P R < P \cdot (P + R)$, by the laws of the [field ℝ](#if-rfield). That is $0 < P^2$, which `nlinarith` proves from the product $P \cdot P > 0$ of the hypothesis $0 < P$ with itself, by the laws of the [ordered field ℝ](#if-rfield). The bound by $R$ is the same with $R \cdot R > 0$. The rewriting uses the [laws of equality](#if-eq).
+Let $s := P + R > 0$. By [The smallest variance](#theorem-minimal-variance), $v(P / s) = P R / s$. Multiplying by $s > 0$ keeps strict inequalities, so $P R / s < P$ holds exactly when $P R < P s = P^2 + P R$, that is, when $0 < P^2$, which holds because $P > 0$ and a product of positive numbers is positive. The bound by $R$ is the same with $0 < R^2$. All of this uses the laws of [ℝ is an ordered field](#interface-real-ordered-field).
 :::
 ::::
 
 ## The goal
 
+(theorem-optimal-blend-of-two-estimates)=
 ::::{prf:theorem} The optimal gain
 :enumerated: false
+% lean: LeanProofs.variance_blend, LeanProofs.optimal_gain, LeanProofs.blendVar_eq_optimal_iff, LeanProofs.blendVar_optimal, LeanProofs.blendVar_optimal_lt_left, LeanProofs.blendVar_optimal_lt_right
 
-Let $X$ and $Y$ be independent real random variables in $L^2$ for a measure $\mu$, with $P := \mathrm{Var}[X; \mu] > 0$ and $R := \mathrm{Var}[Y; \mu] > 0$. Among all reals $a$, the variance of $(1 - a) \cdot X + a \cdot Y$ is smallest exactly at $a = P / (P + R)$, and there it is $P R / (P + R)$, which is below both $P$ and $R$.
+Let $\mu$ be a {term}`probability measure`, and let $X, Y \in L^2(\mu)$ ({term}`square-integrable functions <Square-integrable function>`) be {term}`independent <Independent functions>`, with $P := \operatorname{Var}_\mu(X) > 0$ and $R := \operatorname{Var}_\mu(Y) > 0$ ({term}`variance`). Among all real numbers $a$, the variance of $(1 - a) X + a Y$ is smallest exactly at $a = P / (P + R)$, and there it is $P R / (P + R)$, which is below both $P$ and $R$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-By [variance_blend](#thm-varblend), the variance of the blend is `blendVar P R a`. It is smallest at $P / (P + R)$ by [optimal_gain](#thm-optgain), and only there by [blendVar_eq_optimal_iff](#thm-unique). Its value there is $P R / (P + R)$ by [blendVar_optimal](#thm-minval), below $P$ and $R$ by [blendVar_optimal_lt_left and blendVar_optimal_lt_right](#thm-below).
+By [Variance of the blend](#theorem-variance-of-blend), the variance of $(1 - a) X + a Y$ is $v(a)$, for the {term}`blended variance` $v$. It is smallest at $P / (P + R)$ by [The gain P / (P + R) gives the smallest variance](#theorem-optimal-gain), and only there by [The optimal gain is unique](#theorem-optimal-gain-unique). Its value there is $P R / (P + R)$ by [The smallest variance](#theorem-minimal-variance), and that value is below $P$ and $R$ by [The blend beats both estimates](#theorem-blend-beats-both-estimates).
 :::
 ::::

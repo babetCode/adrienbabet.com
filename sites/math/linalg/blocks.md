@@ -1,13 +1,18 @@
 ---
 title: "Block matrices"
+subtitle: Matrices assembled from four blocks
+label: page-block-matrices
+subject: Linear algebra
+description: "Block matrices, whose rows and columns are indexed by disjoint unions: their products with vectors, the quadratic form of a square block matrix, their transposes, and when two of them are equal."
 ---
 
-A block matrix $\begin{pmatrix} A & B \\ C & D \end{pmatrix}$ is assembled from four smaller matrices. Mathlib indexes its rows by a {term}`disjoint union` `n ⊕ o`, the rows of $A$ and $B$ followed by those of $C$ and $D$, and its columns likewise. A vector on `n ⊕ o` is a pair of vectors, one on $n$ and one on $o$. This page computes products of block matrices and vectors, transposes block matrices, and swaps the two blocks, which turns the [Schur complement theorem](schur.md) with the invertible block on top into the one with the invertible block below. [Sums over a disjoint union](#if-sumdisj) do the work: a sum over `n ⊕ o` is a sum over $n$ plus a sum over $o$.
+A block matrix $\begin{pmatrix} A & B \\ C & D \end{pmatrix}$ is assembled from four smaller {term}`matrices <Matrix>`. Its rows are indexed by a {term}`disjoint union` $I_1 \sqcup I_2$: the rows of $A$ and $B$ through $\iota_1$, and those of $C$ and $D$ through $\iota_2$. Its columns are indexed likewise by $J_1 \sqcup J_2$. A {term}`vector` on $J_1 \sqcup J_2$ splits into two halves, a vector on $J_1$ and a vector on $J_2$. Conversely, for a vector $x$ on $J_1$ and a vector $y$ on $J_2$, the item [Disjoint unions](#interface-disjoint-unions) provides the vector $[x, y]$ on $J_1 \sqcup J_2$, with $[x, y]_{\iota_1(j)} = x_j$ and $[x, y]_{\iota_2(j)} = y_j$. This page computes products of block matrices with vectors and transposes of block matrices, which the [Schur complement](#page-schur-complement) needs. [Sums over a disjoint union](#interface-sums-over-disjoint-unions) do the work: a sum over $J_1 \sqcup J_2$ is a sum over $J_1$ plus a sum over $J_2$.
 
-## Block matrices (Mathlib)
+## Block matrices
 
-(def-fromblocks)=
+(def-block-matrix)=
 ::::{div}
+% lean: Matrix.fromBlocks
 :::{admonition}
 :class: dictionary
 ```{embed} #term-block matrix
@@ -15,94 +20,76 @@ A block matrix $\begin{pmatrix} A & B \\ C & D \end{pmatrix}$ is assembled from 
 :::
 ::::
 
-(def-submatrix)=
-::::{div}
-:::{admonition}
-:class: dictionary
-![](#term-submatrix)
-:::
-::::
+A function on a disjoint union is determined by its two halves.
 
-A function on a disjoint union is determined by its two halves. The lemma below says this for vectors, and `Sum.elim` gives the halves of a pair.
-
-(lem-sumelim)=
-::::{prf:lemma} Sum.elim_comp_inl_inr, Sum.elim_comp_inl, Sum.elim_comp_inr, Sum.swap_swap
+(lemma-functions-on-disjoint-unions)=
+::::{prf:lemma} Functions on a disjoint union
 :enumerated: false
+% lean: Sum.elim_comp_inl_inr
 
-For every $z : \alpha \oplus \beta \to \gamma$, $z = (z \circ \mathtt{inl}) ⊕ᵥ (z \circ \mathtt{inr})$. For all $f : \alpha \to \gamma$ and $g : \beta \to \gamma$, $(f ⊕ᵥ g) \circ \mathtt{inl} = f$ and $(f ⊕ᵥ g) \circ \mathtt{inr} = g$. For every $x : \alpha \oplus \beta$, `swap (swap x) = x` ({term}`disjoint union`).
+For {term}`sets <Set>` $K$, $L$ and $Y$, every function $z : K \sqcup L \to Y$ is $[z \circ \iota_1, z \circ \iota_2]$ ({term}`disjoint union`). So every {term}`vector` on $K \sqcup L$ is $[x, y]$ for a vector $x$ on $K$ and a vector $y$ on $L$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-By [Function extensionality](#if-funext), it suffices to compare values, and by [Disjoint unions](#if-disj), every element of `α ⊕ β` is `inl a` or `inr b`. For `inl a`, `Sum.elim` sends `inl a` to the value of its first function at $a$, so $((z \circ \mathtt{inl}) ⊕ᵥ (z \circ \mathtt{inr}))\,(\mathtt{inl}\,a) = (z \circ \mathtt{inl})\,a = z\,(\mathtt{inl}\,a)$, and `swap (swap (inl a)) = swap (inr a) = inl a`, since `swap` is `Sum.elim inr inl`; likewise for `inr b`. The values of $(f ⊕ᵥ g) \circ \mathtt{inl}$ are $f\,a$ for the same reason. The [laws of equality](#if-eq) chain these equalities together.
+By [function extensionality](#interface-function-extensionality), it suffices to compare values. Every element of $K \sqcup L$ is $\iota_1(a)$ for some $a \in K$ or $\iota_2(b)$ for some $b \in L$, by the definition of a {term}`disjoint union`. By [Disjoint unions](#interface-disjoint-unions), $[z \circ \iota_1, z \circ \iota_2](\iota_1(a)) = (z \circ \iota_1)(a) = z(\iota_1(a))$, and likewise $[z \circ \iota_1, z \circ \iota_2](\iota_2(b)) = z(\iota_2(b))$. The [laws of equality](#interface-equality) chain these equalities together. For a vector $z$, the halves $x := z \circ \iota_1$ and $y := z \circ \iota_2$ are vectors on $K$ and on $L$.
 :::
 ::::
 
-A row vector times a block matrix, and the dot product of two vectors on a disjoint union, split into their two halves.
+## Products and transposes
 
-(lem-blockvec)=
-::::{prf:lemma} Matrix.vecMul_fromBlocks, sumElim_dotProduct_sumElim
+A block matrix times a vector, and the dot product of two vectors on a disjoint union, split into their two halves.
+
+(lemma-block-vector-products)=
+::::{prf:lemma} Products with block matrices
 :enumerated: false
+% lean: Matrix.fromBlocks_mulVec, sumElim_dotProduct_sumElim
 
-For {term}`matrices <Matrix>` over a {term}`commutative ring` with {term}`finite <Finite set>` types of indices, and with $x \circ \mathtt{inl}$ and $x \circ \mathtt{inr}$ the two halves of $x : n \oplus o \to \alpha$ ({term}`block matrix`, {term}`matrix multiplication`, {term}`dot product`):
+For {term}`finite sets <Finite set>` $I_1$, $I_2$, $J_1$ and $J_2$, {term}`matrices <Matrix>` $A$, $B$, $C$ and $D$ as in the {term}`block matrix` $M := \begin{pmatrix} A & B \\ C & D \end{pmatrix}$, and {term}`vectors <Vector>` $x$ on $J_1$ and $y$ on $J_2$ ({term}`matrix-vector product`, {term}`vector sum`, {term}`dot product`):
 
-1. $x \vecmul \mathtt{fromBlocks}\,A\,B\,C\,D = ((x \circ \mathtt{inl}) \vecmul A + (x \circ \mathtt{inr}) \vecmul C) ⊕ᵥ ((x \circ \mathtt{inl}) \vecmul B + (x \circ \mathtt{inr}) \vecmul D)$;
-2. $(u ⊕ᵥ x) \dotv (v ⊕ᵥ y) = u \dotv v + x \dotv y$.
+1. $M[x, y] = [Ax + By, Cx + Dy]$;
+2. for finite sets $K$ and $L$, vectors $u$ and $u'$ on $K$, and vectors $w$ and $w'$ on $L$: $[u, w] \cdot [u', w'] = u \cdot u' + w \cdot w'$;
+3. if $J_1 = I_1$ and $J_2 = I_2$, then $[x, y] \cdot M[x, y] = x \cdot Ax + x \cdot By + y \cdot Cx + y \cdot Dy$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Both parts compute sums over a {term}`disjoint union`, which [Sums over a disjoint union](#if-sumdisj) (`Fintype.sum_sum_type`) splits into a sum over each side. Rewriting uses the [laws of equality](#if-eq).
+The sets $J_1 \sqcup J_2$ and $K \sqcup L$ are finite by [Finite disjoint unions](#interface-finite-disjoint-unions), so the sums over them are defined, and [Sums over a disjoint union](#interface-sums-over-disjoint-unions) splits each of them into a sum over each side. Rewriting uses the [laws of equality](#interface-equality).
 
-*Part 1.* By [Function extensionality](#if-funext), compare the entries, in the two cases that [Disjoint unions](#if-disj) gives: `inl j` and `inr j`. The entry at `inl j` is $\sum_{i : n \oplus o} x\,i \cdot \mathtt{fromBlocks}\,A\,B\,C\,D\,i\,(\mathtt{inl}\,j)$, which Fintype.sum_sum_type splits into $\sum_{a} x\,(\mathtt{inl}\,a) \cdot A\,a\,j + \sum_{b} x\,(\mathtt{inr}\,b) \cdot C\,b\,j$, since the entries of the {term}`block matrix` at $(\mathtt{inl}\,a, \mathtt{inl}\,j)$ and $(\mathtt{inr}\,b, \mathtt{inl}\,j)$ are $A\,a\,j$ and $C\,b\,j$. That is the entry of the right side at `inl j`, since `Sum.elim` sends `inl j` to the value of its first function at $j$. The entry at `inr j` is the same with $B$ and $D$.
+*Part 1.* By [function extensionality](#interface-function-extensionality), we compare entries: at $\iota_1(i)$ for $i \in I_1$ and at $\iota_2(i)$ for $i \in I_2$, which are all the elements of $I_1 \sqcup I_2$ by the definition of a {term}`disjoint union`. Row $\iota_1(i)$ of $M$ is $[A_i, B_i]$, so its entries at $\iota_1(j)$ and $\iota_2(j)$ are $A_{ij}$ and $B_{ij}$, by [Disjoint unions](#interface-disjoint-unions), and the entries of $[x, y]$ there are $x_j$ and $y_j$. So
 
-*Part 2.* By Fintype.sum_sum_type, $\sum_{i} (u ⊕ᵥ x)\,i \cdot (v ⊕ᵥ y)\,i = \sum_{a} u\,a \cdot v\,a + \sum_{b} x\,b \cdot y\,b$, since `Sum.elim` sends `inl a` and `inr b` to the values of its first and second functions.
+$$(M[x, y])_{\iota_1(i)} = \sum_{j \in J_1} A_{ij}\, x_j + \sum_{j \in J_2} B_{ij}\, y_j = (Ax)_i + (By)_i = (Ax + By)_i,$$
+
+which is the entry of $[Ax + By, Cx + Dy]$ at $\iota_1(i)$, by Disjoint unions again. The entry at $\iota_2(i)$ is the same with $C$ and $D$.
+
+*Part 2.* $[u, w] \cdot [u', w'] = \sum_{i \in K} u_i u'_i + \sum_{j \in L} w_j w'_j$, since the values of $[u, w]$ and $[u', w']$ at $\iota_1(i)$ are $u_i$ and $u'_i$, and at $\iota_2(j)$ they are $w_j$ and $w'_j$, by Disjoint unions.
+
+*Part 3.* By parts 1 and 2, the left side is $x \cdot (Ax + By) + y \cdot (Cx + Dy)$, and part 2 of the [laws of the dot product](#theorem-dot-product-laws) expands each of the two terms.
 :::
 ::::
 
-The transpose of a block matrix transposes each block and exchanges the two blocks off the diagonal. Swapping both the rows and the columns of a block matrix exchanges its diagonal blocks.
+The transpose of a block matrix transposes each block and exchanges the two blocks off the diagonal. Two block matrices are equal exactly when their blocks are.
 
-(lem-blockt)=
-::::{prf:lemma} Matrix.fromBlocks_transpose, Matrix.fromBlocks_inj, Matrix.fromBlocks_submatrix_sum_swap_sum_swap, Matrix.transpose_submatrix, Matrix.submatrix_submatrix
+(lemma-block-transpose)=
+::::{prf:lemma} Transposes of block matrices
 :enumerated: false
+% lean: Matrix.fromBlocks_transpose, Matrix.fromBlocks_inj
 
-For {term}`matrices <Matrix>` of the right sizes ({term}`block matrix`, {term}`submatrix`, {term}`matrix transpose`):
+For {term}`sets <Set>` $I_1$, $I_2$, $J_1$ and $J_2$, $I_1 \times J_1$ {term}`matrices <Matrix>` $A$ and $A'$, $I_1 \times J_2$ matrices $B$ and $B'$, $I_2 \times J_1$ matrices $C$ and $C'$, and $I_2 \times J_2$ matrices $D$ and $D'$ ({term}`block matrix`, {term}`matrix transpose`):
 
-1. $(\mathtt{fromBlocks}\,A\,B\,C\,D)^\top = \mathtt{fromBlocks}\,A^\top\,C^\top\,B^\top\,D^\top$;
-2. $\mathtt{fromBlocks}\,A\,B\,C\,D = \mathtt{fromBlocks}\,A'\,B'\,C'\,D'$ if and only if $A = A'$, $B = B'$, $C = C'$ and $D = D'$;
-3. `(fromBlocks A B C D).submatrix swap swap = fromBlocks D C B A`;
-4. $(M.\mathtt{submatrix}\,r\,c)^\top = M^\top.\mathtt{submatrix}\,c\,r$, and `(M.submatrix r c).submatrix r' c' = M.submatrix (r ∘ r') (c ∘ c')`.
+1. $\begin{pmatrix} A & B \\ C & D \end{pmatrix}^\top = \begin{pmatrix} A^\top & C^\top \\ B^\top & D^\top \end{pmatrix}$;
+2. $\begin{pmatrix} A & B \\ C & D \end{pmatrix} = \begin{pmatrix} A' & B' \\ C' & D' \end{pmatrix}$ if and only if $A = A'$, $B = B'$, $C = C'$ and $D = D'$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Two matrices are equal when their entries are, by [Function extensionality](#if-funext), and the indices of a block matrix fall into four cases by [Disjoint unions](#if-disj). Rewriting uses the [laws of equality](#if-eq).
+Two matrices are equal when their entries are, by [function extensionality](#interface-function-extensionality) applied to each row and then to the family of rows. Each index of a block matrix is $\iota_1$ or $\iota_2$ of an element, by the definition of a {term}`disjoint union`, and [Disjoint unions](#interface-disjoint-unions) gives the entries in each of the four cases: the entry of $\begin{pmatrix} A & B \\ C & D \end{pmatrix}$ at $(\iota_1(i), \iota_1(j))$ is $A_{ij}$, at $(\iota_1(i), \iota_2(j))$ it is $B_{ij}$, at $(\iota_2(i), \iota_1(j))$ it is $C_{ij}$, and at $(\iota_2(i), \iota_2(j))$ it is $D_{ij}$. Rewriting uses the [laws of equality](#interface-equality).
 
-*Parts 1 and 3.* In each of the four cases both sides compute to the same entry. For part 1, the entry of the left side at $(\mathtt{inl}\,i, \mathtt{inr}\,j)$ is the entry of `fromBlocks A B C D` at $(\mathtt{inr}\,j, \mathtt{inl}\,i)$, which is $C\,j\,i = C^\top\,i\,j$, the entry of the right side. For part 3, `swap (inl i) = inr i`, so the entry of the left side at $(\mathtt{inl}\,i, \mathtt{inl}\,j)$ is the entry of `fromBlocks A B C D` at $(\mathtt{inr}\,i, \mathtt{inr}\,j)$, which is $D\,i\,j$; the other three cases are the same.
+*Part 1.* In each of the four cases both sides have the same entry. At $(\iota_1(j), \iota_2(i))$, for $j \in J_1$ and $i \in I_2$, the left side has the entry of $\begin{pmatrix} A & B \\ C & D \end{pmatrix}$ at $(\iota_2(i), \iota_1(j))$, which is $C_{ij} = (C^\top)_{ji}$, the entry of the right side. The other three cases are the same, with $A$, $B$ and $D$ in place of $C$.
 
-*Part 2.* If the blocks are equal, so are the block matrices, by the [laws of equality](#if-eq). Conversely, $A$ is recovered from `fromBlocks A B C D` as the matrix of its entries at $(\mathtt{inl}\,i, \mathtt{inl}\,j)$ (Mathlib's `toBlocks₁₁`), so equal block matrices have equal $A$ blocks, by the laws of equality, and likewise for $B$, $C$ and $D$.
-
-*Part 4* holds entry by entry by the definitions: both sides of the first law have the entry $M\,(r\,j)\,(c\,i)$ at $(i, j)$, and both sides of the second have $M\,(r\,(r'\,i))\,(c\,(c'\,j))$.
-:::
-::::
-
-## Summing in the other order (Mathlib)
-
-Swapping the two blocks reindexes every sum over `m ⊕ n` by a sum over `n ⊕ m`. Mathlib proves that a sum does not change when its index is moved by any equivalence of types (`Equiv.sum_comp`), through bijections between finite sets. For the swap that this chapter needs, [Sums over a disjoint union](#if-sumdisj) proves it directly.
-
-(lem-sumswap)=
-::::{prf:lemma} Equiv.sum_comp, for Sum.swap
-:enumerated: false
-
-For {term}`finite <Finite set>` types $m$ and $n$, a {term}`commutative ring` $M$ and every $f : m \oplus n \to M$: $\sum_{i : n \oplus m} f\,(\mathtt{swap}\,i) = \sum_{k : m \oplus n} f\,k$ ({term}`disjoint union`, {term}`finite sum`). Both sums are over finite types, by [Finite disjoint unions](#if-finset).
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-By [Sums over a disjoint union](#if-sumdisj), the left side is $\sum_{a : n} f\,(\mathtt{swap}\,(\mathtt{inl}\,a)) + \sum_{b : m} f\,(\mathtt{swap}\,(\mathtt{inr}\,b))$, which is $\sum_{a} f\,(\mathtt{inr}\,a) + \sum_{b} f\,(\mathtt{inl}\,b)$, since `swap (inl a) = inr a` and `swap (inr b) = inl b`. The right side is $\sum_{b} f\,(\mathtt{inl}\,b) + \sum_{a} f\,(\mathtt{inr}\,a)$ by the same item, and commutativity of $+$, a law of the {term}`commutative ring`, makes them equal. Rewriting uses the [laws of equality](#if-eq).
+*Part 2.* If the blocks are equal, so are the block matrices, by the laws of equality. Conversely, if the block matrices are equal, so are their entries at $(\iota_1(i), \iota_1(j))$, which are $A_{ij}$ and $A'_{ij}$, so $A = A'$; likewise $B = B'$, $C = C'$ and $D = D'$.
 :::
 ::::

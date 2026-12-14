@@ -73,12 +73,17 @@ Each book folder contains:
 
 ## Writing a new page
 
-1. Create `sites/<book>/<page>.md` with a title:
+1. Create `sites/<book>/<page>.md` with full frontmatter:
    ```markdown
    ---
    title: Euclid's Lemma
+   label: page-euclids-lemma
+   subtitle: A prime that divides a product divides a factor
+   subject: Number theory
+   description: Proves Euclid's lemma from Bézout's identity, and uses it to show that factorizations into primes are unique.
    ---
    ```
+   Every page of every book but home, glossary pages and drafts included, has all five fields. MyST limits `subject` to 40 characters and the others to 500. `label` starts with `page-` and is unique in its book; other pages link to the page by it (see "Links"). `subtitle` shows below the title, and `description` goes into the page's metadata for search engines and link previews. `make check` checks all five.
 2. Add it to the book's TOC in `sites/<book>/myst.yml`. The order there is the sidebar order. Use `title:` + `children:` to group pages into a collapsible section:
    ```yaml
    project:
@@ -97,7 +102,8 @@ Each book folder contains:
 
 ### Links
 
-- **Within a book:** link to the file, as in `[the writing process](writing.md)`, or to a label. Define a label with `(my-label)=` above a heading, then link with `[text](#my-label)`.
+- **Within a book, link to a label, never to a file path.** Link to a page by the `label` in its frontmatter, as in `[the writing process](#page-writing-process)`, or with `[](#page-writing-process)`, which shows the page's title. Link to a definition, result, figure or section by the label above it, defined with `(my-label)=`. A label keeps working when a page moves or is renamed. `make check` fails a link to a `.md` path and a link to a label that doesn't exist in the book.
+- **Into `static/`:** use a relative path (see "Images and files").
 - **To another book:** use the full URL, as in `[Snowboarding](https://adrienbabet.com/snowboarding/)`.
 
   Relative and root-relative links (`../math/`, `/math/`) don't work across books. MyST adds the current book's path to them, so `/math/` becomes `/kinesiology/math/`. Full URLs always go to the live site, even during local preview.
@@ -116,7 +122,7 @@ Caption text
 
 ### Page options
 
-Each page's frontmatter can override the theme's options, nested under `site:`. For example, the home page hides the sidebar, outline and title:
+Each page's frontmatter has the five fields that "Writing a new page" lists. It can also override the theme's options, nested under `site:`. For example, the home page hides the sidebar, outline and title:
 
 ```yaml
 ---
@@ -140,7 +146,7 @@ Interactive figures are [MyST anywidgets](https://mystmd.org/guide/widgets): ES 
 
 #### Big diagrams
 
-A Mermaid diagram too big to read at page width goes in the zoomable Mermaid widget, `static/widgets/mermaid/`, as `math/integers.md` does. Put the diagram's source in a `.mmd` file under `static/data/<book>/`, and name it in the directive:
+A Mermaid diagram too big to read at page width goes in the zoomable Mermaid widget, `static/widgets/mermaid/`, as `math/linalg.md` does. Put the diagram's source in a `.mmd` file under `static/data/<book>/`, and name it in the directive:
 
 ````markdown
 ```{anywidget} ../../static/widgets/mermaid/mermaid.mjs
@@ -155,6 +161,8 @@ Readers drag to pan, pinch or Ctrl/⌘-scroll to zoom, and can go full screen. N
 
 A small diagram can stay a plain ```` ```mermaid ```` block in the page.
 
+- **Give a figure `:class: col-page-right` only on a page without an outline.** That class widens the figure into the right margin, where the page's outline (its table of contents) sits, so on a page with `##` or `###` headings the figure covers the outline. A page whose only content is its diagram, such as `math/linalg.md` or `math/foundations/set-theory.md`, may use it. `make check` fails the class on a page with an outline, unless the page sets `site: hide_outline: true`.
+
 ### Definitions, theorems and proofs
 
 A definition is a glossary term shown in a box with a dictionary icon. Leave out the admonition's title, because the icon stands in for it:
@@ -162,7 +170,7 @@ A definition is a glossary term shown in a box with a dictionary icon. Leave out
 ```markdown
 :::{admonition}
 :class: dictionary
-![](#term-setoid)
+![](#term-matrix)
 :::
 ```
 
@@ -172,13 +180,14 @@ A definition is a glossary term shown in a box with a dictionary icon. Leave out
   ```{embed} #term-natural number
   ```
   ````
-- **To link to a definition box, wrap it in a `div` with a label above:** `(def-setoid)=`, then `::::{div}` around the admonition. A label on the admonition itself doesn't become an HTML id. Link to it with text, as in `[setoids](#def-setoid)`, since an empty link shows nothing useful.
+- **To link to a definition box, wrap it in a `div` with a label above:** `(def-matrix)=`, then `::::{div}` around the admonition. A label on the admonition itself doesn't become an HTML id. Link to it with text, as in `[matrices](#def-matrix)`, since an empty link shows nothing useful.
+- **Each box shows one term,** and the term defines one notion (see "Glossary terms").
 
 Lemmas, theorems and axioms use MyST's [proof directives](https://mystmd.org/guide/proofs-and-theorems), with the proof folded inside:
 
 ```markdown
-(lem-qeq)=
-::::{prf:lemma} Quotient.eq
+(lemma-inverse-laws)=
+::::{prf:lemma} Laws of the inverse
 :enumerated: false
 
 The statement.
@@ -193,17 +202,54 @@ The proof.
 ```
 
 - **Put `:enumerated: false` on every `prf` directive,** the proof included. Pages aren't numbered, and mystmd 1.15 ignores the `proof:*` keys under `numbering` in `myst.yml`.
-- **Label each one with `(label)=` above it,** and link with text: `[Quotient.eq](#lem-qeq)`.
+- **Label each one with `(label)=` above it,** and link with text: `[the laws of the inverse](#lemma-inverse-laws)`.
 - **The outer directive needs more colons than the proof inside it.**
+- **Each proof cites exactly what its node in the page's diagram points to with dashed arrows:** each result its proof uses, by label, and each definition by `{term}`.
+
+#### Labels
+
+Every definition box and every result has a label of its own. The labels are the keys of a future [blueprint](https://github.com/PatrickMassot/leanblueprint), so **don't change a label without asking.** A label is lowercase words joined by hyphens, after a prefix that says what it names, with every word spelled out (`theorem-dot-product-laws`, not `thm-dot`):
+
+- `page-` for a page (the `label` in its frontmatter), and `figure-` for a figure;
+- `def-` for a definition, and `theorem-`, `lemma-` or `axiom-` for a result;
+- `interface-` for the items of the interface in `math/foundations.md`, and `interface-def-` for its definitions, as in `interface-real-ordered-field` and `interface-def-finite-sum`;
+- `set-theory-` and `type-theory-` before the kind, for the definitions and results of each foundation, as in `set-theory-theorem-induction` and `type-theory-def-natural-number`;
+- `section-` for a heading that other text links to, as in `section-writing-process-plan`.
+
+`make check` fails a label without one of these prefixes, but only reading the list shows whether its words are spelled out.
+
+#### Lean markers
+
+A definition or result above the foundations that Lean formalizes records the Lean declarations that do so, for the future blueprint, in a comment on the first line inside its block, after the directive's options:
+
+```markdown
+(theorem-dot-product-laws)=
+::::{prf:theorem} Laws of the dot product
+:enumerated: false
+% lean: Matrix.dotProduct_comm, Matrix.add_dotProduct
+
+The statement.
+```
+
+- **Name each declaration in full,** with its namespace, from Mathlib or from `lean_proofs/LeanProofs`.
+- **Where Mathlib's definition differs from the page's,** name Mathlib's declaration and the lemma that shows the two agree.
+- **Readers never see a marker,** so the page itself names no Lean declaration (see "Foundations and the interface").
+- `make check` fails a marker that isn't the first line inside a labeled definition or result, and `make lean-check` fails a name that Mathlib and LeanProofs don't declare (`scripts/lean-markers.mjs`).
 
 ### Foundations and the interface
 
 The math book has two foundations under `sites/math/foundations/`, set theory and type theory, and the chapters after them don't depend on which one is used. `foundations.md` states the *interface*, the definitions and facts that those chapters may use, and each foundation proves all of it. Keep the chapters and the foundations on their own sides of it:
 
-- **Interface items** are `prf:assumption` directives in `foundations.md`, labeled `if-…`, and its definitions are boxes labeled `if-def-…`. Each item ends with a line that links, for each foundation, to the results that prove it there.
-- **The chapters after the foundations link only to `if-` labels** for foundational facts, never to a label defined under `foundations/`, and use only glossary terms without the tags `set theory` or `type theory`. `make check` enforces both.
-- **Glossary names.** A concept the chapters use keeps its plain name, with a definition that fits both foundations, such as "Natural number". Each foundation's own version is named "X in ZFC" or "X in Lean", tagged `set theory` or `type theory`. A term without those tags links to no term with them.
-- **Labels.** Set-theory labels start with `st-`, as in `st-thm-ind`. Type-theory labels have no prefix.
+- **Interface items** are `prf:assumption` directives in `foundations.md`, labeled `interface-…`, and its definitions are boxes labeled `interface-def-…`. Each item ends with a line that links, for each foundation, to the results that prove it there.
+- **The chapters after the foundations link only to `interface-` labels** for foundational facts, never to a label defined under `foundations/`, and use only glossary terms without the tags `set theory` or `type theory`. `make check` enforces both.
+- **Above the foundations, write ordinary mathematics in the language of sets,** so the text reads the same whichever foundation is underneath it. "Above" means `foundations.md`, every chapter after it, the glossary terms they use and their diagrams. There, write $\mathbb R^{m\times n}$, $M_{ij}$, $Mx$, $x^\top M$, $u\cdot v$, $A^{-1}$, block matrices, $A \sqcup B$ with $\iota_1, \iota_2$, definitions by cases, $[0,\infty]$ and $\operatorname{Var}_\mu(X)$. Never use:
+  - Lean code: inline code, Lean syntax (`Matrix m n α`, `Sum.elim`, `inl`, `if p then a else b`, `.toReal`), Lean-only notation (`⬝ᵥ`, `*ᵥ`, `⅟`, `‖·‖ₑ`) or tactics;
+  - Mathlib's names, in titles or in prose;
+  - the vocabulary of type theory: types, "taken as a type", instances, classes, decidability, "given as data".
+
+  Lean's names go only in the invisible `% lean:` markers (see "Lean markers"). Two passages may name the foundations: the intro of `foundations.md`, which compares them, with each item's "*Set theory:* … *Type theory:* …" line; and on a chapter's landing page, one sentence that links to the Lean file that checks the chapter. `make check` scans the rest for inline code, Lean and Mathlib names, Lean notation and type-theory words.
+- **Glossary names.** A concept the chapters use keeps its plain name, with a definition that fits both foundations, such as "Natural number". Each foundation's own version says so in its name, "X in ZFC" or "X in Lean", and is tagged `set theory` or `type theory`. A plain-name term exists only if a page above the foundations uses it. A term without those tags links to no term with them. `make check` checks the names.
+- **Labels.** Set-theory labels start with `set-theory-` and type-theory labels with `type-theory-` (see "Labels").
 - **Diagrams.** `static/data/math/interface.mmd` draws the interface, with its items in class `iface`. A chapter's diagram declares `%% assumes: interface.mmd` and points to interface nodes instead of foundation nodes. A foundation's diagram declares `%% implements: interface.mmd`, contains every interface node with the same label and class, and points from each item to what proves it: with `-.->` to the results its proof uses, or only with `-->` when a construction alone proves it. `make check` checks both rules.
 
 ### Data files
@@ -227,6 +273,7 @@ Qubit {tags}`math`
 : The unit of quantum information.
 ```
 
+- **One term, one definition.** An entry is a necessary-and-sufficient definition of its one term, and nothing else: no second notion, no facts, theorems or axioms, no examples, and no commentary or comparison with Mathlib. Facts go on a page as results, and examples in a page's prose. Split a bundle of notions into one term each, each shown in its own labeled box. `make check` catches an entry with two defining `:=` or `:⇔` (except a definition by recursion or by cases) or with an example.
 - **Names are unique and use only letters, digits, spaces and hyphens.** Qualify a name that would clash, as in "Integer addition" and "Rational addition". Put symbols and Lean names in the definition, not the name.
 - **An entry links only to other terms,** with `{term}`. Every book includes the glossary, so a link to a label on one book's page breaks in the others. A sentence that needs such a link goes on the page, next to where the term is shown (see "Definitions, theorems and proofs").
 - **Give every term at least one tag,** from this list: `math`, `kinesiology`, `snowboarding`, `lean-lang`, `logic`, `set theory`, `type theory`, `number systems`, `measure theory`, `probability theory`, `kalman filtering`, `linear algebra`. Separate tags with commas. A book's tag goes on every term its pages use. `lean-lang` is for Lean's own constructs (propositions, decidability, `Option`, quotients, …), not for every Lean definition. `type theory` and `set theory` mark the terms that the math book's two foundations define (see "Foundations and the interface"). To add a tag, add it to this list and to `GLOSSARY_TAGS` in `tests/check.mjs`; `make check` rejects a term with no tags or a tag not on the list.

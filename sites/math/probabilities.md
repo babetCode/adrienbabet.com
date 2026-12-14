@@ -1,122 +1,45 @@
 ---
 title: Probabilities
+subtitle: The variance of a combination of independent random variables, from measures and integrals
+label: page-probabilities
+subject: Probability theory
+description: "Builds σ-algebras, measures, the integral of a nonnegative function, the mean, the variance, the covariance and independence from the interface, and proves that Var(aX + bY) = a² Var X + b² Var Y for independent square-integrable random variables X and Y."
 ---
 
 :::{figure}
-:label: fig-probabilities-dag
-:class: col-page-right
+:label: figure-probabilities-dependency-graph
 
 ```{anywidget} ../../static/widgets/mermaid/mermaid.mjs
 :css: ../../static/widgets/mermaid/mermaid.css
-{ "src": "/data/math/probabilities.mmd", "label": "Dependency graph of the variance of a sum of independent random variables as Mathlib proves it, through variance, covariance, the Bochner and Lebesgue integrals, measures, measurable spaces, kernels and independence, down to the interface that either foundation proves: the real numbers as a complete ordered field, sets, disjoint unions, choice, finite sums and the laws of logic" }
+{ "src": "/data/math/probabilities.mmd", "label": "Dependency graph of the variance of a combination of independent random variables, through variance and covariance, independence, the mean, the integral of nonnegative functions, measurable functions, measures, σ-algebras and the extended nonnegative real numbers, down to the interface that either foundation proves: the real numbers as a complete ordered field, sets, disjoint unions, finite sums and the laws of logic" }
 ```
 
-The variance of $a X + b Y$ for independent random variables $X$ and $Y$ with finite variance, as Mathlib proves it. The goal at the top follows from Mathlib's `IndepFun.variance_add`, the variance of a sum of independent random variables, and `variance_const_mul`, the variance of a multiple. Below them are Mathlib's variance and covariance, the Bochner integral and $L^p$, the Lebesgue integral, measures, measurable spaces, kernels and independence, and the extended nonnegative reals $\mathbb R_{\ge 0}^{\infty}$ in which measures take their values. Underneath is the [interface](foundations.md), drawn whole, with its items as purple rounded boxes: the real numbers as a complete ordered field, sets, disjoint unions, choice, finite sums and the laws of logic and equality. Either [foundation](foundations.md) proves those items, so the chapter reads the same over both. Each node above the interface is a definition, lemma or theorem as Mathlib states it. Solid arrows go to the {term}`definitions <definition>` that a node's statement, definition or proof uses, and to the items that provide the objects it uses, such as $\mathbb R$; dashed arrows go to the lemmas, theorems and items that its proof uses. A node marked "(not expanded)" is a boundary: its arrows go only to what its statement uses, and what its definition or proof rests on is cut. Drag to pan, pinch or hold Ctrl/⌘ and scroll to zoom, and press Fit to see the whole graph again.
+The variance of $a X + b Y$ for independent random variables $X$ and $Y$ with finite variance. The goal at the top follows from the variance of a linear combination and from the covariance of independent random variables, which is $0$. Below them are the variance and the covariance, independence, the mean, the integral of nonnegative functions, measurable functions, measures, σ-algebras, and the extended nonnegative real numbers $[0, \infty]$ in which measures and integrals take their values. Underneath is the [interface](#page-foundations), drawn whole, with its items as purple rounded boxes: the real numbers as a complete ordered field, sets, disjoint unions, finite sums and the laws of logic and equality. Either [foundation](#page-foundations) proves those items, so the chapter reads the same over both. Solid arrows go to the {term}`definitions <definition>` that a node's statement, definition or proof uses, and to the items that provide the objects it uses, such as $\mathbb R$; dashed arrows go to the lemmas, theorems and items that its proof uses. A node marked "(not expanded)" is a boundary: a fact that this chapter states without proof, and that the [Calculus](#page-calculus) chapter will prove. Its arrows go only to the definitions its statement uses. Drag to pan, pinch or hold Ctrl/⌘ and scroll to zoom, and press Fit to see the whole graph again.
 :::
 
-This chapter turns the diagram into prose, from the bottom up, starting from the [interface](foundations.md). Each section below is one of the diagram's new layers. Every definition is shown in a box with the dictionary icon, and every lemma and theorem is stated with its proof folded underneath: select **Proof** to open it. A proof uses exactly the results that its node in the diagram points to with dashed arrows, and it names the Mathlib lemmas it uses in `code font`. The interface is not repeated: a link such as [ℝ is an ordered field](#if-rfield) leads to its item on the Foundations page.
+This chapter turns the diagram into prose, from the bottom up, starting from the [interface](#page-foundations). Each section below is one of the diagram's layers. Every definition is shown in a box with the dictionary icon, and every lemma and theorem is stated with its proof folded underneath: select **Proof** to open it. A proof uses exactly the results that its node in the diagram points to with dashed arrows. The interface is not repeated: a link such as [ℝ is an ordered field](#interface-real-ordered-field) leads to its item on the Foundations page.
 
-Mathlib's proof of the goal rests on far more than a diagram can show. In the [type-theory](foundations/type-theory.md) foundation, counting every definition, lemma and instance that the goal rests on, through every proof down to the Lean kernel, gives 24,106 Lean constants besides the goal itself. So the diagram follows the chain only down to these boundaries, which are drawn as nodes and marked "(not expanded)":
+The route is the one a textbook of measure-theoretic probability takes. Three facts are boundaries, stated with the definitions they use and not proved here: [sums, products and maxima of measurable functions are measurable](#lemma-measurable-function-arithmetic), [the integral of nonnegative functions is linear](#lemma-linearity-of-integral), and [the mean of a product of independent random variables is the product of their means](#lemma-mean-of-independent-product). Their proofs approximate functions by simple functions and pass to the limit with the monotone convergence theorem, which needs limits of sequences. The [Calculus](#page-calculus) chapter will build those limits from [ℝ is complete](#interface-real-completeness) and prove the three facts. Everything else is proved here from the interface.
 
-- **Topology and limits.** Open and closed sets, continuity, neighborhoods, limits along filters and infinite sums $\sum'$ are a theory of their own. Measures need infinite sums, and strongly measurable functions need limits.
-- **The metric completeness of $\mathbb R$.** The Bochner integral needs its target to be complete as a metric space. Mathlib proves this from the limits of Cauchy sequences of real numbers, a different statement from the order completeness of [ℝ is complete](#if-rcomplete).
-- **Real powers.** The $L^p$ seminorm raises to the real power $1/p$. Mathlib defines $x^y$ on $\mathbb R_{\ge 0}^{\infty}$ from `NNReal.rpow`, which comes from `Real.rpow`, which comes from the complex power `Complex.cpow` and so from the complex exponential `Complex.exp`. That is how the variance comes to depend on $\exp$, although for $p = 2$ the power is only a square root.
-- **$L^p$, the $L^p$ seminorm and the $L^1$ integral.** The Bochner integral is defined on the space $L^1$ of classes of integrable functions, by extending the integral of simple functions by continuity. Each step needs the topology above.
-- **Carathéodory's construction,** which turns an outer measure into a measure. The Dirac measure in the definition of independence uses it.
-- **The arithmetic of $\mathbb R_{\ge 0}^{\infty}$,** whose laws Mathlib proves for `WithTop` in general.
-- **The general lemmas about integrals, $L^p$, measurability and almost-everywhere statements.** Each is stated, with the definitions it uses, and its proof is not expanded.
+Every integral in this chapter is taken with respect to a probability measure, which gives the whole set of outcomes the size $1$. That is all the goal needs, and it keeps the integral of a simple function a sum of real numbers. For a measure in general, a set may have size $\infty$, and the same definitions then need a multiplication on $[0, \infty]$, which this chapter does without.
 
-The first three are not part of the interface, but they rest on it: topology, limits, the metric completeness of $\mathbb R$ and real powers all follow from [ℝ is complete](#if-rcomplete), and the [Calculus](calculus.md) chapter will build them from it.
+## The extended nonnegative real numbers
 
-The full list is generated by Lean itself. The script `lean_proofs/scripts/DependencyList.lean` (`make lean-deps`) proves the goal as the last section of this chapter does, then visits every constant that the proof reaches through types, definitions and proofs, and writes one line for each: its name, its kind, its Mathlib file and the constants it mentions directly. The [complete dependency list](../../static/data/math/probabilities-dependencies.tsv) is a tab-separated text file of about 10 MB that a text editor or a spreadsheet can search.
+A measure gives each set of a σ-algebra a size, and the integral gives each nonnegative function a size. Either size can be infinite, so both take values in $[0, \infty]$: the nonnegative real numbers, with one more element $\infty$ above all of them. We build $[0, \infty]$ from $\mathbb R$ with a [disjoint union](#interface-disjoint-unions), whose item also provides a set with exactly one element.
 
-## Sets, filters and limits (Mathlib)
-
-Measure theory talks about sets of sets: the measurable sets, the null sets, the sets of a filter. The sets and their operations come from the interface: [Sets](#if-sets) and the [set operations](#if-def-setops). This layer adds countable sets, complete lattices, filters, and topology, which is not expanded here.
-
-(def-countable)=
+(def-nonnegative-real-number)=
 ::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-countable set
-```
-:::
-::::
-
-(def-clatt)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-complete lattice
-```
-
-It extends the [lattice](#if-def-lattice) and the [linear order](#if-def-linord) of the interface, with least upper bounds as in [upper and lower bounds](#if-def-bounds).
-:::
-::::
-
-(def-filter)=
-::::{div}
-:::{admonition}
-:class: dictionary
-![](#term-filter)
-:::
-::::
-
-(def-fcount)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-filter from countable unions
-```
-:::
-::::
-
-(def-topo)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-topology and limits
-```
-:::
-::::
-
-(def-complete)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-completeness of the reals
-```
-
-It is stated for the [real numbers](#if-rfield), with the absolute value of the [ordered field](#if-def-ofield).
-:::
-::::
-
-## ℝ≥0 and ℝ≥0∞ (Mathlib)
-
-A measure gives each set a size that is a nonnegative real number or $\infty$, and the Lebesgue integral takes values of the same kind. Mathlib builds this type, $\mathbb R_{\ge 0}^{\infty}$, in two steps from the interface. The nonnegative reals $\mathbb R_{\ge 0}$ are a set of real numbers taken as a type, by [Subsets as types](#if-subset), and $\mathbb R_{\ge 0}^{\infty}$ adds a top element $\infty$ to them, by a [disjoint union](#if-disj) with a type that has exactly one element.
-
-(def-nnreal)=
-::::{div}
+% lean: NNReal
 :::{admonition}
 :class: dictionary
 ```{embed} #term-nonnegative real number
 ```
-
-It is the set $\{r \in \mathbb R \mid 0 \le r\}$ taken as a type, by [Subsets as types](#if-subset), with the operations and the order of the [ordered field ℝ](#if-rfield), and with the least upper bounds that [ℝ is complete](#if-rcomplete) gives. Sums and products of nonnegative numbers are nonnegative by the laws of an {term}`ordered field`.
 :::
 ::::
 
-(def-withtop)=
+(def-extended-nonnegative-real-number)=
 ::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-adjoining a top element
-```
-:::
-::::
-
-(def-ennreal)=
-::::{div}
+% lean: ENNReal
 :::{admonition}
 :class: dictionary
 ```{embed} #term-extended nonnegative real number
@@ -124,83 +47,97 @@ It is the set $\{r \in \mathbb R \mid 0 \le r\}$ taken as a type, by [Subsets as
 :::
 ::::
 
-(def-enninst)=
+(def-extended-nonnegative-real-order)=
 ::::{div}
+% lean: ENNReal.coe_le_coe, le_top
 :::{admonition}
 :class: dictionary
-```{embed} #term-extended nonnegative real arithmetic
+```{embed} #term-extended nonnegative real order
 ```
 :::
 ::::
 
-(def-norms)=
+(def-extended-nonnegative-real-addition)=
 ::::{div}
+% lean: ENNReal.coe_add, add_top, top_add
 :::{admonition}
 :class: dictionary
-```{embed} #term-real norms
-```
-
-The absolute value is that of the [ordered field](#if-def-ofield) $\mathbb R$: $|r| = \max(r, -r)$.
-:::
-::::
-
-(def-rpowb)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-real power
+```{embed} #term-extended nonnegative real addition
 ```
 :::
 ::::
 
-(lem-enntoreal)=
-::::{prf:lemma} ENNReal.toReal_mul, toReal_ofReal, ofReal_lt_top, toReal_zero, pow_lt_top
+The chapter needs no multiplication on $[0, \infty]$. It multiplies by real numbers only the sizes that a probability measure gives, and those sizes are real numbers by [Probabilities are at most one](#lemma-probability-at-most-one) below.
+
+(lemma-extended-nonnegative-real-least-upper-bounds)=
+::::{prf:lemma} Order and least upper bounds of [0, ∞]
 :enumerated: false
+% lean: isLUB_sSup
 
-For all $a, b : \mathbb R_{\ge 0}^{\infty}$, every real $r$ and every natural number $n$: $(a \cdot b)$`.toReal` $= a$`.toReal` $\cdot\ b$`.toReal`; if $0 \le r$, then `(ofReal r).toReal` $= r$; `ofReal r` $< \infty$; `(0 : ℝ≥0∞).toReal` $= 0$; and if $a < \infty$, then $a^n < \infty$. (Not expanded.)
+The relation $\le$ of the {term}`extended nonnegative real order` is a {term}`linear order` on $[0, \infty]$. Every {term}`subset` $S$ of $[0, \infty]$ has a {term}`least upper bound` for this order, written $\sup S$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Mathlib proves these by cases on whether each number is $\infty$, from the [extended nonnegative real arithmetic](#def-enninst). The proofs are not expanded here; the [complete dependency list](../../static/data/math/probabilities-dependencies.tsv) has them.
+Every element of $[0, \infty]$ is a nonnegative real number or $\infty$, by the definition of a {term}`disjoint union`. So we argue by cases on which elements are $\infty$, with [Excluded middle](#interface-excluded-middle).
+
+*Linear order.* Let $x, y, z \in [0, \infty]$. When all three are real numbers, reflexivity, transitivity, antisymmetry and "$x \le y$ or $y \le x$" are those of the linear order of [ℝ is an ordered field](#interface-real-ordered-field). The other cases follow from two facts of the definition: $x \le \infty$ for every $x$, and $\infty \le y$ only for $y = \infty$. The first gives $\infty \le \infty$, gives $x \le z$ whenever $z = \infty$, and gives "$x \le y$ or $y \le x$" whenever $x$ or $y$ is $\infty$. If $x \le y$ and $y \le z$ with $z$ real, the second fact makes $y$ real, and then $x$ real, so transitivity holds in $\mathbb R$. If $x \le y$ and $y \le x$ with $x = \infty$ or $y = \infty$, the second fact makes both $\infty$, so antisymmetry holds.
+
+*Least upper bounds.* Let $T$ be the set of the real numbers $r \ge 0$ with $r \in S$. One of three cases holds:
+- $\infty \in S$, or $T$ is not {term}`bounded above` in $\mathbb R$. Then $\infty$ is the least upper bound of $S$. It is an {term}`upper bound`, since $x \le \infty$ for every $x$. And every upper bound $u$ of $S$ is $\infty$: if $\infty \in S$, then $\infty \le u$; and if $T$ is not bounded above, no real number is an upper bound of $T$, so none is one of $S$.
+- $S$ has no element. Then $0$ is its least upper bound: every element of $[0, \infty]$ is an upper bound of $S$, and $0 \le u$ for every $u \in [0, \infty]$.
+- Otherwise $\infty \notin S$, and $T$ is nonempty and bounded above in $\mathbb R$. By [ℝ is complete](#interface-real-completeness), $T$ has a least upper bound $t$ in $\mathbb R$, and $0 \le t$, because $T$ has an element $r$ with $0 \le r \le t$. Then $t$ is an upper bound of $S$. Every upper bound $u$ of $S$ is either $\infty$, so $t \le u$, or a real upper bound of $T$, so $t \le u$ again.
+
+Two least upper bounds of $S$ are each $\le$ the other, so they are equal by antisymmetry, and $\sup S$ is well defined.
 :::
 ::::
 
-(lem-ennmuleq)=
-::::{prf:lemma} ENNReal.mul_eq_left
-:enumerated: false
+A family of nonnegative numbers can now be summed, even an infinite one: its sum is the least upper bound of its partial sums, which exists by [Order and least upper bounds of [0, ∞]](#lemma-extended-nonnegative-real-least-upper-bounds).
 
-For all $a, b : \mathbb R_{\ge 0}^{\infty}$ with $a \neq 0$ and $a \neq \infty$: $a \cdot b = a \leftrightarrow b = 1$. (Not expanded.)
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-Mathlib proves it by cancelling $a$, which is possible because $a$ is neither $0$ nor $\infty$, in the [extended nonnegative real arithmetic](#def-enninst). The proof is not expanded here.
-:::
-::::
-
-(lem-enorm)=
-::::{prf:lemma} eNorm_mul, eNorm_pow, Real.eNorm_of_nonneg, toReal_eNorm, eNorm_lt_top
-:enumerated: false
-
-For all reals $a$, $b$ and $r$ and every natural number $n$: $\|a \cdot b\|_e = \|a\|_e \cdot \|b\|_e$; $\|a^n\|_e = \|a\|_e^n$; if $0 \le r$, then $\|r\|_e =$ `ofReal r`; $\|r\|_e$`.toReal` $= \|r\|$; and $\|r\|_e < \infty$. (Not expanded.)
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-Mathlib proves these from $|a \cdot b| = |a| \cdot |b|$ in $\mathbb R$ and the [real norms](#def-norms), in general normed rings. The proofs are not expanded here.
-:::
-::::
-
-## Measurable spaces (Mathlib)
-
-A measure can't give a size to every set of reals in a consistent way, so it is defined only on the *measurable* sets. A σ-algebra says which sets those are. On $\mathbb R$ it is generated by the open sets.
-
-(def-mspace)=
+(def-infinite-sum-of-extended-nonnegative-reals)=
 ::::{div}
+% lean: tsum, ENNReal.tsum_eq_iSup_nat
+:::{admonition}
+:class: dictionary
+```{embed} #term-infinite sum of extended nonnegative reals
+```
+:::
+::::
+
+## Measures
+
+A probability is a size given to a set of outcomes. A measure gives a size to each set of a σ-algebra, and adds the sizes of countably many disjoint sets. A σ-algebra contains the whole set and is closed under complements and countable unions, which are the operations that this additivity needs.
+
+(def-sigma-algebra)=
+::::{div}
+% lean: MeasurableSpace
+:::{admonition}
+:class: dictionary
+![](#term-sigma-algebra)
+:::
+::::
+
+A σ-algebra $\mathcal F$ on $\Omega$ also contains the subset $\emptyset = \Omega \setminus \Omega$ of $\Omega$ with no elements, since $\Omega \in \mathcal F$.
+
+(lemma-sigma-algebra-intersection)=
+::::{prf:lemma} Intersections in a σ-algebra
+:enumerated: false
+% lean: MeasurableSet.inter
+
+For a {term}`σ-algebra <Sigma-algebra>` $\mathcal F$ on a set $\Omega$ and $A, B \in \mathcal F$: $A \cap B \in \mathcal F$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Let $C_0 := \Omega \setminus A$ and $C_n := \Omega \setminus B$ for $n \ge 1$, a family defined by [Definition by cases](#interface-definition-by-cases). Each $C_n$ is in $\mathcal F$, so $U := \bigcup_{n \in \mathbb N} C_n$ and $\Omega \setminus U$ are in $\mathcal F$, by the definition of a {term}`σ-algebra <Sigma-algebra>`. For $\omega \in \Omega$: $\omega \in \Omega \setminus U$ exactly when $\omega \notin \Omega \setminus A$ and $\omega \notin \Omega \setminus B$, which holds exactly when $\omega \in A$ and $\omega \in B$, by [Excluded middle](#interface-excluded-middle). So $\Omega \setminus U$ and $A \cap B$ are subsets of $\Omega$ with the same elements, and they are equal by [Sets](#interface-sets).
+:::
+::::
+
+(def-measurable-space)=
+::::{div}
+% lean: MeasurableSpace
 :::{admonition}
 :class: dictionary
 ```{embed} #term-measurable space
@@ -208,183 +145,98 @@ A measure can't give a size to every set of reals in a consistent way, so it is 
 :::
 ::::
 
-(def-genfrom)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-generated sigma-algebra
-```
-:::
-::::
-
-(def-borel)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-borel sigma-algebra
-```
-
-The open sets are those of the order topology on [ℝ](#if-rfield) ([topology and limits](#def-topo)).
-:::
-::::
-
-(def-measurable)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-measurable function
-```
-:::
-::::
-
-(def-comap)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-pulled-back sigma-algebra
-```
-
-`Classical.axiom_of_choice` is the item [Choice](#if-choice) of the interface.
-:::
-::::
-
-(lem-measmul)=
-::::{prf:lemma} measurable_const_mul
-:enumerated: false
-
-For every real $c$, the function $x \mapsto c \cdot x$ on $\mathbb R$ is measurable. (Not expanded.)
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-Mathlib proves it from the continuity of multiplication, since continuous functions are measurable for the [Borel σ-algebra](#def-borel). The proof uses topology and is not expanded here.
-:::
-::::
-
-(lem-topo)=
-::::{prf:lemma} exists_seq_strictAnti_tendsto, ge_of_tendsto', isClosed_le, IsClosed.measurableSet
-:enumerated: false
-
-In $\mathbb R_{\ge 0}$, some strictly decreasing sequence of positive numbers tends to $0$; if $c \le u_n$ for every $n$ and $u_n$ tends to $L$, then $c \le L$; for every $c : \mathbb R_{\ge 0}$, the set of reals $x$ with $c \le \|x\|_+$ is closed; and closed sets are measurable for the [Borel σ-algebra](#def-borel). (Not expanded.)
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-These are lemmas of Mathlib's topology ([topology and limits](#def-topo)), which is not expanded here.
-:::
-::::
-
-## Measures (Mathlib)
-
-A measure gives each measurable set a size in $\mathbb R_{\ge 0}^{\infty}$, adding up over countably many disjoint sets. Mathlib builds it on an outer measure, which gives every set a size. With a measure come the sets of measure zero, and with them statements that hold *almost everywhere*: away from a set of measure zero.
-
-(def-outer)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-outer measure
-```
-:::
-::::
-
-(def-carath)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-measure from an outer measure
-```
-:::
-::::
-
 (def-measure)=
 ::::{div}
+% lean: MeasureTheory.Measure, MeasureTheory.measure_empty, MeasureTheory.measure_iUnion, MeasureTheory.Measure.ofMeasurable
 :::{admonition}
 :class: dictionary
 ![](#term-measure)
 :::
 ::::
 
-(def-isfin)=
+(def-probability-measure)=
 ::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-finite measure
-```
-:::
-::::
-
-(def-isprob)=
-::::{div}
+% lean: MeasureTheory.IsProbabilityMeasure
 :::{admonition}
 :class: dictionary
 ```{embed} #term-probability measure
 ```
+
+In probability, $\Omega$ is the set of outcomes, the elements of $\mathcal F$ are the events, and $\mu(A)$ is the probability of the event $A$.
 :::
 ::::
 
-(def-dirac)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-dirac measure
-```
-:::
-::::
-
-(def-ae)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-almost everywhere
-```
-:::
-::::
-
-(def-aemeas)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-almost everywhere measurable
-```
-:::
-::::
-
-(lem-ae)=
-::::{prf:lemma} ae_iff, ae_all_iff, Filter.mp_mem, EventuallyEq.add_right, ae_dirac_eq, eventually_pure
+(lemma-probability-at-most-one)=
+::::{prf:lemma} Probabilities are at most one
 :enumerated: false
+% lean: MeasureTheory.prob_le_one
 
-For a measure $\mu$: `∀ᵐ x ∂μ, p x` holds exactly when $\mu$ `{x | ¬p x}` $= 0$; for countably many properties $p_i$, `∀ᵐ x ∂μ, ∀ i, p i x` holds exactly when `∀ᵐ x ∂μ, p i x` holds for every $i$; if `∀ᵐ x ∂μ, p x` and `∀ᵐ x ∂μ, p x → q x`, then `∀ᵐ x ∂μ, q x` (this is what the tactic `filter_upwards` uses); if `f =ᵐ[μ] g`, then `f + h =ᵐ[μ] g + h`; and if singletons are measurable, then `ae (dirac a) = pure a`, so `∀ᵐ x ∂(dirac a), p x` holds exactly when $p\,a$ does. (Not expanded.)
+For a {term}`probability measure` $\mu$ on a {term}`measurable space` $(\Omega, \mathcal F)$ and every $A \in \mathcal F$: $\mu(A) \le 1$. So $\mu(A)$ is a real number with $0 \le \mu(A) \le 1$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Mathlib proves these from the definitions of [almost everywhere](#def-ae), the [filter](#def-filter) and the [Dirac measure](#def-dirac); `ae_all_iff` uses that a countable union of null sets is null. The proofs are not expanded here.
+Let $A_0 := A$, $A_1 := \Omega \setminus A$, and $A_n := \emptyset$ for $n \ge 2$, a family defined by [Definition by cases](#interface-definition-by-cases). Each $A_n$ is in $\mathcal F$ ({term}`σ-algebra <Sigma-algebra>`). The family is a {term}`pairwise disjoint family`, since no element of $A$ is in $\Omega \setminus A$ and $\emptyset$ has no element. Its union is $\Omega$: every $\omega \in \Omega$ is in $A$ or in $\Omega \setminus A$, by [Excluded middle](#interface-excluded-middle), and subsets of $\Omega$ with the same elements are equal, by [Sets](#interface-sets). So the additivity of the {term}`measure` gives
+
+$$1 = \mu(\Omega) = \sum_{n \in \mathbb N} \mu(A_n).$$
+
+This {term}`infinite sum <Infinite sum of extended nonnegative reals>` is an upper bound of the partial sums, among them $s_2 = (0 + \mu(A)) + \mu(\Omega \setminus A)$. In $[0, \infty]$, $0 + x = x$ and $x \le x + y$ for all $x$ and $y$: if $x$ and $y$ are real, because $0 \le y$, and otherwise because $x + y = \infty$ ({term}`extended nonnegative real addition`). So $\mu(A) \le s_2 \le 1$, by the transitivity in [Order and least upper bounds of [0, ∞]](#lemma-extended-nonnegative-real-least-upper-bounds). Since $\infty \le 1$ is false, $\mu(A)$ is not $\infty$, so it is a real number $r$ with $0 \le r \le 1$.
 :::
 ::::
 
-(lem-aemeas)=
-::::{prf:lemma} AEMeasurable.add, AEMeasurable.sub_const, AEMeasurable.eNorm, AEMeasurable.pow_const
-:enumerated: false
+## Measurable functions
 
-If $f$ and $g$ are almost everywhere measurable, then so are $f + g$, $x \mapsto f\,x - c$, $x \mapsto \|f\,x\|_e$ and $x \mapsto (f\,x)^n$. (Not expanded.)
+For a random variable $X$, a function from the outcomes to $\mathbb R$, the outcomes $\omega$ with $X(\omega) \in A$ should form an event for each reasonable set $A$ of real numbers. The Borel sets below are those reasonable sets, and the measurable functions are the random variables.
+
+(def-borel-set)=
+::::{div}
+% lean: borel, borel_eq_generateFrom_Iic, MeasurableSpace.generateFrom_le, MeasurableSpace.measurableSet_generateFrom
+:::{admonition}
+:class: dictionary
+```{embed} #term-borel set
+```
+
+So the half-lines $\{x \in \mathbb R : x \le t\}$ are Borel sets, and so is every set that a σ-algebra on $\mathbb R$ must contain once it contains them.
+:::
+::::
+
+(def-measurable-function)=
+::::{div}
+% lean: Measurable
+:::{admonition}
+:class: dictionary
+```{embed} #term-measurable function
+```
+
+On a probability space, a measurable function is also called a random variable. The question "is $X$ in $A$?" has the answer *yes* exactly for the outcomes in $X^{-1}[A]$, which form an event.
+:::
+::::
+
+(lemma-measurable-function-arithmetic)=
+::::{prf:lemma} Sums, products and maxima of measurable functions
+:enumerated: false
+% lean: Measurable.add, Measurable.mul, Measurable.max, measurable_const
+
+Let $(\Omega, \mathcal F)$ be a {term}`measurable space`, let $X, Y : \Omega \to \mathbb R$ be {term}`measurable functions <Measurable function>`, and let $c$ be a real number. The functions $X + Y$, $X \cdot Y$ and $\max(X, Y)$, which take at each $\omega \in \Omega$ the values $X(\omega) + Y(\omega)$, $X(\omega) \cdot Y(\omega)$ and $\max(X(\omega), Y(\omega))$ ({term}`maximum`), are measurable, and so is the constant function with value $c$. (Not expanded.)
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Mathlib proves these from the measurability of addition, subtraction, the norm and powers on $\mathbb R$, which uses topology. The proofs are not expanded here.
+The proof shows first that a function $X$ is measurable as soon as $\{\omega \in \Omega : X(\omega) \le t\} \in \mathcal F$ for every $t \in \mathbb R$. It then writes these sets for $X + Y$, $X \cdot Y$ and $\max(X, Y)$ as countable unions and intersections of such sets for $X$ and $Y$, through the rational numbers. It is not expanded here; the [Calculus](#page-calculus) chapter will prove it.
 :::
 ::::
 
-## The Lebesgue integral (Mathlib)
+So $c X$, $-X = (-1) X$, $X^2 = X \cdot X$ and $|X| = \max(X, -X)$ are measurable too, as are the positive and negative parts defined below.
 
-The Lebesgue integral of a function with values in $\mathbb R_{\ge 0}^{\infty}$ is the supremum of the integrals of the simple functions below it. A simple function takes finitely many values, each on a measurable set, and its integral is a finite sum.
+## The integral
 
-(def-simple)=
+The integral of a simple function is a finite sum: each of its values times the probability of the event where it takes that value. The integral of a nonnegative function $f$ is the least upper bound of the integrals of the simple functions below $f$.
+
+(def-simple-function)=
 ::::{div}
+% lean: MeasureTheory.SimpleFunc
 :::{admonition}
 :class: dictionary
 ```{embed} #term-simple function
@@ -392,89 +244,91 @@ The Lebesgue integral of a function with values in $\mathbb R_{\ge 0}^{\infty}$ 
 :::
 ::::
 
-(def-slint)=
+(def-integral-of-simple-function)=
 ::::{div}
+% lean: MeasureTheory.SimpleFunc.integral
 :::{admonition}
 :class: dictionary
 ```{embed} #term-integral of a simple function
 ```
+
+The sum is over the finite set $\operatorname{ran} s$, in the commutative ring $\mathbb R$, as in the definition of a {term}`finite sum`. Each $\mu(s^{-1}[\{a\}])$ is a real number by [Probabilities are at most one](#lemma-probability-at-most-one).
 :::
 ::::
 
-(def-lint)=
+(def-lebesgue-integral)=
 ::::{div}
+% lean: MeasureTheory.lintegral, MeasureTheory.lintegral_eq_nnreal
 :::{admonition}
 :class: dictionary
 ```{embed} #term-lebesgue integral
 ```
+
+The least upper bound exists by [Order and least upper bounds of [0, ∞]](#lemma-extended-nonnegative-real-least-upper-bounds). It can be $\infty$, when the integrals of the simple functions below $f$ are not bounded above, which is why the integral takes its values in $[0, \infty]$.
 :::
 ::::
 
-(lem-lint)=
-::::{prf:lemma} lintegral_const_mul', lintegral_congr_ae, lintegral_zero
+(lemma-integral-monotone)=
+::::{prf:lemma} Monotonicity of the integral
 :enumerated: false
+% lean: MeasureTheory.lintegral_mono
 
-For a measure $\mu$ and functions $f, g$ to $\mathbb R_{\ge 0}^{\infty}$: if $r \neq \infty$, then `∫⁻ a, r · f a ∂μ = r · ∫⁻ a, f a ∂μ`; if `f =ᵐ[μ] g`, then `∫⁻ f ∂μ = ∫⁻ g ∂μ`; and the integral of $0$ is $0$. (Not expanded.)
+Let $\mu$ be a {term}`probability measure` on a {term}`measurable space` $(\Omega, \mathcal F)$, and let $f, g : \Omega \to \mathbb R$ have $0 \le f(\omega) \le g(\omega)$ for every $\omega \in \Omega$. Then $\int f \, d\mu \le \int g \, d\mu$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Mathlib proves the first from the monotone convergence theorem, and the second by comparing the simple functions below $f$ and $g$ off a null set, from the [Lebesgue integral](#def-lint) and [almost everywhere](#def-ae). The proofs are not expanded here.
+Let $x$ be in the set whose least upper bound is $\int f \, d\mu$ ({term}`Lebesgue integral`): $x = \int s \, d\mu$ for a {term}`simple function` $s$ with $0 \le s(\omega) \le f(\omega)$ for every $\omega$. Then $s(\omega) \le g(\omega)$ for every $\omega$, by the transitivity of $\le$ in [ℝ is an ordered field](#interface-real-ordered-field). So $x$ is also in the set whose least upper bound is $\int g \, d\mu$, and $x \le \int g \, d\mu$. So $\int g \, d\mu$ is an upper bound of the first set, and $\int f \, d\mu$, its least upper bound, is $\le \int g \, d\mu$. The order is the linear order of [Order and least upper bounds of [0, ∞]](#lemma-extended-nonnegative-real-least-upper-bounds).
 :::
 ::::
 
-## Lᵖ and the Bochner integral (Mathlib)
+(lemma-linearity-of-integral)=
+::::{prf:lemma} Linearity of the integral
+:enumerated: false
+% lean: MeasureTheory.lintegral_add_left, MeasureTheory.lintegral_const_mul, MeasureTheory.lintegral_const
 
-A real function can be negative, so its integral can't be a supremum of simple functions below it. Mathlib's Bochner integral is defined instead on $L^1$, the integrable functions up to equality almost everywhere, by extending the integral of simple functions by continuity. A function that is not integrable gets integral $0$. The $L^p$ seminorm measures the size of a function, and a random variable with `MemLp X 2 μ` has a finite second moment, so a finite variance.
+Let $\mu$ be a {term}`probability measure` on a {term}`measurable space` $(\Omega, \mathcal F)$. Let $f, g : \Omega \to \mathbb R$ be {term}`measurable functions <Measurable function>` with $0 \le f(\omega)$ and $0 \le g(\omega)$ for every $\omega \in \Omega$, and with $\int f \, d\mu < \infty$ and $\int g \, d\mu < \infty$ ({term}`Lebesgue integral`). For real numbers $a, b \ge 0$, the function $a f + b g : \omega \mapsto a f(\omega) + b g(\omega)$ has a finite integral, and
 
-(def-smeas)=
+$$\int (a f + b g) \, d\mu = a \int f \, d\mu + b \int g \, d\mu.$$
+
+For every real number $c \ge 0$, the constant function with value $c$ has $\int c \, d\mu = c$. (Not expanded.)
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+The proof shows both statements first for simple functions, from the additivity of the {term}`measure` $\mu$. It then approximates $f$ and $g$ from below by simple functions and passes to the limit with the monotone convergence theorem, which needs limits of sequences. It is not expanded here; the [Calculus](#page-calculus) chapter will prove it.
+:::
+::::
+
+## The mean
+
+A real function can take negative values, so its integral can't be the least upper bound of the integrals of simple functions below it. Instead we split the function into its positive and negative parts, which are nonnegative, and subtract their integrals.
+
+(def-positive-part)=
 ::::{div}
+% lean: PosPart.posPart
 :::{admonition}
 :class: dictionary
-```{embed} #term-strongly measurable
+```{embed} #term-positive part
 ```
 :::
 ::::
 
-(def-aesm)=
+(def-negative-part)=
 ::::{div}
+% lean: NegPart.negPart
 :::{admonition}
 :class: dictionary
-```{embed} #term-almost everywhere strongly measurable
+```{embed} #term-negative part
 ```
 :::
 ::::
 
-(def-elp)=
+(def-integrable-function)=
 ::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-lp seminorm
-```
-:::
-::::
-
-(def-memlp)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-lp function
-```
-:::
-::::
-
-(def-hfi)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-finite integral
-```
-:::
-::::
-
-(def-integrable)=
-::::{div}
+% lean: MeasureTheory.Integrable, MeasureTheory.hasFiniteIntegral_iff_norm
 :::{admonition}
 :class: dictionary
 ```{embed} #term-integrable function
@@ -482,448 +336,285 @@ A real function can be negative, so its integral can't be a supremum of simple f
 :::
 ::::
 
-(def-lp)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-lp space
-```
-:::
-::::
-
-(def-l1int)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-integral on l1
-```
-:::
-::::
-
-(def-bint)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-bochner integral
-```
-:::
-::::
-
-(lem-memlp)=
-::::{prf:lemma} MemLp.const_mul, MemLp.mul_const, MemLp.add, MemLp.sub, memLp_const, MemLp.aestronglyMeasurable, MemLp.aemeasurable
+(lemma-positive-and-negative-parts)=
+::::{prf:lemma} Positive and negative parts
 :enumerated: false
+% lean: MeasureTheory.Integrable.pos_part, MeasureTheory.Integrable.neg_part
 
-For real functions $f$ and $g$ in $L^p$ for a measure $\mu$ and every real $c$: $x \mapsto c \cdot f\,x$, $x \mapsto f\,x \cdot c$, $f + g$ and $f - g$ are in $L^p$; for a finite measure, every constant function is in $L^p$; and $f$ is almost everywhere strongly measurable and almost everywhere measurable. (Not expanded.)
+Let $\mu$ be a {term}`probability measure` on a {term}`measurable space` $(\Omega, \mathcal F)$ and $X : \Omega \to \mathbb R$ a {term}`measurable function`. Then $X^+$ and $X^-$ ({term}`positive part`, {term}`negative part`) are measurable, and for every $\omega \in \Omega$:
+
+$$X(\omega) = X^+(\omega) - X^-(\omega), \qquad 0 \le X^+(\omega) \le |X(\omega)|, \qquad 0 \le X^-(\omega) \le |X(\omega)|.$$
+
+If $X$ is an {term}`integrable function`, then $\int X^+ \, d\mu$ and $\int X^- \, d\mu$ are real numbers.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Mathlib proves these from the properties of the [$L^p$ seminorm](#def-elp): it scales by $|c|$ and satisfies the triangle inequality, up to a constant for $p < 1$. The proofs are not expanded here.
+$X^+ = \max(X, 0)$ and $X^- = \max((-1) \cdot X, 0)$ are built from $X$ and constant functions, so they are measurable by [Sums, products and maxima of measurable functions](#lemma-measurable-function-arithmetic).
+
+Let $r := X(\omega)$. By [Excluded middle](#interface-excluded-middle), $0 \le r$ or $r < 0$. If $0 \le r$, then $\max(r, 0) = r$, $\max(-r, 0) = 0$ and $|r| = r$. If $r < 0$, then $\max(r, 0) = 0$, $\max(-r, 0) = -r$ and $|r| = -r$, with $0 < -r$. In both cases $r = \max(r, 0) - \max(-r, 0)$, and both parts lie between $0$ and $|r|$, by the laws of [ℝ is an ordered field](#interface-real-ordered-field).
+
+If $X$ is integrable, then $\int X^+ \, d\mu \le \int |X| \, d\mu < \infty$ by [Monotonicity of the integral](#lemma-integral-monotone), and likewise for $X^-$. An element of $[0, \infty]$ below $\infty$ is not $\infty$, so it is a real number.
 :::
 ::::
 
-(lem-memlpint)=
-::::{prf:lemma} MemLp.integrable, MemLp.integrable_mul, MemLp.meas_ge_lt_top
-:enumerated: false
+(def-mean)=
+::::{div}
+% lean: MeasureTheory.integral, MeasureTheory.integral_eq_lintegral_pos_part_sub_lintegral_neg_part
+:::{admonition}
+:class: dictionary
+![](#term-mean)
 
-For a finite measure $\mu$, a function in $L^p$ with $1 \le p$ is integrable. For a measure $\mu$, if $f$ and $g$ are in $L^2$, then $f \cdot g$ is integrable. If $f$ is in $L^p$ with $p \neq 0$ and $p \neq \infty$, and $0 < c$, then $\mu\,\{\omega \mid c \le \|f\,\omega\|_+\} < \infty$. (Not expanded.)
+Both integrals are real numbers by [Positive and negative parts](#lemma-positive-and-negative-parts), so $E_\mu X$ is their difference in $\mathbb R$. The mean is also called the expected value.
+:::
+::::
+
+(lemma-linearity-of-mean)=
+::::{prf:lemma} Linearity of the mean
+:enumerated: false
+% lean: MeasureTheory.integral_add, MeasureTheory.integral_const_mul, MeasureTheory.integral_const
+
+Let $\mu$ be a {term}`probability measure` on a {term}`measurable space` $(\Omega, \mathcal F)$, let $X$ and $Y$ be {term}`integrable functions <Integrable function>`, and let $c$ be a real number. Then $X + Y$, $c X$ and the constant function with value $c$ are integrable, and
+
+$$E_\mu(X + Y) = E_\mu X + E_\mu Y, \qquad E_\mu(c X) = c \, E_\mu X, \qquad E_\mu c = c$$
+
+({term}`mean`).
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Mathlib proves the first by comparing $L^p$ seminorms on a finite measure, the second from Hölder's inequality, and the third from Markov's inequality, all for the [$L^p$ seminorm](#def-elp). The proofs are not expanded here.
+All the functions below are measurable by [Sums, products and maxima of measurable functions](#lemma-measurable-function-arithmetic), and nonnegative where an integral of theirs is taken. We use the laws of [ℝ is an ordered field](#interface-real-ordered-field) at each $\omega$, and [Function extensionality](#interface-function-extensionality) to turn equations at each $\omega$ into equations between functions.
+
+*Sums.* Let $Z := X + Y$. For real numbers $r$ and $s$, $|r + s| \le |r| + |s|$, because $r + s$ and $-(r + s)$ are both at most $|r| + |s|$. So $\int |Z| \, d\mu \le \int (|X| + |Y|) \, d\mu = \int |X| \, d\mu + \int |Y| \, d\mu < \infty$, by [Monotonicity of the integral](#lemma-integral-monotone) and [Linearity of the integral](#lemma-linearity-of-integral), and $Z$ is integrable. By [Positive and negative parts](#lemma-positive-and-negative-parts),
+
+$$Z^+ - Z^- = Z = X + Y = X^+ - X^- + Y^+ - Y^-, \quad\text{so}\quad Z^+ + X^- + Y^- = Z^- + X^+ + Y^+.$$
+
+The six functions are nonnegative and have finite integrals, by Positive and negative parts. Linearity of the integral, used twice on each side, gives $\int Z^+ + \int X^- + \int Y^- = \int Z^- + \int X^+ + \int Y^+$, an equation between real numbers. Rearranged, it says $E_\mu Z = E_\mu X + E_\mu Y$.
+
+*Multiples.* $|c X| = |c| \cdot |X|$, so $\int |c X| \, d\mu = |c| \int |X| \, d\mu < \infty$ by Linearity of the integral, and $c X$ is integrable. By [Excluded middle](#interface-excluded-middle), $0 \le c$ or $c < 0$. If $0 \le c$, then $\max(c r, 0) = c \max(r, 0)$ for every real $r$, so $(c X)^+ = c X^+$ and $(c X)^- = c X^-$, and Linearity of the integral gives $E_\mu(c X) = c \int X^+ \, d\mu - c \int X^- \, d\mu = c \, E_\mu X$. If $c < 0$, then likewise $(c X)^+ = (-c) X^-$ and $(c X)^- = (-c) X^+$, so $E_\mu(c X) = (-c) \int X^- \, d\mu - (-c) \int X^+ \, d\mu = c \, E_\mu X$.
+
+*Constants.* The constant function with value $c$ has $\int |c| \, d\mu = |c| < \infty$ by Linearity of the integral, so it is integrable. Its positive and negative parts are the constant functions with values $\max(c, 0)$ and $\max(-c, 0)$, so Linearity of the integral gives $E_\mu c = \max(c, 0) - \max(-c, 0)$, which is $c$ by Positive and negative parts.
 :::
 ::::
 
-(lem-intlin)=
-::::{prf:lemma} integral_add, integral_sub, integral_const_mul, integral_mul_const, integral_const, integrable_const, probReal_univ
-:enumerated: false
+The variance below is defined for the random variables whose square has a finite integral: the square-integrable ones.
 
-For a measure $\mu$, integrable real functions $f$ and $g$, and a real $c$: $\int (f + g) = \int f + \int g$; $\int (f - g) = \int f - \int g$; $\int c \cdot f = c \cdot \int f$; $\int f \cdot c = (\int f) \cdot c$; and `∫ x, c ∂μ = (μ univ).toReal · c`. For a finite measure, constant functions are integrable, and for a probability measure, `(μ univ).toReal = 1`. (Not expanded.)
+(def-square-integrable-function)=
+::::{div}
+% lean: MeasureTheory.MemLp, MeasureTheory.memLp_two_iff_integrable_sq
+:::{admonition}
+:class: dictionary
+```{embed} #term-square-integrable function
+```
+:::
+::::
+
+(lemma-square-integrable-functions-integrable)=
+::::{prf:lemma} Square-integrable functions are integrable
+:enumerated: false
+% lean: MeasureTheory.MemLp.integrable, MeasureTheory.MemLp.integrable_mul
+
+Let $\mu$ be a {term}`probability measure` on a {term}`measurable space` $(\Omega, \mathcal F)$, and let $X, Y \in L^2(\mu)$ ({term}`square-integrable functions <Square-integrable function>`). Then $X$ and $X \cdot Y$ are {term}`integrable functions <Integrable function>`.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Mathlib proves the laws for simple functions, where the [integral on L¹](#def-l1int) is a finite sum, and extends them by continuity. The proofs are not expanded here.
+$|X|$ and $X \cdot Y$ are measurable by [Sums, products and maxima of measurable functions](#lemma-measurable-function-arithmetic). Let $\omega \in \Omega$, $r := X(\omega)$ and $s := Y(\omega)$. Squares are nonnegative in an ordered field, and $|r|^2 = r^2$, so, by the laws of [ℝ is an ordered field](#interface-real-ordered-field),
+
+$$0 \le (|r| - 1)^2 = r^2 - 2 |r| + 1, \qquad 0 \le (|r| - |s|)^2 = r^2 - 2 |r s| + s^2.$$
+
+So $|r| \le \tfrac12 \cdot 1 + \tfrac12 r^2$ and $|r s| \le \tfrac12 r^2 + \tfrac12 s^2$. By [Monotonicity of the integral](#lemma-integral-monotone) and [Linearity of the integral](#lemma-linearity-of-integral), which gives $\int 1 \, d\mu = 1$,
+
+$$\int |X| \, d\mu \le \tfrac12 + \tfrac12 \int X^2 \, d\mu < \infty, \qquad \int |X Y| \, d\mu \le \tfrac12 \int X^2 \, d\mu + \tfrac12 \int Y^2 \, d\mu < \infty.$$
 :::
 ::::
 
-(lem-intae)=
-::::{prf:lemma} integral_congr_ae, integral_eq_zero_of_ae, integral_toReal
+(lemma-square-integrable-linear-combinations)=
+::::{prf:lemma} Linear combinations of square-integrable functions
 :enumerated: false
+% lean: MeasureTheory.MemLp.add, MeasureTheory.MemLp.const_mul, MeasureTheory.memLp_const
 
-For a measure $\mu$: if `f =ᵐ[μ] g`, then $\int f = \int g$; if `f =ᵐ[μ] 0`, then $\int f = 0$; and for an almost everywhere measurable $f$ to $\mathbb R_{\ge 0}^{\infty}$ that is finite almost everywhere, $\int x \mapsto (f\,x)$`.toReal` $=$ `(∫⁻ f).toReal`. (Not expanded.)
+Let $\mu$ be a {term}`probability measure` on a {term}`measurable space` $(\Omega, \mathcal F)$, let $X, Y \in L^2(\mu)$ ({term}`square-integrable functions <Square-integrable function>`), and let $a$, $b$ and $c$ be real numbers. Then the function $a X + b Y + c : \omega \mapsto a X(\omega) + b Y(\omega) + c$ is in $L^2(\mu)$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-The first two hold because the [Bochner integral](#def-bint) only sees the class of $f$ in $L^1$. The third compares the [Bochner integral](#def-bint) with the [Lebesgue integral](#def-lint). The proofs are not expanded here.
+Let $Z := a X + b Y + c$, which is measurable by [Sums, products and maxima of measurable functions](#lemma-measurable-function-arithmetic). For real numbers $u$, $v$ and $w$, by the laws of [ℝ is an ordered field](#interface-real-ordered-field),
+
+$$3 (u^2 + v^2 + w^2) - (u + v + w)^2 = (u - v)^2 + (v - w)^2 + (w - u)^2 \ge 0.$$
+
+With $u := a X(\omega)$, $v := b Y(\omega)$ and $w := c$, this gives $Z(\omega)^2 \le 3 a^2 X(\omega)^2 + 3 b^2 Y(\omega)^2 + 3 c^2$ for every $\omega$. So, by [Monotonicity of the integral](#lemma-integral-monotone) and [Linearity of the integral](#lemma-linearity-of-integral), used twice,
+
+$$\int Z^2 \, d\mu \le 3 a^2 \int X^2 \, d\mu + 3 b^2 \int Y^2 \, d\mu + 3 c^2 < \infty.$$
 :::
 ::::
 
-## Kernels and independence (Mathlib)
+## Independence
 
-Mathlib defines independence once, for a *kernel*, a measure that depends on a parameter, and gets independence for a measure by taking the constant kernel on the one-element type. Two functions are independent when the σ-algebras they pull back are: every event about $X$ is independent of every event about $Y$.
+Independence of two random variables says that every event about one of them is independent of every event about the other: the probability that both events happen is the product of their probabilities.
 
-(def-kernel)=
+(def-independent-functions)=
 ::::{div}
-:::{admonition}
-:class: dictionary
-![](#term-kernel)
-:::
-::::
-
-(def-kconst)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-constant kernel
-```
-:::
-::::
-
-(def-kindepsets)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-independent families of sets
-```
-:::
-::::
-
-(def-kindep)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-independent sigma-algebras
-```
-:::
-::::
-
-(def-kindepfun)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-kernel-independent functions
-```
-:::
-::::
-
-(def-indepfun)=
-::::{div}
+% lean: ProbabilityTheory.IndepFun, ProbabilityTheory.indepFun_iff_measure_inter_preimage_eq_mul
 :::{admonition}
 :class: dictionary
 ```{embed} #term-independent functions
 ```
+
+The set $X^{-1}[A] \cap Y^{-1}[B]$ is in $\mathcal F$ by [Intersections in a σ-algebra](#lemma-sigma-algebra-intersection), and the three probabilities are real numbers by [Probabilities are at most one](#lemma-probability-at-most-one), so the product is taken in $\mathbb R$.
 :::
 ::::
 
-(lem-kcomp)=
-::::{prf:lemma} Kernel.IndepFun.comp, IndepFun.comp
+(lemma-mean-of-independent-product)=
+::::{prf:lemma} Mean of a product of independent functions
 :enumerated: false
+% lean: ProbabilityTheory.IndepFun.integrable_mul, ProbabilityTheory.IndepFun.integral_mul_eq_mul_integral
 
-If `f ⟂ᵢ[μ] g` and $\varphi$ and $\psi$ are measurable, then `(φ ∘ f) ⟂ᵢ[μ] (ψ ∘ g)`.
+Let $\mu$ be a {term}`probability measure` on a {term}`measurable space` $(\Omega, \mathcal F)$. If $X$ and $Y$ are {term}`integrable <Integrable function>` and {term}`independent <Independent functions>`, then $X \cdot Y$ is integrable and $E_\mu(X Y) = E_\mu X \cdot E_\mu Y$ ({term}`mean`). (Not expanded.)
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-`IndepFun.comp` is `Kernel.IndepFun.comp` for the constant kernel, by the definition of [independent functions](#def-indepfun). Let $t_1$ and $t_2$ be measurable for the [pulled-back σ-algebras](#def-comap) of $\varphi \circ f$ and $\psi \circ g$: $t_1 = (\varphi \circ f)^{-1}\,A$ and $t_2 = (\psi \circ g)^{-1}\,B$ for measurable $A$ and $B$. Then $t_1 = f^{-1}\,(\varphi^{-1}\,A)$, where $\varphi^{-1}\,A$ is measurable because $\varphi$ is a [measurable function](#def-measurable), and this equation holds by unfolding (`Set.preimage_comp`, with the [laws of equality](#if-eq)). So $t_1$ is measurable for the σ-algebra pulled back by $f$, and likewise $t_2$ for $g$, and the independence of $f$ and $g$ gives the equation for $t_1$ and $t_2$.
+The proof checks the equation first for simple functions, where it follows from independence for the Borel sets $\{a\}$ and $\{b\}$ of single values. It then extends it to nonnegative functions by approximation from below and the monotone convergence theorem, and to integrable functions through their positive and negative parts. It is not expanded here; the [Calculus](#page-calculus) chapter will prove it.
 :::
 ::::
 
-(lem-indepmul)=
-::::{prf:lemma} IndepFun.measure_inter_preimage_eq_mul
-:enumerated: false
+## Variance and covariance
 
-If `f ⟂ᵢ[μ] g`, then for all measurable sets $s$ and $t$: $\mu\,(f^{-1}\,s \cap g^{-1}\,t) = \mu\,(f^{-1}\,s) \cdot \mu\,(g^{-1}\,t)$.
+The variance measures how far a random variable spreads around its mean, by the integral of its squared distance to the mean. The covariance measures how two random variables vary together, by the mean of the product of their distances to their means.
 
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-Unfolding [independent functions](#def-indepfun) for the [constant kernel](#def-kconst), `Kernel.indepFun_iff_measure_inter_preimage_eq_mul` gives the equation for $f^{-1}\,s$ and $g^{-1}\,t$, which are measurable for the pulled-back σ-algebras, almost everywhere for `dirac ()`. On the one-element type singletons are measurable, so `ae_dirac_eq` and `eventually_pure` in the [lemmas on almost everywhere](#lem-ae) turn that into the equation at `()`, where the constant kernel is $\mu$. Mathlib rewrites with these by `simp only`, using the [laws of equality](#if-eq).
-:::
-::::
-
-(lem-probindep)=
-::::{prf:lemma} MemLp.isProbabilityMeasure_of_indepFun
-:enumerated: false
-
-Let $f$ be in $L^p$ for a measure $\mu$, with $p \neq 0$ and $p \neq \infty$, and suppose that $f$ is not $0$ almost everywhere. If $f$ is independent of some $g$, `f ⟂ᵢ[μ] g`, then $\mu$ is a probability measure.
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-*Some level set has positive measure.* We show that some $c > 0$ in $\mathbb R_{\ge 0}$ has $0 < \mu\,A$ for $A := \{\omega \mid c \le \|f\,\omega\|_+\}$. Suppose not (`contrapose!`, by [Excluded middle](#if-em)). Then for every $c > 0$, $\mu\,A = 0$, so $\|f\,\omega\|_+ < c$ almost everywhere, by `ae_iff` in the [lemmas on almost everywhere](#lem-ae). Take a strictly decreasing sequence $u$ of positive numbers that tends to $0$ (`exists_seq_strictAnti_tendsto` in the [topology lemmas](#lem-topo)). By `ae_all_iff`, almost every $\omega$ has $\|f\,\omega\|_+ < u_n$ for every $n$, and then $\|f\,\omega\|_+ \le 0$ by `ge_of_tendsto'`, so $f\,\omega = 0$. So $f$ is $0$ almost everywhere, against the hypothesis.
-
-*That set has finite measure,* $\mu\,A < \infty$, by `MemLp.meas_ge_lt_top` in the [lemmas on Lᵖ and integrability](#lem-memlpint).
-
-*Independence.* The set $\{x \mid c \le \|x\|_+\}$ is closed, so measurable (`isClosed_le`, `IsClosed.measurableSet`), and `univ` is measurable. So [IndepFun.measure_inter_preimage_eq_mul](#lem-indepmul) gives `μ (A ∩ g ⁻¹' univ) = μ A · μ (g ⁻¹' univ)`, which simplifies to `μ A = μ A · μ univ` (with the [laws of equality](#if-eq)). Since $\mu\,A$ is neither $0$ nor $\infty$, [ENNReal.mul_eq_left](#lem-ennmuleq) gives `μ univ = 1`.
-:::
-::::
-
-(lem-indepint)=
-::::{prf:lemma} IndepFun.integral_mul_eq_mul_integral
-:enumerated: false
-
-If `X ⟂ᵢ[μ] Y` for real random variables that are almost everywhere strongly measurable, then $\mu[X \cdot Y] = \mu[X] \cdot \mu[Y]$. (Not expanded.)
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-Mathlib proves it first for indicator functions, where it is the definition of [independent functions](#def-indepfun), then for simple functions, then by approximation for nonnegative functions and finally for all integrable ones, with the [Bochner integral](#def-bint). The proof is not expanded here.
-:::
-::::
-
-## Variance and covariance (Mathlib)
-
-Mathlib defines the variance as a Lebesgue integral, so that it exists in $\mathbb R_{\ge 0}^{\infty}$ for every random variable, and then takes its real part. The covariance is a Bochner integral. The variance of a sum is the sum of the variances plus twice the covariance, and independence makes the covariance zero.
-
-(def-evar)=
+(def-variance)=
 ::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-extended variance
-```
-:::
-::::
-
-(def-var)=
-::::{div}
+% lean: ProbabilityTheory.variance, ProbabilityTheory.evariance, ProbabilityTheory.ofReal_variance
 :::{admonition}
 :class: dictionary
 ![](#term-variance)
+
+$X$ is integrable by [Square-integrable functions are integrable](#lemma-square-integrable-functions-integrable), so its mean $E_\mu X$ exists. [Variance as a mean](#lemma-variance-as-mean) below shows that $\operatorname{Var}_\mu(X)$ is a real number.
 :::
 ::::
 
-(def-cov)=
+(def-covariance)=
 ::::{div}
+% lean: ProbabilityTheory.covariance
 :::{admonition}
 :class: dictionary
 ![](#term-covariance)
+
+The means exist because $X$, $Y$ and the product are integrable: $X - E_\mu X$ and $Y - E_\mu Y$ are in $L^2(\mu)$ by [Linear combinations of square-integrable functions](#lemma-square-integrable-linear-combinations), so their product is integrable by [Square-integrable functions are integrable](#lemma-square-integrable-functions-integrable).
 :::
 ::::
 
-(lem-evarmul)=
-::::{prf:lemma} evariance_mul
+(lemma-variance-as-mean)=
+::::{prf:lemma} Variance as a mean
 :enumerated: false
+% lean: ProbabilityTheory.variance_eq_integral
 
-For every real $c$, every real random variable $X$ and every measure $\mu$: `eVar[ω ↦ c · X ω; μ] = ENNReal.ofReal (c ^ 2) · eVar[X; μ]`.
+Let $\mu$ be a {term}`probability measure` and $X \in L^2(\mu)$ ({term}`square-integrable function`). Then the function $(X - E_\mu X)^2$ is {term}`integrable <Integrable function>`, $\operatorname{Var}_\mu(X)$ ({term}`variance`) is a real number, and
+
+$$\operatorname{Var}_\mu(X) = E_\mu\big[(X - E_\mu X)^2\big].$$
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Unfold the [extended variance](#def-evar) on both sides. Since `ofReal (c ^ 2)` $< \infty$ (`ofReal_lt_top` in the [lemmas on ℝ≥0∞](#lem-enntoreal)), `lintegral_const_mul'` in the [Lebesgue integral lemmas](#lem-lint) moves it inside the integral. It remains to show, for each $\omega$ (`congr with ω`, using [function extensionality](#if-funext) and the [laws of equality](#if-eq)), that
-
-`‖c · X ω − μ[c · X]‖ₑ ^ 2 = ofReal (c ^ 2) · ‖X ω − μ[X]‖ₑ ^ 2`.
-
-By `integral_const_mul` in the [integral lemmas](#lem-intlin), $\mu[c \cdot X] = c \cdot \mu[X]$, and `mul_sub` turns the left side into $\|c \cdot (X\,\omega - \mu[X])\|_e^2$, by [the field laws of ℝ](#if-rfield). Then `eNorm_mul`, `mul_pow` and `eNorm_pow` in the [lemmas on ‖·‖ₑ](#lem-enorm) give $\|c^2\|_e \cdot \|X\,\omega - \mu[X]\|_e^2$, and `Real.eNorm_of_nonneg` turns $\|c^2\|_e$ into `ofReal (c ^ 2)`, since $0 \le c^2$ (`sq_nonneg`, by [ℝ is an ordered field](#if-rfield)).
+$X$ is integrable by [Square-integrable functions are integrable](#lemma-square-integrable-functions-integrable); let $m := E_\mu X$ ({term}`mean`). The function $X - m$ is in $L^2(\mu)$ by [Linear combinations of square-integrable functions](#lemma-square-integrable-linear-combinations), so $f := (X - m)^2$, which is measurable by [Sums, products and maxima of measurable functions](#lemma-measurable-function-arithmetic), has $\int |f| \, d\mu = \int f \, d\mu < \infty$. So $f$ is integrable, and $\operatorname{Var}_\mu(X) = \int f \, d\mu$ is a real number. Since $0 \le f(\omega)$ for every $\omega$, $f^+ = f$ and $f^- = 0$, and the integral of the constant function $0$ is $0$ by [Linearity of the integral](#lemma-linearity-of-integral). So $E_\mu f = \int f \, d\mu - 0 = \operatorname{Var}_\mu(X)$.
 :::
 ::::
 
-(lem-varmul)=
-::::{prf:lemma} variance_const_mul
+(lemma-covariance-as-difference-of-means)=
+::::{prf:lemma} Covariance as a difference of means
 :enumerated: false
+% lean: ProbabilityTheory.covariance_eq_sub
 
-For every real $c$, every real random variable $X$ and every measure $\mu$: `Var[ω ↦ c · X ω; μ] = c ^ 2 · Var[X; μ]`.
+Let $\mu$ be a {term}`probability measure` and $X, Y \in L^2(\mu)$ ({term}`square-integrable functions <Square-integrable function>`). Then
+
+$$\operatorname{Cov}_\mu(X, Y) = E_\mu(X Y) - E_\mu X \cdot E_\mu Y$$
+
+({term}`covariance`, {term}`mean`).
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-By the definition of the [variance](#def-var) and [evariance_mul](#lem-evarmul), the left side is `(ofReal (c ^ 2) · eVar[X; μ]).toReal`. By `ENNReal.toReal_mul` and `ENNReal.toReal_ofReal` in the [lemmas on ℝ≥0∞](#lem-enntoreal), with $0 \le c^2$ (`sq_nonneg`, by [ℝ is an ordered field](#if-rfield)), this is $c^2 \cdot$ `eVar[X; μ].toReal`, which is $c^2 \cdot$ `Var[X; μ]` by definition (`rfl`). The rewriting uses the [laws of equality](#if-eq).
+$X$, $Y$ and $X Y$ are integrable by [Square-integrable functions are integrable](#lemma-square-integrable-functions-integrable). Let $m := E_\mu X$ and $n := E_\mu Y$. At each $\omega$, by the laws of [ℝ is an ordered field](#interface-real-ordered-field),
+
+$$(X(\omega) - m)(Y(\omega) - n) = X(\omega) Y(\omega) + (-n) X(\omega) + (-m) Y(\omega) + m n,$$
+
+so the two functions are equal by [Function extensionality](#interface-function-extensionality). [Linearity of the mean](#lemma-linearity-of-mean) gives
+
+$$\operatorname{Cov}_\mu(X, Y) = E_\mu(X Y) - n m - m n + m n = E_\mu(X Y) - m n.$$
 :::
 ::::
 
-(lem-varcongr)=
-::::{prf:lemma} evariance_congr, variance_congr, variance_zero
+(lemma-independent-functions-uncorrelated)=
+::::{prf:lemma} Independent functions are uncorrelated
 :enumerated: false
+% lean: ProbabilityTheory.IndepFun.covariance_eq_zero
 
-If `X =ᵐ[μ] Y`, then `eVar[X; μ] = eVar[Y; μ]` and `Var[X; μ] = Var[Y; μ]`. Also `Var[0; μ] = 0`.
+Let $\mu$ be a {term}`probability measure`. If $X, Y \in L^2(\mu)$ ({term}`square-integrable functions <Square-integrable function>`) are {term}`independent <Independent functions>`, then $\operatorname{Cov}_\mu(X, Y) = 0$ ({term}`covariance`).
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-*`evariance_congr`.* By `integral_congr_ae` in the [lemmas on integrals and a.e. equality](#lem-intae), $\mu[X] = \mu[Y]$. So the integrands $\|X\,\omega - \mu[X]\|_e^2$ and $\|Y\,\omega - \mu[Y]\|_e^2$ agree wherever $X\,\omega = Y\,\omega$, which is almost everywhere (the tactic `filter_upwards`, with `Filter.mp_mem` in the [lemmas on almost everywhere](#lem-ae)), and `lintegral_congr_ae` in the [Lebesgue integral lemmas](#lem-lint) gives equal integrals.
-
-*`variance_congr`* follows by rewriting with `evariance_congr` in the definition of the [variance](#def-var), using the [laws of equality](#if-eq).
-
-*`variance_zero`.* The mean of $0$ is $0$, so the integrand of the extended variance of $0$ is $\|0 - 0\|_e^2 = 0$, its integral is $0$ by `lintegral_zero`, and `ENNReal.toReal_zero` in the [lemmas on ℝ≥0∞](#lem-enntoreal) gives $0$.
+$X$ and $Y$ are integrable by [Square-integrable functions are integrable](#lemma-square-integrable-functions-integrable), so [Mean of a product of independent functions](#lemma-mean-of-independent-product) gives $E_\mu(X Y) = E_\mu X \cdot E_\mu Y$. By [Covariance as a difference of means](#lemma-covariance-as-difference-of-means), $\operatorname{Cov}_\mu(X, Y) = E_\mu(X Y) - E_\mu X \cdot E_\mu Y = 0$, by the laws of [ℝ is an ordered field](#interface-real-ordered-field).
 :::
 ::::
 
-(lem-vareqint)=
-::::{prf:lemma} variance_eq_integral
+(lemma-variance-of-linear-combination)=
+::::{prf:lemma} Variance of a linear combination
 :enumerated: false
+% lean: ProbabilityTheory.variance_add, ProbabilityTheory.variance_const_mul, ProbabilityTheory.covariance_const_mul_left, ProbabilityTheory.covariance_const_mul_right
 
-If $X$ is almost everywhere measurable for $\mu$, then `Var[X; μ] = ∫ ω, (X ω − μ[X]) ^ 2 ∂μ`.
+Let $\mu$ be a {term}`probability measure`, let $X, Y \in L^2(\mu)$ ({term}`square-integrable functions <Square-integrable function>`), and let $a$ and $b$ be real numbers. Then
+
+$$\operatorname{Var}_\mu(a X + b Y) = a^2 \operatorname{Var}_\mu(X) + 2 a b \operatorname{Cov}_\mu(X, Y) + b^2 \operatorname{Var}_\mu(Y)$$
+
+({term}`variance`, {term}`covariance`).
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Unfolding the [variance](#def-var) and the [extended variance](#def-evar), the left side is `(∫⁻ ω, ‖X ω − μ[X]‖ₑ ^ 2 ∂μ).toReal`. The function $\omega \mapsto \|X\,\omega - \mu[X]\|_e^2$ is almost everywhere measurable (`AEMeasurable.sub_const`, `.eNorm` and `.pow_const` in the [lemmas on a.e. measurability](#lem-aemeas)) and finite everywhere (`eNorm_lt_top` in the [lemmas on ‖·‖ₑ](#lem-enorm), and `ENNReal.pow_lt_top` in the [lemmas on ℝ≥0∞](#lem-enntoreal)). So `integral_toReal` in the [lemmas on integrals and a.e. equality](#lem-intae) moves `toReal` inside the integral, and `toReal_eNorm` turns $\|x\|_e^2$`.toReal` into $\|x\|^2 = (X\,\omega - \mu[X])^2$. Mathlib does this rewriting with `simp`, using the [laws of equality](#if-eq).
-:::
-::::
+Let $Z := a X + b Y$, which is in $L^2(\mu)$ by [Linear combinations of square-integrable functions](#lemma-square-integrable-linear-combinations). Let $m := E_\mu X$ and $n := E_\mu Y$ ({term}`mean`), which exist by [Square-integrable functions are integrable](#lemma-square-integrable-functions-integrable). [Linearity of the mean](#lemma-linearity-of-mean) gives $E_\mu Z = a m + b n$. With $X' := X - m$ and $Y' := Y - n$, the laws of [ℝ is an ordered field](#interface-real-ordered-field) give, at each $\omega$,
 
-(lem-covself)=
-::::{prf:lemma} covariance_self
-:enumerated: false
+$$\big(Z(\omega) - E_\mu Z\big)^2 = \big(a X'(\omega) + b Y'(\omega)\big)^2 = a^2 X'(\omega)^2 + 2 a b \, X'(\omega) Y'(\omega) + b^2 Y'(\omega)^2,$$
 
-If $X$ is almost everywhere measurable for $\mu$, then `cov[X, X; μ] = Var[X; μ]`.
+so the functions on both sides are equal by [Function extensionality](#interface-function-extensionality). By [Variance as a mean](#lemma-variance-as-mean), applied to $Z$, to $X$ and to $Y$, the functions $X'^2$ and $Y'^2$ are integrable and
 
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
+$$\operatorname{Var}_\mu(Z) = E_\mu\big[a^2 X'^2 + 2 a b \, X' Y' + b^2 Y'^2\big].$$
 
-Unfold the [covariance](#def-cov), and rewrite the variance with [variance_eq_integral](#lem-vareqint). Both sides are integrals, and their integrands agree at every $\omega$ (`congr with x`, by [function extensionality](#if-funext) and the [laws of equality](#if-eq)): $(X\,\omega - \mu[X]) \cdot (X\,\omega - \mu[X]) = (X\,\omega - \mu[X])^2$, by `ring` and [the field laws of ℝ](#if-rfield).
-:::
-::::
-
-(lem-covcomm)=
-::::{prf:lemma} covariance_comm
-:enumerated: false
-
-For real random variables $X$ and $Y$ and a measure $\mu$: `cov[X, Y; μ] = cov[Y, X; μ]`.
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-Unfold the [covariance](#def-cov). The integrands agree at every $\omega$ (`congr with x`, by [function extensionality](#if-funext) and the [laws of equality](#if-eq)), by commutativity of multiplication (`ring`, by [the field laws of ℝ](#if-rfield)).
-:::
-::::
-
-(lem-covaddl)=
-::::{prf:lemma} covariance_add_left
-:enumerated: false
-
-For a finite measure $\mu$ and real random variables $X$, $Y$ and $Z$ in $L^2$: `cov[X + Y, Z; μ] = cov[X, Z; μ] + cov[Y, Z; μ]`.
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-Unfold the [covariance](#def-cov). The functions $X - \mu[X]$ and $Z - \mu[Z]$ are in $L^2$ (`MemLp.sub` and `memLp_const` in the [lemmas on Lᵖ](#lem-memlp)), so their product is integrable (`MemLp.integrable_mul` in the [lemmas on Lᵖ and integrability](#lem-memlpint)), and likewise for $Y$. So `integral_add` in the [integral lemmas](#lem-intlin) writes the right side as one integral. Its integrand agrees with the left side's at every $\omega$ (`congr with x`, by [function extensionality](#if-funext) and the [laws of equality](#if-eq)): $X$ and $Y$ are integrable (`MemLp.integrable`), so $\mu[X + Y] = \mu[X] + \mu[Y]$ by `integral_add`, and then
-
-$$(X\,\omega + Y\,\omega - (\mu[X] + \mu[Y])) \cdot (Z\,\omega - \mu[Z]) = (X\,\omega - \mu[X]) \cdot (Z\,\omega - \mu[Z]) + (Y\,\omega - \mu[Y]) \cdot (Z\,\omega - \mu[Z])$$
-
-by `ring`, from [the field laws of ℝ](#if-rfield).
-:::
-::::
-
-(lem-covaddr)=
-::::{prf:lemma} covariance_add_right
-:enumerated: false
-
-For a finite measure $\mu$ and real random variables $X$, $Y$ and $Z$ in $L^2$: `cov[X, Y + Z; μ] = cov[X, Y; μ] + cov[X, Z; μ]`.
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-By [covariance_comm](#lem-covcomm), `cov[X, Y + Z; μ] = cov[Y + Z, X; μ]`, which is `cov[Y, X; μ] + cov[Z, X; μ]` by [covariance_add_left](#lem-covaddl). Two more uses of covariance_comm give the claim. The rewriting uses the [laws of equality](#if-eq).
-:::
-::::
-
-(lem-varadd)=
-::::{prf:lemma} variance_add
-:enumerated: false
-
-For a finite measure $\mu$ and real random variables $X$ and $Y$ in $L^2$: `Var[X + Y; μ] = Var[X; μ] + 2 · cov[X, Y; μ] + Var[Y; μ]`.
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-Functions in $L^2$ are almost everywhere measurable (`MemLp.aemeasurable` in the [lemmas on Lᵖ](#lem-memlp)), and so is $X + Y$ (`AEMeasurable.add` in the [lemmas on a.e. measurability](#lem-aemeas)). Also $X + Y$ is in $L^2$ (`MemLp.add`). So [covariance_self](#lem-covself) writes `Var[X + Y; μ]` as `cov[X + Y, X + Y; μ]`, and [covariance_add_left](#lem-covaddl) and [covariance_add_right](#lem-covaddr) expand it into
-
-`cov[X, X; μ] + cov[X, Y; μ] + (cov[Y, X; μ] + cov[Y, Y; μ])`.
-
-Covariance_self turns `cov[X, X; μ]` and `cov[Y, Y; μ]` back into variances, [covariance_comm](#lem-covcomm) turns `cov[Y, X; μ]` into `cov[X, Y; μ]`, and `ring` collects the two covariances, by [the field laws of ℝ](#if-rfield). The rewriting uses the [laws of equality](#if-eq).
-:::
-::::
-
-(lem-covsub)=
-::::{prf:lemma} covariance_eq_sub
-:enumerated: false
-
-For a probability measure $\mu$ and real random variables $X$ and $Y$ in $L^2$: `cov[X, Y; μ] = μ[X · Y] − μ[X] · μ[Y]`.
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-Unfold the [covariance](#def-cov) and multiply out the integrand with `sub_mul` and `mul_sub`, by [the field laws of ℝ](#if-rfield):
-
-$$(X\,\omega - \mu[X]) \cdot (Y\,\omega - \mu[Y]) = X\,\omega \cdot Y\,\omega - X\,\omega \cdot \mu[Y] - (\mu[X] \cdot Y\,\omega - \mu[X] \cdot \mu[Y]).$$
-
-Each term is integrable: $X \cdot Y$ by `MemLp.integrable_mul`, and $X \cdot \mu[Y]$ and $\mu[X] \cdot Y$ because `MemLp.mul_const` and `MemLp.const_mul` in the [lemmas on Lᵖ](#lem-memlp) keep them in $L^2$ and `MemLp.integrable` in the [lemmas on Lᵖ and integrability](#lem-memlpint) makes them integrable; constants are integrable by `integrable_const`. So `integral_sub` in the [integral lemmas](#lem-intlin) splits the integral into $\mu[X \cdot Y] - \mu[X] \cdot \mu[Y] - (\mu[X] \cdot \mu[Y] - \mu[X] \cdot \mu[Y])$, using `integral_mul_const`, `integral_const_mul`, `integral_const` and `probReal_univ`. That equals $\mu[X \cdot Y] - \mu[X] \cdot \mu[Y]$, by `simp`. The rewriting uses the [laws of equality](#if-eq).
-:::
-::::
-
-(lem-covzero)=
-::::{prf:lemma} IndepFun.covariance_eq_zero
-:enumerated: false
-
-If `X ⟂ᵢ[μ] Y` for real random variables $X$ and $Y$ in $L^2$, then `cov[X, Y; μ] = 0`.
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-Either $X$ is $0$ almost everywhere or not (`by_cases`, by [Excluded middle](#if-em)).
-
-*If $X = 0$ almost everywhere,* then $\mu[X] = 0$ by `integral_eq_zero_of_ae` in the [lemmas on integrals and a.e. equality](#lem-intae), so the integrand of the [covariance](#def-cov), $(X\,\omega - \mu[X]) \cdot (Y\,\omega - \mu[Y])$, is $0$ wherever $X\,\omega = 0$, which is almost everywhere (the tactic `filter_upwards`, with `Filter.mp_mem` in the [lemmas on almost everywhere](#lem-ae)), and integral_eq_zero_of_ae gives `cov[X, Y; μ] = 0`.
-
-*Otherwise,* [MemLp.isProbabilityMeasure_of_indepFun](#lem-probindep), with $p = 2$, makes $\mu$ a probability measure. Then [covariance_eq_sub](#lem-covsub) gives `cov[X, Y; μ] = μ[X · Y] − μ[X] · μ[Y]`. $X$ and $Y$ are almost everywhere strongly measurable (`MemLp.aestronglyMeasurable` in the [lemmas on Lᵖ](#lem-memlp)), so [IndepFun.integral_mul_eq_mul_integral](#lem-indepint) gives $\mu[X \cdot Y] = \mu[X] \cdot \mu[Y]$, and `sub_self` gives $0$, by [the field laws of ℝ](#if-rfield). The rewriting uses the [laws of equality](#if-eq).
-:::
-::::
-
-(thm-varindep)=
-::::{prf:theorem} IndepFun.variance_add, IndepFun.variance_fun_add
-:enumerated: false
-
-If $X$ and $Y$ are real random variables in $L^2$ for $\mu$ and `X ⟂ᵢ[μ] Y`, then `Var[X + Y; μ] = Var[X; μ] + Var[Y; μ]`. `IndepFun.variance_fun_add` states the same for `ω ↦ X ω + Y ω`, which is $X + Y$ by definition.
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-Either $X$ is $0$ almost everywhere or not (`by_cases`, by [Excluded middle](#if-em)).
-
-*If `X =ᵐ[μ] 0`,* then `X + Y =ᵐ[μ] 0 + Y` (`EventuallyEq.add_right` in the [lemmas on almost everywhere](#lem-ae)), so [variance_congr](#lem-varcongr) rewrites the claim as `Var[0 + Y; μ] = Var[0; μ] + Var[Y; μ]`. `simp` proves it with `zero_add` (by [the field laws of ℝ](#if-rfield)) and `variance_zero`.
-
-*Otherwise,* [MemLp.isProbabilityMeasure_of_indepFun](#lem-probindep), with $p = 2$, makes $\mu$ a probability measure, so a finite one. Then [variance_add](#lem-varadd) gives `Var[X; μ] + 2 · cov[X, Y; μ] + Var[Y; μ]`, and [IndepFun.covariance_eq_zero](#lem-covzero) makes the covariance $0$. `simp` removes $2 \cdot 0$. The rewriting uses the [laws of equality](#if-eq).
+$X' Y'$ is integrable by Square-integrable functions are integrable, since $X'$ and $Y'$ are in $L^2(\mu)$ by Linear combinations of square-integrable functions. So Linearity of the mean splits the mean into $a^2 E_\mu[X'^2] + 2 a b \, E_\mu[X' Y'] + b^2 E_\mu[Y'^2]$. Variance as a mean turns the first and last means into $\operatorname{Var}_\mu(X)$ and $\operatorname{Var}_\mu(Y)$, and the middle one is $\operatorname{Cov}_\mu(X, Y)$ by definition.
 :::
 ::::
 
 ## The goal
 
+(theorem-variance-of-combination)=
 ::::{prf:theorem} Variance of a combination of independent random variables
 :enumerated: false
+% lean: ProbabilityTheory.IndepFun.variance_add, ProbabilityTheory.variance_const_mul, ProbabilityTheory.IndepFun.comp
 
-Let $\mu$ be a measure, and let $X$ and $Y$ be real random variables in $L^2$ for $\mu$ with `X ⟂ᵢ[μ] Y`. For all reals $a$ and $b$:
+Let $\mu$ be a {term}`probability measure` on a {term}`measurable space` $(\Omega, \mathcal F)$, and let $X, Y \in L^2(\mu)$ ({term}`square-integrable functions <Square-integrable function>`) be {term}`independent <Independent functions>`. For all real numbers $a$ and $b$:
 
-$$\mathrm{Var}[\omega \mapsto a \cdot X\,\omega + b \cdot Y\,\omega;\ \mu] = a^2 \cdot \mathrm{Var}[X; \mu] + b^2 \cdot \mathrm{Var}[Y; \mu].$$
+$$\operatorname{Var}_\mu(a X + b Y) = a^2 \operatorname{Var}_\mu(X) + b^2 \operatorname{Var}_\mu(Y)$$
+
+({term}`variance`).
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-The functions $x \mapsto a \cdot x$ and $x \mapsto b \cdot x$ are measurable ([measurable_const_mul](#lem-measmul)), so [IndepFun.comp](#lem-kcomp) makes $\omega \mapsto a \cdot X\,\omega$ and $\omega \mapsto b \cdot Y\,\omega$ independent. They are in $L^2$ by `MemLp.const_mul` in the [lemmas on Lᵖ](#lem-memlp). So [IndepFun.variance_fun_add](#thm-varindep) gives
+By [Variance of a linear combination](#lemma-variance-of-linear-combination),
 
-$$\mathrm{Var}[\omega \mapsto a \cdot X\,\omega + b \cdot Y\,\omega] = \mathrm{Var}[\omega \mapsto a \cdot X\,\omega] + \mathrm{Var}[\omega \mapsto b \cdot Y\,\omega],$$
+$$\operatorname{Var}_\mu(a X + b Y) = a^2 \operatorname{Var}_\mu(X) + 2 a b \operatorname{Cov}_\mu(X, Y) + b^2 \operatorname{Var}_\mu(Y),$$
 
-and [variance_const_mul](#lem-varmul), used twice, turns the right side into $a^2 \cdot \mathrm{Var}[X] + b^2 \cdot \mathrm{Var}[Y]$.
+and $\operatorname{Cov}_\mu(X, Y) = 0$ by [Independent functions are uncorrelated](#lemma-independent-functions-uncorrelated). So the middle term is $2 a b \cdot 0 = 0$, by the laws of [ℝ is an ordered field](#interface-real-ordered-field).
 :::
 ::::

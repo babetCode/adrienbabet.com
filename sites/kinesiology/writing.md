@@ -1,5 +1,9 @@
 ---
 title: Writing Process
+label: page-writing-process
+subtitle: "Plan, draft and edit a text that teaches one concept"
+subject: "Writing"
+description: "A three-stage process for writing a text that teaches a target concept from a baseline the reader already holds: plan a concept DAG, draft one section per concept, and edit until the text is grounded and focused."
 ---
 
 % Writing Process: intro
@@ -33,7 +37,7 @@ flowchart LR
 
 % Writing Process: body
 
-(about-sec-writing-process-plan)=
+(section-writing-process-plan)=
 #### Plan the Concept DAG
 
 % Plan the Concept DAG: intro
@@ -88,7 +92,7 @@ flowchart TB
 
 *Plan, step by step. The double-bordered box runs step 1 on each new dependency before continuing.*
 
-(about-sec-writing-process-draft)=
+(section-writing-process-draft)=
 #### Draft the Text
 
 % Draft the Text: intro
@@ -135,7 +139,7 @@ flowchart TB
 
 *Draft, for the section of one taught node $c$. The double-bordered boxes write each child's section by these same steps before continuing; a term's section ends with its definition.*
 
-(about-sec-writing-process-edit)=
+(section-writing-process-edit)=
 #### Edit Any Errors
 
 % Edit Any Errors: intro
@@ -192,7 +196,7 @@ Plan's key property gives (i), and Edit's checks give (ii) to (iv).
 *Proof.* Grounded: every step of $T$ lies in some section, and by Steps it uses only $B$, earlier steps of its section, and the interfaces of nodes already covered, all of which $B$ and the earlier text provide; by Claims, every claim is proved or cites a proof. Focused: by Coverage, every concept and term $T$ covers is a taught node of $G$, so by (i) a chain $C = c_0 \to c_1 \to \cdots \to c_k$ reaches it. By Use, each $c_{i+1}$ is used in the section for $c_i$ in a role it was listed for, so it states, illustrates, or justifies $c_i$ (step 1b), and $c_k$ serves $C$ through the chain; by Relevance, every result a section proves serves its concept, and so serves $C$ the same way. Coverage also gives the section for $C$, whose core states $C$'s definition and key property, so $T$ covers $C$. Self-similarity: by Draft's key property, the section for $c$ covers exactly the taught nodes reachable from $c$ that $B_c$ lacks, so the same argument, with $c$ in place of $C$ and $B_c$ in place of $B$, shows that the section teaches $c$ from $B_c$. The second half is the last part of Plan's key property. $\square$
 
 % Writing Process: conclusion
-To see the process run on a small example, see the [worked example](#about-sec-writing-process-example).
+To see the process run on a small example, see the [worked example](#section-writing-process-example).
 
 In summary, the writing process turns a concept and a baseline into a grounded and focused text: it plans everything the concept depends on down to the baseline, writes each concept after what it depends on, and removes six kinds of error.
 
@@ -202,10 +206,10 @@ The guarantee has assumptions. It serves readers who hold $B$ and accept the pro
 
 <!-- **Related work.** Several parts of the process have close parallels elsewhere. Plan's recursive search for what a target needs resembles Robert Gagné's [learning hierarchies](https://doi.org/10.1080/00461526809528968), which break a capability down into the capabilities it presupposes. The reader's holdings, $B$ and each $B_c$, are *knowledge states* in the sense of [knowledge space theory](https://en.wikipedia.org/wiki/Knowledge_space). The Preview job is an [advance organizer](https://en.wikipedia.org/wiki/David_Ausubel#Advance_organizers) in David Ausubel's sense. A section's core relates to its introduction and conclusion as a nucleus to its satellites in [rhetorical structure theory](https://en.wikipedia.org/wiki/Rhetorical_structure_theory#Nuclearity_in_discourse). Plan, the skeleton, and the prose roughly match the content determination, document structuring, and realization [stages of natural-language generation](https://en.wikipedia.org/wiki/Natural_language_generation#Stages) described by Reiter and Dale. And the concept DAG is the same kind of object as the dependency graph of a [Lean blueprint](https://github.com/PatrickMassot/leanblueprint), whose nodes are definitions and results and which keeps a statement's dependencies apart from its proof's, much as the roles here separate definitional from justificational dependencies. The concept DAG was developed independently, but blueprints, which build the graph in the opposite direction (from annotations in a text), inspired the aim of making it work both ways: from a concept DAG to a text, and from a text to its concept DAG. -->
 
-(about-sec-writing-process-example)=
+(section-writing-process-example)=
 ### Writing Process: Worked Example
 
-This section runs the [writing process](writing.md) on a small target: [*Euclid's lemma*](https://en.wikipedia.org/wiki/Euclid%27s_lemma), which says that if a prime $p$ divides $ab$, then $p$ divides $a$ or $b$. The baseline is $B = \{\!$ [integers](https://en.wikipedia.org/wiki/Integer) with their arithmetic and order, [induction](https://en.wikipedia.org/wiki/Mathematical_induction), the [well-ordering principle](https://en.wikipedia.org/wiki/Well-ordering_principle) $\!\}$, where the well-ordering principle says that every nonempty set of natural numbers has a least element.
+This section runs the [writing process](#page-writing-process) on a small target: [*Euclid's lemma*](https://en.wikipedia.org/wiki/Euclid%27s_lemma), which says that if a prime $p$ divides $ab$, then $p$ divides $a$ or $b$. The baseline is $B = \{\!$ [integers](https://en.wikipedia.org/wiki/Integer) with their arithmetic and order, [induction](https://en.wikipedia.org/wiki/Mathematical_induction), the [well-ordering principle](https://en.wikipedia.org/wiki/Well-ordering_principle) $\!\}$, where the well-ordering principle says that every nonempty set of natural numbers has a least element.
 
 **Plan.** Step 1 finds four concepts and four terms, and reaches all three members of $B$ as given nodes. Every node depends on the given node *integers* (definitional), which the table and chart leave out; each other dependency is listed with its roles: definitional (def.), motivational (mot.), or justificational (just.).
 

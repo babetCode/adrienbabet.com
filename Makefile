@@ -8,8 +8,9 @@
 #   make clean                   remove all build output        (like `myst clean`)
 #   make check                   test dev + serve end to end in a headless browser
 #   make diagrams                lay out each static/data/**/*.mmd into a .svg to commit
-#   make lean-check              check the Lean proofs, and copy OptimalGain.lean and
-#                                SchurComplement.lean for the site
+#   make lean-check              check the Lean proofs and the names in the pages' `% lean:`
+#                                markers, and copy OptimalGain.lean and SchurComplement.lean
+#                                for the site
 #   make lean-deps               list what the probabilities goal rests on, into a .tsv to commit
 #
 # Needs uv and elan installed; `make setup` gets the rest, at the versions pinned in
@@ -23,7 +24,7 @@ PORT ?= 8000
 .PHONY: help setup dev build serve clean check diagrams lean-check lean-deps
 
 help:
-	@sed -n '3,16p' Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '3,17p' Makefile | sed 's/^# \{0,1\}//'
 
 # uv installs Python, MyST and Node (the nodejs-wheel dev dependency) into .venv; lake
 # downloads Mathlib's prebuilt files, so the first `make lean-check` doesn't compile it.
@@ -49,8 +50,13 @@ check:
 diagrams:
 	uv run node scripts/render_diagrams.mjs
 
+# The `% lean:` markers name Lean declarations; scripts/lean-markers.mjs writes a file that
+# fails on any name Mathlib and LeanProofs don't declare.
 lean-check:
 	cd lean_proofs && lake build --wfail
+	mkdir -p lean_proofs/.lake/markers
+	uv run node scripts/lean-markers.mjs lean_proofs/.lake/markers/Markers.lean
+	cd lean_proofs && lake env lean .lake/markers/Markers.lean
 	cp lean_proofs/LeanProofs/OptimalGain.lean static/data/math/OptimalGain.lean
 	cp lean_proofs/LeanProofs/SchurComplement.lean static/data/math/SchurComplement.lean
 

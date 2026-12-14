@@ -1,5 +1,9 @@
 ---
 title: Philosophy
+label: page-philosophy-freewrite
+subtitle: "Why definitions should be rigorous"
+subject: "Philosophy"
+description: "A draft essay on rigor in definitions: what a definition is, and why necessary and sufficient requirements still work for words whose meaning depends on context."
 ---
 
 My goal here is to create a

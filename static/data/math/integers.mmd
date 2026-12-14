@@ -22,7 +22,8 @@ flowchart TB
   %% ───────── Mathlib: algebra and order classes ─────────
   subgraph MV["Mathlib: algebra and order classes"]
     COMMRING["class CommRing α (built from AddCommGroup, CommMonoid, Distrib, …)<br/>0, 1, +, ·, −, a − b, nsmul : ℕ → α → α, zsmul : ℤ → α → α,<br/>npow : ℕ → α → α, natCast : ℕ → α, intCast : ℤ → α, with<br/>+ associative and commutative, 0 + a = a + 0 = a, −a + a = 0, a − b = a + −b,<br/>· associative and commutative, 1 · a = a · 1 = a, 0 · a = a · 0 = 0, · distributes over +,<br/>nsmul 0 a = 0, nsmul (succ n) a = nsmul n a + a, zsmul 0 a = 0,<br/>zsmul (ofNat (succ n)) a = zsmul (ofNat n) a + a, zsmul (negSucc n) a = −zsmul (ofNat (succ n)) a,<br/>npow 0 a = 1, npow (succ n) a = npow n a · a,<br/>natCast 0 = 0, natCast (succ n) = natCast n + 1,<br/>intCast (ofNat n) = natCast n, intCast (negSucc n) = −natCast (succ n)"]
-    LINORD["class LinearOrder α (built from Preorder, PartialOrder, Min, Max, Ord)<br/>≤ and #lt; with a ≤ a, a ≤ b → b ≤ c → a ≤ c, a ≤ b → b ≤ a → a = b,<br/>a #lt; b ↔ a ≤ b ∧ ¬(b ≤ a), a ≤ b ∨ b ≤ a,<br/>Decidable (a ≤ b), Decidable (a #lt; b), Decidable (a = b),<br/>min, max with min a b = if a ≤ b then a else b, max a b = if a ≤ b then b else a,<br/>compare with compare a b = compareOfLessAndEq a b (these are the defaults)"]
+    PORD["class PartialOrder α (built from Preorder, LE, LT)<br/>≤ and #lt; with a ≤ a, a ≤ b → b ≤ c → a ≤ c,<br/>a #lt; b ↔ a ≤ b ∧ ¬(b ≤ a), a ≤ b → b ≤ a → a = b"]
+    LINORD["class LinearOrder α (built from PartialOrder, Min, Max, Ord)<br/>a PartialOrder with a ≤ b ∨ b ≤ a,<br/>Decidable (a ≤ b), Decidable (a #lt; b), Decidable (a = b),<br/>min, max with min a b = if a ≤ b then a else b, max a b = if a ≤ b then b else a,<br/>compare with compare a b = compareOfLessAndEq a b (these are the defaults)"]
     ISOR["class IsStrictOrderedRing α : Prop, for a semiring with a partial order<br/>a ≤ b → a + c ≤ b + c, a ≤ b → c + a ≤ c + b, a + b ≤ a + c → b ≤ c,<br/>b + a ≤ c + a → b ≤ c, 0 ≤ 1, ∃ a b, a ≠ b,<br/>0 #lt; a → b #lt; c → a · b #lt; a · c, 0 #lt; c → a #lt; b → a · c #lt; b · c"]
     LEM_OFMULPOS(["Lemma (IsStrictOrderedRing.of_mul_pos): a ring with a partial order<br/>in which a ≤ b → a + c ≤ b + c, 0 ≤ 1, ∃ a b, a ≠ b,<br/>and 0 #lt; a → 0 #lt; b → 0 #lt; a · b is IsStrictOrderedRing"])
   end
@@ -42,7 +43,9 @@ flowchart TB
     NONNEG["inductive Int.NonNeg : Int → Prop<br/>mk (n : ℕ) : NonNeg (ofNat n)<br/>the kernel adds NonNeg.rec"]
     ZLE["Int.le: a ≤ b :⇔ NonNeg (b − a)"]
     ZLT["Int.lt: a #lt; b :⇔ a + 1 ≤ b"]
-    DECLE["Int.decNonneg: ofNat n ↦ isTrue (mk n), negSucc n ↦ isFalse _<br/>Int.decLe a b := decNonneg (b − a)<br/>Int.decLt a b := decNonneg (b − (a + 1))"]
+    DECNONNEG["Int.decNonneg: ofNat n ↦ isTrue (mk n), negSucc n ↦ isFalse _"]
+    DECLE["Int.decLe a b := decNonneg (b − a)"]
+    DECLTZ["Int.decLt a b := decNonneg (b − (a + 1))"]
     DECEQZ["Int.decEq: ofNat a, ofNat b ↦ from Nat.decEq a b,<br/>negSucc a, negSucc b ↦ from Nat.decEq a b,<br/>ofNat, negSucc in either order ↦ isFalse _"]
     LEM_INTINJ(["Lemma: ofNat and negSucc are injective,<br/>and ¬(ofNat m = negSucc n)"])
     LEM_NONNEG(["Lemma: ¬NonNeg (negSucc n)"])
@@ -68,7 +71,8 @@ flowchart TB
     NBEQ["Nat.beq: zero, zero ↦ true, succ m, succ n ↦ Nat.beq m n,<br/>otherwise false"]
     NBLE["Nat.ble: zero, n ↦ true, succ m, zero ↦ false,<br/>succ m, succ n ↦ Nat.ble m n"]
     DECEQN["Nat.decEq m n := ⟨Nat.beq m n, _⟩ : Decidable (m = n)"]
-    DECLEN["Nat.decLe m n := ⟨Nat.ble m n, _⟩ : Decidable (m ≤ n)<br/>Nat.decLt m n := Nat.decLe (succ m) n"]
+    DECLEN["Nat.decLe m n := ⟨Nat.ble m n, _⟩ : Decidable (m ≤ n)"]
+    DECLTN["Nat.decLt m n := Nat.decLe (succ m) n : Decidable (m #lt; n)"]
     NMOD["Nat.mod: zero % m := zero,<br/>succ k % m := if m ≤ succ k then Nat.modCore (succ k) m else succ k,<br/>where Nat.modCore x y subtracts y from x while 0 #lt; y ≤ x,<br/>by structural recursion on a bound for x"]
     NDIV["Nat.div: x / y := if 0 #lt; y then Nat.div.go y x else zero,<br/>where Nat.div.go counts how often y subtracts from x while y ≤ x,<br/>by structural recursion on a bound for x"]
     THM_NARITH(["Theorem: + and · on ℕ are associative and commutative, · distributes over +,<br/>m + k = n + k → m = n, m + n = zero → m = zero,<br/>n − n = zero, (m + k) − (n + k) = m − n,<br/>n − m = zero → m = n + (m − n), n − m = succ k → n = m + succ k"])
@@ -84,7 +88,8 @@ flowchart TB
     EQ["inductive Eq : α → α → Prop<br/>refl (a : α) : a = a<br/>the kernel adds Eq.rec, with Eq.rec c (refl a) ≡ c"]
     LEM_EQ(["Lemma: a = b → b = a, a = b → b = c → a = c,<br/>a = b → f a = f b, a = b → P a → P b<br/>(Eq.symm, Eq.trans, congrArg by ▸, Eq.subst: all Eq.ndrec, i.e. Eq.rec)"])
     FALSE["inductive False : Prop, with no constructors<br/>the kernel adds False.rec (non-dependent form False.elim : False → C)"]
-    NOT["¬a := a → False, a ≠ b := ¬(a = b)"]
+    NOT["¬a := a → False"]
+    NE["a ≠ b := ¬(a = b)"]
     AND["structure And (a b : Prop) : Prop<br/>intro : a → b → a ∧ b"]
     OR["inductive Or (a b : Prop) : Prop<br/>inl : a → a ∨ b, inr : b → a ∨ b"]
     IFF["structure Iff (a b : Prop) : Prop<br/>intro : (a → b) → (b → a) → (a ↔ b)"]
@@ -92,8 +97,10 @@ flowchart TB
     BOOL["inductive Bool : Type<br/>false, true<br/>the kernel adds Bool.rec, with<br/>Bool.rec f t false ≡ f, Bool.rec f t true ≡ t"]
     REFLECTS["Bool.Reflects false p := ¬p, Bool.Reflects true p := p"]
     DECIDABLE["class Decidable (p : Prop) : Type<br/>decide : Bool, reflects_decide : Bool.Reflects decide p"]
-    ISTRUE["isTrue (h : p) := ⟨true, h⟩, isFalse (h : ¬p) := ⟨false, h⟩"]
-    ITE["dite c t e := Bool.rec on decide c, applied to reflects_decide<br/>if c then a else b := dite c (fun _ ↦ a) (fun _ ↦ b)"]
+    ISTRUE["isTrue (h : p) := ⟨true, h⟩"]
+    ISFALSE["isFalse (h : ¬p) := ⟨false, h⟩"]
+    DITE["dite c t e := Bool.rec on decide c, applied to reflects_decide"]
+    ITE["if c then a else b := dite c (fun _ ↦ a) (fun _ ↦ b)"]
     LEM_ITE(["Lemma (dite_eq_left, dite_eq_right, ite_eq_left, ite_eq_right):<br/>(h : c) → dite c t e = t h, (h : ¬c) → dite c t e = e h,<br/>c → (if c then a else b) = a, ¬c → (if c then a else b) = b"])
     ORDERING["inductive Ordering : Type<br/>lt, eq, gt"]
     CMPLE["compareOfLessAndEq x y :=<br/>if x #lt; y then lt else if x = y then eq else gt"]
@@ -116,16 +123,17 @@ flowchart TB
   %% Mathlib: instances on ℤ
   ZINST_RING --> COMMRING & INT & ZNUM & ZADD & ZMUL & ZNEG & ZSUB & ZPOW
   ZINST_RING -.-> THM_ZRING & LEM_ZPOW
-  ZINST_ORD --> LINORD & INT & ZLE & ZLT & DECLE & DECEQZ
+  ZINST_ORD --> LINORD & INT & ZLE & ZLT & DECLE & DECLTZ & DECEQZ
   ZINST_ORD -.-> THM_ZORD
   THM_ZSOR --> ISOR & ZINST_RING & ZINST_ORD & INT
   THM_ZSOR -.-> LEM_OFMULPOS & THM_ZORD & THM_ZRING
 
   %% Mathlib: classes
   COMMRING --> INDT & SORT & PI & EQ & NAT & INT
-  LINORD --> INDT & SORT & PI & EQ & IFF & AND & NOT & OR & DECIDABLE & ITE & CMPLE
-  ISOR --> INDT & SORT & PI & COMMRING & LINORD & EXISTS & NOT & EQ
-  LEM_OFMULPOS --> ISOR & COMMRING & LINORD & EXISTS & NOT & EQ & PI
+  PORD --> INDT & SORT & PI & EQ & IFF & AND & NOT
+  LINORD --> INDT & SORT & PI & PORD & EQ & OR & DECIDABLE & ITE & CMPLE
+  ISOR --> INDT & SORT & PI & COMMRING & PORD & EXISTS & NOT & NE & EQ
+  LEM_OFMULPOS --> ISOR & COMMRING & PORD & EXISTS & NOT & NE & EQ & PI
   LEM_OFMULPOS -.-> LEM_EQ
 
   %% ℤ
@@ -142,9 +150,11 @@ flowchart TB
   NONNEG --> INT & INDT & SORT & PI & NAT
   ZLE --> NONNEG & ZSUB
   ZLT --> ZLE & ZADD & ZNUM
-  DECLE --> INT & NONNEG & ISTRUE & DECIDABLE & ZSUB & ZADD & ZNUM & ZLE & ZLT & PI
-  DECLE -.-> LEM_NONNEG
-  DECEQZ --> INT & DECEQN & ISTRUE & DECIDABLE & EQ & PI
+  DECNONNEG --> INT & NONNEG & ISTRUE & ISFALSE & DECIDABLE & PI
+  DECNONNEG -.-> LEM_NONNEG
+  DECLE --> DECNONNEG & INT & ZLE & ZSUB & DECIDABLE & PI
+  DECLTZ --> DECNONNEG & INT & ZLT & ZSUB & ZADD & ZNUM & DECIDABLE & PI
+  DECEQZ --> INT & DECEQN & ISTRUE & ISFALSE & DECIDABLE & EQ & PI
   DECEQZ -.-> LEM_INTINJ & LEM_EQ
   LEM_INTINJ --> INT & EQ & NOT & PI
   LEM_INTINJ -.-> LEM_EQ
@@ -154,11 +164,11 @@ flowchart TB
   LEM_SUBNATNAT -.-> THM_NARITH & LEM_EQ
   LEM_NEGOFNAT --> NEGOFNAT & SUBNATNAT & ZNEG & ZADD & ZMUL & INT & EQ & PI
   LEM_NEGOFNAT -.-> THM_ZRING & LEM_EQ
-  THM_ZRING --> INT & ZADD & ZMUL & ZNEG & ZSUB & ZNUM & EQ & PI
+  THM_ZRING --> INT & ZADD & ZMUL & ZNEG & NEGOFNAT & ZSUB & ZNUM & EQ & PI
   THM_ZRING -.-> LEM_SUBNATNAT & THM_NARITH & LEM_EQ
   LEM_ZPOW --> ZPOW & ZMUL & ZNUM & INT & EQ & PI
   LEM_ZPOW -.-> LEM_PARITY & LEM_ITE & THM_ZRING & LEM_NEGOFNAT & THM_NARITH & LEM_EQ
-  THM_ZORD --> INT & ZLE & ZLT & ZADD & ZMUL & ZNUM & EQ & OR & AND & NOT & IFF & PI
+  THM_ZORD --> INT & ZLE & ZLT & NONNEG & ZADD & ZMUL & ZNUM & EQ & OR & AND & NOT & IFF & PI
   THM_ZORD -.-> THM_ZRING & LEM_NEGOFNAT & LEM_INTINJ & LEM_NATINJ & THM_NARITH & LEM_EQ
 
   %% ℕ
@@ -177,15 +187,16 @@ flowchart TB
   NBLE --> NAT & BOOL & PI
   DECEQN --> DECIDABLE & NBEQ & NAT & EQ
   DECEQN -.-> LEM_BEQ
-  DECLEN --> DECIDABLE & NBLE & NLE & NLT & NAT
+  DECLEN --> DECIDABLE & NBLE & NLE & NAT
   DECLEN -.-> LEM_BLE
+  DECLTN --> DECLEN & NLT & DECIDABLE & NAT
   NMOD --> NAT & NLE & NLT & NSUB & ITE & DECLEN & PI
   NMOD -.-> THM_NORD
-  NDIV --> NAT & NLE & NLT & NSUB & ITE & DECLEN & PI
+  NDIV --> NAT & NLE & NLT & NSUB & ITE & DECLEN & DECLTN & PI
   NDIV -.-> THM_NORD
-  THM_NARITH --> NAT & NADD & NMUL & NSUB & EQ & PI
+  THM_NARITH --> NAT & NADD & NMUL & NSUB & NPRED & EQ & PI
   THM_NARITH -.-> THM_NIND & LEM_NATINJ & LEM_EQ
-  THM_NORD --> NLE & NLT & NADD & NSUB & NAT & EQ & OR & IFF & NOT & EXISTS & PI
+  THM_NORD --> NLE & NLT & NADD & NSUB & NPRED & NAT & EQ & OR & IFF & NOT & EXISTS & PI
   THM_NORD -.-> THM_NIND & THM_NARITH & LEM_NATINJ & LEM_EQ
   LEM_BEQ --> NBEQ & BOOL & EQ & NOT & PI
   LEM_BEQ -.-> THM_NIND & LEM_NATINJ & LEM_EQ
@@ -200,7 +211,8 @@ flowchart TB
   EQ --> INDT & SORT & PI & DEFEQ
   LEM_EQ --> EQ & PI & SORT
   FALSE --> INDT & SORT & PI
-  NOT --> FALSE & EQ & PI & SORT
+  NOT --> FALSE & PI & SORT
+  NE --> NOT & EQ & PI & SORT
   AND --> INDT & SORT & PI
   OR --> INDT & SORT & PI
   IFF --> INDT & SORT & PI
@@ -208,9 +220,11 @@ flowchart TB
   BOOL --> INDT & SORT & DEFEQ
   REFLECTS --> BOOL & NOT & SORT & PI
   DECIDABLE --> INDT & SORT & BOOL & REFLECTS & PI
-  ISTRUE --> DECIDABLE & BOOL & NOT & PI
-  ITE --> DECIDABLE & REFLECTS & BOOL & NOT & PI & SORT
-  LEM_ITE --> ITE & EQ & NOT & PI
+  ISTRUE --> DECIDABLE & BOOL & PI
+  ISFALSE --> DECIDABLE & BOOL & NOT & PI
+  DITE --> DECIDABLE & REFLECTS & BOOL & NOT & PI & SORT
+  ITE --> DITE & DECIDABLE & PI & SORT
+  LEM_ITE --> ITE & DITE & DECIDABLE & BOOL & FALSE & EQ & NOT & PI
   ORDERING --> INDT & SORT
   CMPLE --> ITE & ORDERING & EQ & DECIDABLE & PI
 
@@ -221,6 +235,7 @@ flowchart TB
   classDef axiom fill:#fde7ef,stroke:#ad1457,color:#111
   classDef goal fill:#ffe082,stroke:#b26a00,stroke-width:3px,color:#111
   class SORT,PI,INDT,DEFEQ prim
-  class ZINST_RING,ZINST_ORD,COMMRING,LINORD,ISOR,INT,ZNUM,NEGOFNAT,ZNEG,SUBNATNAT,ZADD,ZMUL,ZSUB,NATABS,ZPOW,NONNEG,ZLE,ZLT,DECLE,DECEQZ,NAT,NADD,NMUL,NPRED,NSUB,NPOW,NLE,NLT,NBEQ,NBLE,DECEQN,DECLEN,NMOD,NDIV,EQ,FALSE,NOT,AND,OR,IFF,EXISTS,BOOL,REFLECTS,DECIDABLE,ISTRUE,ITE,ORDERING,CMPLE defn
+  class ZINST_RING,ZINST_ORD,COMMRING,PORD,LINORD,ISOR,INT,ZNUM,NEGOFNAT,ZNEG,SUBNATNAT,ZADD,ZMUL,ZSUB,NATABS,ZPOW,NONNEG,ZLE,ZLT,DECLE,DECEQZ,NAT,NADD,NMUL,NPRED,NSUB,NPOW,NLE,NLT,NBEQ,NBLE,DECEQN,DECLEN,NMOD,NDIV,EQ,FALSE,NOT,AND,OR,IFF,EXISTS,BOOL,REFLECTS,DECIDABLE,ISTRUE,ITE,ORDERING,CMPLE defn
   class THM_ZSOR,LEM_OFMULPOS,LEM_INTINJ,LEM_NONNEG,LEM_SUBNATNAT,LEM_NEGOFNAT,THM_ZRING,LEM_ZPOW,THM_ZORD,THM_NIND,LEM_NATINJ,THM_NARITH,THM_NORD,LEM_BEQ,LEM_BLE,LEM_MODEQ,LEM_PARITY,LEM_EQ,LEM_ITE thm
+  class NE,ISFALSE,DITE,DECNONNEG,DECLTZ,DECLTN defn
   class Z goal

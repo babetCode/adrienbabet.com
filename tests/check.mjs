@@ -25,13 +25,29 @@
 //     diagram: its nodes (but its goal and any listed after `except`), with the same
 //     labels, classes and arrows
 //   - every Lean file a page links to is served as an exact copy of the file Lean checks,
-//     and a page whose diagram is cut links to the list of what its goal rests on, which
-//     has every Lean name the diagram cites
+//     and the type-theory foundation links to the list of every Lean constant that Mathlib's
+//     proof of the probabilities goal rests on (`make lean-deps`)
 //   - every `../`-relative path into static/, in every book, resolves from its page
 //   - the math book's upper chapters rest on the interface (sites/math/foundations.md,
 //     static/data/math/interface.mmd), not on a foundation: no links to a foundation's
 //     labels or glossary terms, diagrams that `%% assumes: interface.mmd` and share no node
 //     with one that `%% implements: interface.mmd`, and each foundation implements it all
+//   - above the foundations (upper pages, foundations.md, the neutral glossary terms they use,
+//     and the diagrams that assume the interface), the math book names no foundation: no
+//     inline code, Lean, Mathlib, types, instances, tactics, decidability or Lean notation
+//     (NOT_YET_AGNOSTIC lists what is still to rewrite, and must be empty)
+//   - every glossary term a foundation defines is named "… in Lean" or "… in ZFC", and every
+//     term without a foundation tag is used above the foundations
+//   - each math glossary entry has one defining := (unless by recursion or cases) and no example
+//   - no `col-page-right` figure sits on a page with an outline (## or ### headings)
+//   - every page of every book but home has a title, subtitle, label (page-…, unique in its
+//     book), subject (≤ 40 characters) and description (≤ 500)
+//   - in every book but home, every label follows the scheme (page-, def-, theorem-, lemma-,
+//     axiom-, figure-, interface-, set-theory-, type-theory-, section-), pages link to each
+//     other by label and never by file path, and every link to a label finds it; in the
+//     browser, each link to a page label leads to that page
+//   - every `% lean:` blueprint marker is the first line inside a labeled definition or result
+//     (`make lean-check` checks that its names exist in Lean)
 //   - serve only: every URL the math book published still leads to a page, directly or by a
 //     redirect in netlify.toml
 //   - every glossary term has tags, all from GLOSSARY_TAGS
@@ -82,6 +98,8 @@ const WATCH_LONG_TASKS = `window.__longTasks = [];
 new PerformanceObserver((list) => { for (const e of list.getEntries()) window.__longTasks.push({ start: e.startTime, duration: e.duration }); })
   .observe({ type: 'longtask', buffered: true });`;
 
+// CHECK_ALL=1 prints every problem a check finds, not only the first few.
+const cap = (list, n, sep = '; ') => (process.env.CHECK_ALL || list.length <= n ? list.join(sep) : `${list.slice(0, n).join(sep)}${sep}and ${list.length - n} more`);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const cleanups = []; // run on exit, newest first: restore files, stop servers, close browser
 const results = [];
@@ -599,8 +617,19 @@ const NAV_MARKED = `(() => {
 async function checkContent(mode, tab, report, { pages, books }) {
   const found = { diagrams: 0, dictionary: 0 };
   const navProblems = [];
+  // Links to a page's label (`[](#page-…)`) must lead to that page.
+  const labelLinks = pageLabelLinks();
+  const labelProblems = [];
+  let labelLinksSeen = 0;
   for (const page of pages) {
     const state = await tab.goto(ORIGIN + page);
+    const linked = labelLinks.get(page.replace(/\/$/, '') || '/') || [];
+    if (linked.length) {
+      const hrefs = ((await tab.eval(`[...document.querySelectorAll('article a[href]')].map((a) => a.getAttribute('href'))`)) || [])
+        .map((h) => h.replace(/[?#].*$/, '').replace(/\/$/, '') || '/');
+      for (const url of linked) if (!hrefs.includes(url)) labelProblems.push(`${page} has no link to ${url}`);
+      labelLinksSeen += linked.length;
+    }
     const base = bookOf(page.replace(/\/$/, ''), books);
     // The navbar marks the book the page is in, and nothing on home, which isn't in it.
     const nav = (await tab.eval(NAV_MARKED)) || { top: ['?'], drawer: ['?'] };
@@ -622,6 +651,8 @@ async function checkContent(mode, tab, report, { pages, books }) {
       found.dictionary += survey.dictionary;
     }
   }
+  report(`${mode}: links to page labels lead to those pages`, labelLinksSeen > 0 && labelProblems.length === 0,
+    labelProblems.slice(0, 8).join('; ') || `${labelLinksSeen} links`);
   report(`${mode}: the navbar marks the book each page is in`, navProblems.length === 0,
     navProblems.slice(0, 8).join('; ') + (navProblems.length > 8 ? `; and ${navProblems.length - 8} more` : '') || `${pages.length} pages`);
   if (!found.diagrams) console.log(`      (${mode}: no page has a Mermaid diagram; its checks didn't run)`);
@@ -965,8 +996,10 @@ const LEAN_COPIES = [
 // goal rests on, which `make lean-deps` generates. The page must link to the list, and every
 // Lean name that the diagram's own lemma and theorem nodes cite, as in `Lemma (name, name):`,
 // must be in it: the diagram must not cite what the goal doesn't use.
+// Lists that `make lean-deps` writes, of every Lean constant a goal rests on in Mathlib, and
+// the page that links to each.
 const DEPENDENCY_LISTS = [
-  { list: 'static/data/math/probabilities-dependencies.tsv', mmd: 'static/data/math/probabilities.mmd', page: 'sites/math/probabilities.md' },
+  { list: 'static/data/math/probabilities-dependencies.tsv', page: 'sites/math/foundations/type-theory.md' },
 ];
 // The paths into static/ that a page names, as `../`-relative paths in links and directives,
 // each with the file it resolves to from the page's folder (as MyST resolves them).
@@ -984,32 +1017,11 @@ function checkLeanCopies() {
 }
 
 function checkDependencyLists() {
-  for (const { list, mmd, page } of DEPENDENCY_LISTS) {
-    const name = `${list} has every Lean name that ${mmd} cites`;
+  for (const { list, page } of DEPENDENCY_LISTS) {
     record(`${page} links to ${list}`, linksTo(page, list));
-    if (!existsSync(join(ROOT, list))) { record(name, false, 'missing: run make lean-deps'); continue; }
-    // Each constant, and each of its dotted suffixes, since the diagram may leave out
-    // namespaces: ProbabilityTheory.IndepFun.comp is cited as IndepFun.comp.
-    const known = new Set();
-    for (const line of readFileSync(join(ROOT, list), 'utf8').split('\n')) {
-      if (!line || line.startsWith('#')) continue;
-      const parts = line.split('\t')[0].split('.');
-      for (let i = 0; i < parts.length; i++) known.add(parts.slice(i).join('.'));
-    }
-    // Only the nodes this diagram adds: those of a diagram it contains are cited from Lean
-    // core and Mathlib's construction of ℝ, which the list includes but whose names those
-    // diagrams don't spell out.
-    const text = readFileSync(join(ROOT, mmd), 'utf8');
-    const inner = [...text.matchAll(/^%%\s*contains:\s*(\S+\.mmd)/gm)]
-      .flatMap(([, file]) => [...parseMmd(readFileSync(join(ROOT, dirname(mmd), file), 'utf8')).nodes.keys()]);
-    const missing = [];
-    for (const [id, label] of parseMmd(text).nodes) {
-      if (inner.includes(id)) continue;
-      const cited = label.replace(/<br\/>/g, ' ').match(/^\(\[(?:Lemma|Theorem) \(([^)]*)\)/);
-      if (!cited) continue;
-      for (const lean of cited[1].split(',').map((s) => s.trim())) if (!known.has(lean)) missing.push(`${id}: ${lean}`);
-    }
-    record(name, !missing.length, missing.slice(0, 12).join('; '));
+    const lines = existsSync(join(ROOT, list)) ? readFileSync(join(ROOT, list), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')) : [];
+    record(`${list} lists Lean constants`, lines.length > 0 && lines.every((l) => l.split('\t').length >= 3),
+      existsSync(join(ROOT, list)) ? `${lines.length} lines` : 'missing: run make lean-deps');
   }
 }
 
@@ -1162,6 +1174,333 @@ function checkInterfaceCut() {
     record(`${MATH}/${page} draws a diagram that implements the interface`, drawn.some((f) => implementers.includes(f)),
       existsSync(join(ROOT, MATH, page)) ? drawn.join(', ') || 'no diagram' : 'page missing');
   }
+}
+
+// -------------------------------- the chapters read the same over either foundation (rule 1)
+
+// Above the foundations, the text is ordinary mathematics in set language: it never names a
+// foundation's tools. That covers the upper pages and foundations.md, the glossary terms they
+// use that no foundation tag marks (and the terms those use, in turn), and the labels of
+// interface.mmd and of every diagram that assumes it. Two passages may name the foundations:
+//   - the intro of a page in INTRO_COMPARES (the text before its first `##` heading), which
+//     compares the two foundations, and on foundations.md the line of each item that names
+//     the results proving it in each one (`*Set theory:* … *Type theory:* …`);
+//   - on a chapter's landing page, the one sentence that links to the Lean file checking it.
+// `% lean:` lines are comments that record, for the future blueprint, which Lean declarations
+// formalize a definition or result; readers never see them, so they are skipped too.
+const INTRO_COMPARES = ['index.md', 'foundations.md'];
+// Pages (in sites/math), glossary terms (in lowercase) and diagrams (from the repo root) still
+// to be rewritten in set language. Each is a gap to close: the set empties as they are.
+const NOT_YET_AGNOSTIC = new Set([]);
+const FOUNDATION_WORDS = [
+  [/\bMathlib\b/, 'Mathlib'], [/\bLean\b/, 'Lean'], [/\btypes?\b/i, 'type'], [/\binstances?\b/i, 'instance'],
+  [/\btactics?\b/i, 'tactic'], [/\bdecidab/i, 'decidable'], [/given as data/i, 'given as data'],
+];
+const LEAN_NOTATION = [
+  [/ᵥ\*|\*ᵥ|⬝ᵥ|⊕ᵥ|\\dotv|\\vecmul|\\invof|⅟/, 'Mathlib vector notation'], [/‖[^‖]*‖ₑ|ₑ/, '‖·‖ₑ'],
+  [/⟂ᵢ|=ᵐ|∀ᵐ|\bVar\[|\bcov\[|\beVar\[/, 'Mathlib probability notation'], [/\.toReal|\bofReal\b|ℝ≥0/, 'Mathlib reals'],
+  [/\bSum\.elim\b|\binl\b|\binr\b|\bfromBlocks\b|\bsubmatrix\b/, 'Mathlib names'],
+  [/\bthen\b[^.;:\n]*\belse\b/, 'if … then … else'], [/\\equiv|≡/, 'definitional equality'], [/⟦|⟧/, '⟦·⟧'],
+  [/\b[A-Z][A-Za-z0-9]*\.[A-Za-z][\w'₀-₉]*/, 'a dotted Lean name'], [/\b[a-z][a-z0-9]*(?:_[a-z0-9'₀-₉]+)+\b/i, 'a snake_case name'],
+];
+
+/** What a text says, minus the parts readers don't see or that aren't prose: comments, link
+ *  targets, math (whose subscripts look like snake_case), and MyST roles' names. */
+function readerText(text) {
+  // In math, \text{…} is prose, and _ ^ { } are layout, not parts of names.
+  const math = (m) => ` ${m.replace(/\\(?:text|mathrm|operatorname|mathtt)\{([^}]*)\}/g, ' $1 ').replace(/[$_^{}]/g, ' ')} `;
+  return text
+    .replace(/^%.*$/gm, '')
+    .replace(/\]\([^)]*\)/g, ']')
+    .replace(/\$\$[\s\S]*?\$\$/g, math)
+    .replace(/\$[^$\n]*\$/g, math);
+}
+
+/** What in a passage of reader-facing text belongs to a foundation. */
+function foundationTalk(text) {
+  const found = [];
+  // Inline code is Lean or Mathlib; a MyST role's argument ({term}`…`) is not code.
+  const unroled = text.replace(/^```[\s\S]*?^```/gm, '').replace(/\{[a-z:-]+\}`[^`]*`/g, 'ROLE');
+  for (const [, code] of unroled.matchAll(/`([^`\n]+)`/g)) found.push(`code \`${code}\``);
+  const prose = readerText(text);
+  for (const [pattern, name] of [...FOUNDATION_WORDS, ...LEAN_NOTATION]) {
+    const match = prose.match(pattern);
+    if (match) found.push(`${name} (“${match[0]}”)`);
+  }
+  return found;
+}
+
+/** The reader-facing text of an upper page or foundations.md, minus the passages that may
+ *  name the foundations, and minus fenced blocks other than a widget's JSON (whose label is read aloud). */
+function agnosticPart(page, text) {
+  let body = text.replace(/^---\n[\s\S]*?\n---\n/, '');
+  if (INTRO_COMPARES.includes(page)) body = body.slice(Math.max(0, body.search(/^## /m)));
+  if (INTRO_COMPARES.includes(page) && body.search(/^## /m) < 0) body = '';
+  if (page === 'foundations.md') body = body.replace(/^\*Set theory:\*.*$/gm, '');
+  body = body.replace(/^```\{anywidget\}[^\n]*\n(?::[^\n]*\n)*([\s\S]*?)^```/gm, '$1');
+  body = body.replace(/^```\{embed\}[^\n]*\n```/gm, '').replace(/^```mermaid\n([\s\S]*?)^```/gm, '$1');
+  // The one sentence that links to the Lean file that checks the chapter.
+  const leanLink = /[^.\n]*\]\((?:\.\.\/)+static\/data\/[^)]*\.lean\)[^.\n]*\.?/g;
+  const sentences = body.match(leanLink) || [];
+  if (sentences.length === 1) body = body.replace(sentences[0], '');
+  return body;
+}
+
+function checkAgnosticText() {
+  const pages = readdirSync(join(ROOT, MATH), { recursive: true })
+    .filter((f) => f.endsWith('.md') && !f.split('/').includes('_build') && f !== 'glossary.md' && !f.startsWith('foundations/'));
+  const terms = glossaryTerms();
+  const isFoundationTerm = (name) => (terms.get(name)?.tags || []).some((t) => FOUNDATION_TAGS.includes(t));
+  const problems = [];
+  const report = (where, found) => found.length && problems.push(`${where}: ${cap(found, 4, ', ')}`);
+
+  // Pages, and the neutral terms they use, in turn.
+  const used = new Set();
+  const pending = [];
+  for (const page of pages) {
+    const text = readFileSync(join(ROOT, MATH, page), 'utf8');
+    for (const name of termsUsed(text)) if (!isFoundationTerm(name)) pending.push(name);
+    if (NOT_YET_AGNOSTIC.has(page)) continue;
+    // foundations.md's `*Set theory:* … *Type theory:* …` lines may cite foundation terms.
+    const cited = [...termsUsed(agnosticPart(page, text))].filter(isFoundationTerm);
+    report(page, [...foundationTalk(agnosticPart(page, text)), ...cited.map((n) => `foundation term "${n}"`)]);
+  }
+  while (pending.length) {
+    const name = pending.pop();
+    if (used.has(name) || !terms.has(name)) continue;
+    used.add(name);
+    for (const next of termsUsed(terms.get(name).text)) if (!isFoundationTerm(next)) pending.push(next);
+  }
+  for (const name of [...used].sort()) {
+    if (NOT_YET_AGNOSTIC.has(name)) continue;
+    const cited = [...termsUsed(terms.get(name).text)].filter(isFoundationTerm);
+    report(`term "${name}"`, [...foundationTalk(terms.get(name).text.replace(/\{term\}`[^`]*`/g, 'TERM')), ...cited.map((n) => `foundation term "${n}"`)]);
+  }
+
+  // The diagrams that readers of those pages see.
+  const all = readdirSync(join(ROOT, 'static', 'data'), { recursive: true }).filter((f) => f.endsWith('.mmd')).map((f) => join('static', 'data', f));
+  const shown = all.filter((f) => f === INTERFACE_MMD || /^%%\s*assumes:\s*interface\.mmd\s*$/m.test(readFileSync(join(ROOT, f), 'utf8')));
+  for (const file of shown.filter((f) => !NOT_YET_AGNOSTIC.has(f))) {
+    const labels = [...readFileSync(join(ROOT, file), 'utf8').matchAll(/^\s+(?:subgraph\s+)?[A-Za-z_]\w*\s*(?:\(\(|\(\[|\[\/|\{\{|\[|\()"(.*)"/gm)].map(([, l]) => l.replace(/<br\/>/g, ' '));
+    report(file, foundationTalk(labels.join('\n')));
+  }
+  record('the math book above the foundations names no foundation (no Lean, Mathlib or type theory)', !problems.length,
+    cap(problems, 10) || `${pages.length} pages, ${used.size} terms, ${shown.length} diagrams`);
+  record('NOT_YET_AGNOSTIC in tests/check.mjs is empty', NOT_YET_AGNOSTIC.size === 0, [...NOT_YET_AGNOSTIC].join(', '));
+}
+
+// --------------------------------------------- glossary names and definitions (rules 2 and 3)
+
+// A term that one foundation defines says which in its name: "X in Lean" for a term tagged
+// `type theory`, "X in ZFC" for one tagged `set theory`. A term without those tags is the
+// interface's or a chapter's, so some page above the foundations uses it.
+function checkFoundationNames() {
+  const terms = glossaryTerms();
+  const isFoundationTerm = (name) => (terms.get(name)?.tags || []).some((t) => FOUNDATION_TAGS.includes(t));
+  const problems = [];
+  for (const [name, { tags }] of terms) {
+    if (tags.includes('type theory') && !name.endsWith(' in lean')) problems.push(`"${name}" is tagged type theory`);
+    if (tags.includes('set theory') && !name.endsWith(' in zfc')) problems.push(`"${name}" is tagged set theory`);
+  }
+  record('every foundation term is named "… in Lean" or "… in ZFC"', !problems.length,
+    cap(problems, 10) || `${terms.size} terms`);
+
+  // Terms used above the foundations (by a math page outside foundations/, or by such a term),
+  // and terms used by a foundation's pages or terms.
+  const pages = readdirSync(join(ROOT, MATH), { recursive: true }).filter((f) => f.endsWith('.md') && !f.split('/').includes('_build') && f !== 'glossary.md');
+  const closure = (start) => {
+    const seen = new Set();
+    const pending = [...start];
+    while (pending.length) {
+      const name = pending.pop();
+      if (seen.has(name) || !terms.has(name)) continue;
+      seen.add(name);
+      pending.push(...termsUsed(terms.get(name).text));
+    }
+    return seen;
+  };
+  const read = (page) => readFileSync(join(ROOT, MATH, page), 'utf8');
+  const above = closure(pages.filter((p) => !p.startsWith('foundations/')).flatMap((p) => [...termsUsed(read(p))]).filter((n) => !isFoundationTerm(n)));
+  const below = closure(pages.filter((p) => p.startsWith('foundations/')).flatMap((p) => [...termsUsed(read(p))]));
+  const onlyBelow = [...below].filter((n) => !isFoundationTerm(n) && !above.has(n)).sort();
+  record('every glossary term without a foundation tag is used above the foundations', !onlyBelow.length,
+    cap(onlyBelow, 12, ', '));
+}
+
+// What a script can see of "one definition per term": a glossary entry defines one notion,
+// so it has one defining `:=` or `:⇔` (unless it is a definition by recursion or by cases,
+// whose clauses each have one), and it has no examples. Reading catches the rest.
+function checkOneDefinitionPerTerm() {
+  const problems = [];
+  for (const [name, { tags, text }] of glossaryTerms()) {
+    if (!tags.includes('math')) continue;
+    const defining = (text.match(/:=|:⇔|:\\Leftrightarrow|:\\leftrightarrow|:\\iff/g) || []).length;
+    if (defining >= 2 && !/by (?:recursion|cases|structural recursion)|recursion on|cases on/i.test(text)) problems.push(`"${name}" has ${defining} defining signs`);
+    if (/\bexamples?\b|\bfor instance\b|\bsuch as\b/i.test(text)) problems.push(`"${name}" gives an example`);
+  }
+  record('each math glossary entry defines one notion and gives no example', !problems.length,
+    cap(problems, 10));
+}
+
+// ------------------------------- pages, labels and links in every book but home (rules 4–6)
+
+// Every label starts with one of these, and the rest spells out what it labels.
+const LABEL_PREFIXES = ['page-', 'def-', 'theorem-', 'lemma-', 'axiom-', 'figure-', 'interface-', 'set-theory-', 'type-theory-', 'section-'];
+// Every page's frontmatter has these, with MyST's length limits.
+const FRONTMATTER_FIELDS = { title: 500, subtitle: 500, label: 500, subject: 40, description: 500 };
+const bookOf_ = (page) => page.split('/')[1];
+/** Every page of every book but home, as a path from the repo root. */
+const labeledPages = () => bookPages().filter((p) => bookOf_(p) !== 'home');
+
+/** A page's frontmatter, flat: `key` for top-level fields, `parent.key` for nested ones. */
+function frontmatter(text) {
+  const block = text.match(/^---\n([\s\S]*?)\n---\s*\n/);
+  const fields = {};
+  if (!block) return fields;
+  let parent = null;
+  for (const line of block[1].split('\n')) {
+    const m = line.match(/^(\s*)([A-Za-z_]+):\s*(.*?)\s*$/);
+    if (!m) continue;
+    const value = m[3].replace(/^(["'])(.*)\1$/, '$2');
+    if (!m[1]) { fields[m[2]] = value; parent = m[2]; } else if (parent) fields[`${parent}.${m[2]}`] = value;
+  }
+  return fields;
+}
+
+/** The labels a page defines: `(label)=` lines, `:label:` options and its frontmatter label. */
+function labelsOf(text) {
+  const own = frontmatter(text).label;
+  return [
+    ...[...text.matchAll(/^\(([^)\s]+)\)=\s*$/gm)].map(([, l]) => l),
+    ...[...text.matchAll(/^:label:\s*(\S+)\s*$/gm)].map(([, l]) => l),
+    ...(own ? [own] : []),
+  ];
+}
+
+/** The URL path MyST serves a page at, from its path in the repo. */
+const urlOf = (page) => {
+  const [, book, ...rest] = page.split('/');
+  const path = rest.join('/').replace(/\.md$/, '');
+  return book === 'home' ? `/${path === 'index' ? '' : path}` : `/${book}/${path === 'index' ? '' : path}`.replace(/\/$/, '') || '/';
+};
+
+/** For each page URL in a book but home: the URLs its links to page labels must lead to. */
+function pageLabelLinks() {
+  const pages = labeledPages();
+  const byLabel = new Map(pages.map((p) => [`${bookOf_(p)}:${frontmatter(readFileSync(join(ROOT, p), 'utf8')).label}`, urlOf(p)]));
+  const links = new Map();
+  for (const page of pages) {
+    const want = [...readFileSync(join(ROOT, page), 'utf8').matchAll(/\]\(#(page-[^)\s]+)\)/g)]
+      .map(([, l]) => byLabel.get(`${bookOf_(page)}:${l}`)).filter(Boolean);
+    if (want.length) links.set(urlOf(page), [...new Set(want)]);
+  }
+  return links;
+}
+
+/** Rule 4: a figure set beside the text (`col-page-right`) only on a page without an outline. */
+function checkPageRightFigures() {
+  const problems = [];
+  for (const page of bookPages()) {
+    const text = readFileSync(join(ROOT, page), 'utf8');
+    if (!/^:class:.*\bcol-page-right\b/m.test(text)) continue;
+    const outline = /^#{2,3} /m.test(text.replace(/^```[\s\S]*?^```/gm, '')) && frontmatter(text)['site.hide_outline'] !== 'true';
+    if (outline) problems.push(page);
+  }
+  record('no col-page-right figure covers a page outline', !problems.length, problems.join(', '));
+}
+
+/** Rule 5: every page but home's has full frontmatter, and its label is page-… and unique. */
+function checkFrontmatter() {
+  const problems = [];
+  const seen = new Map();
+  for (const page of labeledPages()) {
+    const fields = frontmatter(readFileSync(join(ROOT, page), 'utf8'));
+    for (const [field, max] of Object.entries(FRONTMATTER_FIELDS)) {
+      if (!fields[field]) problems.push(`${page} has no ${field}`);
+      else if ([...fields[field]].length > max) problems.push(`${page}: ${field} has ${[...fields[field]].length} characters, more than ${max}`);
+    }
+    if (!fields.label) continue;
+    if (!fields.label.startsWith('page-')) problems.push(`${page}: label ${fields.label} doesn't start with page-`);
+    const key = `${bookOf_(page)}:${fields.label}`;
+    if (seen.has(key)) problems.push(`${page} and ${seen.get(key)} share the label ${fields.label}`);
+    seen.set(key, page);
+  }
+  record('every page but home has a title, subtitle, page- label, subject and description', !problems.length,
+    cap(problems, 10) || `${labeledPages().length} pages`);
+}
+
+/** Rules 5 and 6: links between pages go to labels, every label follows the scheme, and every
+ *  link to a label (or to a glossary term's anchor) finds it in its book. */
+function checkLabelsAndLinks() {
+  const pages = labeledPages();
+  const terms = glossaryTerms();
+  const labels = new Map();
+  const scheme = [];
+  for (const page of pages) {
+    const book = bookOf_(page);
+    if (!labels.has(book)) labels.set(book, new Set());
+    for (const label of labelsOf(readFileSync(join(ROOT, page), 'utf8'))) {
+      labels.get(book).add(label);
+      if (!LABEL_PREFIXES.some((p) => label.startsWith(p))) scheme.push(`${label} (${page})`);
+    }
+  }
+  record('every label starts with page-, def-, theorem-, lemma-, axiom-, figure-, interface-, set-theory-, type-theory- or section-',
+    !scheme.length, cap(scheme, 12, ', '));
+
+  const paths = [];
+  const broken = [];
+  for (const page of pages) {
+    const text = readFileSync(join(ROOT, page), 'utf8').replace(/^```[\s\S]*?^```/gm, '');
+    for (const [, href] of text.matchAll(/\]\(([^)\s]*)\)/g)) {
+      if (/^[a-z]+:/.test(href)) continue;
+      if (/\.md(?:#|$)/.test(href)) paths.push(`${page} → ${href}`);
+      if (!href.startsWith('#')) continue;
+      const target = href.slice(1);
+      const found = target.startsWith('term-') ? terms.has(target.slice(5)) : labels.get(bookOf_(page)).has(target);
+      if (!found) broken.push(`${page} → ${href}`);
+    }
+  }
+  record('pages link to each other by label, never by file path', !paths.length,
+    cap(paths, 8));
+  record('every link to a label finds it in its book', !broken.length,
+    cap(broken, 8));
+}
+
+// ------------------------------------------------- blueprint markers (`% lean:` comments)
+
+// A definition or result that Mathlib or LeanProofs formalizes records the Lean declarations
+// that do, for a future plugin that ports leanblueprint to MyST: a MyST comment
+// `% lean: Name, Name` as the first line inside its labeled block (after the directive's
+// options). Readers don't see it. `make lean-check` checks that each name exists in Lean
+// (scripts/lean-markers.mjs writes the list it checks).
+const LEAN_MARKER = /^%\s*lean:\s*(.*)$/;
+/** Every `% lean:` line in the books: { page, line, names, label } with the block's label, if any. */
+function leanMarkers() {
+  const markers = [];
+  for (const page of bookPages()) {
+    const lines = readFileSync(join(ROOT, page), 'utf8').split('\n');
+    lines.forEach((text, i) => {
+      const marker = text.match(LEAN_MARKER);
+      if (!marker) return;
+      // Back over the directive's options to its opening line, and the label above that.
+      let j = i - 1;
+      while (j >= 0 && /^:[a-z-]+:/.test(lines[j])) j--;
+      const opens = j >= 0 && /^:{3,}\{(?:div|prf:[a-z]+)\}/.test(lines[j]);
+      const label = opens && j > 0 ? lines[j - 1].match(/^\(([^)\s]+)\)=\s*$/)?.[1] : undefined;
+      markers.push({ page, line: i + 1, names: marker[1].split(',').map((s) => s.trim()).filter(Boolean), label });
+    });
+  }
+  return markers;
+}
+
+function checkLeanMarkers() {
+  const markers = leanMarkers();
+  const problems = [];
+  for (const { page, line, names, label } of markers) {
+    if (!label || /^(page|figure|section)-/.test(label)) problems.push(`${page}:${line} is not the first line inside a labeled definition or result`);
+    if (!names.length || names.some((n) => !/^[A-Za-z_][\w'.₀-₉ᵢ!?]*$/u.test(n))) problems.push(`${page}:${line} names no Lean declarations, or a malformed one`);
+  }
+  record('every `% lean:` marker opens a labeled definition or result', !problems.length, cap(problems, 8) || `${markers.length} markers`);
 }
 
 // URLs the math book published before a move. Each must still lead to a page of the built
@@ -1336,6 +1675,13 @@ async function main() {
   checkDependencyLists();
   checkStaticPaths();
   checkInterfaceCut();
+  checkAgnosticText();
+  checkFoundationNames();
+  checkOneDefinitionPerTerm();
+  checkPageRightFigures();
+  checkFrontmatter();
+  checkLabelsAndLinks();
+  checkLeanMarkers();
   checkGlossaryTags();
   if (modes.length === 1 && modes[0] === 'files') return;
   await checkTaggedGlossary();
