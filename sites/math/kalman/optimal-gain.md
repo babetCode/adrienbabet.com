@@ -19,7 +19,7 @@ The optimal gain for blending two estimates with independent errors, on top of t
 
 Two measurements $X$ and $Y$ of the same unknown quantity have independent errors, with variances $P > 0$ and $R > 0$. Blending them as $(1 - a) X + a Y$ gives another estimate, and the *gain* $a$ says how far it moves from $X$ toward $Y$. This chapter finds the gain whose blend has the smallest variance. It is the step at the heart of the Kalman filter, where $P$ is the variance of the prediction and $R$ the variance of the measurement.
 
-The file [OptimalGain.lean](../../../static/data/math/OptimalGain.lean) states and proves each theorem of this chapter in the Lean proof assistant, which checks it against the Mathlib library.
+The file [OptimalGain.lean](../../../static/data/math/OptimalGain.lean) states and proves each theorem of this page in the Lean proof assistant, which checks it against the Mathlib library.
 
 ## The optimal gain
 

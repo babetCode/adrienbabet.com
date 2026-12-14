@@ -96,7 +96,7 @@ Algebra is [ℚ is a commutative ring](#type-theory-theorem-rational-commutative
 ```{embed} #term-cauchy sequence operations in lean
 ```
 
-The results are Cauchy sequences by the [closure properties of Cauchy sequences](#type-theory-lemma-cauchy-sequences-closed).
+The results are Cauchy sequences. The sum, the product and the negation are, by part 4 of the [closure properties of Cauchy sequences](#type-theory-lemma-cauchy-sequences-closed). Mathlib builds the others with `CauSeq.ofEq`, which turns a Cauchy sequence into the sequence that agrees with it at every $n$, equal to it by [function extensionality](#type-theory-theorem-function-extensionality). The difference agrees with $f + (-g)$, since $f\,n - g\,n = f\,n + (-g\,n)$, and $c \bullet f$ with the product of the constant sequence $c$ of part 3 and $f$, since $c \bullet f\,n = c \cdot f\,n$, both by [ℚ is a commutative ring](#type-theory-theorem-rational-commutative-ring). The power $f^m$ agrees with `npowRec m f`, the constant sequence $1$ for $m = 0$ and `npowRec m f * f` for $m + 1$, by [induction](#type-theory-theorem-induction) on $m$, since $x^0 = 1$ and $x^{m+1} = x^m \cdot x$ in ℚ.
 :::
 ::::
 

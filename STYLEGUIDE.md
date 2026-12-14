@@ -226,7 +226,7 @@ A definition or result above the foundations that Lean formalizes records the Le
 (theorem-dot-product-laws)=
 ::::{prf:theorem} Laws of the dot product
 :enumerated: false
-% lean: Matrix.dotProduct_comm, Matrix.add_dotProduct
+% lean: dotProduct_comm, add_dotProduct
 
 The statement.
 ```

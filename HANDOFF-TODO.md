@@ -358,28 +358,28 @@ Tick these as you go.
 - [x] Decisions 1 and 2 answered (see "Decisions")
 - [x] The checks added, and each seen to fail
 - [x] Glossary: foundation terms renamed "in Lean" or "in ZFC", with references updated in every book
-- [ ] Glossary: bundled entries split into one definition each, with pages and diagram nodes updated
-- [ ] Glossary: neutral terms rewritten agnostically
+- [x] Glossary: bundled entries split into one definition each, with pages and diagram nodes updated
+- [x] Glossary: neutral terms rewritten agnostically
 - [x] `foundations.md` and `interface.mmd` agnostic, everywhere `interface.mmd` is copied
-- [ ] `linalg.md` and `linalg/*.md` rewritten, with `linalg.mmd`
-- [ ] `probabilities.md` rewritten on the textbook route, with `probabilities.mmd`, and
+- [x] `linalg.md` and `linalg/*.md` rewritten, with `linalg.mmd`
+- [x] `probabilities.md` rewritten on the textbook route, with `probabilities.mmd`, and
   `optimal-gain.mmd` kept in sync
-- [ ] The dependency-list paragraph moved to `foundations/type-theory.md`, and the
+- [x] The dependency-list paragraph moved to `foundations/type-theory.md`, and the
   `DEPENDENCY_LISTS` check reworked or dropped
-- [ ] `kalman/optimal-gain.md` rewritten, with `optimal-gain.mmd`
-- [ ] Foundation pages audited against rules 2 and 3 and STYLEGUIDE.md
-- [ ] `col-page-right` removed from the three pages with an outline
-- [ ] Every page of math, kinesiology and snowboarding has title, subtitle, label, subject and
+- [x] `kalman/optimal-gain.md` rewritten, with `optimal-gain.mmd`
+- [x] Foundation pages audited against rules 2 and 3 and STYLEGUIDE.md
+- [x] `col-page-right` removed from the three pages with an outline
+- [x] Every page of math, kinesiology and snowboarding has title, subtitle, label, subject and
   description
 - [x] Every link between pages goes to a label, and none to a `.md` path
-- [ ] Every label renamed to the scheme of rule 6, with all links updated
-- [ ] `% lean:` markers recorded per decision 2, with their file check and Lean-side check
-- [ ] STYLEGUIDE.md updated with rules 1–7 and the markers
-- [ ] Unused macros removed from `shared/base.yml`
-- [ ] `make diagrams` run, and `NOT_YET_AGNOSTIC` empty
-- [ ] `make check` passes, and its pass/fail summary is reported
-- [ ] `make lean-check` passes
-- [ ] The final audit below is done
+- [x] Every label renamed to the scheme of rule 6, with all links updated
+- [x] `% lean:` markers recorded per decision 2, with their file check and Lean-side check
+- [x] STYLEGUIDE.md updated with rules 1–7 and the markers
+- [x] Unused macros removed from `shared/base.yml`
+- [x] `make diagrams` run, and `NOT_YET_AGNOSTIC` empty
+- [x] `make check` passes, and its pass/fail summary is reported
+- [x] `make lean-check` passes
+- [x] The final audit below is done
 
 ## Definition of done
 

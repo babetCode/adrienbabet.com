@@ -13,6 +13,11 @@ settings.local.json
 *.swp
 *~
 
+.zed/*
+!.zed/settings.json
+!.zed/tasks.json
+!.zed/debug.json
+
 # macOS
 .DS_Store
 .AppleDouble

@@ -226,7 +226,7 @@ For every predicate $P : \mathbb N \to \mathrm{Prop}$: if, for every $n$, $P\,m$
 :enumerated: false
 :class: dropdown
 
-Lean defines this as `Nat.strongRecOn`, which is `WellFounded.fix` for the relation $<$ on $\mathbb N$ (`Nat.lt_wfRel`), applied to the hypothesis. So it suffices that $<$ is well founded: every $n$ is {term}`accessible <Accessibility in Lean>` for $<$, that is, `Acc (· < ·) n`. Then `WellFounded.fix`, by `Acc.rec` on that proof, gives $P\,n$ from the hypothesis.
+Lean defines this as `Nat.strongRecOn`, which is `WellFounded.fix` for the relation $<$ on $\mathbb N$ (`Nat.lt_wfRel`), applied to the hypothesis. So it suffices that $<$ is {term}`well founded <Well-founded relation in Lean>`: every $n$ is {term}`accessible <Accessibility in Lean>` for $<$, that is, `Acc (· < ·) n`. Then the {term}`well-founded recursion <Well-founded recursion in Lean>` `WellFounded.fix`, by `Acc.rec` on that proof, gives $P\,n$ from the hypothesis.
 
 We prove `Acc (· < ·) n` by [induction](#type-theory-theorem-induction) on $n$, with `Acc.intro`. For zero, there is no $m < \mathrm{zero}$, because $m < \mathrm{zero}$ is $\mathrm{succ}\,m \le \mathrm{zero}$, which is impossible by the [order on ℕ](#type-theory-theorem-natural-number-order). For $\mathrm{succ}\,n$, let $m < \mathrm{succ}\,n$, that is, $\mathrm{succ}\,m \le \mathrm{succ}\,n$. Then $m \le n$, so $m = n$ or $m < n$, both by the order on ℕ. If $m = n$, then `Acc (· < ·) m` is the induction hypothesis, rewritten with the [equality laws](#type-theory-lemma-equality-laws). If $m < n$, it follows from the induction hypothesis `Acc (· < ·) n`, because a proof of `Acc.intro n h` contains, in `h`, a proof of `Acc (· < ·) m` for every $m < n$ (Lean's `Acc.inv`).
 :::

@@ -106,7 +106,7 @@ For every formula $p$, the formulas $\lnot\lnot p \to p$ and $\lnot(p \land \lno
 4. If $\psi$ follows from the assumption $\varphi(y)$, for a variable $y$ that neither $\psi$ nor the other assumptions mention, then $\psi$ follows from $\exists x\,\varphi(x)$.
 :::
 
-Since $\forall x\,\varphi$ abbreviates $\lnot\exists x\,\lnot\varphi$, rules 3 and 4 give the familiar rules for $\forall$: from $\forall x\,\varphi(x)$ infer $\varphi(y)$ for every variable $y$, and if $\varphi(y)$ is proved for a variable $y$ that no assumption mentions, infer $\forall x\,\varphi(x)$. The logic also lets us prove that some set exists, before any axiom of ZFC says anything about sets.
+Since $\forall x\,\varphi$ abbreviates $\lnot\exists x\,\lnot\varphi$, rules 3 and 4 give the familiar rules for $\forall$: from $\forall x\,\varphi(x)$ infer $\varphi(y)$ for every variable $y$, and if $\varphi(y)$ is proved for a variable $y$ that no assumption mentions, infer $\forall x\,\varphi(x)$. The logic also lets us prove that some set exists, before an axiom of ZFC says anything about sets.
 
 (set-theory-lemma-some-set-exists)=
 ::::{prf:lemma} Some set exists

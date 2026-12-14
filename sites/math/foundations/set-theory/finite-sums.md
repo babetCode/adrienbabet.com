@@ -69,7 +69,7 @@ A sum over $\{0, \ldots, n - 1\}$ adds the values one at a time, from $g(0)$ to 
 :::
 ::::
 
-This definition is an instance of the [Recursion Theorem](#set-theory-theorem-recursion): $\sum_{i < n} g(i) := F(n)$ for the function $F : \mathbb N \to R$ with $F(0) = 0$ and $F(k + 1) = F(k) + g(k)$, taking $h_k(x) := x + g(k)$. So $\sum_{i < 3} g(i) = ((0 + g(0)) + g(1)) + g(2)$, and the values of $g$ at $i \ge n$ don't enter $\sum_{i < n} g(i)$. The sums below $n$ follow the laws of addition in $R$, and they let a sum be split at any point.
+This definition is an instance of the [Recursion Theorem](#set-theory-theorem-recursion): $\sum_{i < n} g(i) := F(n)$ for the function $F : \mathbb N \to R$ with $F(0) = 0$ and $F(k + 1) = F(k) + g(k)$, taking $h_k(x) := x + g(k)$. So $\sum_{i < 3} g(i) = ((0 + g(0)) + g(1)) + g(2)$, and the values of $g$ at $i \ge n$ don't enter $\sum_{i < n} g(i)$. The sums below $n$ follow the laws of addition in $R$, and they let a sum be split at every point.
 
 (set-theory-lemma-sums-below-natural-number)=
 ::::{prf:lemma} Sums below n

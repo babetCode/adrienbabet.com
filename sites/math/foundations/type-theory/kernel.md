@@ -374,7 +374,7 @@ Mathlib proves Quotient.eq as the pair `⟨Quotient.exact, Quotient.sound⟩` of
 
 Suppose first that $a \approx b$. Lean core's `Quotient.sound` is [Quot.sound](#type-theory-axiom-quotient-soundness): by the definition of a {term}`quotient <Quotient in Lean>`, `⟦a⟧` is `Quot.mk s.r a` and `⟦b⟧` is `Quot.mk s.r b`, so Quot.sound applied to the relation `s.r` of the {term}`setoid <Setoid in Lean>` gives `⟦a⟧ = ⟦b⟧`.
 
-Now suppose that `⟦a⟧ = ⟦b⟧`. Lean core's `Quotient.exact` lifts the relation $\approx$ itself to a relation `rel` on `Quotient s`, with the {term}`two-argument lift <Quotient lifts and maps in Lean>`: `rel q₁ q₂ := Quotient.liftOn₂ q₁ q₂ (fun a₁ a₂ ↦ a₁ ≈ a₂) h`. The proof $h$ must show $(a_1 \approx a_2) = (b_1 \approx b_2)$ whenever $a_1 \approx b_1$ and $a_2 \approx b_2$. If $a_1 \approx a_2$, then $b_1 \approx a_1 \approx a_2 \approx b_2$, so $b_1 \approx b_2$ by symmetry and transitivity. If $b_1 \approx b_2$, then $a_1 \approx b_1 \approx b_2 \approx a_2$, so $a_1 \approx a_2$ in the same way. Hence $(a_1 \approx a_2) \leftrightarrow (b_1 \approx b_2)$, and [propext](#type-theory-axiom-propositional-extensionality) turns that equivalence into the equality $h$ needs.
+Now suppose that `⟦a⟧ = ⟦b⟧`. Lean core's `Quotient.exact` lifts the relation $\approx$ itself to a relation `rel` on `Quotient s`, with the {term}`two-argument lift <Quotient two-argument lift in Lean>`: `rel q₁ q₂ := Quotient.liftOn₂ q₁ q₂ (fun a₁ a₂ ↦ a₁ ≈ a₂) h`. The proof $h$ must show $(a_1 \approx a_2) = (b_1 \approx b_2)$ whenever $a_1 \approx b_1$ and $a_2 \approx b_2$. If $a_1 \approx a_2$, then $b_1 \approx a_1 \approx a_2 \approx b_2$, so $b_1 \approx b_2$ by symmetry and transitivity. If $b_1 \approx b_2$, then $a_1 \approx b_1 \approx b_2 \approx a_2$, so $a_1 \approx a_2$ in the same way. Hence $(a_1 \approx a_2) \leftrightarrow (b_1 \approx b_2)$, and [propext](#type-theory-axiom-propositional-extensionality) turns that equivalence into the equality $h$ needs.
 
 By the computation rule of `Quotient.liftOn₂`, `rel ⟦x⟧ ⟦y⟧` is definitionally equal to $x \approx y$ for all $x, y : \alpha$. So `rel q q` holds for every `q : Quotient s`: by the kernel's `Quot.ind` (Lean writes `Quotient.inductionOn`), it is enough that `rel ⟦x⟧ ⟦x⟧` holds for every $x$, and that is $x \approx x$, which holds by reflexivity. Part 4 of the [equality laws](#type-theory-lemma-equality-laws), with $P\,q$ the proposition `rel ⟦a⟧ q`, turns `rel ⟦a⟧ ⟦a⟧` and `⟦a⟧ = ⟦b⟧` into `rel ⟦a⟧ ⟦b⟧`, which is $a \approx b$.
 :::
@@ -382,11 +382,11 @@ By the computation rule of `Quotient.liftOn₂`, `rel ⟦x⟧ ⟦y⟧` is defini
 
 Functions of two arguments, and functions from one quotient to another, are lifted in the same way.
 
-(type-theory-def-quotient-lifts-and-maps)=
+(type-theory-def-quotient-two-argument-lift)=
 ::::{div}
 :::{admonition}
 :class: dictionary
-```{embed} #term-quotient lifts and maps in lean
+```{embed} #term-quotient two-argument lift in lean
 ```
 :::
 ::::

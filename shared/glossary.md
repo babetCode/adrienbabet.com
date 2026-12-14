@@ -13,7 +13,7 @@ Archimedean in Lean {tags}`math, type theory`
 : A {term}`commutative ring <Commutative ring in Lean>` $\alpha$ with a {term}`partial order <Partial order in Lean>` is Archimedean, `Archimedean α`, when for all $x, y : \alpha$ with $0 < y$ there is a {term}`natural number <Natural number in Lean>` $n$ with $x \le n \bullet y$ (an {term}`existential quantifier <Existential quantifier in Lean>`), where $n \bullet y$ is the scalar multiple `nsmul n y` of the commutative ring.
 
 Biconditional in ZFC {tags}`math, logic, set theory`
-: For {term}`formulas <Formula in ZFC>` $\varphi$ and $\psi$, $\varphi \leftrightarrow \psi :\Leftrightarrow (\varphi \to \psi) \land (\psi \to \varphi)$, read \"$\varphi$ if and only if $\psi$\" ({term}`implication <Implication in ZFC>`).
+: For {term}`formulas <Formula in ZFC>` $\varphi$ and $\psi$, $\varphi \leftrightarrow \psi :\Leftrightarrow (\varphi \to \psi) \land (\psi \to \varphi)$, read "$\varphi$ if and only if $\psi$" ({term}`implication <Implication in ZFC>`).
 
 Bijection in ZFC {tags}`math, set theory`
 : A {term}`function <Function in ZFC>` $f : A \to B$ is a bijection when, for all $a, a' \in A$, $f(a) = f(a')$ implies $a = a'$, and every $b \in B$ is $f(a)$ for some $a \in A$.
@@ -64,10 +64,10 @@ Cauchy completion in Lean {tags}`math, number systems, type theory`
 : The Cauchy completion of $\mathbb Q$, `CauSeq.Completion.Cauchy abs`, is the {term}`quotient <Quotient in Lean>` of the {term}`Cauchy sequence type <Cauchy sequence type in Lean>` by the {term}`Cauchy sequence equivalence <Cauchy sequence equivalence in Lean>`. The class `⟦f⟧` of a sequence $f$ is written `mk f`.
 
 Cauchy completion inverse in Lean {tags}`math, number systems, type theory`
-: On the {term}`Cauchy completion <Cauchy completion in Lean>`, $x^{-1}$ is `Quotient.liftOn x (f ↦ mk (if h : LimZero f then 0 else inv f h))`, using the {term}`quotient <Quotient in Lean>`, {term}`if-then-else <If-then-else in Lean>`, {term}`limit zero <Limit zero in Lean>`, the {term}`Cauchy sequence inverse <Cauchy sequence inverse in Lean>` and the {term}`Cauchy completion constants <Cauchy completion constants in Lean>`, with `LimZero f` decided by {term}`classical decidability <Classical decidability in Lean>`.
+: On the {term}`Cauchy completion <Cauchy completion in Lean>`, $x^{-1}$ is `Quotient.liftOn x (f ↦ mk (if h : LimZero f then 0 else inv f h))`, using the {term}`quotient <Quotient in Lean>`, its {term}`lift <Quotient lift in Lean>`, the {term}`dependent if-then-else <Dependent if-then-else in Lean>`, {term}`limit zero <Limit zero in Lean>`, the {term}`Cauchy sequence inverse <Cauchy sequence inverse in Lean>` and the {term}`Cauchy sequence constants <Cauchy sequence constants in Lean>`, with `LimZero f` decided by {term}`classical decidability <Classical decidability in Lean>`.
 
 Cauchy completion operations in Lean {tags}`math, number systems, type theory`
-: The operations on the {term}`Cauchy completion <Cauchy completion in Lean>` are the {term}`Cauchy sequence operations <Cauchy sequence operations in Lean>` passed to the quotient: addition, multiplication and subtraction by `Quotient.map₂`, and negation, the scalar multiple and the power by `Quotient.map` ({term}`quotient lifts and maps <Quotient lifts and maps in Lean>`).
+: The operations on the {term}`Cauchy completion <Cauchy completion in Lean>` are the {term}`Cauchy sequence operations <Cauchy sequence operations in Lean>` passed to the quotient: addition, multiplication and subtraction by `Quotient.map₂` (the {term}`two-argument map <Quotient two-argument map in Lean>`), and negation, the scalar multiple and the power by `Quotient.map` (the {term}`quotient map <Quotient map in Lean>`).
 
 Cauchy sequence constants in Lean {tags}`math, number systems, type theory`
 : The constants $0$, $1$, `natCast n` and `intCast z` of the {term}`Cauchy sequence type <Cauchy sequence type in Lean>`, for a {term}`natural number <Natural number in Lean>` $n$ and an {term}`integer <Integer in Lean>` $z$, are the {term}`constant sequences <Constant Cauchy sequence in Lean>` `const 0`, `const 1`, `const (natCast n)` and `const (intCast z)`, with the constants of the {term}`rational commutative ring <Rational commutative ring in Lean>`.
@@ -187,7 +187,7 @@ Disjunction in Lean {tags}`math, lean-lang, logic, type theory`
 : For propositions $a$ and $b$, the disjunction $a \lor b$ (Lean's `Or a b`) is the inductive type with the constructors `Or.inl : a → a ∨ b` and `Or.inr : b → a ∨ b`. Its recursor is proof by cases: for every proposition $c$, if $a \to c$ and $b \to c$, then $a \lor b \to c$.
 
 Disjunction in ZFC {tags}`math, logic, set theory`
-: For {term}`formulas <Formula in ZFC>` $\varphi$ and $\psi$, $\varphi \lor \psi :\Leftrightarrow \lnot(\lnot\varphi \land \lnot\psi)$, read \"$\varphi$ or $\psi$\".
+: For {term}`formulas <Formula in ZFC>` $\varphi$ and $\psi$, $\varphi \lor \psi :\Leftrightarrow \lnot(\lnot\varphi \land \lnot\psi)$, read "$\varphi$ or $\psi$".
 
 Distributive lattice in Lean {tags}`math, type theory`
 : For a type $\alpha$, an instance of the class `DistribLattice α` is a {term}`lattice <Lattice in Lean>` on $\alpha$ with the law $(a \sqcup b) \sqcap (a \sqcup c) \le a \sqcup (b \sqcap c)$ for all $a, b, c : \alpha$.
@@ -241,7 +241,7 @@ Field {tags}`math`
 : A field is a {term}`commutative ring` with $0 \neq 1$ and with an element $a^{-1}$, the inverse of $a$, for each $a \neq 0$, such that $a \cdot a^{-1} = 1$.
 
 Field in Lean {tags}`math, type theory`
-: For a type $K$, an instance of the class `Field K` is a {term}`commutative ring <Commutative ring in Lean>` together with an inverse $a^{-1}$, a division $a / b$, integer powers `zpow : ℤ → K → K`, casts `ratCast : ℚ → K` and `nnratCast : ℚ≥0 → K` from the {term}`rational numbers <Rational number in Lean>` and the {term}`nonnegative rationals <Nonnegative rational in Lean>`, and scalar multiples `qsmul : ℚ → K → K` and `nnqsmul : ℚ≥0 → K → K`. Its laws are: $a / b = a \cdot b^{-1}$; $a \ne 0 \to a \cdot a^{-1} = 1$ (using {term}`negation <Negation in Lean>` and {term}`equality <Equality in Lean>`); $0^{-1} = 0$; $\exists\,a\,b, a \ne b$ (an {term}`existential quantifier <Existential quantifier in Lean>`); `zpow (ofNat zero) a = 1`, `zpow (ofNat (succ n)) a = zpow (ofNat n) a · a`, and `zpow (negSucc n) a = (zpow (ofNat (succ n)) a)⁻¹`; `ratCast q = intCast q.num / natCast q.den`; `nnratCast q = natCast (natAbs q.val.num) / natCast q.val.den`, with the {term}`absolute value <Integer absolute value in Lean>`; and `qsmul q a = ratCast q · a` and `nnqsmul q a = nnratCast q · a`.
+: For a type $K$, an instance of the class `Field K` is a {term}`commutative ring <Commutative ring in Lean>` together with an inverse $a^{-1}$, a division $a / b$, integer powers `zpow : ℤ → K → K`, casts `ratCast : ℚ → K` and `nnratCast : ℚ≥0 → K` from the {term}`rational numbers <Rational number in Lean>` and the {term}`nonnegative rationals <Nonnegative rational in Lean>`, and scalar multiples `qsmul : ℚ → K → K` and `nnqsmul : ℚ≥0 → K → K`. Its laws are: $a / b = a \cdot b^{-1}$; $a \ne 0 \to a \cdot a^{-1} = 1$ (using the {term}`inequality <Inequality in Lean>` and {term}`equality <Equality in Lean>`); $0^{-1} = 0$; $\exists\,a\,b, a \ne b$ (an {term}`existential quantifier <Existential quantifier in Lean>`); `zpow (ofNat zero) a = 1`, `zpow (ofNat (succ n)) a = zpow (ofNat n) a · a`, and `zpow (negSucc n) a = (zpow (ofNat (succ n)) a)⁻¹`; `ratCast q = intCast q.num / natCast q.den`; `nnratCast q = natCast (natAbs q.val.num) / natCast q.val.den`, with the {term}`absolute value <Integer absolute value in Lean>`; and `qsmul q a = ratCast q · a` and `nnqsmul q a = nnratCast q · a`.
 
 Finite set {tags}`math`
 : A {term}`set <Set>` $S$ is finite when, for some {term}`natural number` $n$, some function $e$ from $\{k \in \mathbb N : k < n\}$ to $S$ takes every element of $S$ as its value at exactly one $k$.
@@ -298,7 +298,7 @@ Image in ZFC {tags}`math, set theory`
 : For a {term}`function <Function in ZFC>` $f : A \to B$ and a {term}`subset <Subset in ZFC>` $S$ of $A$, $f[S] := \{b \in B : b = f(a) \text{ for some } a \in S\}$ ({term}`set-builder notation <Set-builder notation in ZFC>`).
 
 Implication in ZFC {tags}`math, logic, set theory`
-: For {term}`formulas <Formula in ZFC>` $\varphi$ and $\psi$, $\varphi \to \psi :\Leftrightarrow \lnot(\varphi \land \lnot\psi)$, read \"if $\varphi$, then $\psi$\".
+: For {term}`formulas <Formula in ZFC>` $\varphi$ and $\psi$, $\varphi \to \psi :\Leftrightarrow \lnot(\varphi \land \lnot\psi)$, read "if $\varphi$, then $\psi$".
 
 Indefinite description in Lean {tags}`math, lean-lang, logic, type theory`
 : For a predicate $p$ on a type $\alpha$ and a proof $h$ of the {term}`existential quantifier <Existential quantifier in Lean>` $\exists x, p\,x$, `Classical.indefiniteDescription p h` is `Classical.choice _`, the element of the {term}`subtype <Subtype in Lean>` `{x // p x}` that the axiom of choice picks, given a proof `_` that the subtype is a {term}`nonempty type <Nonempty type in Lean>`.
@@ -364,7 +364,7 @@ Integer in ZFC {tags}`math, number systems, set theory`
 : The set of the integers is the {term}`quotient <Quotient in ZFC>` $\mathbb Z := (\mathbb N \times \mathbb N)/{\sim}$ by the {term}`integer pair relation <Integer pair relation in ZFC>` $\sim$, and $[a, b]$ denotes the class of $(a, b)$.
 
 Integer linear order in Lean {tags}`math, number systems, type theory`
-: The instance `Int.instLinearOrder` of the {term}`linear order <Linear order in Lean>` class on the {term}`integers <Integer in Lean>` takes $\le$ from `Int.le` ({term}`integer order <Integer order in Lean>`) and $<$ from `Int.lt` ({term}`integer strict order <Integer strict order in Lean>`). It decides them with `Int.decLe` and `Int.decLt` ({term}`integer decidable order <Integer decidable order in Lean>`) and equality with `Int.decEq` ({term}`integer decidable equality <Integer decidable equality in Lean>`), and keeps the class's defaults for `min`, `max` and `compare`.
+: The instance `Int.instLinearOrder` of the {term}`linear order <Linear order in Lean>` class on the {term}`integers <Integer in Lean>` takes $\le$ from `Int.le` ({term}`integer order <Integer order in Lean>`) and $<$ from `Int.lt` ({term}`integer strict order <Integer strict order in Lean>`). It decides them with `Int.decLe` ({term}`integer decidable order <Integer decidable order in Lean>`) and `Int.decLt` ({term}`integer decidable strict order <Integer decidable strict order in Lean>`) and equality with `Int.decEq` ({term}`integer decidable equality <Integer decidable equality in Lean>`), and keeps the class's defaults for `min`, `max` and `compare`.
 
 Integer multiplication in Lean {tags}`math, number systems, type theory`
 : For {term}`integers <Integer in Lean>` $a$ and $b$, $a \cdot b$ (Lean's `Int.mul`) is defined by cases on both, using {term}`natural number multiplication <Natural number multiplication in Lean>` and the {term}`negation of a natural number <Negation of a natural number in Lean>`: `ofNat m · ofNat n := ofNat (m · n)`, `ofNat m · negSucc n := negOfNat (m · succ n)`, `negSucc m · ofNat n := negOfNat (succ m · n)`, and `negSucc m · negSucc n := ofNat (succ m · succ n)`.
@@ -432,9 +432,6 @@ Inverse matrix {tags}`math, linear algebra`
 Invertible matrix {tags}`math, linear algebra`
 : For a {term}`finite set` $I$, an $I \times I$ {term}`matrix <Matrix>` $A$ is invertible when some $I \times I$ matrix $B$ has $AB = \mathbf 1_I$ and $BA = \mathbf 1_I$ ({term}`matrix multiplication`, {term}`identity matrix`).
 
-Lattice {tags}`math`
-: A {term}`partial order` $\le$ on a set $A$ is a lattice when, for all $a, b \in A$, the {term}`subset` $\{x \in A : x = a \text{ or } x = b\}$ of $A$ has a {term}`least upper bound` and a {term}`greatest lower bound`.
-
 Lattice absolute value in Lean {tags}`math, type theory`
 : On the {term}`rational numbers <Rational number in Lean>`, $\mathrm{abs}\,a := a \sqcup -a$ (Mathlib's $|a|$), where $\sqcup$ is the join of the {term}`lattice of a linear order <Lattice of a linear order in Lean>` for the {term}`rational linear order <Rational linear order in Lean>`, and $-a$ is the {term}`rational negation <Rational negation in Lean>`.
 
@@ -448,7 +445,7 @@ Least integer with a property in Lean {tags}`math, number systems, type theory`
 : For a predicate $P$ on the {term}`integers <Integer in Lean>` that is a {term}`decidable proposition <Decidable proposition in Lean>` at each integer, an integer $b$ with $b \le z$ for every $z$ with $P\,z$ ({term}`integer order <Integer order in Lean>`), and a proof that $P$ holds at some integer ({term}`existential quantifier <Existential quantifier in Lean>`), `Int.leastOfBdd b _ _` is the element of the {term}`subtype <Subtype in Lean>` `{m : ℤ // P m ∧ ∀ z, P z → m ≤ z}` ({term}`conjunction <Conjunction in Lean>`) whose value is $b + \mathtt{ofNat}\,n$ ({term}`integer addition <Integer addition in Lean>`), for the {term}`least natural number <Least natural number with a property in Lean>` $n$ with $P\,(b + \mathtt{ofNat}\,n)$.
 
 Least natural number with a property in Lean {tags}`math, number systems, type theory`
-: For a predicate $p$ on the {term}`natural numbers <Natural number in Lean>` that is a {term}`decidable proposition <Decidable proposition in Lean>` at each number, and a proof $h$ of $\exists n, p\,n$ ({term}`existential quantifier <Existential quantifier in Lean>`), `Nat.find h` is the `val` field of `Nat.findX h`, the element of the {term}`subtype <Subtype in Lean>` `{n // p n ∧ ∀ m < n, ¬p m}` ({term}`conjunction <Conjunction in Lean>`, {term}`natural number strict order <Natural number strict order in Lean>`, {term}`negation <Negation in Lean>`) that tests $0, 1, 2, \ldots$ in turn with {term}`if-then-else <If-then-else in Lean>`, by `WellFounded.fix` ({term}`accessibility <Accessibility in Lean>`) for the relation that relates $n + 1$ to $n$ when $p$ fails at every $k \le n$ ({term}`natural number order <Natural number order in Lean>`).
+: For a predicate $p$ on the {term}`natural numbers <Natural number in Lean>` that is a {term}`decidable proposition <Decidable proposition in Lean>` at each number, and a proof $h$ of $\exists n, p\,n$ ({term}`existential quantifier <Existential quantifier in Lean>`), `Nat.find h` is the `val` field of `Nat.findX h`, the element of the {term}`subtype <Subtype in Lean>` `{n // p n ∧ ∀ m < n, ¬p m}` ({term}`conjunction <Conjunction in Lean>`, {term}`natural number strict order <Natural number strict order in Lean>`, {term}`negation <Negation in Lean>`) that tests $0, 1, 2, \ldots$ in turn with {term}`if-then-else <If-then-else in Lean>`, by `WellFounded.fix` ({term}`well-founded recursion <Well-founded recursion in Lean>`) for the relation that relates $n + 1$ to $n$ when $p$ fails at every $k \le n$ ({term}`natural number order <Natural number order in Lean>`), which $h$ makes {term}`well founded <Well-founded relation in Lean>` through {term}`accessibility <Accessibility in Lean>`.
 
 Least upper bound {tags}`math`
 : For a {term}`subset` $S$ of a set with a {term}`partial order` $\le$, a least upper bound of $S$ is an {term}`upper bound` $u$ of $S$ with $u \le v$ for every upper bound $v$ of $S$.
@@ -502,10 +499,7 @@ List right fold in Lean {tags}`math, lean-lang, type theory`
 : For a function $f : \alpha \to \beta \to \beta$ and $b : \beta$, `foldr f b` is defined on {term}`lists <List in Lean>` by recursion: `foldr f b [] := b` and `foldr f b (a :: l) := f a (foldr f b l)`.
 
 List without duplicates in Lean {tags}`math, lean-lang, linear algebra, type theory`
-: A {term}`list <List in Lean>` $l$ has no duplicates, `List.Nodup l`, when `Pairwise (· ≠ ·) l` ({term}`pairwise relation <List pairwise relation in Lean>`), with {term}`negation <Negation in Lean>` and {term}`equality <Equality in Lean>`.
-
-Logical connectives in ZFC {tags}`math, logic, set theory`
-: The other connectives and $\forall$ abbreviate {term}`formulas <Formula in ZFC>` built from $\lnot$, $\land$ and $\exists$: $\varphi \lor \psi := \lnot(\lnot\varphi \land \lnot\psi)$, $\varphi \to \psi := \lnot(\varphi \land \lnot\psi)$, $\varphi \leftrightarrow \psi := (\varphi \to \psi) \land (\psi \to \varphi)$ and $\forall x\,\varphi := \lnot\exists x\,\lnot\varphi$. Also $x \notin y := \lnot(x \in y)$, $\exists x \in A\,\varphi := \exists x\,(x \in A \land \varphi)$ and $\forall x \in A\,\varphi := \forall x\,(x \in A \to \varphi)$.
+: A {term}`list <List in Lean>` $l$ has no duplicates, `List.Nodup l`, when `Pairwise (· ≠ ·) l` ({term}`pairwise relation <List pairwise relation in Lean>`), with the {term}`inequality <Inequality in Lean>`.
 
 Logical equivalence in Lean {tags}`math, lean-lang, logic, type theory`
 : For propositions $a$ and $b$, $a \leftrightarrow b$ (Lean's `Iff a b`) is the structure with the single constructor `Iff.intro : (a → b) → (b → a) → (a ↔ b)`. Its fields `mp : a → b` and `mpr : b → a` are the two directions.
@@ -550,28 +544,28 @@ Minimum {tags}`math`
 : For elements $a$ and $b$ of a set with a {term}`linear order` $\le$, $\min(a, b) := \begin{cases} a & \text{if } a \le b, \\ b & \text{otherwise} \end{cases}$ ({term}`definition by cases`).
 
 Multiset addition in Lean {tags}`math, linear algebra, type theory`
-: For {term}`multisets <Multiset in Lean>` $s$ and $t$, `s + t := Quotient.liftOn₂ s t (fun l₁ l₂ ↦ ↑(l₁ ++ l₂)) _`, with {term}`list append <List append in Lean>` and the {term}`quotient lifts <Quotient lifts and maps in Lean>`, where the proof `_` shows that permuting $l_1$ or $l_2$ does not change the result.
+: For {term}`multisets <Multiset in Lean>` $s$ and $t$, `s + t := Quotient.liftOn₂ s t (fun l₁ l₂ ↦ ↑(l₁ ++ l₂)) _`, with {term}`list append <List append in Lean>` and the {term}`two-argument lift <Quotient two-argument lift in Lean>`, where the proof `_` shows that permuting $l_1$ or $l_2$ does not change the result.
 
 Multiset cons in Lean {tags}`math, type theory`
-: For $a : \alpha$ and a {term}`multiset <Multiset in Lean>` $s$ of elements of $\alpha$, `a ::ₘ s := Quot.liftOn s (fun l ↦ ↑(a :: l)) _` ({term}`quotient lifts <Quotient lifts and maps in Lean>`), where the proof `_` shows that $l_1 \sim l_2$ implies `↑(a :: l₁) = ↑(a :: l₂)` ({term}`list permutation <List permutation in Lean>`).
+: For $a : \alpha$ and a {term}`multiset <Multiset in Lean>` $s$ of elements of $\alpha$, `a ::ₘ s := Quot.liftOn s (fun l ↦ ↑(a :: l)) _` ({term}`quotient lift <Quotient lift in Lean>`), where the proof `_` shows that $l_1 \sim l_2$ implies `↑(a :: l₁) = ↑(a :: l₂)` ({term}`list permutation <List permutation in Lean>`).
 
 Multiset in Lean {tags}`math, linear algebra, type theory`
 : For a type $\alpha$, Mathlib's type of multisets is the {term}`quotient <Quotient in Lean>` `Multiset α := Quotient (List.isSetoid α)` of the {term}`lists <List in Lean>` by the {term}`permutation setoid <List permutation setoid in Lean>`. The class `⟦l⟧` of a list $l$ is written `↑l`.
 
 Multiset map in Lean {tags}`math, type theory`
-: For a function $f : \alpha \to \beta$ and a {term}`multiset <Multiset in Lean>` $s$ of elements of $\alpha$, `map f s := Quot.liftOn s (fun l ↦ ↑(map f l)) _`, with {term}`list map <List map in Lean>` and the {term}`quotient lifts <Quotient lifts and maps in Lean>`, where the proof `_` shows that permuting $l$ does not change the result.
+: For a function $f : \alpha \to \beta$ and a {term}`multiset <Multiset in Lean>` $s$ of elements of $\alpha$, `map f s := Quot.liftOn s (fun l ↦ ↑(map f l)) _`, with {term}`list map <List map in Lean>` and the {term}`quotient lift <Quotient lift in Lean>`, where the proof `_` shows that permuting $l$ does not change the result.
 
 Multiset membership in Lean {tags}`math, type theory`
-: For $a : \alpha$ and a {term}`multiset <Multiset in Lean>` $s$ of elements of $\alpha$, the proposition `a ∈ s := Quot.liftOn s (fun l ↦ a ∈ l) _`, with {term}`list membership <List membership in Lean>` and the {term}`quotient lifts <Quotient lifts and maps in Lean>`, where the proof `_` shows that permuting $l$ does not change the proposition.
+: For $a : \alpha$ and a {term}`multiset <Multiset in Lean>` $s$ of elements of $\alpha$, the proposition `a ∈ s := Quot.liftOn s (fun l ↦ a ∈ l) _`, with {term}`list membership <List membership in Lean>` and the {term}`quotient lift <Quotient lift in Lean>`, where the proof `_` shows that permuting $l$ does not change the proposition.
 
 Multiset right fold in Lean {tags}`math, type theory`
-: For a {term}`left-commutative function <Left-commutative function in Lean>` $f : \alpha \to \beta \to \beta$, $b : \beta$ and a {term}`multiset <Multiset in Lean>` $s$ of elements of $\alpha$, `foldr f b s := Quot.liftOn s (fun l ↦ foldr f b l) _`, with the {term}`list right fold <List right fold in Lean>` and the {term}`quotient lifts <Quotient lifts and maps in Lean>`, where the proof `_` shows that permuting $l$ does not change the result.
+: For a {term}`left-commutative function <Left-commutative function in Lean>` $f : \alpha \to \beta \to \beta$, $b : \beta$ and a {term}`multiset <Multiset in Lean>` $s$ of elements of $\alpha$, `foldr f b s := Quot.liftOn s (fun l ↦ foldr f b l) _`, with the {term}`list right fold <List right fold in Lean>` and the {term}`quotient lift <Quotient lift in Lean>`, where the proof `_` shows that permuting $l$ does not change the result.
 
 Multiset sum in Lean {tags}`math, linear algebra, type theory`
 : For a {term}`commutative ring <Commutative ring in Lean>` $\alpha$, the sum of a {term}`multiset <Multiset in Lean>` $s$ of elements of $\alpha$ is `s.sum := foldr (· + ·) 0 s`, the {term}`multiset right fold <Multiset right fold in Lean>` of the addition of $\alpha$.
 
 Multiset without duplicates in Lean {tags}`math, type theory`
-: A {term}`multiset <Multiset in Lean>` $s$ has no duplicates when `Nodup s := Quot.liftOn s List.Nodup _`, with {term}`lists without duplicates <List without duplicates in Lean>` and the {term}`quotient lifts <Quotient lifts and maps in Lean>`, where the proof `_` shows that permuting a list does not change the proposition.
+: A {term}`multiset <Multiset in Lean>` $s$ has no duplicates when `Nodup s := Quot.liftOn s List.Nodup _`, with {term}`lists without duplicates <List without duplicates in Lean>` and the {term}`quotient lift <Quotient lift in Lean>`, where the proof `_` shows that permuting a list does not change the proposition.
 
 Natural ceiling in Lean {tags}`math, type theory`
 : In a {term}`floor ring <Floor ring in Lean>` $\alpha$, the natural ceiling of $a : \alpha$ (Mathlib's `Nat.ceil a`) is $\lceil a\rceil_+ :=$ `toNat ⌈a⌉`, with the {term}`integer to natural number <Integer to natural number in Lean>`.
@@ -584,9 +578,6 @@ Natural number addition in Lean {tags}`math, number systems, type theory`
 
 Natural number addition in ZFC {tags}`math, number systems, set theory`
 : Addition on $\mathbb N$ is the {term}`binary operation <Binary operation in ZFC>` $+$ on the {term}`natural numbers <Natural number in ZFC>` defined by recursion on the second argument: $m + 0 := m$ and $m + S(n) := S(m + n)$ for all $m, n \in \mathbb N$ ({term}`successor <Successor in ZFC>`, {term}`zero <Natural number zero in ZFC>`).
-
-Natural number arithmetic in ZFC {tags}`math, number systems, set theory`
-: Addition and multiplication on the {term}`natural numbers <Natural number in ZFC>` are defined by recursion on the second argument: $m + 0 := m$, $m + S(n) := S(m + n)$, $m \cdot 0 := 0$ and $m \cdot S(n) := m \cdot n + m$. So $n + 1 = S(n)$. The order is membership: $m < n :\Leftrightarrow m \in n$, and $m \le n :\Leftrightarrow m < n \lor m = n$. So the elements of $n$ are the natural numbers below $n$, and $n = \{0, 1, \ldots, n - 1\}$.
 
 Natural number Boolean equality in Lean {tags}`math, number systems, type theory`
 : For {term}`natural numbers <Natural number in Lean>` $m$ and $n$, the {term}`Boolean <Boolean in Lean>` `Nat.beq m n` is defined by recursion: it is `true` for zero and zero, it is `Nat.beq m n` for $\mathrm{succ}\,m$ and $\mathrm{succ}\,n$, and it is `false` when exactly one of the two is zero.
@@ -616,7 +607,7 @@ Natural number in ZFC {tags}`math, number systems, set theory`
 : The set of the natural numbers is $\mathbb N := \{n \in I : n \in J \text{ for every inductive set } J\}$, for an {term}`inductive set <Inductive set in ZFC>` $I$, and its elements are the natural numbers ({term}`set-builder notation <Set-builder notation in ZFC>`).
 
 Natural number linear order in Lean {tags}`math, number systems, type theory`
-: The instance `Nat.instLinearOrder` of the {term}`linear order <Linear order in Lean>` class on the {term}`natural numbers <Natural number in Lean>` takes $\le$ from `Nat.le` ({term}`natural number order <Natural number order in Lean>`) and $<$ from `Nat.lt` ({term}`natural number strict order <Natural number strict order in Lean>`), decides them with `Nat.decLe` and `Nat.decLt` ({term}`natural number decidable order <Natural number decidable order in Lean>`) and equality with `Nat.decEq` ({term}`natural number decidable equality <Natural number decidable equality in Lean>`), and keeps the class's defaults for `min`, `max` and `compare`.
+: The instance `Nat.instLinearOrder` of the {term}`linear order <Linear order in Lean>` class on the {term}`natural numbers <Natural number in Lean>` takes $\le$ from `Nat.le` ({term}`natural number order <Natural number order in Lean>`) and $<$ from `Nat.lt` ({term}`natural number strict order <Natural number strict order in Lean>`), decides them with `Nat.decLe` ({term}`natural number decidable order <Natural number decidable order in Lean>`) and `Nat.decLt` ({term}`natural number decidable strict order <Natural number decidable strict order in Lean>`) and equality with `Nat.decEq` ({term}`natural number decidable equality <Natural number decidable equality in Lean>`), and keeps the class's defaults for `min`, `max` and `compare`.
 
 Natural number multiplication in Lean {tags}`math, number systems, type theory`
 : For {term}`natural numbers <Natural number in Lean>` $m$ and $n$, $m \cdot n$ (Lean's `Nat.mul`) is defined by recursion on $n$: $m \cdot \mathrm{zero} := \mathrm{zero}$ and $m \cdot \mathrm{succ}\,n := m \cdot n + m$, using {term}`addition <Natural number addition in Lean>`.
@@ -631,7 +622,7 @@ Natural number order in Lean {tags}`math, number systems, type theory`
 : For {term}`natural numbers <Natural number in Lean>` $n$ and $m$, $n \le m$ (Lean's `Nat.le n m`) is the inductive proposition with the constructors `Nat.le.refl : n ≤ n` and `Nat.le.step : n ≤ m → n ≤ succ m`. The kernel adds the recursor `Nat.le.rec`, which proves a property of every $m$ with $n \le m$ from the property of $n$ and a step from $m$ to $\mathrm{succ}\,m$. $m \ge n$ means $n \le m$.
 
 Natural number order in ZFC {tags}`math, number systems, set theory`
-: For {term}`natural numbers <Natural number in ZFC>` $m$ and $n$, $m < n :\Leftrightarrow m \in n$, read \"$m$ is less than $n$\".
+: For {term}`natural numbers <Natural number in ZFC>` $m$ and $n$, $m < n :\Leftrightarrow m \in n$, read "$m$ is less than $n$".
 
 Natural number power in Lean {tags}`math, number systems, type theory`
 : For {term}`natural numbers <Natural number in Lean>` $m$ and $n$, $m^n$ (Lean's `Nat.pow`) is defined by recursion on $n$: $m^{\mathrm{zero}} := \mathrm{succ}\,\mathrm{zero}$ and $m^{\mathrm{succ}\,n} := m^n \cdot m$, using {term}`multiplication <Natural number multiplication in Lean>`.
@@ -703,7 +694,7 @@ Pairwise disjoint family {tags}`math`
 : A family $(A_i)_{i \in I}$ of {term}`sets <Set>` is pairwise disjoint when $A_i$ and $A_j$ are {term}`disjoint <Disjoint sets>` for every two distinct $i, j \in I$.
 
 Pairwise disjoint family in Lean {tags}`math, type theory`
-: A family $s : \iota \to$ `Set α` of {term}`sets <Set in Lean>` is pairwise disjoint, `Pairwise (Disjoint on s)`, when `Disjoint (s i) (s j)` for all $i, j : \iota$ with $i \ne j$ ({term}`disjoint sets <Disjoint sets in Lean>`, {term}`negation <Negation in Lean>`, {term}`equality <Equality in Lean>`).
+: A family $s : \iota \to$ `Set α` of {term}`sets <Set in Lean>` is pairwise disjoint, `Pairwise (Disjoint on s)`, when `Disjoint (s i) (s j)` for all $i, j : \iota$ with $i \ne j$ ({term}`disjoint sets <Disjoint sets in Lean>`, {term}`inequality <Inequality in Lean>`).
 
 Partial order {tags}`math`
 : A partial order on a {term}`set <Set>` $A$ is a relation $\le$ on $A$ such that, for all $a, b, c \in A$: $a \le a$; $a \le b$ and $b \le c$ imply $a \le c$; and $a \le b$ and $b \le a$ imply $a = b$.
@@ -756,14 +747,14 @@ Quotient in ZFC {tags}`math, set theory`
 Quotient lift in Lean {tags}`math, lean-lang, type theory`
 : For a {term}`setoid <Setoid in Lean>` on a type $\alpha$, a function $f : \alpha \to \beta$ and a proof $h$ that $a \approx b$ implies $f\,a = f\,b$, the function `Quotient.lift f h` from the {term}`quotient <Quotient in Lean>` to $\beta$ is `Quot.lift f h`, the kernel's lift. `Quotient.liftOn q f h` is `Quotient.lift f h q`, the same function with its argument first.
 
-Quotient lifts and maps in Lean {tags}`math, lean-lang, type theory`
-: For {term}`setoids <Setoid in Lean>` on types $\alpha$ and $\alpha'$, a function $f : \alpha \to \alpha' \to \beta$, and a proof $h$ that $a_1 \approx b_1$ and $a_2 \approx b_2$ imply $f\,a_1\,a_2 = f\,b_1\,b_2$, the two-argument lift `Quotient.lift₂ f h q₁ q₂` is `Quotient.lift (fun a ↦ Quotient.lift (f a) _ q₂) _ q₁`, a {term}`quotient lift <Quotient lift in Lean>` of quotient lifts, where the two proofs `_` are built from $h$. `Quotient.liftOn₂ q₁ q₂ f h` is `Quotient.lift₂ f h q₁ q₂`, the same function with its arguments first.
-
 Quotient map in Lean {tags}`math, lean-lang, type theory`
 : For types $\alpha$ and $\beta$ with {term}`setoids <Setoid in Lean>`, a function $f : \alpha \to \beta$ and a proof $h$ that $a \approx b$ implies $f\,a \approx f\,b$, Mathlib's `Quotient.map f h` is `Quot.map f h`, which is `Quot.lift (fun a ↦ ⟦f a⟧) _`, a function between the {term}`quotients <Quotient in Lean>`, where the proof `_` is built from $h$.
 
+Quotient two-argument lift in Lean {tags}`math, lean-lang, type theory`
+: For {term}`setoids <Setoid in Lean>` on types $\alpha$ and $\alpha'$, a function $f : \alpha \to \alpha' \to \beta$, and a proof $h$ that $a_1 \approx b_1$ and $a_2 \approx b_2$ imply $f\,a_1\,a_2 = f\,b_1\,b_2$, the two-argument lift `Quotient.lift₂ f h q₁ q₂` is `Quotient.lift (fun a ↦ Quotient.lift (f a) _ q₂) _ q₁`, a {term}`quotient lift <Quotient lift in Lean>` of quotient lifts, where the two proofs `_` are built from $h$. `Quotient.liftOn₂ q₁ q₂ f h` is `Quotient.lift₂ f h q₁ q₂`, the same function with its arguments first.
+
 Quotient two-argument map in Lean {tags}`math, lean-lang, type theory`
-: For types $\alpha$, $\alpha'$ and $\beta$ with {term}`setoids <Setoid in Lean>`, a function $f : \alpha \to \alpha' \to \beta$ and a proof $h$ that $a_1 \approx b_1$ and $a_2 \approx b_2$ imply $f\,a_1\,a_2 \approx f\,b_1\,b_2$, Mathlib's `Quotient.map₂ f h` is `Quotient.lift₂ (fun a b ↦ ⟦f a b⟧) _`, a {term}`two-argument lift <Quotient lifts and maps in Lean>` with values in the {term}`quotient <Quotient in Lean>` of $\beta$, where the proof `_` is built from $h$.
+: For types $\alpha$, $\alpha'$ and $\beta$ with {term}`setoids <Setoid in Lean>`, a function $f : \alpha \to \alpha' \to \beta$ and a proof $h$ that $a_1 \approx b_1$ and $a_2 \approx b_2$ imply $f\,a_1\,a_2 \approx f\,b_1\,b_2$, Mathlib's `Quotient.map₂ f h` is `Quotient.lift₂ (fun a b ↦ ⟦f a b⟧) _`, a {term}`two-argument lift <Quotient two-argument lift in Lean>` with values in the {term}`quotient <Quotient in Lean>` of $\beta$, where the proof `_` is built from $h$.
 
 Range {tags}`math`
 : For a function $f$ from a {term}`set <Set>` $A$ to a set $B$, the range of $f$ is $\operatorname{ran} f := \{b \in B : b = f(a) \text{ for some } a \in A\}$.
@@ -781,7 +772,7 @@ Rational Boolean order in Lean {tags}`math, number systems, type theory`
 : For {term}`rational numbers <Rational number in Lean>` $a$ and $b$, the {term}`Boolean <Boolean in Lean>` `Rat.blt a b` is defined by cases: it is `true` if $a.\mathrm{num} < 0 \le b.\mathrm{num}$; otherwise, if $a.\mathrm{num} = 0$, it is `decide (0 < b.num)`; otherwise it is `false` if $0 < a.\mathrm{num}$ and $b.\mathrm{num} \le 0$; and otherwise it is `decide (a.num · ofNat b.den < b.num · ofNat a.den)`. The conditions are {term}`decidable propositions <Decidable proposition in Lean>` by the {term}`integer decidable order <Integer decidable order in Lean>`, the {term}`integer decidable strict order <Integer decidable strict order in Lean>` and the {term}`integer decidable equality <Integer decidable equality in Lean>`, combined with {term}`Boolean and <Boolean and in Lean>`, and the cases are an {term}`if-then-else <If-then-else in Lean>`.
 
 Rational commutative ring in Lean {tags}`math, number systems, type theory`
-: The instance `Rat.commRing` of the {term}`commutative ring <Commutative ring in Lean>` class on the {term}`rational numbers <Rational number in Lean>` takes $0$ and $1$ ({term}`rational numerals <Rational numerals in Lean>`), $+$ ({term}`rational addition <Rational addition in Lean>`), $\cdot$ ({term}`rational multiplication <Rational multiplication in Lean>`), $-a$ ({term}`rational negation <Rational negation in Lean>`) and $a - b$ ({term}`rational subtraction <Rational subtraction in Lean>`) from `Rat`. Its `nsmul n q` is `natCast n · q`, its `zsmul z q` is `ofInt z · q`, its `npow n q` is the {term}`rational power <Rational power in Lean>` $q^n$, its `natCast n` is `ofInt (ofNat n)`, and its `intCast` is `Rat.ofInt`.
+: The instance `Rat.commRing` of the {term}`commutative ring <Commutative ring in Lean>` class on the {term}`rational numbers <Rational number in Lean>` takes $0$ and $1$ ({term}`rational numerals <Rational numerals in Lean>`), $+$ ({term}`rational addition <Rational addition in Lean>`), $\cdot$ ({term}`rational multiplication <Rational multiplication in Lean>`), $-a$ ({term}`rational negation <Rational negation in Lean>`) and $a - b$ ({term}`rational subtraction <Rational subtraction in Lean>`) from `Rat`. Its `natCast` is the {term}`cast of natural numbers <Natural number to rational in Lean>`, its `intCast` is `Rat.ofInt` ({term}`integer to rational <Integer to rational in Lean>`), its `nsmul n q` is `natCast n · q`, its `zsmul z q` is `Rat.ofInt z · q`, and its `npow n q` is the {term}`rational power <Rational power in Lean>` $q^n$.
 
 Rational decidable equality in Lean {tags}`math, number systems, type theory`
 : For {term}`rational numbers <Rational number in Lean>` $a$ and $b$, the instance `DecidableEq Rat`, which Lean derives, decides the {term}`equality <Equality in Lean>` $a = b$ with an {term}`if-then-else <If-then-else in Lean>`: it decides $a.\mathrm{num} = b.\mathrm{num}$ by the {term}`integer decidable equality <Integer decidable equality in Lean>`, then $a.\mathrm{den} = b.\mathrm{den}$ by the {term}`natural number decidable equality <Natural number decidable equality in Lean>`. It makes $a = b$ a {term}`decidable proposition <Decidable proposition in Lean>`.
@@ -796,7 +787,7 @@ Rational division in Lean {tags}`math, number systems, type theory`
 : For {term}`rational numbers <Rational number in Lean>` $a$ and $b$, $a / b$ (Lean's `Rat.div`) is $a \cdot b^{-1}$, using {term}`rational multiplication <Rational multiplication in Lean>` and the {term}`rational inverse <Rational inverse in Lean>`.
 
 Rational field in Lean {tags}`math, number systems, type theory`
-: The instance `Rat.instField` of the {term}`field <Field in Lean>` class on the {term}`rational numbers <Rational number in Lean>` extends the {term}`rational commutative ring <Rational commutative ring in Lean>`. Its inverse is `Rat.inv` (the {term}`rational inverse <Rational inverse in Lean>`), its division is `Rat.div` ({term}`rational division <Rational division in Lean>`), its `zpow z q` is `Rat.zpow q z` (the {term}`rational power <Rational power in Lean>`), its `ratCast q` is $q$, its `nnratCast q` is `q.val` for a {term}`nonnegative rational <Nonnegative rational in Lean>` $q$, its `qsmul q a` is $q \cdot a$, and its `nnqsmul q a` is $q.\mathrm{val} \cdot a$, with {term}`rational multiplication <Rational multiplication in Lean>`.
+: The instance `Rat.instField` of the {term}`field <Field in Lean>` class on the {term}`rational numbers <Rational number in Lean>` extends the {term}`rational commutative ring <Rational commutative ring in Lean>`. Its inverse is `Rat.inv` (the {term}`rational inverse <Rational inverse in Lean>`), its division is `Rat.div` ({term}`rational division <Rational division in Lean>`), its `zpow z q` is `Rat.zpow q z` (the {term}`rational integer power <Rational integer power in Lean>`), its `ratCast q` is $q$, its `nnratCast q` is `q.val` for a {term}`nonnegative rational <Nonnegative rational in Lean>` $q$, its `qsmul q a` is $q \cdot a$, and its `nnqsmul q a` is $q.\mathrm{val} \cdot a$, with {term}`rational multiplication <Rational multiplication in Lean>`.
 
 Rational floor in Lean {tags}`math, number systems, type theory`
 : For a {term}`rational number <Rational number in Lean>` $q$, `Rat.floor q` is `if q.den = 1 then q.num else q.num / ofNat q.den`, an {term}`integer <Integer in Lean>`, with {term}`if-then-else <If-then-else in Lean>`, {term}`natural number decidable equality <Natural number decidable equality in Lean>` for the condition, and {term}`integer division <Integer division in Lean>`.
@@ -811,7 +802,7 @@ Rational inverse in Lean {tags}`math, number systems, type theory`
 : For a {term}`rational number <Rational number in Lean>` $a$, $a^{-1}$ (Lean's `Rat.inv`) is $\langle -\mathtt{ofNat}\,a.\mathrm{den},\ \mathtt{natAbs}\,a.\mathrm{num}\rangle$ if $a.\mathrm{num} < 0$, $\langle \mathtt{ofNat}\,a.\mathrm{den},\ \mathtt{natAbs}\,a.\mathrm{num}\rangle$ if $0 < a.\mathrm{num}$, and $a$ otherwise, using {term}`integer negation <Integer negation in Lean>`, the {term}`absolute value <Integer absolute value in Lean>`, and {term}`if-then-else <If-then-else in Lean>` decided by the {term}`integer decidable strict order <Integer decidable strict order in Lean>`.
 
 Rational linear order in Lean {tags}`math, number systems, type theory`
-: The instance `Rat.linearOrder` of the {term}`linear order <Linear order in Lean>` class on the {term}`rational numbers <Rational number in Lean>` takes $\le$ and $<$ from the {term}`rational order <Rational order in Lean>`, decides them and equality by the {term}`rational decidable order <Rational decidable order in Lean>`, and uses the class's own definitions of $\min$, $\max$ and `compare`.
+: The instance `Rat.linearOrder` of the {term}`linear order <Linear order in Lean>` class on the {term}`rational numbers <Rational number in Lean>` takes $\le$ from the {term}`rational order <Rational order in Lean>` and $<$ from the {term}`rational strict order <Rational strict order in Lean>`, decides them by the {term}`rational decidable order <Rational decidable order in Lean>` and the {term}`rational decidable strict order <Rational decidable strict order in Lean>` and equality by the {term}`rational decidable equality <Rational decidable equality in Lean>`, and uses the class's own definitions of $\min$, $\max$ and `compare`.
 
 Rational multiplication in Lean {tags}`math, number systems, type theory`
 : For {term}`rational numbers <Rational number in Lean>` $a$ and $b$, the product $a \cdot b$ (Lean's `Rat.mul`) is $\langle (a.\mathrm{num} / g_1) \cdot (b.\mathrm{num} / g_2),\ (a.\mathrm{den} / g_2) \cdot (b.\mathrm{den} / g_1)\rangle$, where $g_1$ is the {term}`greatest common divisor <Greatest common divisor in Lean>` $\gcd\,(\mathtt{natAbs}\,a.\mathrm{num})\,b.\mathrm{den}$ and $g_2$ is $\gcd\,(\mathtt{natAbs}\,b.\mathrm{num})\,a.\mathrm{den}$, using the {term}`absolute value <Integer absolute value in Lean>`, {term}`integer division <Integer division in Lean>`, {term}`integer multiplication <Integer multiplication in Lean>`, {term}`natural number division <Natural number division in Lean>` and {term}`natural number multiplication <Natural number multiplication in Lean>`.
@@ -889,7 +880,7 @@ Real lattice in Lean {tags}`math, number systems, type theory`
 : The instance of the {term}`distributive lattice <Distributive lattice in Lean>` class on the {term}`real numbers <Real number in Lean>` takes $\sqcup$ and $\sqcap$ from the {term}`real lattice operations <Real lattice operations in Lean>`, and its order from the {term}`real partial order <Real partial order in Lean>`.
 
 Real lattice operations in Lean {tags}`math, number systems, type theory`
-: The join $\sqcup$ and the meet $\sqcap$ on {term}`real numbers <Real number in Lean>` are the {term}`Cauchy sequence lattice operations <Cauchy sequence lattice operations in Lean>`, passed to the {term}`Cauchy completion <Cauchy completion in Lean>` with `Quotient.map₂` ({term}`quotient lifts and maps <Quotient lifts and maps in Lean>`) and wrapped by the constructor: for $\star$ each of $\sqcup$ and $\sqcap$, $\langle ⟦f⟧\rangle \star \langle ⟦g⟧\rangle$ is $\langle ⟦f \star g⟧\rangle$.
+: The join $\sqcup$ and the meet $\sqcap$ on {term}`real numbers <Real number in Lean>` are the {term}`Cauchy sequence lattice operations <Cauchy sequence lattice operations in Lean>`, passed to the {term}`Cauchy completion <Cauchy completion in Lean>` with `Quotient.map₂` (the {term}`two-argument map <Quotient two-argument map in Lean>`) and wrapped by the constructor: for $\star$ each of $\sqcup$ and $\sqcap$, $\langle ⟦f⟧\rangle \star \langle ⟦g⟧\rangle$ is $\langle ⟦f \star g⟧\rangle$.
 
 Real linear order in Lean {tags}`math, number systems, type theory`
 : The instance `Real.linearOrder` of the {term}`linear order <Linear order in Lean>` class on the {term}`real numbers <Real number in Lean>` is `Lattice.toLinearOrder ℝ`, the {term}`linear order of a lattice <Linear order of a lattice in Lean>` for the {term}`real lattice <Real lattice in Lean>`, with the decisions of $a = b$, $a \le b$ and $a < b$ given by {term}`classical decidability <Classical decidability in Lean>`.
@@ -907,7 +898,7 @@ Real number in ZFC {tags}`math, number systems, set theory`
 : The set of the real numbers is $\mathbb R := \{\alpha \in \mathcal P(\mathbb Q) : \alpha \text{ is a Dedekind cut}\}$ ({term}`Dedekind cut <Dedekind cut in ZFC>`, {term}`power set <Power set in ZFC>`).
 
 Real number multiplication in ZFC {tags}`math, number systems, set theory`
-: Multiplication on $\mathbb R$ is the {term}`binary operation <Binary operation in ZFC>` $\cdot$ on the {term}`real numbers <Real number in ZFC>` defined by cases on the signs, with $\le$ the {term}`non-strict order <Non-strict order in ZFC>` of {term}`< <Real number order in ZFC>`: $\alpha \cdot \beta := 0^* \cup \{pq : p \in \alpha, q \in \beta, 0 \le p, 0 \le q\}$ when $0^* \le \alpha$ and $0^* \le \beta$; $\alpha \cdot \beta := -((-\alpha) \cdot \beta)$ when $\alpha < 0^* \le \beta$; $\alpha \cdot \beta := -(\alpha \cdot (-\beta))$ when $\beta < 0^* \le \alpha$; and $\alpha \cdot \beta := (-\alpha) \cdot (-\beta)$ when $\alpha < 0^*$ and $\beta < 0^*$ ({term}`zero <Real number zero in ZFC>`, {term}`negation <Real number negation in ZFC>`, {term}`multiplication on ℚ <Rational number multiplication in ZFC>`).
+: Multiplication on $\mathbb R$ is the {term}`binary operation <Binary operation in ZFC>` $\cdot$ on the {term}`real numbers <Real number in ZFC>` defined by cases on the signs, with $\le$ the {term}`non-strict order <Non-strict order in ZFC>` of the {term}`order <Real number order in ZFC>` $<$: $\alpha \cdot \beta := 0^* \cup \{pq : p \in \alpha, q \in \beta, 0 \le p, 0 \le q\}$ when $0^* \le \alpha$ and $0^* \le \beta$; $\alpha \cdot \beta := -((-\alpha) \cdot \beta)$ when $\alpha < 0^* \le \beta$; $\alpha \cdot \beta := -(\alpha \cdot (-\beta))$ when $\beta < 0^* \le \alpha$; and $\alpha \cdot \beta := (-\alpha) \cdot (-\beta)$ when $\alpha < 0^*$ and $\beta < 0^*$ ({term}`zero <Real number zero in ZFC>`, {term}`negation <Real number negation in ZFC>`, {term}`multiplication on ℚ <Rational number multiplication in ZFC>`).
 
 Real number negation in ZFC {tags}`math, number systems, set theory`
 : Negation on $\mathbb R$ is the {term}`function <Function in ZFC>` $- : \mathbb R \to \mathbb R$ with $-\alpha := \{p \in \mathbb Q : -p - r \notin \alpha \text{ for some } r \in \mathbb Q \text{ with } 0 < r\}$ ({term}`real number <Real number in ZFC>`, {term}`negation on ℚ <Rational number negation in ZFC>`, {term}`addition on ℚ <Rational number addition in ZFC>`).
@@ -928,13 +919,13 @@ Real partial order in Lean {tags}`math, number systems, type theory`
 : The instance `Real.partialOrder` of the {term}`partial order <Partial order in Lean>` class on the {term}`real numbers <Real number in Lean>` takes $\le$ from the {term}`real order <Real order in Lean>` and $<$ from the {term}`real strict order <Real strict order in Lean>`.
 
 Real strict order in Lean {tags}`math, number systems, type theory`
-: For {term}`real numbers <Real number in Lean>` $\langle x\rangle$ and $\langle y\rangle$, $\langle x\rangle < \langle y\rangle$ is `Real.lt ⟨x⟩ ⟨y⟩ := Quotient.liftOn₂ x y (f g ↦ f < g)`: the {term}`strict order on sequences <Cauchy sequence strict order in Lean>`, passed to the {term}`quotient <Quotient in Lean>` with the {term}`two-argument lift <Quotient lifts and maps in Lean>`.
+: For {term}`real numbers <Real number in Lean>` $\langle x\rangle$ and $\langle y\rangle$, $\langle x\rangle < \langle y\rangle$ is `Real.lt ⟨x⟩ ⟨y⟩ := Quotient.liftOn₂ x y (f g ↦ f < g)`: the {term}`strict order on sequences <Cauchy sequence strict order in Lean>`, passed to the {term}`quotient <Quotient in Lean>` with the {term}`two-argument lift <Quotient two-argument lift in Lean>`.
 
 Real subtraction in Lean {tags}`math, number systems, type theory`
 : For {term}`real numbers <Real number in Lean>` $a$ and $b$, $a - b := a + -b$, with the {term}`real arithmetic <Real arithmetic in Lean>`.
 
 Real supremum in Lean {tags}`math, number systems, type theory`
-: For a {term}`set <Set in Lean>` $s$ of {term}`real numbers <Real number in Lean>`, `sSup s` is defined by cases with an {term}`if-then-else <If-then-else in Lean>`: if $s$ is {term}`nonempty <Nonempty set in Lean>` and {term}`bounded above <Bounded above in Lean>` (a {term}`conjunction <Conjunction in Lean>`, decided by {term}`classical decidability <Classical decidability in Lean>`), it is `Classical.choose` ({term}`Classical choose <Classical choose in Lean>`) of the proof `Real.exists_isLUB` that $s$ has a {term}`least upper bound <Least upper bound in Lean>`, and otherwise it is $0$.
+: For a {term}`set <Set in Lean>` $s$ of {term}`real numbers <Real number in Lean>`, `sSup s` is defined by cases with a {term}`dependent if-then-else <Dependent if-then-else in Lean>`: if $s$ is {term}`nonempty <Nonempty set in Lean>` and {term}`bounded above <Bounded above in Lean>` (a {term}`conjunction <Conjunction in Lean>`, decided by {term}`classical decidability <Classical decidability in Lean>`), it is `Classical.choose` ({term}`Classical choose <Classical choose in Lean>`) of the proof `Real.exists_isLUB` that $s$ has a {term}`least upper bound <Least upper bound in Lean>`, and otherwise it is $0$.
 
 Relation in ZFC {tags}`math, set theory`
 : A relation from a {term}`set <Set in ZFC>` $A$ to a set $B$ is a {term}`subset <Subset in ZFC>` $R$ of $A \times B$, and $a\,R\,b$ means $(a, b) \in R$. A relation on $A$ is a relation from $A$ to $A$ ({term}`Cartesian product <Cartesian product in ZFC>`).
@@ -950,9 +941,6 @@ Set in Lean {tags}`math, type theory`
 
 Set in ZFC {tags}`math, set theory`
 : A set is an object of ZFC, that is, a value of the variables of its {term}`formulas <Formula in ZFC>`. For sets $x$ and $y$, the formula $x \in y$ says that $x$ is an element of $y$.
-
-Set operations in ZFC {tags}`math, set theory`
-: For {term}`sets <Set in ZFC>` $A$ and $B$, $A \cap B := \{x \in A : x \in B\}$. For a {term}`function <Function in ZFC>` $f : A \to B$: its range is $\operatorname{ran} f := \{b \in \bigcup\bigcup f : (a, b) \in f \text{ for some } a\}$; the image of $S \subseteq A$ is $f[S] := \{b \in \operatorname{ran} f : f(a) = b \text{ for some } a \in S\}$; the preimage of $T \subseteq B$ is $f^{-1}[T] := \{a \in A : f(a) \in T\}$; and the restriction of $f$ to $S$ is $f|_S := \{p \in f : p = (a, f(a)) \text{ for some } a \in S\}$, a function on $S$. For a function $A$ on a set $I$, whose values $A_i$ are sets, $\bigcup_{i \in I} A_i := \bigcup \operatorname{ran} A$ ({term}`union set <Union set in ZFC>`).
 
 Set-builder notation in ZFC {tags}`math, set theory`
 : For a {term}`set <Set in ZFC>` $A$ and a {term}`formula <Formula in ZFC>` $\varphi(x)$, $\{x \in A : \varphi(x)\}$ is the set $B$ with $x \in B \leftrightarrow (x \in A \land \varphi(x))$ for every $x$ ({term}`biconditional <Biconditional in ZFC>`).
@@ -982,7 +970,7 @@ Strict order {tags}`math`
 : For a {term}`partial order` $\le$ on a set $A$ and elements $a, b \in A$, $a < b :\Leftrightarrow (a \le b \text{ and } a \neq b)$.
 
 Strict ordered ring in Lean {tags}`math, type theory`
-: For a {term}`commutative ring <Commutative ring in Lean>` $\alpha$ with a {term}`partial order <Partial order in Lean>`, `IsStrictOrderedRing α` is the class of proofs of these laws, for all $a, b, c : \alpha$: $a \le b \to a + c \le b + c$ and $a \le b \to c + a \le c + b$; $a + b \le a + c \to b \le c$ and $b + a \le c + a \to b \le c$; $0 \le 1$; $\exists\,a\,b, a \ne b$ (an {term}`existential quantifier <Existential quantifier in Lean>`, with {term}`negation <Negation in Lean>` and {term}`equality <Equality in Lean>`); $0 < a \to b < c \to a \cdot b < a \cdot c$; and $0 < c \to a < b \to a \cdot c < b \cdot c$.
+: For a {term}`commutative ring <Commutative ring in Lean>` $\alpha$ with a {term}`partial order <Partial order in Lean>`, `IsStrictOrderedRing α` is the class of proofs of these laws, for all $a, b, c : \alpha$: $a \le b \to a + c \le b + c$ and $a \le b \to c + a \le c + b$; $a + b \le a + c \to b \le c$ and $b + a \le c + a \to b \le c$; $0 \le 1$; $\exists\,a\,b, a \ne b$ (an {term}`existential quantifier <Existential quantifier in Lean>`, with the {term}`inequality <Inequality in Lean>`); $0 < a \to b < c \to a \cdot b < a \cdot c$; and $0 < c \to a < b \to a \cdot c < b \cdot c$.
 
 Strict total order in ZFC {tags}`math, set theory`
 : A {term}`relation <Relation in ZFC>` $<$ on a set $A$ is a strict total order when, for all $a, b, c \in A$: $a < a$ is false; $a < b$ and $b < c$ imply $a < c$; and $a < b$, $a = b$ or $b < a$.
@@ -994,7 +982,7 @@ Subset in Lean {tags}`math, type theory`
 : For {term}`sets <Set in Lean>` $s$ and $t$ of elements of $\alpha$, $s \subseteq t$ when $x \in s \to x \in t$ for every $x : \alpha$.
 
 Subset in ZFC {tags}`math, set theory`
-: For {term}`sets <Set in ZFC>` $x$ and $y$, $x \subseteq y :\Leftrightarrow \forall z\,(z \in x \to z \in y)$, read \"$x$ is a subset of $y$\" ({term}`universal quantifier <Universal quantifier in ZFC>`, {term}`implication <Implication in ZFC>`).
+: For {term}`sets <Set in ZFC>` $x$ and $y$, $x \subseteq y :\Leftrightarrow \forall z\,(z \in x \to z \in y)$, read "$x$ is a subset of $y$" ({term}`universal quantifier <Universal quantifier in ZFC>`, {term}`implication <Implication in ZFC>`).
 
 Subtraction {tags}`math`
 : For elements $a$ and $b$ of a {term}`commutative ring`, $a - b := a + (-b)$.
@@ -1042,13 +1030,13 @@ Union set in ZFC {tags}`math, set theory`
 : For a {term}`set <Set in ZFC>` $A$, the union $\bigcup A$ is the set $U$ with $x \in U \leftrightarrow \exists y\,(x \in y \land y \in A)$ for every $x$ ({term}`biconditional <Biconditional in ZFC>`).
 
 Unique existence in ZFC {tags}`math, logic, set theory`
-: For a {term}`formula <Formula in ZFC>` $\varphi(x)$, $\exists! x\,\varphi(x) :\Leftrightarrow \exists x\,(\varphi(x) \land \forall y\,(\varphi(y) \to y = x))$, read \"exactly one $x$ has $\varphi(x)$\" ({term}`equality <Equality in ZFC>`, {term}`implication <Implication in ZFC>`).
+: For a {term}`formula <Formula in ZFC>` $\varphi(x)$, $\exists! x\,\varphi(x) :\Leftrightarrow \exists x\,(\varphi(x) \land \forall y\,(\varphi(y) \to y = x))$, read "exactly one $x$ has $\varphi(x)$" ({term}`equality <Equality in ZFC>`, {term}`implication <Implication in ZFC>`).
 
 Unit type in Lean {tags}`math, lean-lang, type theory`
 : The type `Unit` is `PUnit` in the universe `Type`: the structure with no fields, whose constructor `PUnit.unit` is written `()`.
 
 Universal quantifier in ZFC {tags}`math, logic, set theory`
-: For a {term}`formula <Formula in ZFC>` $\varphi$ and a variable $x$, $\forall x\,\varphi :\Leftrightarrow \lnot\exists x\,\lnot\varphi$, read \"for every $x$, $\varphi$\".
+: For a {term}`formula <Formula in ZFC>` $\varphi$ and a variable $x$, $\forall x\,\varphi :\Leftrightarrow \lnot\exists x\,\lnot\varphi$, read "for every $x$, $\varphi$".
 
 Upper bound {tags}`math`
 : For a {term}`subset` $S$ of a set $A$ with a {term}`partial order` $\le$, an upper bound of $S$ is an element $u \in A$ with $s \le u$ for every $s \in S$.

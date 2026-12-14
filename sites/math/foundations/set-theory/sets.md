@@ -151,7 +151,7 @@ By [Uniqueness of sets](#set-theory-lemma-uniqueness-of-sets), each set that [Pa
 
 ## Definition by cases
 
-A value that depends on whether a statement holds is a set like any other: it is cut out of $\{a, b\}$ by the statement, and $\bigcup$ unwraps it.
+A value that depends on whether a statement holds is a set like every other: it is cut out of $\{a, b\}$ by the statement, and $\bigcup$ unwraps it.
 
 (set-theory-def-definition-by-cases)=
 ::::{div}

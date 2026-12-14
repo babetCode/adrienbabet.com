@@ -32,6 +32,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-set)=
 ::::{div}
+% lean: Set
 :::{admonition}
 :class: dictionary
 ![](#term-set)
@@ -40,6 +41,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-subset)=
 ::::{div}
+% lean: Set.Subset
 :::{admonition}
 :class: dictionary
 ![](#term-subset)
@@ -48,6 +50,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-nonempty-set)=
 ::::{div}
+% lean: Set.Nonempty
 :::{admonition}
 :class: dictionary
 ```{embed} #term-nonempty set
@@ -57,6 +60,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-union)=
 ::::{div}
+% lean: Set.union
 :::{admonition}
 :class: dictionary
 ![](#term-union)
@@ -65,6 +69,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-intersection)=
 ::::{div}
+% lean: Set.inter
 :::{admonition}
 :class: dictionary
 ![](#term-intersection)
@@ -73,6 +78,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-difference)=
 ::::{div}
+% lean: Set.diff
 :::{admonition}
 :class: dictionary
 ![](#term-difference)
@@ -81,6 +87,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-singleton)=
 ::::{div}
+% lean: Set.instSingletonSet, Set.mem_singleton_iff
 :::{admonition}
 :class: dictionary
 ![](#term-singleton)
@@ -89,6 +96,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-image)=
 ::::{div}
+% lean: Set.image
 :::{admonition}
 :class: dictionary
 ![](#term-image)
@@ -97,6 +105,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-preimage)=
 ::::{div}
+% lean: Set.preimage
 :::{admonition}
 :class: dictionary
 ![](#term-preimage)
@@ -105,6 +114,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-range)=
 ::::{div}
+% lean: Set.range
 :::{admonition}
 :class: dictionary
 ![](#term-range)
@@ -113,6 +123,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-indexed-union)=
 ::::{div}
+% lean: Set.iUnion, Set.mem_iUnion
 :::{admonition}
 :class: dictionary
 ```{embed} #term-indexed union
@@ -122,6 +133,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-disjoint-sets)=
 ::::{div}
+% lean: Disjoint, Set.disjoint_left
 :::{admonition}
 :class: dictionary
 ```{embed} #term-disjoint sets
@@ -131,6 +143,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-pairwise-disjoint-family)=
 ::::{div}
+% lean: Pairwise, Disjoint, Set.disjoint_left
 :::{admonition}
 :class: dictionary
 ```{embed} #term-pairwise disjoint family
@@ -140,6 +153,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-definition-by-cases)=
 ::::{div}
+% lean: ite, ite_eq_left, ite_eq_right
 :::{admonition}
 :class: dictionary
 ```{embed} #term-definition by cases
@@ -149,6 +163,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-disjoint-union)=
 ::::{div}
+% lean: Sum, Sum.inl, Sum.inr
 :::{admonition}
 :class: dictionary
 ```{embed} #term-disjoint union
@@ -158,6 +173,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-equivalence-relation)=
 ::::{div}
+% lean: Equivalence
 :::{admonition}
 :class: dictionary
 ```{embed} #term-equivalence relation
@@ -167,6 +183,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-quotient)=
 ::::{div}
+% lean: Quotient, Quotient.mk
 :::{admonition}
 :class: dictionary
 ![](#term-quotient)
@@ -177,6 +194,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-partial-order)=
 ::::{div}
+% lean: PartialOrder
 :::{admonition}
 :class: dictionary
 ```{embed} #term-partial order
@@ -186,6 +204,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-strict-order)=
 ::::{div}
+% lean: LT.lt, lt_iff_le_and_ne
 :::{admonition}
 :class: dictionary
 ```{embed} #term-strict order
@@ -195,6 +214,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-linear-order)=
 ::::{div}
+% lean: LinearOrder, le_total
 :::{admonition}
 :class: dictionary
 ```{embed} #term-linear order
@@ -204,6 +224,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-maximum)=
 ::::{div}
+% lean: Max.max, max_def
 :::{admonition}
 :class: dictionary
 ![](#term-maximum)
@@ -212,6 +233,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-minimum)=
 ::::{div}
+% lean: Min.min, min_def
 :::{admonition}
 :class: dictionary
 ![](#term-minimum)
@@ -220,6 +242,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-upper-bound)=
 ::::{div}
+% lean: upperBounds, mem_upperBounds
 :::{admonition}
 :class: dictionary
 ```{embed} #term-upper bound
@@ -229,6 +252,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-lower-bound)=
 ::::{div}
+% lean: lowerBounds, mem_lowerBounds
 :::{admonition}
 :class: dictionary
 ```{embed} #term-lower bound
@@ -238,6 +262,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-bounded-above)=
 ::::{div}
+% lean: BddAbove, bddAbove_def
 :::{admonition}
 :class: dictionary
 ```{embed} #term-bounded above
@@ -247,6 +272,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-bounded-below)=
 ::::{div}
+% lean: BddBelow, bddBelow_def
 :::{admonition}
 :class: dictionary
 ```{embed} #term-bounded below
@@ -256,6 +282,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-least-upper-bound)=
 ::::{div}
+% lean: IsLUB, IsLeast
 :::{admonition}
 :class: dictionary
 ```{embed} #term-least upper bound
@@ -265,6 +292,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-greatest-lower-bound)=
 ::::{div}
+% lean: IsGLB, IsGreatest
 :::{admonition}
 :class: dictionary
 ```{embed} #term-greatest lower bound
@@ -276,6 +304,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-commutative-ring)=
 ::::{div}
+% lean: CommRing
 :::{admonition}
 :class: dictionary
 ```{embed} #term-commutative ring
@@ -285,6 +314,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-subtraction)=
 ::::{div}
+% lean: HSub.hSub, sub_eq_add_neg
 :::{admonition}
 :class: dictionary
 ![](#term-subtraction)
@@ -293,6 +323,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-power)=
 ::::{div}
+% lean: NPow.npow, pow_zero, pow_succ
 :::{admonition}
 :class: dictionary
 ![](#term-power)
@@ -301,6 +332,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-field)=
 ::::{div}
+% lean: Field, mul_inv_cancel₀, zero_ne_one
 :::{admonition}
 :class: dictionary
 ![](#term-field)
@@ -309,6 +341,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-division)=
 ::::{div}
+% lean: HDiv.hDiv, div_eq_mul_inv
 :::{admonition}
 :class: dictionary
 ![](#term-division)
@@ -317,6 +350,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-ordered-field)=
 ::::{div}
+% lean: IsStrictOrderedRing, add_le_add_right, mul_pos
 :::{admonition}
 :class: dictionary
 ```{embed} #term-ordered field
@@ -326,6 +360,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-absolute-value)=
 ::::{div}
+% lean: abs, abs_eq_max_neg
 :::{admonition}
 :class: dictionary
 ```{embed} #term-absolute value
@@ -335,6 +370,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-complete-ordered-field)=
 ::::{div}
+% lean: ConditionallyCompleteLinearOrder, IsStrictOrderedRing, isLUB_csSup
 :::{admonition}
 :class: dictionary
 ```{embed} #term-complete ordered field
@@ -346,6 +382,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-natural-number)=
 ::::{div}
+% lean: Nat
 :::{admonition}
 :class: dictionary
 ```{embed} #term-natural number
@@ -355,6 +392,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-real-number)=
 ::::{div}
+% lean: Real
 :::{admonition}
 :class: dictionary
 ```{embed} #term-real number
@@ -366,6 +404,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-finite-set)=
 ::::{div}
+% lean: Set.Finite, finite_iff_exists_equiv_fin
 :::{admonition}
 :class: dictionary
 ```{embed} #term-finite set
@@ -375,6 +414,7 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 
 (interface-def-finite-sum)=
 ::::{div}
+% lean: Finset.sum, Equiv.sum_comp, Fin.sum_univ_castSucc
 :::{admonition}
 :class: dictionary
 ```{embed} #term-finite sum
@@ -404,6 +444,7 @@ Each item below is stated once and proved twice, and each says where each founda
 (interface-classical-logic)=
 :::{prf:assumption} Classical logic
 :enumerated: false
+% lean: True, False, Not, And, Or, Iff, Exists, Classical.em
 
 Statements are built from $\lnot$, $\land$, $\lor$, $\to$, $\leftrightarrow$, $\forall$, $\exists$ and $=$, and proofs follow the rules of classical first-order logic.
 
@@ -413,6 +454,7 @@ Statements are built from $\lnot$, $\land$, $\lor$, $\to$, $\leftrightarrow$, $\
 (interface-equality)=
 :::{prf:assumption} Equality
 :enumerated: false
+% lean: Eq.symm, Eq.trans, congrArg, Eq.subst
 
 For all objects $a$, $b$ and $c$: $a = a$; $a = b$ implies $b = a$; $a = b$ and $b = c$ imply $a = c$; and for every property $P$, $a = b$ and $P(a)$ imply $P(b)$.
 
@@ -422,6 +464,7 @@ For all objects $a$, $b$ and $c$: $a = a$; $a = b$ implies $b = a$; $a = b$ and 
 (interface-excluded-middle)=
 :::{prf:assumption} Excluded middle
 :enumerated: false
+% lean: Classical.em
 
 For every statement $p$, $p \lor \lnot p$.
 
@@ -431,6 +474,7 @@ For every statement $p$, $p \lor \lnot p$.
 (interface-definition-by-cases)=
 :::{prf:assumption} Definition by cases
 :enumerated: false
+% lean: ite, Classical.propDecidable, dite_eq_left, dite_eq_right, ite_eq_left, ite_eq_right
 
 For every statement $p$ and all elements $a$ and $b$ of a {term}`set <Set>` $A$, some element of $A$ equals $a$ if $p$ holds and $b$ if $p$ does not hold. It is written $\begin{cases} a & \text{if } p, \\ b & \text{otherwise} \end{cases}$ ({term}`definition by cases`).
 
@@ -440,6 +484,7 @@ For every statement $p$ and all elements $a$ and $b$ of a {term}`set <Set>` $A$,
 (interface-choice)=
 :::{prf:assumption} Choice
 :enumerated: false
+% lean: Classical.choice
 
 For every family $(A_i)_{i \in I}$ of {term}`nonempty <Nonempty set>` {term}`sets <Set>`, some function $c$ on $I$ has $c(i) \in A_i$ for every $i \in I$.
 
@@ -451,6 +496,7 @@ For every family $(A_i)_{i \in I}$ of {term}`nonempty <Nonempty set>` {term}`set
 (interface-sets)=
 :::{prf:assumption} Sets
 :enumerated: false
+% lean: Set.ext, Set.mem_ofPred
 
 For every {term}`set <Set>` $A$ and every property $p$ of elements of $A$, there is a {term}`subset` $\{x \in A : p(x)\}$ of $A$ whose elements are the $x \in A$ with $p(x)$: for every $a \in A$, $a \in \{x \in A : p(x)\}$ exactly when $p(a)$. Two subsets of $A$ with the same elements are equal.
 
@@ -460,6 +506,7 @@ For every {term}`set <Set>` $A$ and every property $p$ of elements of $A$, there
 (interface-function-extensionality)=
 :::{prf:assumption} Function extensionality
 :enumerated: false
+% lean: funext
 
 For all functions $f$ and $g$ from a {term}`set <Set>` $A$ to a set $B$: if $f(x) = g(x)$ for every $x \in A$, then $f = g$.
 
@@ -469,28 +516,31 @@ For all functions $f$ and $g$ from a {term}`set <Set>` $A$ to a set $B$: if $f(x
 (interface-subsets)=
 :::{prf:assumption} Subsets are sets
 :enumerated: false
+% lean: Set.Elem, Subtype, Set.restrict
 
 Every {term}`subset` $S$ of a {term}`set <Set>` $A$ is itself a set, whose elements are the elements of $A$ that are in $S$. Every function $f : A \to B$ restricts to $S$: some function $f|_S : S \to B$ has $f|_S(x) = f(x)$ for every $x \in S$.
 
-*Set theory:* $S$ is already a set ([Separation](#set-theory-axiom-separation)), and $f|_S$ is the [restriction](#set-theory-def-set-operations) $\{p \in f : p = (a, f(a)) \text{ for some } a \in S\}$. *Type theory:* the [subtype](#type-theory-def-subtype) `{x // x ∈ S}`, whose elements pair an $x$ with a proof of $x \in S$, and $f|_S$ applies $f$ to the first component.
+*Set theory:* $S$ is already a set ([Separation](#set-theory-axiom-separation)), and $f|_S$ is the [restriction](#set-theory-def-restriction) $\{p \in f : p = (a, f(a)) \text{ for some } a \in S\}$, a function by [Restrictions](#set-theory-lemma-restrictions). *Type theory:* the [subtype](#type-theory-def-subtype) `{x // x ∈ S}`, whose elements pair an $x$ with a proof of $x \in S$, and $f|_S$ applies $f$ to the first component.
 :::
 
 (interface-disjoint-unions)=
 :::{prf:assumption} Disjoint unions
 :enumerated: false
+% lean: Sum, Sum.elim, Sum.inl.inj, Sum.inr.inj, Sum.inl_ne_inr, Unit
 
 For all {term}`sets <Set>` $A$ and $B$, there is a {term}`disjoint union` $A \sqcup B$ of $A$ and $B$, with functions $\iota_1 : A \to A \sqcup B$ and $\iota_2 : B \to A \sqcup B$. For all functions $f : A \to C$ and $g : B \to C$, some function $[f, g] : A \sqcup B \to C$ has $[f, g](\iota_1(a)) = f(a)$ for every $a \in A$ and $[f, g](\iota_2(b)) = g(b)$ for every $b \in B$. Some set has exactly one element.
 
-*Set theory:* [Disjoint unions in ZFC](#set-theory-theorem-disjoint-unions), with $A \sqcup B := (\{0\} \times A) \cup (\{1\} \times B)$, $\iota_1(a) := (0, a)$ and $\iota_2(b) := (1, b)$, and the one-element set $1 = \{\emptyset\}$. *Type theory:* the [sum type](#type-theory-def-sum-type) `A ⊕ B`, with `inl` and `inr` for $\iota_1$ and $\iota_2$ and `Sum.elim f g` for $[f, g]$, [Sum.inl.inj, Sum.inr.inj, Sum.inl_ne_inr](#type-theory-lemma-sum-type-injections), and the type [Unit](#type-theory-def-unit-type).
+*Set theory:* [Disjoint unions in ZFC](#set-theory-theorem-disjoint-unions), with $A \sqcup B := (\{0\} \times A) \cup (\{1\} \times B)$, $\iota_1(a) := (0, a)$ and $\iota_2(b) := (1, b)$, the [copairing](#set-theory-def-copairing) $[f, g]$, and the one-element set $1 = \{\emptyset\}$. *Type theory:* the [sum type](#type-theory-def-sum-type) `A ⊕ B`, with `inl` and `inr` for $\iota_1$ and $\iota_2$ and [Sum.elim](#type-theory-def-sum-elimination) `f g` for $[f, g]$, [Sum.inl.inj, Sum.inr.inj, Sum.inl_ne_inr](#type-theory-lemma-sum-type-injections), and the type [Unit](#type-theory-def-unit-type).
 :::
 
 (interface-quotients)=
 :::{prf:assumption} Quotients
 :enumerated: false
+% lean: Quotient, Quotient.eq, Quotient.lift, Quot.ind
 
 For every {term}`equivalence relation` $\sim$ on a {term}`set <Set>` $A$, there is a {term}`quotient` $A/{\sim}$ of $A$ by $\sim$, with an element $[a]$ for each $a \in A$. For every function $f : A \to B$ with $f(a) = f(b)$ whenever $a \sim b$, some function $\bar f : A/{\sim} \to B$ has $\bar f([a]) = f(a)$ for every $a \in A$.
 
-*Set theory:* [Quotients in ZFC](#set-theory-theorem-quotients), whose elements are the equivalence classes. *Type theory:* the [quotient](#type-theory-def-quotient), with `⟦a⟧` for $[a]$, [Quotient.eq](#type-theory-lemma-quotient-equality) and the [quotient lifts](#type-theory-def-quotient-lifts-and-maps), with `Quotient.lift f _` for $\bar f$. Every element is some `⟦a⟧` by the kernel's `Quot.ind`.
+*Set theory:* [Quotients in ZFC](#set-theory-theorem-quotients), whose elements are the equivalence classes. *Type theory:* the [quotient](#type-theory-def-quotient), with `⟦a⟧` for $[a]$, [Quotient.eq](#type-theory-lemma-quotient-equality) and the [quotient lift](#type-theory-def-quotient-lift), with `Quotient.lift f _` for $\bar f$. Every element is some `⟦a⟧` by the kernel's `Quot.ind`.
 :::
 
 ### Numbers
@@ -498,24 +548,27 @@ For every {term}`equivalence relation` $\sim$ on a {term}`set <Set>` $A$, there 
 (interface-natural-numbers)=
 :::{prf:assumption} The natural numbers
 :enumerated: false
+% lean: Nat, Nat.rec, Nat.add_succ, Nat.mul_succ, Nat.add_assoc, Nat.add_comm, Nat.mul_assoc, Nat.mul_comm, Nat.left_distrib, Nat.le_total, Nat.zero_le, Nat.add_le_add_right, Nat.mul_le_mul_right
 
 There is a {term}`set <Set>` $\mathbb N$ of {term}`natural numbers <Natural number>`, with its element $0$ and the successor $n + 1$ of each $n \in \mathbb N$. A function on $\mathbb N$ can be defined by recursion: for every set $A$, every $a \in A$ and every family $(h_n)_{n \in \mathbb N}$ of functions $h_n : A \to A$, exactly one function $f : \mathbb N \to A$ has $f(0) = a$ and $f(n + 1) = h_n(f(n))$ for every $n \in \mathbb N$. Addition and multiplication on $\mathbb N$ satisfy $m + 0 = m$, $m + (n + 1) = (m + n) + 1$, $m \cdot 0 = 0$ and $m \cdot (n + 1) = m \cdot n + m$ for all $m, n \in \mathbb N$; both are associative and commutative, and multiplication distributes over addition. The order $\le$ on $\mathbb N$ is a {term}`linear order` with $0 \le n$, in which $m \le n$ implies $m + k \le n + k$ and $m \cdot k \le n \cdot k$, for all $k, m, n \in \mathbb N$.
 
-*Set theory:* the [natural numbers in ZFC](#set-theory-def-natural-number), with [Induction](#set-theory-theorem-induction), [Successors](#set-theory-lemma-successors), the [Recursion Theorem](#set-theory-theorem-recursion), [Arithmetic on ℕ in ZFC](#set-theory-theorem-natural-number-arithmetic) and [Order on ℕ in ZFC](#set-theory-theorem-natural-number-order). *Type theory:* the inductive type [Nat](#type-theory-def-natural-number) and its recursor, with [Induction](#type-theory-theorem-induction), [succ is injective](#type-theory-lemma-successor-injective), [Arithmetic on ℕ](#type-theory-theorem-natural-number-arithmetic) and [Order on ℕ](#type-theory-theorem-natural-number-order).
+*Set theory:* the [natural numbers in ZFC](#set-theory-def-natural-number), with [Induction](#set-theory-theorem-induction), [Successors](#set-theory-lemma-successors), the [Recursion Theorem](#set-theory-theorem-recursion), [Arithmetic on ℕ in ZFC](#set-theory-theorem-natural-number-arithmetic), [Order on ℕ in ZFC](#set-theory-theorem-natural-number-order) and [linear orders](#set-theory-lemma-linear-orders). *Type theory:* the inductive type [Nat](#type-theory-def-natural-number) and its recursor, with [Induction](#type-theory-theorem-induction), [succ is injective](#type-theory-lemma-successor-injective), [Recursion](#type-theory-theorem-recursion), [the recursion equations](#type-theory-lemma-recursion-equations), [Arithmetic on ℕ](#type-theory-theorem-natural-number-arithmetic), [Order on ℕ](#type-theory-theorem-natural-number-order) and [monotonicity](#type-theory-lemma-natural-number-monotonicity).
 :::
 
 (interface-real-ordered-field)=
 :::{prf:assumption} ℝ is an ordered field
 :enumerated: false
+% lean: Real.commRing, Real.partialOrder, Real.linearOrder, Real.instField, Real.instIsStrictOrderedRing
 
 There is an {term}`ordered field` $\mathbb R$.
 
-*Set theory:* [ℝ is an ordered field](#set-theory-theorem-reals-ordered-field), for the Dedekind cuts. *Type theory:* [the laws in Real.commRing](#type-theory-theorem-real-commutative-ring), [the order](#type-theory-theorem-real-order), [Real.zero_lt_one, Real.instIsOrderedAddMonoid, Real.mk_pos](#type-theory-theorem-real-order-and-arithmetic), [the laws in Real.instField](#type-theory-theorem-real-field) and [Real.instIsStrictOrderedRing](#type-theory-theorem-real-strict-ordered-ring), for the Cauchy completion of $\mathbb Q$.
+*Set theory:* [ℝ is an ordered field](#set-theory-theorem-reals-ordered-field), for the Dedekind cuts, with [ordered fields](#set-theory-lemma-ordered-fields). *Type theory:* [the laws in Real.commRing](#type-theory-theorem-real-commutative-ring), [the order](#type-theory-theorem-real-order), [Real.zero_lt_one, Real.instIsOrderedAddMonoid, Real.mk_pos](#type-theory-theorem-real-order-and-arithmetic), [the laws in Real.instField](#type-theory-theorem-real-field) and [Real.instIsStrictOrderedRing](#type-theory-theorem-real-strict-ordered-ring), for the Cauchy completion of $\mathbb Q$.
 :::
 
 (interface-real-completeness)=
 :::{prf:assumption} ℝ is complete
 :enumerated: false
+% lean: Real.exists_isLUB
 
 Every {term}`nonempty <Nonempty set>` {term}`subset` of $\mathbb R$ that is {term}`bounded above` has a {term}`least upper bound`. So $\mathbb R$ is a {term}`complete ordered field`.
 
@@ -527,15 +580,17 @@ Every {term}`nonempty <Nonempty set>` {term}`subset` of $\mathbb R$ that is {ter
 (interface-finite-sums-well-defined)=
 :::{prf:assumption} Finite sums are well defined
 :enumerated: false
+% lean: Finset.sum, Multiset.sum, List.Perm.foldr_eq, Equiv.sum_comp, Fintype.card_congr, Fintype.card_fin
 
 Let $S$ be a {term}`finite set`, and let $e$ from $\{k \in \mathbb N : k < n\}$ to $S$ and $e'$ from $\{k \in \mathbb N : k < n'\}$ to $S$ be functions that each take every element of $S$ as their value at exactly one $k$. Then $n = n'$, and for every function $f$ from $S$ to a {term}`commutative ring`, $e$ and $e'$ give the same {term}`finite sum` $\sum_{i \in S} f(i)$.
 
-*Set theory:* the [pigeonhole lemma](#set-theory-lemma-pigeonhole) and [generalized commutativity](#set-theory-lemma-generalized-commutativity), in the definition of the [finite sum in ZFC](#set-theory-def-finite-sum). *Type theory:* the [sum over a finite set](#type-theory-def-sum-over-finite-set) is a [multiset sum](#type-theory-def-multiset-sum), the same for every order of the list of elements by [List.Perm.foldr_eq](#type-theory-lemma-permutation-fold).
+*Set theory:* [Finite sums are well defined in ZFC](#set-theory-theorem-finite-sums-well-defined), from the [pigeonhole lemma](#set-theory-lemma-pigeonhole) and [generalized commutativity](#set-theory-lemma-generalized-commutativity), for the [finite sum in ZFC](#set-theory-def-finite-sum). *Type theory:* the [sum over a finite set](#type-theory-def-sum-over-finite-set) is a [multiset sum](#type-theory-def-multiset-sum), the same for every order of the list of elements by [List.Perm.foldr_eq](#type-theory-lemma-permutation-fold), and [the sum along every listing](#type-theory-theorem-sums-along-listings) is that sum.
 :::
 
 (interface-finite-disjoint-unions)=
 :::{prf:assumption} Finite disjoint unions
 :enumerated: false
+% lean: instFintypeSum
 
 For all {term}`finite sets <Finite set>` $A$ and $B$, the {term}`disjoint union` $A \sqcup B$ is finite.
 
@@ -545,6 +600,7 @@ For all {term}`finite sets <Finite set>` $A$ and $B$, the {term}`disjoint union`
 (interface-finite-sum-laws)=
 :::{prf:assumption} Laws of finite sums
 :enumerated: false
+% lean: Finset.sum_add_distrib, Finset.sum_neg_distrib, Finset.sum_sub_distrib, Finset.mul_sum, Finset.sum_mul, Finset.sum_const_zero, Finset.sum_comm, Finset.sum_congr
 
 For a {term}`commutative ring` $R$, all {term}`finite sets <Finite set>` $S$ and $T$, all functions $f, g : S \to R$, every family $(h_i)_{i \in S}$ of functions $h_i : T \to R$ and every $a \in R$ ({term}`finite sum`, {term}`subtraction`):
 
@@ -560,6 +616,7 @@ For a {term}`commutative ring` $R$, all {term}`finite sets <Finite set>` $S$ and
 (interface-sums-over-disjoint-unions)=
 :::{prf:assumption} Sums over a disjoint union
 :enumerated: false
+% lean: Fintype.sum_sum_type
 
 For {term}`finite sets <Finite set>` $A$ and $B$, a {term}`commutative ring` $R$ and every function $f : A \sqcup B \to R$, $\sum_{x \in A \sqcup B} f(x) = \sum_{a \in A} f(\iota_1(a)) + \sum_{b \in B} f(\iota_2(b))$ ({term}`disjoint union`, {term}`finite sum`).
 
@@ -569,6 +626,7 @@ For {term}`finite sets <Finite set>` $A$ and $B$, a {term}`commutative ring` $R$
 (interface-picking-one-term)=
 :::{prf:assumption} Picking one term
 :enumerated: false
+% lean: Fintype.sum_ite_eq, Fintype.sum_ite_eq'
 
 For a {term}`finite set` $I$, a {term}`commutative ring` $R$, every $i \in I$ and every function $f : I \to R$: $\sum_{j \in I} \begin{cases} f(j) & \text{if } j = i, \\ 0 & \text{otherwise} \end{cases} = f(i)$ ({term}`definition by cases`, {term}`finite sum`).
 

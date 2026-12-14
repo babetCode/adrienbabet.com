@@ -299,7 +299,7 @@ The completeness of $\mathbb R$ is a statement about sets, so the last class nee
 :::
 ::::
 
-(type-theory-def-negation-of-a-set)=
+(type-theory-def-negation-of-set)=
 ::::{div}
 :::{admonition}
 :class: dictionary
@@ -647,7 +647,7 @@ Let $\alpha$ be a nontrivial {term}`commutative ring <Commutative ring in Lean>`
 :enumerated: false
 :class: dropdown
 
-Order facts and algebra on integers are from the [order on ℤ](#type-theory-theorem-integer-order) and [ℤ is a strict ordered ring](#type-theory-theorem-integer-strict-ordered-ring). Mathlib picks the upper bound $m$ with `Classical.indefiniteDescription` ({term}`Classical choose <Classical choose in Lean>`), and decides $\mathtt{intCast}\,z \le x$ by {term}`classical decidability <Classical decidability in Lean>`.
+Order facts and algebra on integers are from the [order on ℤ](#type-theory-theorem-integer-order) and [ℤ is a strict ordered ring](#type-theory-theorem-integer-strict-ordered-ring). Mathlib picks the upper bound $m$ with `Classical.indefiniteDescription` ({term}`indefinite description <Indefinite description in Lean>`), and decides $\mathtt{intCast}\,z \le x$ by {term}`classical decidability <Classical decidability in Lean>`.
 
 Let $P\,z :\Leftrightarrow \mathtt{intCast}\,z \le x$. Then $P\,n$ holds, and $P\,z \to z \le m$, which Mathlib gets from $\mathtt{intCast}\,z \le x \le \mathtt{intCast}\,m$ by `Int.cast_le`, the fact that $\mathtt{intCast}\,z \le \mathtt{intCast}\,m$ implies $z \le m$. That fact holds because otherwise $m < z$, so $m + 1 \le z$, and `intCast` keeps $\le$ (it maps $z - (m + 1) = \mathtt{ofNat}\,k$ to $\mathtt{natCast}\,k$, which is nonnegative because $0 \le 1$), so $\mathtt{intCast}\,m + 1 \le \mathtt{intCast}\,z \le x \le \mathtt{intCast}\,m$, which gives $1 \le 0$; with $0 \le 1$ that makes $0 = 1$, but $\alpha$ is nontrivial. Let $f$ be the {term}`greatest integer with a property <Greatest integer with a property in Lean>` `Int.greatestOfBdd m _ _` for $P$.
 

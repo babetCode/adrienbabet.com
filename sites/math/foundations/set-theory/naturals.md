@@ -6,7 +6,7 @@ subject: Set theory
 description: "The natural numbers in ZFC: 0 is the empty set and each number is the set of the numbers below it. The Axiom of Infinity gives the set ℕ, and this page proves induction and recursion, defines addition, multiplication and the order, and proves their laws, which together make the interface's item The natural numbers."
 ---
 
-ZFC builds the natural numbers from the empty set: $0 := \emptyset$, $1 := \{0\}$, and then $\{0, 1\}$, and so on, each number the set of the numbers below it. The Axiom of Infinity gives a set that contains them all, and Separation cuts $\mathbb N$ out of it. This page proves induction and recursion, defines addition, multiplication and the order by recursion, and proves their laws. Together they make the item [The natural numbers](#interface-natural-numbers) of the [interface](#page-foundations).
+ZFC builds the natural numbers from the empty set: $0$ is $\emptyset$, $1$ is $\{0\}$, the next number is $\{0, 1\}$, and so on, each number the set of the numbers below it. The Axiom of Infinity gives a set that contains them all, and Separation cuts $\mathbb N$ out of it. This page proves induction and recursion, defines addition, multiplication and the order by recursion, and proves their laws. Together they make the item [The natural numbers](#interface-natural-numbers) of the [interface](#page-foundations).
 
 ## The natural numbers
 

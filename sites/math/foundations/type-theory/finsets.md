@@ -294,7 +294,7 @@ For all $a, a' : \alpha$ and $b, b' : \beta$: `inl a = inl a'` implies $a = a'$,
 :enumerated: false
 :class: dropdown
 
-Lean derives these from the recursor of the {term}`sum type <Sum type in Lean>`, in the same way as for the [constructors of ℤ](#type-theory-lemma-integer-constructors-injective). The function `Sum.elim (fun x ↦ x) (fun _ ↦ a)` ({term}`sum elimination <Sum elimination in Lean>`) sends `inl x` to $x$, so applying it to both sides of `inl a = inl a'` gives $a = a'$, by part 3 of the [equality laws](#type-theory-lemma-equality-laws). With `Sum.elim (fun _ ↦ b) (fun y ↦ y)` the same argument works for `inr`. For the last claim, let $P :=$ `Sum.elim (fun _ ↦ True) (fun _ ↦ False)`, a proposition for each element. `True.intro` proves `P (inl a)`, so if `inl a = inr b`, part 4 of the equality laws gives a proof of `P (inr b)`, which is {term}`False <False in Lean>`.
+Lean derives these from the recursor of the {term}`sum type <Sum type in Lean>`. The function `Sum.elim (fun x ↦ x) (fun _ ↦ a)` ({term}`sum elimination <Sum elimination in Lean>`) sends `inl x` to $x$, so applying it to both sides of `inl a = inl a'` gives $a = a'$, by part 3 of the [equality laws](#type-theory-lemma-equality-laws). With `Sum.elim (fun _ ↦ b) (fun y ↦ y)` the same argument works for `inr`. For the last claim, let $P :=$ `Sum.elim (fun _ ↦ True) (fun _ ↦ False)`, a proposition for each element. `True.intro` proves `P (inl a)`, so if `inl a = inr b`, part 4 of the equality laws gives a proof of `P (inr b)`, which is {term}`False <False in Lean>`.
 :::
 ::::
 
