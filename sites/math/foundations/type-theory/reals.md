@@ -10,7 +10,7 @@ Mathlib wraps the Cauchy completion in a structure, so that $\mathbb R$ is a typ
 ::::{div}
 :::{admonition}
 :class: dictionary
-```{embed} #term-real number
+```{embed} #term-real number in lean
 ```
 :::
 ::::
@@ -379,4 +379,4 @@ The laws for `sSup` and `sInf` are [Real.isLUB_sSup, Real.isGLB_sInf, and the tw
 :::
 ::::
 
-Every part of the goal is now in place. A {term}`real number` is a Cauchy sequence of rationals, up to sequences that tend to zero, wrapped in the structure `Real`. The instances above make it a {term}`field` ([real field](#def-rinst-field)), a {term}`linear order` ([real linear order](#def-rinst-ord)), a {term}`strict ordered ring` ([ℝ is a strict ordered ring](#thm-rsori)), and a {term}`conditionally complete linear order` ([real conditionally complete linear order](#def-rinst-cclo)). Together these four facts are what Mathlib means by $\mathbb R$: a complete ordered field.
+Every part of the goal is now in place. A {term}`real number <Real number in Lean>` is a Cauchy sequence of rationals, up to sequences that tend to zero, wrapped in the structure `Real`. The instances above make it a {term}`field <Field in Lean>` ([real field](#def-rinst-field)), a {term}`linear order <Linear order in Lean>` ([real linear order](#def-rinst-ord)), a {term}`strict ordered ring` ([ℝ is a strict ordered ring](#thm-rsori)), and a {term}`conditionally complete linear order` ([real conditionally complete linear order](#def-rinst-cclo)). Together these four facts are what Mathlib means by $\mathbb R$: a complete ordered field.

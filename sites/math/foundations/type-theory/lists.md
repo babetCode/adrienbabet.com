@@ -82,7 +82,7 @@ Two lists that differ only in the order of their entries are permutations of eac
 :::
 ::::
 
-The constructor `trans` makes permutation transitive. It is also reflexive and symmetric, so it is an equivalence relation, and the lists up to permutation form a {term}`quotient <Quotient>`, the multisets of the [next page](finsets.md).
+The constructor `trans` makes permutation transitive. It is also reflexive and symmetric, so it is an equivalence relation, and the lists up to permutation form a {term}`quotient <Quotient in Lean>`, the multisets of the [next page](finsets.md).
 
 (thm-permeqv)=
 ::::{prf:theorem} Perm.refl, Perm.symm, Perm.eqv

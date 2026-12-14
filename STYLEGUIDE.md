@@ -104,7 +104,7 @@ Each book folder contains:
 
 ### Images and files
 
-Keep assets in `static/` and reference them from pages with two `../`:
+Keep assets in `static/` and reference them by a path relative to the page: two `../` from a page at the top of a book, and one more for each folder the page sits in, so `../../../static/` from `math/linalg/schur.md`. `make check` fails a path that doesn't resolve from its page. A page at the top of a book looks like this:
 
 ```markdown
 :::{figure} ../../static/images/of-me/hike.jpg
@@ -196,6 +196,16 @@ The proof.
 - **Label each one with `(label)=` above it,** and link with text: `[Quotient.eq](#lem-qeq)`.
 - **The outer directive needs more colons than the proof inside it.**
 
+### Foundations and the interface
+
+The math book has two foundations under `sites/math/foundations/`, set theory and type theory, and the chapters after them don't depend on which one is used. `foundations.md` states the *interface*, the definitions and facts that those chapters may use, and each foundation proves all of it. Keep the chapters and the foundations on their own sides of it:
+
+- **Interface items** are `prf:assumption` directives in `foundations.md`, labeled `if-…`, and its definitions are boxes labeled `if-def-…`. Each item ends with a line that links, for each foundation, to the results that prove it there.
+- **The chapters after the foundations link only to `if-` labels** for foundational facts, never to a label defined under `foundations/`, and use only glossary terms without the tags `set theory` or `type theory`. `make check` enforces both.
+- **Glossary names.** A concept the chapters use keeps its plain name, with a definition that fits both foundations, such as "Natural number". Each foundation's own version is named "X in ZFC" or "X in Lean", tagged `set theory` or `type theory`. A term without those tags links to no term with them.
+- **Labels.** Set-theory labels start with `st-`, as in `st-thm-ind`. Type-theory labels have no prefix.
+- **Diagrams.** `static/data/math/interface.mmd` draws the interface, with its items in class `iface`. A chapter's diagram declares `%% assumes: interface.mmd` and points to interface nodes instead of foundation nodes. A foundation's diagram declares `%% implements: interface.mmd`, contains every interface node with the same label and class, and points from each item to what proves it: with `-.->` to the results its proof uses, or only with `-->` when a construction alone proves it. `make check` checks both rules.
+
 ### Data files
 
 Files a page fetches at runtime go in `static/data/<book>/`, named for what they hold, such as `static/data/math/integers.mmd`. They're served at `/data/<book>/...` in `make dev`, `make serve` and production. A hand-written source a widget reads, such as a diagram's `.mmd` file, goes here too, and so does the `.svg` that `make diagrams` generates from it. Generated data should come from a script under `scripts/` and a `make` target, with the output committed, so the Netlify build doesn't download or compute anything.
@@ -219,7 +229,7 @@ Qubit {tags}`math`
 
 - **Names are unique and use only letters, digits, spaces and hyphens.** Qualify a name that would clash, as in "Integer addition" and "Rational addition". Put symbols and Lean names in the definition, not the name.
 - **An entry links only to other terms,** with `{term}`. Every book includes the glossary, so a link to a label on one book's page breaks in the others. A sentence that needs such a link goes on the page, next to where the term is shown (see "Definitions, theorems and proofs").
-- **Give every term at least one tag,** from this list: `math`, `kinesiology`, `snowboarding`, `lean-lang`, `logic`, `set theory`, `number systems`, `measure theory`, `probability theory`, `kalman filtering`, `linear algebra`. Separate tags with commas. A book's tag goes on every term its pages use. `lean-lang` is for Lean's own constructs (propositions, decidability, `Option`, quotients, …), not for every Lean definition. To add a tag, add it to this list and to `GLOSSARY_TAGS` in `tests/check.mjs`; `make check` rejects a term with no tags or a tag not on the list.
+- **Give every term at least one tag,** from this list: `math`, `kinesiology`, `snowboarding`, `lean-lang`, `logic`, `set theory`, `type theory`, `number systems`, `measure theory`, `probability theory`, `kalman filtering`, `linear algebra`. Separate tags with commas. A book's tag goes on every term its pages use. `lean-lang` is for Lean's own constructs (propositions, decidability, `Option`, quotients, …), not for every Lean definition. `type theory` and `set theory` mark the terms that the math book's two foundations define (see "Foundations and the interface"). To add a tag, add it to this list and to `GLOSSARY_TAGS` in `tests/check.mjs`; `make check` rejects a term with no tags or a tag not on the list.
 - Don't define a term inside a page with its own `{glossary}` block. That page's book already has the term from the shared glossary, so the term would be defined twice.
 
 To list every term with some tag on a page, use the `tagged-glossary` directive. It lists each term with at least one of the tags named, alphabetically, with its definition. The list's terms link to the glossary page, like `{term}` links:
@@ -254,7 +264,7 @@ To remove a book, delete its folder, its line in `BOOKS` and its lines in `style
 
 - Don't edit or commit `shared/site-url.yml`. `scripts/build.py` rewrites it on every build, pointing it at localhost, the deploy preview or the live domain.
 - Don't add a `myst.yml` at the repo root or run `myst` there. Run MyST inside a book folder, or use `make`.
-- Don't put a book in a nested folder like `sites/math/advanced/`. Shared paths only resolve two levels deep. Use TOC `children:` for sections instead.
+- Don't put a book in a nested folder like `sites/math/advanced/`. Shared paths only resolve for books two levels deep. Pages can sit in folders inside a book, as `sites/math/foundations/set-theory/` does, listed under TOC `children:`.
 
 ### Precise Language
 

@@ -12,28 +12,38 @@ project:
     subequation: false
   toc:
     - file: index.md
-    - title: Lean
+    - file: foundations.md
       children:
-        - file: numbers.md
+        - file: foundations/set-theory.md
           children:
-            - file: numbers/foundations.md
-            - file: numbers/naturals.md
-            - file: numbers/integers.md
-            - file: numbers/rationals.md
-            - file: numbers/classes.md
-            - file: numbers/cauchy.md
-            - file: numbers/reals.md
-        - file: linalg.md
+            - file: foundations/set-theory/logic.md
+            - file: foundations/set-theory/sets.md
+            - file: foundations/set-theory/naturals.md
+            - file: foundations/set-theory/integers.md
+            - file: foundations/set-theory/rationals.md
+            - file: foundations/set-theory/reals.md
+            - file: foundations/set-theory/finite-sums.md
+        - file: foundations/type-theory.md
           children:
-            - file: linalg/lists.md
-            - file: linalg/finsets.md
-            - file: linalg/matrices.md
-            - file: linalg/blocks.md
-            - file: linalg/schur.md
-
-    # - file: reals.md
-    # - file: probabilities.md
-    # - file: optimal-gain.md
+            - file: foundations/type-theory/kernel.md
+            - file: foundations/type-theory/naturals.md
+            - file: foundations/type-theory/integers.md
+            - file: foundations/type-theory/rationals.md
+            - file: foundations/type-theory/classes.md
+            - file: foundations/type-theory/cauchy.md
+            - file: foundations/type-theory/reals.md
+            - file: foundations/type-theory/lists.md
+            - file: foundations/type-theory/finsets.md
+    - file: linalg.md
+      children:
+        - file: linalg/matrices.md
+        - file: linalg/blocks.md
+        - file: linalg/schur.md
+    - file: calculus.md
+    - file: probabilities.md
+    - file: kalman.md
+      children:
+        - file: kalman/optimal-gain.md
     - file: glossary.md
       hidden: true
 site:

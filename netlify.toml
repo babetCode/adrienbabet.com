@@ -5,3 +5,32 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# The math book moved its pages under foundations/ (see STYLEGUIDE.md, "Foundations and the
+# interface"). These keep the old URLs working. Netlify uses the first rule that matches, so
+# the specific rules come before the splat. `make check` checks that each published URL still
+# leads to a page (PUBLISHED_URLS in tests/check.mjs).
+[[redirects]]
+  from = "/math/numbers/foundations"
+  to = "/math/foundations/type-theory/kernel"
+  status = 301
+
+[[redirects]]
+  from = "/math/numbers"
+  to = "/math/foundations/type-theory"
+  status = 301
+
+[[redirects]]
+  from = "/math/numbers/*"
+  to = "/math/foundations/type-theory/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/math/linalg/lists"
+  to = "/math/foundations/type-theory/lists"
+  status = 301
+
+[[redirects]]
+  from = "/math/linalg/finsets"
+  to = "/math/foundations/type-theory/finsets"
+  status = 301

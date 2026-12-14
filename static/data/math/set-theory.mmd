@@ -1,0 +1,450 @@
+%% The set-theory foundation of the math book: the interface (interface.mmd) at the top, each
+%% of its items proved in ZFC below it. The ZFC diagram of ℝ (reals-zfc.mmd) sits whole
+%% beneath it, with the axiom of choice, definition by cases, set operations, functions,
+%% disjoint unions, quotients, finite sets and finite sums beside it.
+%% contains: reals-zfc.mmd
+%% implements: interface.mmd
+%% Drawn by the zoomable Mermaid widget (static/widgets/mermaid/) on
+%% sites/math/foundations/set-theory.md.
+%% Each node points to what it depends on: --> to the definitions its statement or definiens
+%% uses, -.-> to the axioms, lemmas and theorems its proof uses. Each item of the interface
+%% points with --> to the definitions that build it in ZFC and with -.-> to the results that
+%% prove it, and each word of the interface's vocabulary that the ZFC construction defines
+%% on its own points with --> to that definition.
+flowchart TB
+
+  subgraph INUM["Interface: Numbers"]
+    IF_RCOMPLETE(["ℝ is complete: every nonempty set of real numbers<br/>that is bounded above has a least upper bound"])
+    IF_RFIELD(["ℝ is an ordered field"])
+    IF_NAT(["ℕ: 0, the successor n + 1, induction and definition by recursion;<br/>+ and · associative, commutative and distributive,<br/>≤ a linear order compatible with + and ·"])
+  end
+
+  subgraph IS["Interface: Finite sums"]
+    IF_SUMPICK(["Picking one term: Σⱼ (if i = j then f j else 0) = f i<br/>and Σⱼ (if j = i then f j else 0) = f i"])
+    IF_SUMDISJ(["Sums over a disjoint union: Σₓ f x = Σₐ f (inl a) + Σ_b f (inr b)<br/>for finite types α and β and f on α ⊕ β"])
+    IF_FSUM(["Laws of finite sums: Σ (f + g) = Σ f + Σ g, Σ −f = −Σ f, Σ (f − g) = Σ f − Σ g,<br/>a · Σ f = Σ a · f, (Σ f) · a = Σ f · a, Σ 0 = 0, Σᵢ Σⱼ f i j = Σⱼ Σᵢ f i j,<br/>and Σ f = Σ g when f i = g i for every i in the set summed over"])
+    IF_FINSET(["Finite disjoint unions: α ⊕ β is finite when α and β are"])
+    IF_FSUMDEF["finite sum Σ_(i ∈ s) f i: the sum of the values of f<br/>on a finite set s, in a commutative ring"]
+    IF_FINITE["finite set: in bijection with {0, …, n − 1} for some n ∈ ℕ"]
+  end
+
+  subgraph IV["Interface: Vocabulary of algebra and order"]
+    IF_OFIELD["ordered field: a field with a linear order such that a ≤ b → a + c ≤ b + c<br/>and 0 #lt; a → 0 #lt; b → 0 #lt; a · b; |a| := max(a, −a)"]
+    IF_BOUNDS["upper bound of a set S, bounded above,<br/>least upper bound sup S"]
+    IF_LATTICE["lattice: a partial order with joins a ⊔ b and meets a ⊓ b"]
+    IF_LINORD["linear order: a partial order with a ≤ b ∨ b ≤ a;<br/>min and max by cases"]
+    IF_PORD["partial order ≤: reflexive, transitive and antisymmetric;<br/>a #lt; b :⇔ a ≤ b ∧ ¬(b ≤ a)"]
+    IF_FIELD["field: a commutative ring with 0 ≠ 1 in which<br/>every a ≠ 0 has an inverse, a · a⁻¹ = 1"]
+    IF_CRING["commutative ring: 0, 1, +, · and − with + and · associative and commutative,<br/>0 + a = a, 1 · a = a, −a + a = 0, and · distributive over +"]
+  end
+
+  subgraph IL["Interface: Logic, sets and functions"]
+    IF_QUOT(["Quotients: for an equivalence relation ≈ on α, a type with ⟦a⟧ for each a ∈ α,<br/>every element some ⟦a⟧, ⟦a⟧ = ⟦b⟧ ↔ a ≈ b, and each f with<br/>a ≈ b → f a = f b passing to it"])
+    IF_DISJ(["Disjoint unions: α ⊕ β with injective inl and inr, inl a ≠ inr b, every element<br/>some inl a or inr b, and functions on it from one on α and one on β;<br/>a type with exactly one element"])
+    IF_SUBSET(["Subsets as types: each set s of elements of α is a type<br/>whose elements are the x ∈ α with x ∈ s"])
+    IF_FUNEXT(["Function extensionality: if f x = g x for every x, then f = g"])
+    IF_SETS(["Sets: for each property p of elements of α, the set {x ∣ p x},<br/>with a ∈ {x ∣ p x} ↔ p a; sets with the same elements are equal"])
+    IF_CHOICE(["Choice: for every family of nonempty sets Aᵢ,<br/>some function c has c i ∈ Aᵢ for every i"])
+    IF_CASES(["Definition by cases: (if p then a else b) = a when p,<br/>and = b when ¬p"])
+    IF_EM(["Excluded middle: p ∨ ¬p for every statement p"])
+    IF_EQ(["Equality: a = a, a = b → b = a, a = b → b = c → a = c,<br/>and a = b → (P a → P b) for every property P"])
+    IF_LOGIC(["Classical logic: ¬, ∧, ∨, →, ↔, ∀, ∃ and =<br/>with the rules of first-order logic"])
+  end
+
+  %% ───────── ℝ via Dedekind cuts ─────────
+  subgraph RR["ℝ: Dedekind cuts"]
+    CUT["Dedekind cut: α ⊆ ℚ with α ≠ ∅, α ≠ ℚ,<br/>downward closed, no greatest element"]
+    RSET["cuts := {α ∈ 𝒫(ℚ) : α is a cut}"]
+    LTR["α #lt; β :⇔ α ⊆ β ∧ α ≠ β"]
+    ZEROR["0* := {q ∈ ℚ : q #lt; 0}, 1* := {q ∈ ℚ : q #lt; 1}"]
+    ADDR["α + β := {r ∈ ℚ : ∃p ∈ α ∃q ∈ β, r = p + q}"]
+    NEGR["−α := {p ∈ ℚ : ∃r #gt; 0, −p − r ∉ α}"]
+    MULR["α · β := 0* ∪ {pq : p ∈ α, q ∈ β, p, q ≥ 0} for α, β ≥ 0*,<br/>extended to other signs via −α"]
+    LEM_ADDCUT(["Lemma: for cuts α, β,<br/>{p + q : p ∈ α, q ∈ β} is a cut"])
+    LEM_NEGCUT(["Lemma: for a cut α, {p : ∃r #gt; 0, −p − r ∉ α}<br/>is a cut, and it is ≥ 0* when α ≤ 0*"])
+    LEM_MULCUT(["Lemma: for cuts α, β ≥ 0*,<br/>0* ∪ {pq : p ∈ α, q ∈ β, p, q ≥ 0} is a cut"])
+    THM_RFIELD(["Theorem: (cuts, +, ·, 0*, 1*, #lt;) is an ordered field"])
+    THM_LUB(["Theorem (least upper bound): every nonempty<br/>S ⊆ cuts bounded above has sup S = ⋃S"])
+  end
+
+  %% ───────── ℚ ─────────
+  subgraph QQ["ℚ"]
+    QREL["(a,b) ~ (c,d) on ℤ × (ℤ∖{0}) :⇔ a·d = c·b"]
+    LEM_QREL(["Lemma: ~ on ℤ × (ℤ∖{0}) is an equivalence relation"])
+    QSET["ℚ := (ℤ × (ℤ∖{0}))/~"]
+    QOPS["a/b := [(a,b)], 0 := 0/1, 1 := 1/1<br/>a/b + c/d := (ad + cb)/(bd), −(a/b) := (−a)/b<br/>(a/b)·(c/d) := (ac)/(bd)<br/>a/b #lt; c/d :⇔ ad #lt; cb  (b, d #gt; 0)"]
+    LEM_QWD(["Lemma: these +, ·, #lt; respect ~"])
+    THM_Q(["Theorem: ℚ is an ordered field"])
+    LEM_ARCH(["Lemma (Archimedean): for 0 #lt; r and q in ℚ,<br/>some n ∈ ℕ has q #lt; n·r"])
+  end
+
+  %% ───────── ℤ ─────────
+  subgraph ZZ["ℤ"]
+    ZREL["(a,b) ~ (c,d) on ℕ × ℕ :⇔ a + d = c + b"]
+    LEM_ZREL(["Lemma: ~ on ℕ × ℕ is an equivalence relation"])
+    ZSET["ℤ := (ℕ × ℕ)/~"]
+    ZOPS["[a,b] + [c,d] := [a+c, b+d], −[a,b] := [b,a]<br/>[a,b]·[c,d] := [ac+bd, ad+bc]<br/>[a,b] #lt; [c,d] :⇔ a+d #lt; c+b<br/>0 := [0,0], 1 := [1,0]"]
+    LEM_ZWD(["Lemma: these +, ·, #lt; respect ~"])
+    THM_Z(["Theorem: ℤ is an ordered integral domain, n ↦ [n,0] preserves<br/>+, · and #lt;, and every integer is [n,0] or −[n,0] for some n ∈ ℕ"])
+  end
+
+  %% ───────── ℕ ─────────
+  subgraph NN["ℕ"]
+    SUCC["S(x) := x ∪ {x}"]
+    INDUCTIVE["I is inductive :⇔ ∅ ∈ I ∧ ∀x (x ∈ I → S(x) ∈ I)"]
+    LEM_NATWD(["Lemma: {n ∈ I : ∀J (J inductive → n ∈ J)}<br/>is the same set for every inductive I"])
+    NAT["ℕ := {n ∈ I₀ : ∀J (J inductive → n ∈ J)}"]
+    NUM["0 := ∅, 1 := S(0)"]
+    THM_IND(["Theorem (induction): ℕ is inductive,<br/>and every inductive S ⊆ ℕ is ℕ"])
+    LEM_SUCC(["Lemma (successors): every n ∈ ℕ is 0 or S(m) for some m ∈ ℕ, n ⊆ ℕ,<br/>m ∈ n → m ⊆ n, n ∉ n, S(n) ≠ 0, and S(m) = S(n) → m = n"])
+    THM_REC(["Theorem (recursion): for a ∈ A and h : ℕ × A → A, exactly one<br/>f : ℕ → A has f(0) = a and f(S(n)) = h(n, f(n)) for every n ∈ ℕ"])
+    ADDN["m + 0 := m, m + S(n) := S(m + n)"]
+    MULN["m · 0 := 0, m · S(n) := m · n + m"]
+    LTN["m #lt; n on ℕ :⇔ m ∈ n"]
+    THM_NARITH(["Theorem: + and · on ℕ are associative and commutative, · distributes over +,<br/>m + 0 = m, m · 1 = m, m + k = n + k → m = n, and m · n = 0 → m = 0 ∨ n = 0"])
+    THM_NORD(["Theorem: #lt; is a strict total order on ℕ, m #lt; n ↔ n = m + k for some k ≠ 0,<br/>m #lt; n → m + k #lt; n + k, and m #lt; n ∧ k ≠ 0 → m · k #lt; n · k"])
+  end
+
+  %% ───────── Finite sets and finite sums ─────────
+  subgraph FZ["Finite sets and finite sums"]
+    FINITEZ["f : A → B is a bijection :⇔ f(a) = f(a′) → a = a′, and every b ∈ B is some f(a);<br/>s is finite :⇔ some bijection e : n → s for some n ∈ ℕ (n = {0, …, n − 1})"]
+    LEM_PIGEON(["Lemma (pigeonhole): for m, n ∈ ℕ, if some bijection n → m exists, then n = m"])
+    NSUMZ["Σ_(i #lt; n) g(i), for g : ℕ → R and R a commutative ring, by recursion:<br/>Σ_(i #lt; 0) g(i) := 0, Σ_(i #lt; n + 1) g(i) := Σ_(i #lt; n) g(i) + g(n)"]
+    LEM_NSUM(["Lemma (sums below n): Σ_(i #lt; n + m) g(i) = Σ_(i #lt; n) g(i) + Σ_(j #lt; m) g(n + j),<br/>Σ (g + h) = Σ g + Σ h, Σ −g = −Σ g, a · Σ g = Σ a · g, (Σ g) · a = Σ g · a, Σ 0 = 0,<br/>Σ_(i #lt; n) Σ_(j #lt; m) f(i, j) = Σ_(j #lt; m) Σ_(i #lt; n) f(i, j), and Σ g = Σ h when g(i) = h(i) for every i #lt; n"])
+    LEM_GENCOMM(["Lemma (generalized commutativity): for every bijection σ : n → n and all g, g′ : ℕ → R<br/>with g′(i) = g(σ(i)) for every i #lt; n, Σ_(i #lt; n) g′(i) = Σ_(i #lt; n) g(i)"])
+    FSUMZ["Σ_(x ∈ s) f(x) := Σ_(i #lt; n) g(i) for a bijection e : n → s and g : ℕ → R<br/>with g(i) = f(e(i)) for every i #lt; n; such a g exists, and the sum is the same for every such n, e and g"]
+    THM_FINSETZ(["Theorem (finite disjoint unions): if e : n → α and e′ : m → β are bijections,<br/>then h : n + m → α ⊕ β, h(i) := inl e(i) for i #lt; n and h(n + j) := inr e′(j), is one"])
+    THM_FSUMZ(["Theorem (laws of finite sums): Σ_(x ∈ s) (f(x) + g(x)) = Σ f + Σ g, Σ −f = −Σ f, Σ (f − g) = Σ f − Σ g,<br/>a · Σ f = Σ a · f, (Σ f) · a = Σ f · a, Σ 0 = 0, Σ_(x ∈ s) Σ_(y ∈ t) f(x, y) = Σ_(y ∈ t) Σ_(x ∈ s) f(x, y),<br/>and Σ f = Σ g when f(x) = g(x) for every x ∈ s"])
+    THM_SUMDISJZ(["Theorem (sums over a disjoint union):<br/>Σ_(x ∈ α ⊕ β) f(x) = Σ_(a ∈ α) f(inl a) + Σ_(b ∈ β) f(inr b)"])
+    THM_SUMPICKZ(["Theorem (picking one term): for i ∈ ι, Σ_(j ∈ ι) (if i = j then f(j) else 0) = f(i)<br/>and Σ_(j ∈ ι) (if j = i then f(j) else 0) = f(i)"])
+  end
+
+  %% ───────── Order / algebra vocabulary ─────────
+  subgraph OV["Order & algebra vocabulary"]
+    CRINGZ["commutative ring: a set R with 0, 1 ∈ R, binary operations + and · on R<br/>and a function − on R, with + and · associative and commutative,<br/>0 + a = a, 1 · a = a, −a + a = 0, and a · (b + c) = a · b + a · c"]
+    TOTORD["strict total order #lt;: irreflexive, transitive,<br/>∀x ∀y (x #lt; y ∨ x = y ∨ y #lt; x)"]
+    ORDRING["ordered integral domain: commutative ring,<br/>no zero divisors, #lt; respects + and ·"]
+    ORDFIELD["ordered field: ordered integral domain<br/>in which every x ≠ 0 has an inverse"]
+    SUP["s = sup S: s is an upper bound of S<br/>and s ≤ every upper bound of S"]
+    CPLFIELD["complete ordered field: every nonempty<br/>subset bounded above has a sup"]
+  end
+
+  %% ───────── Set constructions ─────────
+  subgraph SS["Set constructions"]
+    LEM_UNIQ(["Lemma: if ∃B ∀x (x ∈ B ↔ φ) then ∃!B"])
+    EMPTY["∅ := the e with ∀x ¬(x ∈ e)"]
+    SEPSET["{x ∈ A : φ}"]
+    SETMINUS["A ∖ B := {x ∈ A : ¬(x ∈ B)}"]
+    PAIR["{a, b}, and {a} := {a, a}"]
+    BIGU["⋃A := {x : ∃y (x ∈ y ∧ y ∈ A)}"]
+    CUP["A ∪ B := ⋃{A, B}"]
+    POW["𝒫(A) := {x : x ⊆ A}"]
+    OPAIR["(a, b) := {{a}, {a, b}}"]
+    THM_OPAIR(["Theorem: (a,b) = (c,d) ↔ a = c ∧ b = d"])
+    LEM_PROD(["Lemma: a ∈ A ∧ b ∈ B → (a,b) ∈ 𝒫(𝒫(A ∪ B))"])
+    PROD["A × B := {p ∈ 𝒫(𝒫(A ∪ B)) : ∃a ∈ A ∃b ∈ B, p = (a,b)}"]
+    REL["relation: R ⊆ A × B, write aRb for (a,b) ∈ R"]
+    FUNC["function f : A → B: relation with<br/>∀a ∈ A ∃!b (a,b) ∈ f, and f(a) := that b"]
+    BINOP["binary operation on A: function A × A → A"]
+    EQREL["equivalence relation: reflexive, symmetric, transitive"]
+    CLASS["[a] := {x ∈ A : x ~ a}"]
+    LEM_CLASS(["Lemma: [a] = [b] ↔ a ~ b"])
+    QUOT["A/~ := {c ∈ 𝒫(A) : ∃a ∈ A, c = [a]}"]
+    LEM_WD(["Lemma: an operation/relation on A respecting ~<br/>induces one on A/~"])
+    SETOPSZ["A ∩ B := {x ∈ A : x ∈ B}, ran f := {b ∈ ⋃⋃f : ∃a, (a, b) ∈ f}, for f : A → B:<br/>f[S] := {b ∈ ran f : ∃a ∈ S, f(a) = b}, f⁻¹[T] := {a ∈ A : f(a) ∈ T},<br/>f|S := {p ∈ f : ∃a ∈ S, p = (a, f(a))}, ⋃ᵢ Aᵢ := ⋃ ran A for a function A on I"]
+    THM_FUNEXTZ(["Theorem (function extensionality): for functions f and g on A,<br/>if f(a) = g(a) for every a ∈ A, then f = g"])
+    LEM_FCASES(["Lemma (functions by cases): for f : {x ∈ A : p(x)} → B and g : {x ∈ A : ¬p(x)} → C,<br/>f ∪ g is a function A → B ∪ C with value f(x) where p(x) and g(x) where ¬p(x)"])
+    ITEZ["if p then a else b := ⋃{x ∈ {a, b} : (x = a ∧ p) ∨ (x = b ∧ ¬p)}"]
+    THM_CASESZ(["Theorem (definition by cases): p → (if p then a else b) = a,<br/>and ¬p → (if p then a else b) = b"])
+    DISJZ["α ⊕ β := ({0} × α) ∪ ({1} × β), inl a := (0, a), inr b := (1, b),<br/>Sum.elim f g := {p ∈ (α ⊕ β) × (ran f ∪ ran g) : ∃a ∈ α, p = (inl a, f(a))<br/>∨ ∃b ∈ β, p = (inr b, g(b))}"]
+    THM_DISJZ(["Theorem (disjoint unions): inl and inr are injective, inl a ≠ inr b,<br/>every element of α ⊕ β is some inl a or some inr b, Sum.elim f g is a function<br/>on α ⊕ β with value f(a) at inl a and g(b) at inr b, and 1 = {0} has exactly one element"])
+    THM_QUOTZ(["Theorem (quotients): every element of A/~ is some [a], [a] = [b] ↔ a ~ b,<br/>and each function f on A with a ~ b → f(a) = f(b) gives a function f̄ on A/~<br/>with f̄([a]) = f(a)"])
+  end
+
+  %% ───────── Axioms ─────────
+  subgraph AX["Axioms (fragment of ZF)"]
+    AXEXT[/"Extensionality: x = y → (x ∈ z → y ∈ z)"/]
+    AXSEP[/"Separation: ∀A ∃B ∀x (x ∈ B ↔ x ∈ A ∧ φ)"/]
+    AXPAIR[/"Pairing: ∀a ∀b ∃p ∀x (x ∈ p ↔ x = a ∨ x = b)"/]
+    AXUNION[/"Union: ∀A ∃U ∀x (x ∈ U ↔ ∃y (x ∈ y ∧ y ∈ A))"/]
+    AXPOW[/"Power set: ∀A ∃P ∀x (x ∈ P ↔ x ⊆ A)"/]
+    AXINF[/"Infinity: ∃I (I is inductive)"/]
+    AXCHOICE[/"Choice: for every function A on a set I with A(i) ≠ ∅ for every i ∈ I,<br/>some function c on I has c(i) ∈ A(i) for every i ∈ I"/]
+  end
+
+  %% ───────── Derived logic ─────────
+  subgraph LG["Derived logic"]
+    OR["A ∨ B :⇔ ¬(¬A ∧ ¬B)"]
+    IMP["A → B :⇔ ¬(A ∧ ¬B)"]
+    IFF["A ↔ B :⇔ (A → B) ∧ (B → A)"]
+    ALL["∀x φ :⇔ ¬∃x ¬φ"]
+    EQ["x = y :⇔ ∀z (z ∈ x ↔ z ∈ y)"]
+    EXU["∃!x φ(x) :⇔ ∃x (φ(x) ∧ ∀y (φ(y) → y = x))"]
+    SUB["x ⊆ y :⇔ ∀z (z ∈ x → z ∈ y)"]
+    SOME(["Lemma (first-order logic): ∃x (x = x)"])
+    RULES[/"Rules of classical first-order logic: every tautology, such as ¬¬p → p;<br/>from p and p → q infer q; from φ(y) infer ∃x φ(x); and if ψ follows from φ(y)<br/>for a variable y that ψ and the other assumptions don't mention, ψ follows from ∃x φ(x)"/]
+    THM_EQLAWS(["Theorem (equality laws): x = x, x = y → y = x, x = y → y = z → x = z,<br/>and x = y → (φ(x) → φ(y)) for every formula φ"])
+    THM_EMZ(["Theorem (excluded middle): p ∨ ¬p for every formula p"])
+  end
+
+  %% ───────── Primitives ─────────
+  subgraph PR["Primitives"]
+    NEG(("¬"))
+    AND(("∧"))
+    EX(("∃"))
+    IN(("∈"))
+  end
+
+  %% ═════════ Edges: --> definitional, -.-> justificational ═════════
+
+  %% The interface: --> to the vocabulary its statements use
+  IF_RCOMPLETE --> IF_RFIELD & IF_BOUNDS & IF_SETS
+  IF_RFIELD --> IF_OFIELD
+  IF_NAT --> IF_LINORD & IF_LOGIC
+  IF_SUMPICK --> IF_FSUMDEF & IF_CASES
+  IF_SUMDISJ --> IF_FSUMDEF & IF_DISJ & IF_FINITE
+  IF_FSUM --> IF_FSUMDEF
+  IF_FINSET --> IF_FINITE & IF_DISJ
+  IF_FSUMDEF --> IF_FINITE & IF_CRING & IF_SETS
+  IF_FINITE --> IF_NAT & IF_SETS
+  IF_OFIELD --> IF_FIELD & IF_LINORD & IF_CASES
+  IF_BOUNDS --> IF_PORD & IF_SETS
+  IF_LATTICE --> IF_PORD
+  IF_LINORD --> IF_PORD & IF_CASES
+  IF_PORD --> IF_LOGIC
+  IF_FIELD --> IF_CRING
+  IF_CRING --> IF_LOGIC
+  IF_QUOT --> IF_LOGIC
+  IF_DISJ --> IF_LOGIC
+  IF_SUBSET --> IF_SETS
+  IF_FUNEXT --> IF_LOGIC
+  IF_SETS --> IF_LOGIC
+  IF_CHOICE --> IF_SETS
+  IF_CASES --> IF_LOGIC
+  IF_EM --> IF_LOGIC
+  IF_EQ --> IF_LOGIC
+
+  %% Logic, choice and sets beyond ℝ
+  THM_EMZ --> OR & NEG
+  THM_EMZ -.-> RULES
+  AXCHOICE --> FUNC & EMPTY & ALL & EX & IN
+  SETOPSZ --> SEPSET & BIGU & FUNC & OPAIR & EX & AND & IN
+  THM_FUNEXTZ --> FUNC & EQ & ALL & IMP
+  THM_FUNEXTZ -.-> THM_OPAIR & THM_EQLAWS
+  LEM_FCASES --> FUNC & SEPSET & CUP & PROD & NEG
+  LEM_FCASES -.-> THM_OPAIR & LEM_PROD & THM_EQLAWS
+  ITEZ --> BIGU & SEPSET & PAIR & OR & AND & NEG & EQ
+  THM_CASESZ --> ITEZ & IMP & NEG & EQ
+  THM_CASESZ -.-> THM_EQLAWS
+  DISJZ --> PROD & CUP & PAIR & OPAIR & NUM & FUNC & SETOPSZ & SEPSET
+  THM_DISJZ --> DISJZ & NUM & FUNC & EQ & NEG
+  THM_DISJZ -.-> THM_OPAIR & THM_EQLAWS
+  THM_QUOTZ --> QUOT & CLASS & FUNC & SETOPSZ & EQREL
+  THM_QUOTZ -.-> LEM_CLASS & THM_OPAIR & THM_EQLAWS
+
+  %% Finite sets and finite sums
+  FINITEZ --> FUNC & NAT & EQ & EX & IMP
+  LEM_PIGEON --> FINITEZ & NAT & EQ
+  LEM_PIGEON -.-> THM_IND & LEM_SUCC & LEM_FCASES & THM_EQLAWS
+  NSUMZ --> NAT & NUM & SUCC & ADDN & LTN & CRINGZ & FUNC
+  NSUMZ -.-> THM_REC
+  LEM_NSUM --> NSUMZ & ADDN & CRINGZ & EQ
+  LEM_NSUM -.-> THM_IND & THM_NARITH & THM_EQLAWS
+  LEM_GENCOMM --> NSUMZ & FINITEZ & EQ
+  LEM_GENCOMM -.-> LEM_NSUM & LEM_FCASES & THM_IND & LEM_SUCC & THM_NORD & THM_NARITH & THM_EQLAWS
+  FSUMZ --> FINITEZ & NSUMZ & FUNC & LTN
+  FSUMZ -.-> LEM_PIGEON & LEM_GENCOMM & LEM_FCASES & LEM_SUCC & THM_OPAIR & THM_EQLAWS
+  THM_FINSETZ --> FINITEZ & DISJZ & ADDN & LTN
+  THM_FINSETZ -.-> THM_DISJZ & LEM_FCASES & THM_NORD & THM_NARITH & THM_EQLAWS
+  THM_FSUMZ --> FSUMZ & CRINGZ & EQ
+  THM_FSUMZ -.-> LEM_NSUM & LEM_FCASES & THM_OPAIR & THM_EQLAWS
+  THM_SUMDISJZ --> FSUMZ & DISJZ & EQ
+  THM_SUMDISJZ -.-> THM_FINSETZ & LEM_NSUM & THM_EQLAWS
+  THM_SUMPICKZ --> FSUMZ & ITEZ & EQ
+  THM_SUMPICKZ -.-> THM_CASESZ & THM_IND & THM_NORD & THM_EQLAWS
+
+  %% The interface, as set theory proves it: --> to the definitions that build each item
+  %% and that realize words of its vocabulary, -.-> to the results that prove it
+  IF_RCOMPLETE --> RSET & LTR & SUP & CPLFIELD
+  IF_RCOMPLETE -.-> THM_LUB
+  IF_RFIELD --> RSET & ADDR & MULR & NEGR & ZEROR & LTR & ORDFIELD
+  IF_RFIELD -.-> THM_RFIELD
+  IF_NAT --> NAT & NUM & SUCC & ADDN & MULN & LTN
+  IF_NAT -.-> THM_IND & THM_REC & LEM_SUCC & THM_NARITH & THM_NORD
+  IF_SUMPICK --> FSUMZ & ITEZ
+  IF_SUMPICK -.-> THM_SUMPICKZ
+  IF_SUMDISJ --> FSUMZ & DISJZ
+  IF_SUMDISJ -.-> THM_SUMDISJZ
+  IF_FSUM --> FSUMZ
+  IF_FSUM -.-> THM_FSUMZ
+  IF_FINSET --> FINITEZ & DISJZ
+  IF_FINSET -.-> THM_FINSETZ
+  IF_FSUMDEF --> FSUMZ
+  IF_FINITE --> FINITEZ
+  IF_OFIELD --> ORDFIELD
+  IF_BOUNDS --> SUP
+  IF_LINORD --> TOTORD
+  IF_CRING --> CRINGZ
+  IF_QUOT --> QUOT & CLASS & EQREL
+  IF_QUOT -.-> THM_QUOTZ
+  IF_DISJ --> DISJZ & NUM
+  IF_DISJ -.-> THM_DISJZ
+  IF_SUBSET --> SEPSET & SUB & SETOPSZ
+  IF_FUNEXT -.-> THM_FUNEXTZ
+  IF_SETS --> SEPSET & EQ & SETOPSZ
+  IF_CHOICE -.-> AXCHOICE
+  IF_CASES --> ITEZ
+  IF_CASES -.-> THM_CASESZ
+  IF_EM -.-> THM_EMZ
+  IF_EQ --> EQ
+  IF_EQ -.-> THM_EQLAWS
+  IF_LOGIC --> NEG & AND & EX & IN & OR & IMP & IFF & ALL & EQ
+  IF_LOGIC -.-> RULES
+
+  %% ℝ
+  CUT --> SUB & QSET & QOPS & EMPTY & NEG & EQ & ALL & EX & IMP
+  RSET --> SEPSET & POW & QSET & CUT
+  LTR --> RSET & SUB & NEG & EQ & AND
+  ZEROR --> SEPSET & QOPS & RSET
+  ZEROR -.-> THM_Q
+  ADDR --> RSET & SEPSET & QOPS & EX & AND & EQ
+  ADDR -.-> LEM_ADDCUT
+  NEGR --> RSET & SEPSET & QOPS & EX & NEG & IN
+  NEGR -.-> LEM_NEGCUT
+  MULR --> RSET & ZEROR & NEGR & LTR & CUP & SEPSET & QOPS
+  MULR -.-> LEM_MULCUT & LEM_NEGCUT
+  LEM_ADDCUT --> CUT & QOPS
+  LEM_ADDCUT -.-> THM_Q & THM_EQLAWS
+  LEM_NEGCUT --> CUT & QOPS
+  LEM_NEGCUT -.-> THM_Q & THM_EQLAWS
+  LEM_MULCUT --> CUT & ZEROR & LTR & CUP & QOPS
+  LEM_MULCUT -.-> THM_Q & THM_EQLAWS
+  THM_RFIELD --> ORDFIELD & RSET & ADDR & MULR & NEGR & ZEROR & LTR
+  THM_RFIELD -.-> LEM_ADDCUT & LEM_NEGCUT & LEM_MULCUT & LEM_ARCH & THM_Q & THM_Z & THM_IND & THM_EQLAWS
+  THM_LUB --> RSET & LTR & SUP & BIGU & EMPTY & SUB
+
+  %% ℚ
+  QREL --> PROD & SETMINUS & PAIR & ZSET & ZOPS & REL & EQ
+  LEM_QREL --> QREL & EQREL
+  LEM_QREL -.-> THM_Z & THM_EQLAWS
+  QSET --> QUOT & QREL
+  QSET -.-> LEM_QREL
+  QOPS --> QSET & ZOPS & BINOP & CLASS
+  QOPS -.-> LEM_QWD
+  LEM_QWD --> QREL & ZOPS
+  LEM_QWD -.-> LEM_WD & LEM_QREL & THM_Z & THM_EQLAWS
+  THM_Q --> ORDFIELD & QSET & QOPS
+  THM_Q -.-> THM_Z & LEM_QWD & LEM_CLASS & THM_EQLAWS
+  LEM_ARCH --> QOPS & NAT & EX
+  LEM_ARCH -.-> THM_Q & THM_Z & THM_NARITH & LEM_SUCC & THM_NORD & THM_EQLAWS
+
+  %% ℤ
+  ZREL --> PROD & NAT & ADDN & EQ & REL
+  LEM_ZREL --> ZREL & EQREL
+  LEM_ZREL -.-> THM_NARITH & THM_EQLAWS
+  ZSET --> QUOT & ZREL & PROD
+  ZSET -.-> LEM_ZREL
+  ZOPS --> ZSET & ADDN & MULN & LTN & NUM & BINOP & CLASS
+  ZOPS -.-> LEM_ZWD
+  LEM_ZWD --> ZREL & ADDN & MULN & LTN
+  LEM_ZWD -.-> LEM_WD & LEM_ZREL & THM_NARITH & THM_NORD & THM_EQLAWS
+  THM_Z --> ORDRING & ZSET & ZOPS
+  THM_Z -.-> THM_NARITH & THM_NORD & LEM_ZWD & LEM_CLASS & THM_EQLAWS
+
+  %% ℕ
+  SUCC --> CUP & PAIR
+  INDUCTIVE --> EMPTY & SUCC & AND & ALL & IMP & IN
+  LEM_NATWD --> SEPSET & INDUCTIVE & EQ & ALL & IMP
+  NAT --> SEPSET & INDUCTIVE & ALL & IMP & IN
+  NAT -.-> AXINF & LEM_NATWD
+  NUM --> EMPTY & SUCC
+  THM_IND --> NAT & INDUCTIVE & SUB & EQ & IMP
+  LEM_SUCC --> NAT & NUM & SUCC & SUB & EQ & NEG & IN
+  LEM_SUCC -.-> THM_IND & THM_EQLAWS
+  THM_REC --> FUNC & PROD & NAT & NUM & SUCC & EXU
+  THM_REC -.-> THM_IND & LEM_SUCC & THM_OPAIR & LEM_PROD & THM_EQLAWS
+  ADDN --> BINOP & NAT & NUM & SUCC
+  ADDN -.-> THM_REC
+  MULN --> BINOP & ADDN & NUM & SUCC
+  MULN -.-> THM_REC
+  LTN --> REL & NAT & IN
+  THM_NARITH --> ADDN & MULN & NUM & EQ & ALL & OR
+  THM_NARITH -.-> THM_IND & LEM_SUCC & THM_EQLAWS
+  THM_NORD --> LTN & TOTORD & ADDN & MULN & EX
+  THM_NORD -.-> THM_IND & LEM_SUCC & THM_NARITH & THM_EQLAWS
+
+  %% Vocabulary
+  CRINGZ --> BINOP & FUNC & ALL & EQ
+  TOTORD --> REL & ALL & IMP & NEG & OR & EQ & AND
+  ORDRING --> CRINGZ & TOTORD & ALL & EX & EQ & IMP
+  ORDFIELD --> ORDRING & ALL & EX & NEG & EQ
+  SUP --> TOTORD & SUB & ALL & IMP
+  CPLFIELD --> ORDFIELD & SUP & EMPTY & SUB & EX
+
+  %% Set constructions
+  LEM_UNIQ --> EXU & EQ & IFF & IN
+  EMPTY --> ALL & NEG & IN
+  EMPTY -.-> AXSEP & SOME & LEM_UNIQ
+  SEPSET --> IN & AND & IFF
+  SEPSET -.-> AXSEP & LEM_UNIQ
+  SETMINUS --> SEPSET & NEG & IN
+  PAIR --> OR & EQ & IN
+  PAIR -.-> AXPAIR & LEM_UNIQ
+  BIGU --> EX & AND & IN
+  BIGU -.-> AXUNION & LEM_UNIQ
+  CUP --> BIGU & PAIR
+  POW --> SUB & IN
+  POW -.-> AXPOW & LEM_UNIQ
+  OPAIR --> PAIR
+  THM_OPAIR --> OPAIR & EQ & IFF & AND
+  THM_OPAIR -.-> THM_EQLAWS
+  LEM_PROD --> OPAIR & POW & CUP & IMP & AND
+  PROD --> SEPSET & POW & CUP & OPAIR & EX & AND & EQ
+  LEM_PROD -.-> THM_EQLAWS
+  PROD -.-> LEM_PROD
+  REL --> SUB & PROD
+  FUNC --> REL & ALL & EXU
+  FUNC -.-> THM_OPAIR
+  BINOP --> FUNC & PROD
+  EQREL --> REL & ALL & IMP & AND
+  CLASS --> SEPSET & EQREL
+  LEM_CLASS --> CLASS & EQREL & IFF & EQ
+  LEM_CLASS -.-> THM_EQLAWS
+  QUOT --> SEPSET & POW & CLASS & EX & EQ
+  LEM_WD --> QUOT & BINOP & REL & EQREL
+  LEM_WD -.-> LEM_CLASS & THM_EQLAWS
+
+  %% Axioms
+  AXEXT --> ALL & IMP & EQ & IN
+  AXSEP --> ALL & EX & IFF & AND & IN
+  AXPAIR --> ALL & EX & IFF & OR & EQ & IN
+  AXUNION --> ALL & EX & IFF & AND & IN
+  AXPOW --> ALL & EX & IFF & SUB & IN
+  AXINF --> EX & INDUCTIVE
+
+  %% Derived logic
+  OR --> NEG & AND
+  IMP --> NEG & AND
+  IFF --> IMP & AND
+  ALL --> NEG & EX
+  EQ --> ALL & IFF & IN
+  EXU --> EX & AND & ALL & IMP & EQ
+  SUB --> ALL & IMP & IN
+  SOME --> EX & EQ
+  SOME -.-> RULES
+  RULES --> NEG & AND & EX & IMP & ALL
+  THM_EQLAWS --> EQ & IMP & IFF & IN
+  THM_EQLAWS -.-> AXEXT & RULES
+
+  %% ───────── Styling ─────────
+  classDef prim fill:#222,color:#fff,stroke:#222
+  classDef defn fill:#e8f0fe,stroke:#3b6db3,color:#111
+  classDef thm fill:#e6f4ea,stroke:#2e7d32,color:#111
+  classDef axiom fill:#fde7ef,stroke:#ad1457,color:#111
+  classDef iface fill:#f1e6fb,stroke:#6a3d9a,stroke-width:2px,color:#111
+  class NEG,AND,EX,IN prim
+  class CRINGZ,OR,IMP,IFF,ALL,EQ,EXU,SUB,EMPTY,SEPSET,SETMINUS,PAIR,BIGU,CUP,POW,OPAIR,PROD,REL,FUNC,BINOP,EQREL,CLASS,QUOT,TOTORD,ORDRING,ORDFIELD,SUP,CPLFIELD,SUCC,INDUCTIVE,NAT,NUM,ADDN,MULN,LTN,ZREL,ZSET,ZOPS,QREL,QSET,QOPS,CUT,RSET,LTR,ZEROR,ADDR,NEGR,MULR,SETOPSZ,ITEZ,DISJZ,FINITEZ,NSUMZ,FSUMZ defn
+  class THM_EQLAWS,LEM_SUCC,SOME,LEM_UNIQ,THM_OPAIR,LEM_PROD,LEM_CLASS,LEM_WD,LEM_NATWD,THM_IND,THM_REC,THM_NARITH,THM_NORD,LEM_ZREL,LEM_ZWD,THM_Z,LEM_QREL,LEM_QWD,THM_Q,LEM_ARCH,LEM_ADDCUT,LEM_NEGCUT,LEM_MULCUT,THM_RFIELD,THM_LUB,THM_EMZ,THM_FUNEXTZ,LEM_FCASES,THM_CASESZ,THM_DISJZ,THM_QUOTZ,LEM_PIGEON,LEM_NSUM,LEM_GENCOMM,THM_FINSETZ,THM_FSUMZ,THM_SUMDISJZ,THM_SUMPICKZ thm
+  class RULES,AXEXT,AXSEP,AXPAIR,AXUNION,AXPOW,AXINF,AXCHOICE axiom
+  class IF_FSUMDEF,IF_FINITE,IF_OFIELD,IF_BOUNDS,IF_LATTICE,IF_LINORD,IF_PORD,IF_FIELD,IF_CRING defn
+  class IF_RCOMPLETE,IF_RFIELD,IF_NAT,IF_SUMPICK,IF_SUMDISJ,IF_FSUM,IF_FINSET,IF_QUOT,IF_DISJ,IF_SUBSET,IF_FUNEXT,IF_SETS,IF_CHOICE,IF_CASES,IF_EM,IF_EQ,IF_LOGIC iface

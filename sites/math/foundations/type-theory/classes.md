@@ -10,7 +10,7 @@ Mathlib states "$\alpha$ is a commutative ring" or "$\alpha$ is a linear order" 
 ::::{div}
 :::{admonition}
 :class: dictionary
-```{embed} #term-commutative ring
+```{embed} #term-commutative ring in lean
 ```
 :::
 ::::
@@ -28,7 +28,8 @@ Mathlib states "$\alpha$ is a commutative ring" or "$\alpha$ is a linear order" 
 ::::{div}
 :::{admonition}
 :class: dictionary
-![](#term-field)
+```{embed} #term-field in lean
+```
 :::
 ::::
 
@@ -36,7 +37,7 @@ Mathlib states "$\alpha$ is a commutative ring" or "$\alpha$ is a linear order" 
 ::::{div}
 :::{admonition}
 :class: dictionary
-```{embed} #term-linear order
+```{embed} #term-linear order in lean
 ```
 :::
 ::::
@@ -56,7 +57,7 @@ Most of the laws of a strict ordered ring follow from the ring laws and the orde
 ::::{prf:lemma} IsStrictOrderedRing.of_mul_pos
 :enumerated: false
 
-Let $\alpha$ be a {term}`commutative ring` with an order satisfying the laws of a {term}`linear order`. If $a \le b \to a + c \le b + c$, $0 \le 1$, $\exists\,a\,b, a \ne b$, and $0 < a \to 0 < b \to 0 < a \cdot b$ for all $a, b, c : \alpha$, then $\alpha$ is a {term}`strict ordered ring`.
+Let $\alpha$ be a {term}`commutative ring <Commutative ring in Lean>` with an order satisfying the laws of a {term}`linear order <Linear order in Lean>`. If $a \le b \to a + c \le b + c$, $0 \le 1$, $\exists\,a\,b, a \ne b$, and $0 < a \to 0 < b \to 0 < a \cdot b$ for all $a, b, c : \alpha$, then $\alpha$ is a {term}`strict ordered ring`.
 
 :::{prf:proof}
 :enumerated: false
@@ -97,7 +98,7 @@ A linear order is a lattice, with the maximum as join and the minimum as meet, b
 ::::{prf:lemma} le_max_left, le_max_right, max_le, max_lt, min_le_left, min_le_right, le_min, max_min_distrib_left
 :enumerated: false
 
-In a {term}`linear order`, for all $a, b, c$: $a \le \max a\,b$, $b \le \max a\,b$, $a \le c \to b \le c \to \max a\,b \le c$, $a < c \to b < c \to \max a\,b < c$, $\min a\,b \le a$, $\min a\,b \le b$, $a \le b \to a \le c \to a \le \min b\,c$, and $\max a\,(\min b\,c) = \min\,(\max a\,b)\,(\max a\,c)$.
+In a {term}`linear order <Linear order in Lean>`, for all $a, b, c$: $a \le \max a\,b$, $b \le \max a\,b$, $a \le c \to b \le c \to \max a\,b \le c$, $a < c \to b < c \to \max a\,b < c$, $\min a\,b \le a$, $\min a\,b \le b$, $a \le b \to a \le c \to a \le \min b\,c$, and $\max a\,(\min b\,c) = \min\,(\max a\,b)\,(\max a\,c)$.
 
 :::{prf:proof}
 :enumerated: false
@@ -119,7 +120,7 @@ Mathlib proves `max_min_distrib_left` as `sup_inf_left` for the distributive lat
 ::::{prf:lemma} le_of_forall_gt_imp_ge_of_dense, le_of_forall_lt_imp_le_of_dense, eq_of_le_of_forall_lt_imp_le_of_dense
 :enumerated: false
 
-Let $\alpha$ be a {term}`field` with a {term}`linear order` that is a {term}`strict ordered ring`. For all $a, b : \alpha$: if $a \le c$ for every $c$ with $b < c$, then $a \le b$; if $c \le b$ for every $c$ with $c < a$, then $a \le b$; and if $b \le a$ and $a \le c$ for every $c$ with $b < c$, then $a = b$.
+Let $\alpha$ be a {term}`field <Field in Lean>` with a {term}`linear order <Linear order in Lean>` that is a {term}`strict ordered ring`. For all $a, b : \alpha$: if $a \le c$ for every $c$ with $b < c$, then $a \le b$; if $c \le b$ for every $c$ with $c < a$, then $a \le b$; and if $b \le a$ and $a \le c$ for every $c$ with $b < c$, then $a = b$.
 
 :::{prf:proof}
 :enumerated: false
@@ -186,7 +187,7 @@ The definition of a linear order asks that $\max$ and $\min$ be the if-then-else
 ::::{prf:lemma} abv_zero, abv_neg, abv_sub, abv_sub_le, abv_pos, abv_inv
 :enumerated: false
 
-Let $f$ be an {term}`absolute value` on a {term}`commutative ring` $R$, with values in a {term}`field` with a {term}`linear order` that is a {term}`strict ordered ring`. For all $a, b, c : R$: $f\,0 = 0$, $f\,(-a) = f\,a$, $f\,(a - b) = f\,(b - a)$, $f\,(a - c) \le f\,(a - b) + f\,(b - c)$, and $0 < f\,a \leftrightarrow a \ne 0$. If $R$ is a field, then also $f\,(a^{-1}) = (f\,a)^{-1}$.
+Let $f$ be an {term}`absolute value` on a {term}`commutative ring <Commutative ring in Lean>` $R$, with values in a {term}`field <Field in Lean>` with a {term}`linear order <Linear order in Lean>` that is a {term}`strict ordered ring`. For all $a, b, c : R$: $f\,0 = 0$, $f\,(-a) = f\,a$, $f\,(a - b) = f\,(b - a)$, $f\,(a - c) \le f\,(a - b) + f\,(b - c)$, and $0 < f\,a \leftrightarrow a \ne 0$. If $R$ is a field, then also $f\,(a^{-1}) = (f\,a)^{-1}$.
 
 :::{prf:proof}
 :enumerated: false
@@ -220,7 +221,7 @@ Each part uses the four laws of an absolute value, the laws of the commutative r
 ::::{prf:lemma} exists_nat_ge, exists_nat_gt, exists_int_gt, exists_int_lt
 :enumerated: false
 
-Let $\alpha$ be a {term}`commutative ring` with a {term}`partial order` that is {term}`Archimedean` and a {term}`strict ordered ring`. For every $x : \alpha$ there are natural numbers $n$ and $m$ with $x \le \mathtt{natCast}\,n$ and $x < \mathtt{natCast}\,m$, and integers $z$ and $w$ with $x < \mathtt{intCast}\,z$ and $\mathtt{intCast}\,w < x$.
+Let $\alpha$ be a {term}`commutative ring <Commutative ring in Lean>` with a {term}`partial order` that is {term}`Archimedean` and a {term}`strict ordered ring`. For every $x : \alpha$ there are natural numbers $n$ and $m$ with $x \le \mathtt{natCast}\,n$ and $x < \mathtt{natCast}\,m$, and integers $z$ and $w$ with $x < \mathtt{intCast}\,z$ and $\mathtt{intCast}\,w < x$.
 
 :::{prf:proof}
 :enumerated: false
@@ -245,7 +246,37 @@ The completeness of $\mathbb R$ is a statement about sets, so the last class nee
 ::::{div}
 :::{admonition}
 :class: dictionary
-![](#term-set)
+```{embed} #term-set in lean
+```
+:::
+::::
+
+Two sets with the same elements are equal, and the set `{x | p x}` has exactly the elements with the property $p$. These are the facts about sets that the [Sets](#if-sets) item of the interface asks for.
+
+(lem-setext)=
+::::{prf:lemma} Set.ext, Set.mem_ofPred
+:enumerated: false
+
+For every type $\alpha$: for all {term}`sets <Set in Lean>` $s$ and $t$ of elements of $\alpha$, if $x \in s \leftrightarrow x \in t$ for every $x : \alpha$, then $s = t$ (`Set.ext`). For every property $p$ of elements of $\alpha$ and every $a : \alpha$, $a \in$ `{x | p x}` $\leftrightarrow p\,a$ (`Set.mem_ofPred`).
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Mathlib proves Set.ext as `congrArg ofPred (funext fun x ↦ propext (h x))`, where $h$ is the hypothesis. For each $x$, $h\,x$ is a proof of $x \in s \leftrightarrow x \in t$, which is $s.\mathrm{Mem}\,x \leftrightarrow t.\mathrm{Mem}\,x$, and [propext](#ax-propext) turns it into the equality $s.\mathrm{Mem}\,x = t.\mathrm{Mem}\,x$. [funext](#thm-funext) then gives $s.\mathrm{Mem} = t.\mathrm{Mem}$, and part 3 of the [equality laws](#lem-eq), applied to `ofPred`, gives `ofPred s.Mem = ofPred t.Mem`. By the $\eta$ rule for structures, `ofPred s.Mem` $\equiv s$ and `ofPred t.Mem` $\equiv t$, so this is $s = t$.
+
+For Set.mem_ofPred, `{x | p x}` is `ofPred p`, so $a \in$ `{x | p x}` is `(ofPred p).Mem a`, which is definitionally equal to $p\,a$. Mathlib proves the equivalence by `Iff.rfl`, the proof of $q \leftrightarrow q$ for a proposition $q$, which applies because the two sides are definitionally equal.
+:::
+::::
+
+(def-setops)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-set operations in lean
+```
+
+The operations are defined on the [sets](#def-setdefs) above, with [True](#def-true), [conjunction](#def-and), [disjunction](#def-or), [negation](#def-not), [the existential quantifier](#def-exists) and [equality](#def-eq).
 :::
 ::::
 
@@ -396,7 +427,7 @@ Order facts on integers are from [ℤ is a strict ordered ring](#thm-zsor).
 ::::{prf:lemma} exists_floor′
 :enumerated: false
 
-Let $\alpha$ be a nontrivial {term}`commutative ring` with a {term}`partial order`, with the order laws of an ordered ring, and let $x : \alpha$. If there are integers $n$ and $m$ with $\mathtt{intCast}\,n \le x$ and $x \le \mathtt{intCast}\,m$, then there is an integer $f$ with $z \le f \leftrightarrow \mathtt{intCast}\,z \le x$ for every integer $z$.
+Let $\alpha$ be a nontrivial {term}`commutative ring <Commutative ring in Lean>` with a {term}`partial order`, with the order laws of an ordered ring, and let $x : \alpha$. If there are integers $n$ and $m$ with $\mathtt{intCast}\,n \le x$ and $x \le \mathtt{intCast}\,m$, then there is an integer $f$ with $z \le f \leftrightarrow \mathtt{intCast}\,z \le x$ for every integer $z$.
 
 :::{prf:proof}
 :enumerated: false
@@ -529,7 +560,7 @@ Mathlib states the theorem for every ring with a linear order that is a strict o
 ::::{prf:lemma} archimedean_iff_nat_lt, archimedean_iff_rat_lt, archimedean_iff_rat_le
 :enumerated: false
 
-Let $K$ be a {term}`field` with a {term}`linear order` that is a {term}`strict ordered ring`. These are equivalent: $K$ is {term}`Archimedean`; for every $x : K$ there is $n : \mathbb N$ with $x < \mathtt{natCast}\,n$; for every $x : K$ there is $q : \mathbb Q$ with $x < \mathtt{ratCast}\,q$; for every $x : K$ there is $q : \mathbb Q$ with $x \le \mathtt{ratCast}\,q$.
+Let $K$ be a {term}`field <Field in Lean>` with a {term}`linear order <Linear order in Lean>` that is a {term}`strict ordered ring`. These are equivalent: $K$ is {term}`Archimedean`; for every $x : K$ there is $n : \mathbb N$ with $x < \mathtt{natCast}\,n$; for every $x : K$ there is $q : \mathbb Q$ with $x < \mathtt{ratCast}\,q$; for every $x : K$ there is $q : \mathbb Q$ with $x \le \mathtt{ratCast}\,q$.
 
 :::{prf:proof}
 :enumerated: false

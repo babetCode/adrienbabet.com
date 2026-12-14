@@ -8,59 +8,31 @@ title: Probabilities
 
 ```{anywidget} ../../static/widgets/mermaid/mermaid.mjs
 :css: ../../static/widgets/mermaid/mermaid.css
-{ "src": "/data/math/probabilities.mmd", "label": "Dependency graph of the variance of a sum of independent random variables as Mathlib proves it, through variance, covariance, the Bochner and Lebesgue integrals, measures, measurable spaces, kernels and independence, down to the real numbers and the Lean kernel" }
+{ "src": "/data/math/probabilities.mmd", "label": "Dependency graph of the variance of a sum of independent random variables as Mathlib proves it, through variance, covariance, the Bochner and Lebesgue integrals, measures, measurable spaces, kernels and independence, down to the interface that either foundation proves: the real numbers as a complete ordered field, sets, disjoint unions, choice, finite sums and the laws of logic" }
 ```
 
-The variance of $a X + b Y$ for independent random variables $X$ and $Y$ with finite variance, as Mathlib proves it. The goal at the top follows from Mathlib's `IndepFun.variance_add`, the variance of a sum of independent random variables, and `variance_const_mul`, the variance of a multiple. Below them are Mathlib's variance and covariance, the Bochner integral and $L^p$, the Lebesgue integral, measures, measurable spaces, kernels and independence, and the extended nonnegative reals $\mathbb R_{\ge 0}^{\infty}$ in which measures take their values. Underneath sits the whole construction of $\mathbb R$ from the [Reals](numbers/reals.md) chapter, unchanged. As there, each node is a definition, lemma or theorem as Mathlib states it, solid arrows go to the {term}`definitions <definition>` that a node's statement, definition or proof uses, and dashed arrows go to the lemmas and theorems that its proof uses. A node marked "(not expanded)" is a boundary: its arrows go only to what its statement uses, and what its definition or proof rests on is cut. Drag to pan, pinch or hold Ctrl/⌘ and scroll to zoom, and press Fit to see the whole graph again.
+The variance of $a X + b Y$ for independent random variables $X$ and $Y$ with finite variance, as Mathlib proves it. The goal at the top follows from Mathlib's `IndepFun.variance_add`, the variance of a sum of independent random variables, and `variance_const_mul`, the variance of a multiple. Below them are Mathlib's variance and covariance, the Bochner integral and $L^p$, the Lebesgue integral, measures, measurable spaces, kernels and independence, and the extended nonnegative reals $\mathbb R_{\ge 0}^{\infty}$ in which measures take their values. Underneath is the [interface](foundations.md), drawn whole, with its items as purple rounded boxes: the real numbers as a complete ordered field, sets, disjoint unions, choice, finite sums and the laws of logic and equality. Either [foundation](foundations.md) proves those items, so the chapter reads the same over both. Each node above the interface is a definition, lemma or theorem as Mathlib states it. Solid arrows go to the {term}`definitions <definition>` that a node's statement, definition or proof uses, and to the items that provide the objects it uses, such as $\mathbb R$; dashed arrows go to the lemmas, theorems and items that its proof uses. A node marked "(not expanded)" is a boundary: its arrows go only to what its statement uses, and what its definition or proof rests on is cut. Drag to pan, pinch or hold Ctrl/⌘ and scroll to zoom, and press Fit to see the whole graph again.
 :::
 
-This chapter turns the diagram into prose, from the bottom up, starting where the [Reals](numbers/reals.md) chapter ends. Each section below is one of the diagram's new layers. Every definition is shown in a box with the dictionary icon, and every lemma and theorem is stated with its proof folded underneath: select **Proof** to open it. A proof uses exactly the results that its node in the diagram points to with dashed arrows, and it names the Mathlib lemmas it uses in `code font`. The layers of $\mathbb R$ itself are not repeated: a link such as [ℝ is a commutative ring](#thm-rring) leads to the Reals chapter.
+This chapter turns the diagram into prose, from the bottom up, starting from the [interface](foundations.md). Each section below is one of the diagram's new layers. Every definition is shown in a box with the dictionary icon, and every lemma and theorem is stated with its proof folded underneath: select **Proof** to open it. A proof uses exactly the results that its node in the diagram points to with dashed arrows, and it names the Mathlib lemmas it uses in `code font`. The interface is not repeated: a link such as [ℝ is an ordered field](#if-rfield) leads to its item on the Foundations page.
 
-Mathlib's proof of the goal rests on far more than a diagram can show. Counting every definition, lemma and instance that the goal rests on, through every proof, gives 24,106 Lean constants besides the goal itself. So the diagram follows the chain only down to these boundaries, which are drawn as nodes and marked "(not expanded)":
+Mathlib's proof of the goal rests on far more than a diagram can show. In the [type-theory](foundations/type-theory.md) foundation, counting every definition, lemma and instance that the goal rests on, through every proof down to the Lean kernel, gives 24,106 Lean constants besides the goal itself. So the diagram follows the chain only down to these boundaries, which are drawn as nodes and marked "(not expanded)":
 
 - **Topology and limits.** Open and closed sets, continuity, neighborhoods, limits along filters and infinite sums $\sum'$ are a theory of their own. Measures need infinite sums, and strongly measurable functions need limits.
-- **Finite sets and sums.** Mathlib builds finite sets from lists up to order, which the Reals chapter doesn't need.
-- **The metric completeness of $\mathbb R$.** The Bochner integral needs its target to be complete as a metric space. Mathlib proves this from the limits of Cauchy sequences of real numbers, a different statement from the order completeness in the Reals chapter.
+- **The metric completeness of $\mathbb R$.** The Bochner integral needs its target to be complete as a metric space. Mathlib proves this from the limits of Cauchy sequences of real numbers, a different statement from the order completeness of [ℝ is complete](#if-rcomplete).
 - **Real powers.** The $L^p$ seminorm raises to the real power $1/p$. Mathlib defines $x^y$ on $\mathbb R_{\ge 0}^{\infty}$ from `NNReal.rpow`, which comes from `Real.rpow`, which comes from the complex power `Complex.cpow` and so from the complex exponential `Complex.exp`. That is how the variance comes to depend on $\exp$, although for $p = 2$ the power is only a square root.
 - **$L^p$, the $L^p$ seminorm and the $L^1$ integral.** The Bochner integral is defined on the space $L^1$ of classes of integrable functions, by extending the integral of simple functions by continuity. Each step needs the topology above.
 - **Carathéodory's construction,** which turns an outer measure into a measure. The Dirac measure in the definition of independence uses it.
 - **The arithmetic of $\mathbb R_{\ge 0}^{\infty}$,** whose laws Mathlib proves for `WithTop` in general.
 - **The general lemmas about integrals, $L^p$, measurability and almost-everywhere statements.** Each is stated, with the definitions it uses, and its proof is not expanded.
 
+The first three are not part of the interface, but they rest on it: topology, limits, the metric completeness of $\mathbb R$ and real powers all follow from [ℝ is complete](#if-rcomplete), and the [Calculus](calculus.md) chapter will build them from it.
+
 The full list is generated by Lean itself. The script `lean_proofs/scripts/DependencyList.lean` (`make lean-deps`) proves the goal as the last section of this chapter does, then visits every constant that the proof reaches through types, definitions and proofs, and writes one line for each: its name, its kind, its Mathlib file and the constants it mentions directly. The [complete dependency list](../../static/data/math/probabilities-dependencies.tsv) is a tab-separated text file of about 10 MB that a text editor or a spreadsheet can search.
 
-## Sets, filters and limits (Lean core and Mathlib)
+## Sets, filters and limits (Mathlib)
 
-Measure theory talks about sets of sets: the measurable sets, the null sets, the sets of a filter. This layer adds the operations on sets that it uses, two small types from Lean's core library, complete lattices, filters, and the two theories that are not expanded here, topology and finite sums.
-
-(def-option)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-option type
-```
-:::
-::::
-
-(def-unit)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-unit type
-```
-:::
-::::
-
-(def-setops)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-set operations
-```
-
-The operations are defined on the [sets](#def-setdefs) of the Reals chapter, with [True](#def-true), [conjunction](#def-and), [disjunction](#def-or), [negation](#def-not), [the existential quantifier](#def-exists) and [equality](#def-eq).
-:::
-::::
+Measure theory talks about sets of sets: the measurable sets, the null sets, the sets of a filter. The sets and their operations come from the interface: [Sets](#if-sets) and the [set operations](#if-def-setops). This layer adds countable sets, complete lattices, filters, and topology, which is not expanded here.
 
 (def-countable)=
 ::::{div}
@@ -78,7 +50,7 @@ The operations are defined on the [sets](#def-setdefs) of the Reals chapter, wit
 ```{embed} #term-complete lattice
 ```
 
-It extends the [lattice](#def-lattice) and [linear order](#def-linord) classes, with least upper bounds as in [upper and lower bounds](#def-bounds).
+It extends the [lattice](#if-def-lattice) and the [linear order](#if-def-linord) of the interface, with least upper bounds as in [upper and lower bounds](#if-def-bounds).
 :::
 ::::
 
@@ -99,15 +71,6 @@ It extends the [lattice](#def-lattice) and [linear order](#def-linord) classes, 
 :::
 ::::
 
-(def-finsum)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-finite sum
-```
-:::
-::::
-
 (def-topo)=
 ::::{div}
 :::{admonition}
@@ -124,13 +87,13 @@ It extends the [lattice](#def-lattice) and [linear order](#def-linord) classes, 
 ```{embed} #term-completeness of the reals
 ```
 
-It is stated for [Real](#def-real) with the absolute value of the [real field](#def-rinst-field).
+It is stated for the [real numbers](#if-rfield), with the absolute value of the [ordered field](#if-def-ofield).
 :::
 ::::
 
 ## ℝ≥0 and ℝ≥0∞ (Mathlib)
 
-A measure gives each set a size that is a nonnegative real number or $\infty$, and the Lebesgue integral takes values of the same kind. Mathlib builds this type, $\mathbb R_{\ge 0}^{\infty}$, by adding a top element $\infty$ to the nonnegative reals $\mathbb R_{\ge 0}$.
+A measure gives each set a size that is a nonnegative real number or $\infty$, and the Lebesgue integral takes values of the same kind. Mathlib builds this type, $\mathbb R_{\ge 0}^{\infty}$, in two steps from the interface. The nonnegative reals $\mathbb R_{\ge 0}$ are a set of real numbers taken as a type, by [Subsets as types](#if-subset), and $\mathbb R_{\ge 0}^{\infty}$ adds a top element $\infty$ to them, by a [disjoint union](#if-disj) with a type that has exactly one element.
 
 (def-nnreal)=
 ::::{div}
@@ -139,7 +102,7 @@ A measure gives each set a size that is a nonnegative real number or $\infty$, a
 ```{embed} #term-nonnegative real number
 ```
 
-It is a [subtype](#def-subtype) of [Real](#def-real), with the [real commutative ring](#def-rinst-ring), the [real linear order](#def-rinst-ord) and the [real conditionally complete linear order](#def-rinst-cclo). Sums and products of nonnegative numbers are nonnegative by [Real.instIsStrictOrderedRing](#thm-rsori).
+It is the set $\{r \in \mathbb R \mid 0 \le r\}$ taken as a type, by [Subsets as types](#if-subset), with the operations and the order of the [ordered field ℝ](#if-rfield), and with the least upper bounds that [ℝ is complete](#if-rcomplete) gives. Sums and products of nonnegative numbers are nonnegative by the laws of an {term}`ordered field`.
 :::
 ::::
 
@@ -177,7 +140,7 @@ It is a [subtype](#def-subtype) of [Real](#def-real), with the [real commutative
 ```{embed} #term-real norms
 ```
 
-The absolute value is [abs](#def-abs) on [Real](#def-real).
+The absolute value is that of the [ordered field](#if-def-ofield) $\mathbb R$: $|r| = \max(r, -r)$.
 :::
 ::::
 
@@ -261,7 +224,7 @@ A measure can't give a size to every set of reals in a consistent way, so it is 
 ```{embed} #term-borel sigma-algebra
 ```
 
-The open sets are those of the order topology on [Real](#def-real) ([topology and limits](#def-topo)).
+The open sets are those of the order topology on [ℝ](#if-rfield) ([topology and limits](#def-topo)).
 :::
 ::::
 
@@ -281,7 +244,7 @@ The open sets are those of the order topology on [Real](#def-real) ([topology an
 ```{embed} #term-pulled-back sigma-algebra
 ```
 
-`Classical.axiom_of_choice` is proved from the [axiom of choice](#ax-choice).
+`Classical.axiom_of_choice` is the item [Choice](#if-choice) of the interface.
 :::
 ::::
 
@@ -669,7 +632,7 @@ If `f ⟂ᵢ[μ] g` and $\varphi$ and $\psi$ are measurable, then `(φ ∘ f) �
 :enumerated: false
 :class: dropdown
 
-`IndepFun.comp` is `Kernel.IndepFun.comp` for the constant kernel, by the definition of [independent functions](#def-indepfun). Let $t_1$ and $t_2$ be measurable for the [pulled-back σ-algebras](#def-comap) of $\varphi \circ f$ and $\psi \circ g$: $t_1 = (\varphi \circ f)^{-1}\,A$ and $t_2 = (\psi \circ g)^{-1}\,B$ for measurable $A$ and $B$. Then $t_1 = f^{-1}\,(\varphi^{-1}\,A)$, where $\varphi^{-1}\,A$ is measurable because $\varphi$ is a [measurable function](#def-measurable), and this equation holds by unfolding (`Set.preimage_comp`, with the [equality laws](#lem-eq)). So $t_1$ is measurable for the σ-algebra pulled back by $f$, and likewise $t_2$ for $g$, and the independence of $f$ and $g$ gives the equation for $t_1$ and $t_2$.
+`IndepFun.comp` is `Kernel.IndepFun.comp` for the constant kernel, by the definition of [independent functions](#def-indepfun). Let $t_1$ and $t_2$ be measurable for the [pulled-back σ-algebras](#def-comap) of $\varphi \circ f$ and $\psi \circ g$: $t_1 = (\varphi \circ f)^{-1}\,A$ and $t_2 = (\psi \circ g)^{-1}\,B$ for measurable $A$ and $B$. Then $t_1 = f^{-1}\,(\varphi^{-1}\,A)$, where $\varphi^{-1}\,A$ is measurable because $\varphi$ is a [measurable function](#def-measurable), and this equation holds by unfolding (`Set.preimage_comp`, with the [laws of equality](#if-eq)). So $t_1$ is measurable for the σ-algebra pulled back by $f$, and likewise $t_2$ for $g$, and the independence of $f$ and $g$ gives the equation for $t_1$ and $t_2$.
 :::
 ::::
 
@@ -683,7 +646,7 @@ If `f ⟂ᵢ[μ] g`, then for all measurable sets $s$ and $t$: $\mu\,(f^{-1}\,s 
 :enumerated: false
 :class: dropdown
 
-Unfolding [independent functions](#def-indepfun) for the [constant kernel](#def-kconst), `Kernel.indepFun_iff_measure_inter_preimage_eq_mul` gives the equation for $f^{-1}\,s$ and $g^{-1}\,t$, which are measurable for the pulled-back σ-algebras, almost everywhere for `dirac ()`. On the one-element type singletons are measurable, so `ae_dirac_eq` and `eventually_pure` in the [lemmas on almost everywhere](#lem-ae) turn that into the equation at `()`, where the constant kernel is $\mu$. Mathlib rewrites with these by `simp only`, using the [equality laws](#lem-eq).
+Unfolding [independent functions](#def-indepfun) for the [constant kernel](#def-kconst), `Kernel.indepFun_iff_measure_inter_preimage_eq_mul` gives the equation for $f^{-1}\,s$ and $g^{-1}\,t$, which are measurable for the pulled-back σ-algebras, almost everywhere for `dirac ()`. On the one-element type singletons are measurable, so `ae_dirac_eq` and `eventually_pure` in the [lemmas on almost everywhere](#lem-ae) turn that into the equation at `()`, where the constant kernel is $\mu$. Mathlib rewrites with these by `simp only`, using the [laws of equality](#if-eq).
 :::
 ::::
 
@@ -697,11 +660,11 @@ Let $f$ be in $L^p$ for a measure $\mu$, with $p \neq 0$ and $p \neq \infty$, an
 :enumerated: false
 :class: dropdown
 
-*Some level set has positive measure.* We show that some $c > 0$ in $\mathbb R_{\ge 0}$ has $0 < \mu\,A$ for $A := \{\omega \mid c \le \|f\,\omega\|_+\}$. Suppose not (`contrapose!`, by the [law of excluded middle](#thm-em)). Then for every $c > 0$, $\mu\,A = 0$, so $\|f\,\omega\|_+ < c$ almost everywhere, by `ae_iff` in the [lemmas on almost everywhere](#lem-ae). Take a strictly decreasing sequence $u$ of positive numbers that tends to $0$ (`exists_seq_strictAnti_tendsto` in the [topology lemmas](#lem-topo)). By `ae_all_iff`, almost every $\omega$ has $\|f\,\omega\|_+ < u_n$ for every $n$, and then $\|f\,\omega\|_+ \le 0$ by `ge_of_tendsto'`, so $f\,\omega = 0$. So $f$ is $0$ almost everywhere, against the hypothesis.
+*Some level set has positive measure.* We show that some $c > 0$ in $\mathbb R_{\ge 0}$ has $0 < \mu\,A$ for $A := \{\omega \mid c \le \|f\,\omega\|_+\}$. Suppose not (`contrapose!`, by [Excluded middle](#if-em)). Then for every $c > 0$, $\mu\,A = 0$, so $\|f\,\omega\|_+ < c$ almost everywhere, by `ae_iff` in the [lemmas on almost everywhere](#lem-ae). Take a strictly decreasing sequence $u$ of positive numbers that tends to $0$ (`exists_seq_strictAnti_tendsto` in the [topology lemmas](#lem-topo)). By `ae_all_iff`, almost every $\omega$ has $\|f\,\omega\|_+ < u_n$ for every $n$, and then $\|f\,\omega\|_+ \le 0$ by `ge_of_tendsto'`, so $f\,\omega = 0$. So $f$ is $0$ almost everywhere, against the hypothesis.
 
 *That set has finite measure,* $\mu\,A < \infty$, by `MemLp.meas_ge_lt_top` in the [lemmas on Lᵖ and integrability](#lem-memlpint).
 
-*Independence.* The set $\{x \mid c \le \|x\|_+\}$ is closed, so measurable (`isClosed_le`, `IsClosed.measurableSet`), and `univ` is measurable. So [IndepFun.measure_inter_preimage_eq_mul](#lem-indepmul) gives `μ (A ∩ g ⁻¹' univ) = μ A · μ (g ⁻¹' univ)`, which simplifies to `μ A = μ A · μ univ` (with the [equality laws](#lem-eq)). Since $\mu\,A$ is neither $0$ nor $\infty$, [ENNReal.mul_eq_left](#lem-ennmuleq) gives `μ univ = 1`.
+*Independence.* The set $\{x \mid c \le \|x\|_+\}$ is closed, so measurable (`isClosed_le`, `IsClosed.measurableSet`), and `univ` is measurable. So [IndepFun.measure_inter_preimage_eq_mul](#lem-indepmul) gives `μ (A ∩ g ⁻¹' univ) = μ A · μ (g ⁻¹' univ)`, which simplifies to `μ A = μ A · μ univ` (with the [laws of equality](#if-eq)). Since $\mu\,A$ is neither $0$ nor $\infty$, [ENNReal.mul_eq_left](#lem-ennmuleq) gives `μ univ = 1`.
 :::
 ::::
 
@@ -758,11 +721,11 @@ For every real $c$, every real random variable $X$ and every measure $\mu$: `eVa
 :enumerated: false
 :class: dropdown
 
-Unfold the [extended variance](#def-evar) on both sides. Since `ofReal (c ^ 2)` $< \infty$ (`ofReal_lt_top` in the [lemmas on ℝ≥0∞](#lem-enntoreal)), `lintegral_const_mul'` in the [Lebesgue integral lemmas](#lem-lint) moves it inside the integral. It remains to show, for each $\omega$ (`congr with ω`, using [function extensionality](#thm-funext) and the [equality laws](#lem-eq)), that
+Unfold the [extended variance](#def-evar) on both sides. Since `ofReal (c ^ 2)` $< \infty$ (`ofReal_lt_top` in the [lemmas on ℝ≥0∞](#lem-enntoreal)), `lintegral_const_mul'` in the [Lebesgue integral lemmas](#lem-lint) moves it inside the integral. It remains to show, for each $\omega$ (`congr with ω`, using [function extensionality](#if-funext) and the [laws of equality](#if-eq)), that
 
 `‖c · X ω − μ[c · X]‖ₑ ^ 2 = ofReal (c ^ 2) · ‖X ω − μ[X]‖ₑ ^ 2`.
 
-By `integral_const_mul` in the [integral lemmas](#lem-intlin), $\mu[c \cdot X] = c \cdot \mu[X]$, and `mul_sub` turns the left side into $\|c \cdot (X\,\omega - \mu[X])\|_e^2$, by [the laws in Real.commRing](#thm-rring). Then `eNorm_mul`, `mul_pow` and `eNorm_pow` in the [lemmas on ‖·‖ₑ](#lem-enorm) give $\|c^2\|_e \cdot \|X\,\omega - \mu[X]\|_e^2$, and `Real.eNorm_of_nonneg` turns $\|c^2\|_e$ into `ofReal (c ^ 2)`, since $0 \le c^2$ (`sq_nonneg`, by [Real.instIsStrictOrderedRing](#thm-rsori)).
+By `integral_const_mul` in the [integral lemmas](#lem-intlin), $\mu[c \cdot X] = c \cdot \mu[X]$, and `mul_sub` turns the left side into $\|c \cdot (X\,\omega - \mu[X])\|_e^2$, by [the field laws of ℝ](#if-rfield). Then `eNorm_mul`, `mul_pow` and `eNorm_pow` in the [lemmas on ‖·‖ₑ](#lem-enorm) give $\|c^2\|_e \cdot \|X\,\omega - \mu[X]\|_e^2$, and `Real.eNorm_of_nonneg` turns $\|c^2\|_e$ into `ofReal (c ^ 2)`, since $0 \le c^2$ (`sq_nonneg`, by [ℝ is an ordered field](#if-rfield)).
 :::
 ::::
 
@@ -776,7 +739,7 @@ For every real $c$, every real random variable $X$ and every measure $\mu$: `Var
 :enumerated: false
 :class: dropdown
 
-By the definition of the [variance](#def-var) and [evariance_mul](#lem-evarmul), the left side is `(ofReal (c ^ 2) · eVar[X; μ]).toReal`. By `ENNReal.toReal_mul` and `ENNReal.toReal_ofReal` in the [lemmas on ℝ≥0∞](#lem-enntoreal), with $0 \le c^2$ (`sq_nonneg`, by [Real.instIsStrictOrderedRing](#thm-rsori)), this is $c^2 \cdot$ `eVar[X; μ].toReal`, which is $c^2 \cdot$ `Var[X; μ]` by definition (`rfl`). The rewriting uses the [equality laws](#lem-eq).
+By the definition of the [variance](#def-var) and [evariance_mul](#lem-evarmul), the left side is `(ofReal (c ^ 2) · eVar[X; μ]).toReal`. By `ENNReal.toReal_mul` and `ENNReal.toReal_ofReal` in the [lemmas on ℝ≥0∞](#lem-enntoreal), with $0 \le c^2$ (`sq_nonneg`, by [ℝ is an ordered field](#if-rfield)), this is $c^2 \cdot$ `eVar[X; μ].toReal`, which is $c^2 \cdot$ `Var[X; μ]` by definition (`rfl`). The rewriting uses the [laws of equality](#if-eq).
 :::
 ::::
 
@@ -792,7 +755,7 @@ If `X =ᵐ[μ] Y`, then `eVar[X; μ] = eVar[Y; μ]` and `Var[X; μ] = Var[Y; μ]
 
 *`evariance_congr`.* By `integral_congr_ae` in the [lemmas on integrals and a.e. equality](#lem-intae), $\mu[X] = \mu[Y]$. So the integrands $\|X\,\omega - \mu[X]\|_e^2$ and $\|Y\,\omega - \mu[Y]\|_e^2$ agree wherever $X\,\omega = Y\,\omega$, which is almost everywhere (the tactic `filter_upwards`, with `Filter.mp_mem` in the [lemmas on almost everywhere](#lem-ae)), and `lintegral_congr_ae` in the [Lebesgue integral lemmas](#lem-lint) gives equal integrals.
 
-*`variance_congr`* follows by rewriting with `evariance_congr` in the definition of the [variance](#def-var), using the [equality laws](#lem-eq).
+*`variance_congr`* follows by rewriting with `evariance_congr` in the definition of the [variance](#def-var), using the [laws of equality](#if-eq).
 
 *`variance_zero`.* The mean of $0$ is $0$, so the integrand of the extended variance of $0$ is $\|0 - 0\|_e^2 = 0$, its integral is $0$ by `lintegral_zero`, and `ENNReal.toReal_zero` in the [lemmas on ℝ≥0∞](#lem-enntoreal) gives $0$.
 :::
@@ -808,7 +771,7 @@ If $X$ is almost everywhere measurable for $\mu$, then `Var[X; μ] = ∫ ω, (X 
 :enumerated: false
 :class: dropdown
 
-Unfolding the [variance](#def-var) and the [extended variance](#def-evar), the left side is `(∫⁻ ω, ‖X ω − μ[X]‖ₑ ^ 2 ∂μ).toReal`. The function $\omega \mapsto \|X\,\omega - \mu[X]\|_e^2$ is almost everywhere measurable (`AEMeasurable.sub_const`, `.eNorm` and `.pow_const` in the [lemmas on a.e. measurability](#lem-aemeas)) and finite everywhere (`eNorm_lt_top` in the [lemmas on ‖·‖ₑ](#lem-enorm), and `ENNReal.pow_lt_top` in the [lemmas on ℝ≥0∞](#lem-enntoreal)). So `integral_toReal` in the [lemmas on integrals and a.e. equality](#lem-intae) moves `toReal` inside the integral, and `toReal_eNorm` turns $\|x\|_e^2$`.toReal` into $\|x\|^2 = (X\,\omega - \mu[X])^2$. Mathlib does this rewriting with `simp`, using the [equality laws](#lem-eq).
+Unfolding the [variance](#def-var) and the [extended variance](#def-evar), the left side is `(∫⁻ ω, ‖X ω − μ[X]‖ₑ ^ 2 ∂μ).toReal`. The function $\omega \mapsto \|X\,\omega - \mu[X]\|_e^2$ is almost everywhere measurable (`AEMeasurable.sub_const`, `.eNorm` and `.pow_const` in the [lemmas on a.e. measurability](#lem-aemeas)) and finite everywhere (`eNorm_lt_top` in the [lemmas on ‖·‖ₑ](#lem-enorm), and `ENNReal.pow_lt_top` in the [lemmas on ℝ≥0∞](#lem-enntoreal)). So `integral_toReal` in the [lemmas on integrals and a.e. equality](#lem-intae) moves `toReal` inside the integral, and `toReal_eNorm` turns $\|x\|_e^2$`.toReal` into $\|x\|^2 = (X\,\omega - \mu[X])^2$. Mathlib does this rewriting with `simp`, using the [laws of equality](#if-eq).
 :::
 ::::
 
@@ -822,7 +785,7 @@ If $X$ is almost everywhere measurable for $\mu$, then `cov[X, X; μ] = Var[X; �
 :enumerated: false
 :class: dropdown
 
-Unfold the [covariance](#def-cov), and rewrite the variance with [variance_eq_integral](#lem-vareqint). Both sides are integrals, and their integrands agree at every $\omega$ (`congr with x`, by [function extensionality](#thm-funext) and the [equality laws](#lem-eq)): $(X\,\omega - \mu[X]) \cdot (X\,\omega - \mu[X]) = (X\,\omega - \mu[X])^2$, by `ring` and [the laws in Real.commRing](#thm-rring).
+Unfold the [covariance](#def-cov), and rewrite the variance with [variance_eq_integral](#lem-vareqint). Both sides are integrals, and their integrands agree at every $\omega$ (`congr with x`, by [function extensionality](#if-funext) and the [laws of equality](#if-eq)): $(X\,\omega - \mu[X]) \cdot (X\,\omega - \mu[X]) = (X\,\omega - \mu[X])^2$, by `ring` and [the field laws of ℝ](#if-rfield).
 :::
 ::::
 
@@ -836,7 +799,7 @@ For real random variables $X$ and $Y$ and a measure $\mu$: `cov[X, Y; μ] = cov[
 :enumerated: false
 :class: dropdown
 
-Unfold the [covariance](#def-cov). The integrands agree at every $\omega$ (`congr with x`, by [function extensionality](#thm-funext) and the [equality laws](#lem-eq)), by commutativity of multiplication (`ring`, by [the laws in Real.commRing](#thm-rring)).
+Unfold the [covariance](#def-cov). The integrands agree at every $\omega$ (`congr with x`, by [function extensionality](#if-funext) and the [laws of equality](#if-eq)), by commutativity of multiplication (`ring`, by [the field laws of ℝ](#if-rfield)).
 :::
 ::::
 
@@ -850,11 +813,11 @@ For a finite measure $\mu$ and real random variables $X$, $Y$ and $Z$ in $L^2$: 
 :enumerated: false
 :class: dropdown
 
-Unfold the [covariance](#def-cov). The functions $X - \mu[X]$ and $Z - \mu[Z]$ are in $L^2$ (`MemLp.sub` and `memLp_const` in the [lemmas on Lᵖ](#lem-memlp)), so their product is integrable (`MemLp.integrable_mul` in the [lemmas on Lᵖ and integrability](#lem-memlpint)), and likewise for $Y$. So `integral_add` in the [integral lemmas](#lem-intlin) writes the right side as one integral. Its integrand agrees with the left side's at every $\omega$ (`congr with x`, by [function extensionality](#thm-funext) and the [equality laws](#lem-eq)): $X$ and $Y$ are integrable (`MemLp.integrable`), so $\mu[X + Y] = \mu[X] + \mu[Y]$ by `integral_add`, and then
+Unfold the [covariance](#def-cov). The functions $X - \mu[X]$ and $Z - \mu[Z]$ are in $L^2$ (`MemLp.sub` and `memLp_const` in the [lemmas on Lᵖ](#lem-memlp)), so their product is integrable (`MemLp.integrable_mul` in the [lemmas on Lᵖ and integrability](#lem-memlpint)), and likewise for $Y$. So `integral_add` in the [integral lemmas](#lem-intlin) writes the right side as one integral. Its integrand agrees with the left side's at every $\omega$ (`congr with x`, by [function extensionality](#if-funext) and the [laws of equality](#if-eq)): $X$ and $Y$ are integrable (`MemLp.integrable`), so $\mu[X + Y] = \mu[X] + \mu[Y]$ by `integral_add`, and then
 
 $$(X\,\omega + Y\,\omega - (\mu[X] + \mu[Y])) \cdot (Z\,\omega - \mu[Z]) = (X\,\omega - \mu[X]) \cdot (Z\,\omega - \mu[Z]) + (Y\,\omega - \mu[Y]) \cdot (Z\,\omega - \mu[Z])$$
 
-by `ring`, from [the laws in Real.commRing](#thm-rring).
+by `ring`, from [the field laws of ℝ](#if-rfield).
 :::
 ::::
 
@@ -868,7 +831,7 @@ For a finite measure $\mu$ and real random variables $X$, $Y$ and $Z$ in $L^2$: 
 :enumerated: false
 :class: dropdown
 
-By [covariance_comm](#lem-covcomm), `cov[X, Y + Z; μ] = cov[Y + Z, X; μ]`, which is `cov[Y, X; μ] + cov[Z, X; μ]` by [covariance_add_left](#lem-covaddl). Two more uses of covariance_comm give the claim. The rewriting uses the [equality laws](#lem-eq).
+By [covariance_comm](#lem-covcomm), `cov[X, Y + Z; μ] = cov[Y + Z, X; μ]`, which is `cov[Y, X; μ] + cov[Z, X; μ]` by [covariance_add_left](#lem-covaddl). Two more uses of covariance_comm give the claim. The rewriting uses the [laws of equality](#if-eq).
 :::
 ::::
 
@@ -886,7 +849,7 @@ Functions in $L^2$ are almost everywhere measurable (`MemLp.aemeasurable` in the
 
 `cov[X, X; μ] + cov[X, Y; μ] + (cov[Y, X; μ] + cov[Y, Y; μ])`.
 
-Covariance_self turns `cov[X, X; μ]` and `cov[Y, Y; μ]` back into variances, [covariance_comm](#lem-covcomm) turns `cov[Y, X; μ]` into `cov[X, Y; μ]`, and `ring` collects the two covariances, by [the laws in Real.commRing](#thm-rring). The rewriting uses the [equality laws](#lem-eq).
+Covariance_self turns `cov[X, X; μ]` and `cov[Y, Y; μ]` back into variances, [covariance_comm](#lem-covcomm) turns `cov[Y, X; μ]` into `cov[X, Y; μ]`, and `ring` collects the two covariances, by [the field laws of ℝ](#if-rfield). The rewriting uses the [laws of equality](#if-eq).
 :::
 ::::
 
@@ -900,11 +863,11 @@ For a probability measure $\mu$ and real random variables $X$ and $Y$ in $L^2$: 
 :enumerated: false
 :class: dropdown
 
-Unfold the [covariance](#def-cov) and multiply out the integrand with `sub_mul` and `mul_sub`, by [the laws in Real.commRing](#thm-rring):
+Unfold the [covariance](#def-cov) and multiply out the integrand with `sub_mul` and `mul_sub`, by [the field laws of ℝ](#if-rfield):
 
 $$(X\,\omega - \mu[X]) \cdot (Y\,\omega - \mu[Y]) = X\,\omega \cdot Y\,\omega - X\,\omega \cdot \mu[Y] - (\mu[X] \cdot Y\,\omega - \mu[X] \cdot \mu[Y]).$$
 
-Each term is integrable: $X \cdot Y$ by `MemLp.integrable_mul`, and $X \cdot \mu[Y]$ and $\mu[X] \cdot Y$ because `MemLp.mul_const` and `MemLp.const_mul` in the [lemmas on Lᵖ](#lem-memlp) keep them in $L^2$ and `MemLp.integrable` in the [lemmas on Lᵖ and integrability](#lem-memlpint) makes them integrable; constants are integrable by `integrable_const`. So `integral_sub` in the [integral lemmas](#lem-intlin) splits the integral into $\mu[X \cdot Y] - \mu[X] \cdot \mu[Y] - (\mu[X] \cdot \mu[Y] - \mu[X] \cdot \mu[Y])$, using `integral_mul_const`, `integral_const_mul`, `integral_const` and `probReal_univ`. That equals $\mu[X \cdot Y] - \mu[X] \cdot \mu[Y]$, by `simp`. The rewriting uses the [equality laws](#lem-eq).
+Each term is integrable: $X \cdot Y$ by `MemLp.integrable_mul`, and $X \cdot \mu[Y]$ and $\mu[X] \cdot Y$ because `MemLp.mul_const` and `MemLp.const_mul` in the [lemmas on Lᵖ](#lem-memlp) keep them in $L^2$ and `MemLp.integrable` in the [lemmas on Lᵖ and integrability](#lem-memlpint) makes them integrable; constants are integrable by `integrable_const`. So `integral_sub` in the [integral lemmas](#lem-intlin) splits the integral into $\mu[X \cdot Y] - \mu[X] \cdot \mu[Y] - (\mu[X] \cdot \mu[Y] - \mu[X] \cdot \mu[Y])$, using `integral_mul_const`, `integral_const_mul`, `integral_const` and `probReal_univ`. That equals $\mu[X \cdot Y] - \mu[X] \cdot \mu[Y]$, by `simp`. The rewriting uses the [laws of equality](#if-eq).
 :::
 ::::
 
@@ -918,11 +881,11 @@ If `X ⟂ᵢ[μ] Y` for real random variables $X$ and $Y$ in $L^2$, then `cov[X,
 :enumerated: false
 :class: dropdown
 
-Either $X$ is $0$ almost everywhere or not (`by_cases`, by the [law of excluded middle](#thm-em)).
+Either $X$ is $0$ almost everywhere or not (`by_cases`, by [Excluded middle](#if-em)).
 
 *If $X = 0$ almost everywhere,* then $\mu[X] = 0$ by `integral_eq_zero_of_ae` in the [lemmas on integrals and a.e. equality](#lem-intae), so the integrand of the [covariance](#def-cov), $(X\,\omega - \mu[X]) \cdot (Y\,\omega - \mu[Y])$, is $0$ wherever $X\,\omega = 0$, which is almost everywhere (the tactic `filter_upwards`, with `Filter.mp_mem` in the [lemmas on almost everywhere](#lem-ae)), and integral_eq_zero_of_ae gives `cov[X, Y; μ] = 0`.
 
-*Otherwise,* [MemLp.isProbabilityMeasure_of_indepFun](#lem-probindep), with $p = 2$, makes $\mu$ a probability measure. Then [covariance_eq_sub](#lem-covsub) gives `cov[X, Y; μ] = μ[X · Y] − μ[X] · μ[Y]`. $X$ and $Y$ are almost everywhere strongly measurable (`MemLp.aestronglyMeasurable` in the [lemmas on Lᵖ](#lem-memlp)), so [IndepFun.integral_mul_eq_mul_integral](#lem-indepint) gives $\mu[X \cdot Y] = \mu[X] \cdot \mu[Y]$, and `sub_self` gives $0$, by [the laws in Real.commRing](#thm-rring). The rewriting uses the [equality laws](#lem-eq).
+*Otherwise,* [MemLp.isProbabilityMeasure_of_indepFun](#lem-probindep), with $p = 2$, makes $\mu$ a probability measure. Then [covariance_eq_sub](#lem-covsub) gives `cov[X, Y; μ] = μ[X · Y] − μ[X] · μ[Y]`. $X$ and $Y$ are almost everywhere strongly measurable (`MemLp.aestronglyMeasurable` in the [lemmas on Lᵖ](#lem-memlp)), so [IndepFun.integral_mul_eq_mul_integral](#lem-indepint) gives $\mu[X \cdot Y] = \mu[X] \cdot \mu[Y]$, and `sub_self` gives $0$, by [the field laws of ℝ](#if-rfield). The rewriting uses the [laws of equality](#if-eq).
 :::
 ::::
 
@@ -936,11 +899,11 @@ If $X$ and $Y$ are real random variables in $L^2$ for $\mu$ and `X ⟂ᵢ[μ] Y`
 :enumerated: false
 :class: dropdown
 
-Either $X$ is $0$ almost everywhere or not (`by_cases`, by the [law of excluded middle](#thm-em)).
+Either $X$ is $0$ almost everywhere or not (`by_cases`, by [Excluded middle](#if-em)).
 
-*If `X =ᵐ[μ] 0`,* then `X + Y =ᵐ[μ] 0 + Y` (`EventuallyEq.add_right` in the [lemmas on almost everywhere](#lem-ae)), so [variance_congr](#lem-varcongr) rewrites the claim as `Var[0 + Y; μ] = Var[0; μ] + Var[Y; μ]`. `simp` proves it with `zero_add` (by [the laws in Real.commRing](#thm-rring)) and `variance_zero`.
+*If `X =ᵐ[μ] 0`,* then `X + Y =ᵐ[μ] 0 + Y` (`EventuallyEq.add_right` in the [lemmas on almost everywhere](#lem-ae)), so [variance_congr](#lem-varcongr) rewrites the claim as `Var[0 + Y; μ] = Var[0; μ] + Var[Y; μ]`. `simp` proves it with `zero_add` (by [the field laws of ℝ](#if-rfield)) and `variance_zero`.
 
-*Otherwise,* [MemLp.isProbabilityMeasure_of_indepFun](#lem-probindep), with $p = 2$, makes $\mu$ a probability measure, so a finite one. Then [variance_add](#lem-varadd) gives `Var[X; μ] + 2 · cov[X, Y; μ] + Var[Y; μ]`, and [IndepFun.covariance_eq_zero](#lem-covzero) makes the covariance $0$. `simp` removes $2 \cdot 0$. The rewriting uses the [equality laws](#lem-eq).
+*Otherwise,* [MemLp.isProbabilityMeasure_of_indepFun](#lem-probindep), with $p = 2$, makes $\mu$ a probability measure, so a finite one. Then [variance_add](#lem-varadd) gives `Var[X; μ] + 2 · cov[X, Y; μ] + Var[Y; μ]`, and [IndepFun.covariance_eq_zero](#lem-covzero) makes the covariance $0$. `simp` removes $2 \cdot 0$. The rewriting uses the [laws of equality](#if-eq).
 :::
 ::::
 

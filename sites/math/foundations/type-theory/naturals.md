@@ -8,7 +8,7 @@ The natural numbers are an inductive type, and everything about them comes from 
 ::::{div}
 :::{admonition}
 :class: dictionary
-```{embed} #term-natural number
+```{embed} #term-natural number in lean
 ```
 :::
 ::::
@@ -23,7 +23,7 @@ For every predicate $P : \mathbb N \to \mathrm{Prop}$: if $P\,\mathrm{zero}$, an
 :enumerated: false
 :class: dropdown
 
-Let $z$ be the proof of $P\,\mathrm{zero}$ and $s$ the function that turns $n$ and a proof of $P\,n$ into a proof of $P\,(\mathrm{succ}\,n)$. The recursor of the {term}`natural numbers <Natural number>`, applied to the family $C := P$, gives `Nat.rec z s : (n : ℕ) → P n`, which is the claim.
+Let $z$ be the proof of $P\,\mathrm{zero}$ and $s$ the function that turns $n$ and a proof of $P\,n$ into a proof of $P\,(\mathrm{succ}\,n)$. The recursor of the {term}`natural numbers <Natural number in Lean>`, applied to the family $C := P$, gives `Nat.rec z s : (n : ℕ) → P n`, which is the claim.
 :::
 ::::
 
@@ -90,7 +90,7 @@ For all $m, n : \mathbb N$, $\mathrm{succ}\,m = \mathrm{succ}\,n$ implies $m = n
 :enumerated: false
 :class: dropdown
 
-Let $g :=$ `Nat.rec zero (fun n _ ↦ n)`, so that $g\,(\mathrm{succ}\,n) \equiv n$ by the computation rule of the {term}`natural numbers <Natural number>`. If $\mathrm{succ}\,m = \mathrm{succ}\,n$, then $g\,(\mathrm{succ}\,m) = g\,(\mathrm{succ}\,n)$ by part 3 of the [equality laws](#lem-eq), and that is $m = n$.
+Let $g :=$ `Nat.rec zero (fun n _ ↦ n)`, so that $g\,(\mathrm{succ}\,n) \equiv n$ by the computation rule of the {term}`natural numbers <Natural number in Lean>`. If $\mathrm{succ}\,m = \mathrm{succ}\,n$, then $g\,(\mathrm{succ}\,m) = g\,(\mathrm{succ}\,n)$ by part 3 of the [equality laws](#lem-eq), and that is $m = n$.
 
 For the second claim, let $P :=$ `Nat.rec False (fun _ _ ↦ zero = zero)`, a proposition for each natural number, with $P\,\mathrm{zero} \equiv$ `False` and $P\,(\mathrm{succ}\,n) \equiv (\mathrm{zero} = \mathrm{zero})$. Suppose $\mathrm{succ}\,n = \mathrm{zero}$. `Eq.refl zero` is a proof of $P\,(\mathrm{succ}\,n)$, and part 4 of the equality laws turns it into a proof of $P\,\mathrm{zero}$, which is `False`. So $\mathrm{succ}\,n \ne \mathrm{zero}$, by the definition of {term}`negation <Negation>`.
 :::

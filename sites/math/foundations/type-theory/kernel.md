@@ -1,5 +1,5 @@
 ---
-title: "Foundations"
+title: "The Lean kernel"
 ---
 
 ## Primitives: the Lean kernel
@@ -219,6 +219,26 @@ Lean proves `ite_eq_left` and `ite_eq_right` separately, by the same case split 
 :::
 ::::
 
+Two more small types complete Lean core's toolkit. `Option α` is $\alpha$ with one extra element, and `Unit` has exactly one element. Together they give the [disjoint union](#if-disj) of a type with a one-element type, which Mathlib uses to add $\infty$ to the nonnegative real numbers.
+
+(def-option)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-option type
+```
+:::
+::::
+
+(def-unit)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-unit type
+```
+:::
+::::
+
 ## Quotients and classical logic (Lean core)
 
 The kernel's quotient `Quot r` works for every relation $r$. Lean core builds the quotient by an equivalence relation on top of it, and that is the form Mathlib uses for Cauchy sequences. This section also states the chapter's three axioms and the two classical tools they give: the law of excluded middle, and a way to pick an element whose existence has only been proved.
@@ -235,7 +255,8 @@ The kernel's quotient `Quot r` works for every relation $r$. Lean core builds th
 ::::{div}
 :::{admonition}
 :class: dictionary
-![](#term-quotient)
+```{embed} #term-quotient in lean
+```
 :::
 ::::
 
@@ -263,7 +284,7 @@ The propext axiom lets us lift a function whose values are propositions to a quo
 ::::{prf:lemma} Quotient.eq
 :enumerated: false
 
-For every {term}`setoid <Setoid>` $s$ on a type $\alpha$ and all $a, b : \alpha$, `⟦a⟧ = ⟦b⟧` in the {term}`quotient <Quotient>` `Quotient s` if and only if $a \approx b$.
+For every {term}`setoid <Setoid>` $s$ on a type $\alpha$ and all $a, b : \alpha$, `⟦a⟧ = ⟦b⟧` in the {term}`quotient <Quotient in Lean>` `Quotient s` if and only if $a \approx b$.
 
 :::{prf:proof}
 :enumerated: false
@@ -271,7 +292,7 @@ For every {term}`setoid <Setoid>` $s$ on a type $\alpha$ and all $a, b : \alpha$
 
 Mathlib proves Quotient.eq as the pair `⟨Quotient.exact, Quotient.sound⟩` of two Lean core results, one for each direction.
 
-Suppose first that $a \approx b$. Lean core's `Quotient.sound` is [Quot.sound](#ax-sound): by the definition of a {term}`quotient <Quotient>`, `⟦a⟧` is `Quot.mk s.r a` and `⟦b⟧` is `Quot.mk s.r b`, so Quot.sound applied to the relation `s.r` of the {term}`setoid <Setoid>` gives `⟦a⟧ = ⟦b⟧`.
+Suppose first that $a \approx b$. Lean core's `Quotient.sound` is [Quot.sound](#ax-sound): by the definition of a {term}`quotient <Quotient in Lean>`, `⟦a⟧` is `Quot.mk s.r a` and `⟦b⟧` is `Quot.mk s.r b`, so Quot.sound applied to the relation `s.r` of the {term}`setoid <Setoid>` gives `⟦a⟧ = ⟦b⟧`.
 
 Now suppose that `⟦a⟧ = ⟦b⟧`. Lean core's `Quotient.exact` lifts the relation $\approx$ itself to a relation `rel` on `Quotient s`, with the two-argument lift of the {term}`quotient lifts and maps <Quotient lifts and maps>`: `rel q₁ q₂ := Quotient.liftOn₂ q₁ q₂ (fun a₁ a₂ ↦ a₁ ≈ a₂) h`. The proof $h$ must show $(a_1 \approx a_2) = (b_1 \approx b_2)$ whenever $a_1 \approx b_1$ and $a_2 \approx b_2$. If $a_1 \approx a_2$, then $b_1 \approx a_1 \approx a_2 \approx b_2$, so $b_1 \approx b_2$ by symmetry and transitivity. If $b_1 \approx b_2$, then $a_1 \approx b_1 \approx b_2 \approx a_2$, so $a_1 \approx a_2$ in the same way. Hence $(a_1 \approx a_2) \leftrightarrow (b_1 \approx b_2)$, and [propext](#ax-propext) turns that equivalence into the equality $h$ needs.
 

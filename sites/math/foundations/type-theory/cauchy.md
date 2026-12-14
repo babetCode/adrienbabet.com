@@ -442,7 +442,7 @@ $$F = F \cdot (\mathtt{mk}\,g \cdot G) = (F \cdot \mathtt{mk}\,g) \cdot G = (G \
 ::::{prf:theorem} CauSeq.Completion.inv_zero, inv_mul_cancel, mul_inv_cancel, zero_ne_one, ofRat_injective, ofRat_inv, Cauchy.field
 :enumerated: false
 
-For all $x$ in `Cauchy abs` and $y, z : \mathbb Q$: $0^{-1} = 0$; $x \ne 0 \to x^{-1} \cdot x = 1$ and $x \cdot x^{-1} = 1$; $0 \ne 1$; $\mathtt{ofRat}\,y = \mathtt{ofRat}\,z \to y = z$; and $\mathtt{ofRat}\,(y^{-1}) = (\mathtt{ofRat}\,y)^{-1}$. So `Cauchy abs` is a {term}`field`, with `ratCast q := ofRat q` and $\mathtt{ratCast}\,q = \mathtt{intCast}\,q.\mathrm{num} / \mathtt{natCast}\,q.\mathrm{den}$.
+For all $x$ in `Cauchy abs` and $y, z : \mathbb Q$: $0^{-1} = 0$; $x \ne 0 \to x^{-1} \cdot x = 1$ and $x \cdot x^{-1} = 1$; $0 \ne 1$; $\mathtt{ofRat}\,y = \mathtt{ofRat}\,z \to y = z$; and $\mathtt{ofRat}\,(y^{-1}) = (\mathtt{ofRat}\,y)^{-1}$. So `Cauchy abs` is a {term}`field <Field in Lean>`, with `ratCast q := ofRat q` and $\mathtt{ratCast}\,q = \mathtt{intCast}\,q.\mathrm{num} / \mathtt{natCast}\,q.\mathrm{den}$.
 
 :::{prf:proof}
 :enumerated: false

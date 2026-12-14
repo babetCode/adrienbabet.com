@@ -9,3 +9,5 @@ Proofs have long been my favorite type of writing. In highschool, I would regula
 ![](#term-well-founded)
 :::
 
+
+The book is organized around an [interface](foundations.md): a short list of definitions and facts about logic, sets, functions, numbers and finite sums. The chapters on [Linear algebra](linalg.md), [Calculus](calculus.md), [Probabilities](probabilities.md) and the [Kalman filter](kalman.md) rest on the interface alone, so they read the same whichever foundation proves it. The two foundations are optional, for readers who want to see everything built from the ground up: [Set theory](foundations/set-theory.md) builds the interface from the axioms of ZFC, and [Type theory](foundations/type-theory.md) builds it from the kernel of the Lean proof assistant and its library, Mathlib.

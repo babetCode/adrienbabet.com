@@ -1,0 +1,82 @@
+%% The interface of the math book: what every chapter after the foundations may assume.
+%% Drawn by the zoomable Mermaid widget (static/widgets/mermaid/) on sites/math/foundations.md.
+%% Rectangles (class defn) are its vocabulary, and the rounded boxes (class iface) are its
+%% items: the facts the later chapters use without proof.
+%% A diagram that says `%% implements: interface.mmd` (set-theory.mmd, type-theory.mmd) has
+%% every node below, with the same label and class, and points from each item with -.-> to
+%% what proves it in that foundation. A diagram that says `%% assumes: interface.mmd`
+%% (linalg.mmd, probabilities.mmd, optimal-gain.mmd) points to these nodes instead of to a
+%% foundation, and shares no other node with a foundation's diagram. tests/check.mjs checks both.
+%% Each node points to what it depends on: --> to the definitions its statement uses.
+flowchart TB
+
+  subgraph INUM["Numbers"]
+    IF_RCOMPLETE(["ℝ is complete: every nonempty set of real numbers<br/>that is bounded above has a least upper bound"])
+    IF_RFIELD(["ℝ is an ordered field"])
+    IF_NAT(["ℕ: 0, the successor n + 1, induction and definition by recursion;<br/>+ and · associative, commutative and distributive,<br/>≤ a linear order compatible with + and ·"])
+  end
+
+  subgraph IS["Finite sums"]
+    IF_SUMPICK(["Picking one term: Σⱼ (if i = j then f j else 0) = f i<br/>and Σⱼ (if j = i then f j else 0) = f i"])
+    IF_SUMDISJ(["Sums over a disjoint union: Σₓ f x = Σₐ f (inl a) + Σ_b f (inr b)<br/>for finite types α and β and f on α ⊕ β"])
+    IF_FSUM(["Laws of finite sums: Σ (f + g) = Σ f + Σ g, Σ −f = −Σ f, Σ (f − g) = Σ f − Σ g,<br/>a · Σ f = Σ a · f, (Σ f) · a = Σ f · a, Σ 0 = 0, Σᵢ Σⱼ f i j = Σⱼ Σᵢ f i j,<br/>and Σ f = Σ g when f i = g i for every i in the set summed over"])
+    IF_FINSET(["Finite disjoint unions: α ⊕ β is finite when α and β are"])
+    IF_FSUMDEF["finite sum Σ_(i ∈ s) f i: the sum of the values of f<br/>on a finite set s, in a commutative ring"]
+    IF_FINITE["finite set: in bijection with {0, …, n − 1} for some n ∈ ℕ"]
+  end
+
+  subgraph IV["Vocabulary of algebra and order"]
+    IF_OFIELD["ordered field: a field with a linear order such that a ≤ b → a + c ≤ b + c<br/>and 0 #lt; a → 0 #lt; b → 0 #lt; a · b; |a| := max(a, −a)"]
+    IF_BOUNDS["upper bound of a set S, bounded above,<br/>least upper bound sup S"]
+    IF_LATTICE["lattice: a partial order with joins a ⊔ b and meets a ⊓ b"]
+    IF_LINORD["linear order: a partial order with a ≤ b ∨ b ≤ a;<br/>min and max by cases"]
+    IF_PORD["partial order ≤: reflexive, transitive and antisymmetric;<br/>a #lt; b :⇔ a ≤ b ∧ ¬(b ≤ a)"]
+    IF_FIELD["field: a commutative ring with 0 ≠ 1 in which<br/>every a ≠ 0 has an inverse, a · a⁻¹ = 1"]
+    IF_CRING["commutative ring: 0, 1, +, · and − with + and · associative and commutative,<br/>0 + a = a, 1 · a = a, −a + a = 0, and · distributive over +"]
+  end
+
+  subgraph IL["Logic, sets and functions"]
+    IF_QUOT(["Quotients: for an equivalence relation ≈ on α, a type with ⟦a⟧ for each a ∈ α,<br/>every element some ⟦a⟧, ⟦a⟧ = ⟦b⟧ ↔ a ≈ b, and each f with<br/>a ≈ b → f a = f b passing to it"])
+    IF_DISJ(["Disjoint unions: α ⊕ β with injective inl and inr, inl a ≠ inr b, every element<br/>some inl a or inr b, and functions on it from one on α and one on β;<br/>a type with exactly one element"])
+    IF_SUBSET(["Subsets as types: each set s of elements of α is a type<br/>whose elements are the x ∈ α with x ∈ s"])
+    IF_FUNEXT(["Function extensionality: if f x = g x for every x, then f = g"])
+    IF_SETS(["Sets: for each property p of elements of α, the set {x ∣ p x},<br/>with a ∈ {x ∣ p x} ↔ p a; sets with the same elements are equal"])
+    IF_CHOICE(["Choice: for every family of nonempty sets Aᵢ,<br/>some function c has c i ∈ Aᵢ for every i"])
+    IF_CASES(["Definition by cases: (if p then a else b) = a when p,<br/>and = b when ¬p"])
+    IF_EM(["Excluded middle: p ∨ ¬p for every statement p"])
+    IF_EQ(["Equality: a = a, a = b → b = a, a = b → b = c → a = c,<br/>and a = b → (P a → P b) for every property P"])
+    IF_LOGIC(["Classical logic: ¬, ∧, ∨, →, ↔, ∀, ∃ and =<br/>with the rules of first-order logic"])
+  end
+
+  %% ═════════ Edges: --> definitional ═════════
+  IF_RCOMPLETE --> IF_RFIELD & IF_BOUNDS & IF_SETS
+  IF_RFIELD --> IF_OFIELD
+  IF_NAT --> IF_LINORD & IF_LOGIC
+  IF_SUMPICK --> IF_FSUMDEF & IF_CASES
+  IF_SUMDISJ --> IF_FSUMDEF & IF_DISJ & IF_FINITE
+  IF_FSUM --> IF_FSUMDEF
+  IF_FINSET --> IF_FINITE & IF_DISJ
+  IF_FSUMDEF --> IF_FINITE & IF_CRING & IF_SETS
+  IF_FINITE --> IF_NAT & IF_SETS
+  IF_OFIELD --> IF_FIELD & IF_LINORD & IF_CASES
+  IF_BOUNDS --> IF_PORD & IF_SETS
+  IF_LATTICE --> IF_PORD
+  IF_LINORD --> IF_PORD & IF_CASES
+  IF_PORD --> IF_LOGIC
+  IF_FIELD --> IF_CRING
+  IF_CRING --> IF_LOGIC
+  IF_QUOT --> IF_LOGIC
+  IF_DISJ --> IF_LOGIC
+  IF_SUBSET --> IF_SETS
+  IF_FUNEXT --> IF_LOGIC
+  IF_SETS --> IF_LOGIC
+  IF_CHOICE --> IF_SETS
+  IF_CASES --> IF_LOGIC
+  IF_EM --> IF_LOGIC
+  IF_EQ --> IF_LOGIC
+
+  %% ───────── Styling ─────────
+  classDef defn fill:#e8f0fe,stroke:#3b6db3,color:#111
+  classDef iface fill:#f1e6fb,stroke:#6a3d9a,stroke-width:2px,color:#111
+  class IF_FSUMDEF,IF_FINITE,IF_OFIELD,IF_BOUNDS,IF_LATTICE,IF_LINORD,IF_PORD,IF_FIELD,IF_CRING defn
+  class IF_RCOMPLETE,IF_RFIELD,IF_NAT,IF_SUMPICK,IF_SUMDISJ,IF_FSUM,IF_FINSET,IF_QUOT,IF_DISJ,IF_SUBSET,IF_FUNEXT,IF_SETS,IF_CHOICE,IF_CASES,IF_EM,IF_EQ,IF_LOGIC iface

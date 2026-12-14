@@ -4,6 +4,7 @@
 //   node tests/check.mjs          # check both (this is what `make check` runs)
 //   node tests/check.mjs dev      # only `make dev`
 //   node tests/check.mjs serve    # only `make serve`
+//   node tests/check.mjs files    # only the checks of files below, in seconds: no servers
 //
 // For each mode it starts the real make target, then:
 //   - loads home and every book listed in the navbar, directly
@@ -26,6 +27,13 @@
 //   - every Lean file a page links to is served as an exact copy of the file Lean checks,
 //     and a page whose diagram is cut links to the list of what its goal rests on, which
 //     has every Lean name the diagram cites
+//   - every `../`-relative path into static/, in every book, resolves from its page
+//   - the math book's upper chapters rest on the interface (sites/math/foundations.md,
+//     static/data/math/interface.mmd), not on a foundation: no links to a foundation's
+//     labels or glossary terms, diagrams that `%% assumes: interface.mmd` and share no node
+//     with one that `%% implements: interface.mmd`, and each foundation implements it all
+//   - serve only: every URL the math book published still leads to a page, directly or by a
+//     redirect in netlify.toml
 //   - every glossary term has tags, all from GLOSSARY_TAGS
 //   - the tagged-glossary plugin (scripts/tagged-glossary.mjs), on a throwaway MyST project:
 //     tags leave terms and anchors as they were, and a list shows the terms with its tags
@@ -47,7 +55,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFil
 import { mkdtemp, rm } from 'node:fs/promises';
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stamp, stampOf } from '../static/widgets/mermaid/mermaid.mjs';
 
@@ -950,7 +958,7 @@ function checkNestedDiagrams() {
 // site serves. Each copy must be the file that `make lean-check` checks, byte for byte
 // (`make lean-check` copies it).
 const LEAN_COPIES = [
-  { copy: 'static/data/math/OptimalGain.lean', source: 'lean_proofs/LeanProofs/OptimalGain.lean', page: 'sites/math/optimal-gain.md' },
+  { copy: 'static/data/math/OptimalGain.lean', source: 'lean_proofs/LeanProofs/OptimalGain.lean', page: 'sites/math/kalman/optimal-gain.md' },
   { copy: 'static/data/math/SchurComplement.lean', source: 'lean_proofs/LeanProofs/SchurComplement.lean', page: 'sites/math/linalg.md' },
 ];
 // A diagram that is cut at boundaries comes with the complete list of the Lean constants its
@@ -960,8 +968,12 @@ const LEAN_COPIES = [
 const DEPENDENCY_LISTS = [
   { list: 'static/data/math/probabilities-dependencies.tsv', mmd: 'static/data/math/probabilities.mmd', page: 'sites/math/probabilities.md' },
 ];
-// How a page links to a file under static/: with two `../`, as in STYLEGUIDE.md.
-const linksTo = (page, file) => readFileSync(join(ROOT, page), 'utf8').includes(`](../../${file})`);
+// The paths into static/ that a page names, as `../`-relative paths in links and directives,
+// each with the file it resolves to from the page's folder (as MyST resolves them).
+const staticPaths = (page) => [...readFileSync(join(ROOT, page), 'utf8').matchAll(/((?:\.\.\/)+static\/[^\s)"'\]`>]+)/g)]
+  .map(([, path]) => ({ path, file: relative(ROOT, resolve(ROOT, dirname(page), path)) }));
+// Whether a page links to a file under static/, by a path that reaches it from the page.
+const linksTo = (page, file) => staticPaths(page).some((p) => p.file === file);
 
 function checkLeanCopies() {
   for (const { copy, source, page } of LEAN_COPIES) {
@@ -1001,12 +1013,198 @@ function checkDependencyLists() {
   }
 }
 
+// Every page of every book, as a path from the repo root.
+const bookPages = () => readdirSync(join(ROOT, 'sites'), { recursive: true })
+  .filter((f) => f.endsWith('.md') && !f.split('/').includes('_build'))
+  .map((f) => join('sites', f));
+
+/** Every `../`-relative path into static/ resolves, from its page's folder, to a file. */
+function checkStaticPaths() {
+  const broken = bookPages().flatMap((page) => staticPaths(page)
+    .filter((p) => !existsSync(join(ROOT, p.file))).map((p) => `${page}: ${p.path}`));
+  record('every path into static/ resolves from its page', !broken.length, broken.join('; '));
+}
+
+// ------------------------------------------- foundations and the interface (sites/math)
+
+// The math book is an hourglass. The interface, sites/math/foundations.md and the diagram
+// static/data/math/interface.mmd, lists what every later chapter may assume. Each foundation,
+// a section under sites/math/foundations/, proves it. Every other page, an upper page, rests
+// on the interface alone:
+//   - an upper page links to no label defined on a foundation's pages;
+//   - it shows no glossary term of a foundation (tagged `type theory` or `set theory`), and a
+//     term without those tags links to none that has one;
+//   - every diagram an upper page draws says `%% assumes: interface.mmd`. Its nodes that the
+//     interface has match it, and it shares no other node with a diagram that says
+//     `%% implements: interface.mmd`;
+//   - a diagram that implements the interface has all of its nodes, and every interface item
+//     (class `iface`) there points to something outside the interface that proves it: with
+//     -.-> to the results its proof uses, or only with --> when a construction alone proves it;
+//   - each foundation's landing page draws a diagram that implements the interface.
+const MATH = 'sites/math';
+const INTERFACE_MMD = 'static/data/math/interface.mmd';
+const FOUNDATIONS = ['foundations/set-theory', 'foundations/type-theory'];
+const FOUNDATION_TAGS = ['type theory', 'set theory'];
+// Upper pages (paths in sites/math) and glossary terms (in lowercase) not yet rewritten
+// against the interface. Each is a gap to close: the list empties as they are.
+const NOT_YET_INDEPENDENT = new Set([]);
+
+/** Glossary terms: lowercase name → { tags, text of the definition }. */
+function glossaryTerms() {
+  const terms = new Map();
+  let current = null;
+  for (const line of readFileSync(join(ROOT, 'shared', 'glossary.md'), 'utf8').split('\n')) {
+    const head = line.match(/^([^:\n%`][^\n]*?)\s*\{tags\}`([^`]*)`\s*$/);
+    if (head) {
+      current = { tags: head[2].split(',').map((t) => t.trim()), text: '' };
+      terms.set(head[1].trim().toLowerCase(), current);
+    } else if (current) current.text += `${line}\n`;
+  }
+  return terms;
+}
+
+/** The glossary terms a text shows or links to, in lowercase. */
+const termsUsed = (text) => new Set([
+  ...[...text.matchAll(/\{term\}`([^`]*)`/g)].map(([, t]) => (t.match(/<([^>]*)>\s*$/)?.[1] ?? t).trim().toLowerCase()),
+  ...[...text.matchAll(/#term-([^)\s\n][^)\n]*?)\s*(?:\)|\n)/g)].map(([, t]) => t.trim().toLowerCase()),
+]);
+
+/** The diagrams a page draws, as paths from the repo root. */
+const diagramsOf = (page) => [...readFileSync(join(ROOT, page), 'utf8').matchAll(/"src":\s*"\/data\/([^"]+\.mmd)"/g)]
+  .map(([, file]) => join('static', 'data', file));
+
+function checkInterfaceCut() {
+  const pages = readdirSync(join(ROOT, MATH), { recursive: true })
+    .filter((f) => f.endsWith('.md') && !f.split('/').includes('_build') && f !== 'glossary.md');
+  const inFoundation = (page) => page.startsWith('foundations/');
+  const upper = pages.filter((p) => p !== 'foundations.md' && !inFoundation(p));
+  const exempt = (name) => NOT_YET_INDEPENDENT.has(name);
+  const read = (page) => readFileSync(join(ROOT, MATH, page), 'utf8');
+
+  // Labels on the foundations' pages.
+  const labels = new Map();
+  for (const page of pages.filter(inFoundation)) {
+    for (const [, label] of read(page).matchAll(/^\(([^)\s]+)\)=\s*$/gm)) labels.set(label, page);
+  }
+  const terms = glossaryTerms();
+  const isFoundationTerm = (name) => (terms.get(name)?.tags || []).some((t) => FOUNDATION_TAGS.includes(t));
+
+  const pageProblems = [];
+  for (const page of upper.filter((p) => !exempt(p))) {
+    const text = read(page);
+    const reached = [...new Set([...text.matchAll(/\]\(#([^)\s]+)\)/g)].map(([, l]) => l))].filter((l) => labels.has(l));
+    if (reached.length) pageProblems.push(`${page} links to ${reached.map((l) => `${l} (${labels.get(l)})`).join(', ')}`);
+    const shown = [...termsUsed(text)].filter(isFoundationTerm);
+    if (shown.length) pageProblems.push(`${page} shows foundation terms ${shown.join(', ')}`);
+  }
+  record('upper math pages rest on the interface, not on a foundation', !pageProblems.length,
+    pageProblems.slice(0, 8).join('; ') + (pageProblems.length > 8 ? `; and ${pageProblems.length - 8} more` : ''));
+
+  const termProblems = [];
+  for (const [name, { text }] of terms) {
+    if (isFoundationTerm(name) || exempt(name)) continue;
+    const reached = [...termsUsed(text)].filter(isFoundationTerm);
+    if (reached.length) termProblems.push(`${name} → ${reached.join(', ')}`);
+  }
+  record('glossary terms outside the foundations link to no foundation term', !termProblems.length,
+    termProblems.slice(0, 8).join('; ') + (termProblems.length > 8 ? `; and ${termProblems.length - 8} more` : ''));
+
+  // Diagrams.
+  const mmd = (file) => readFileSync(join(ROOT, file), 'utf8');
+  const says = (file, verb) => new RegExp(`^%%\\s*${verb}:\\s*interface\\.mmd\\s*$`, 'm').test(mmd(file));
+  const all = readdirSync(join(ROOT, 'static', 'data'), { recursive: true })
+    .filter((f) => f.endsWith('.mmd')).map((f) => join('static', 'data', f));
+  const iface = existsSync(join(ROOT, INTERFACE_MMD)) ? parseMmd(mmd(INTERFACE_MMD)) : null;
+  record(`${INTERFACE_MMD} exists`, !!iface);
+  const implementers = all.filter((f) => says(f, 'implements'));
+  const goalOf = (d) => new Set([...d.classes].filter(([, c]) => c === 'goal').map(([id]) => id));
+
+  for (const page of upper.filter((p) => !exempt(p))) {
+    for (const file of diagramsOf(join(MATH, page))) {
+      const name = `${file} (on ${page}) assumes the interface and reaches no foundation`;
+      if (!says(file, 'assumes')) { record(name, false, 'no `%% assumes: interface.mmd` line'); continue; }
+      if (!iface) { record(name, false, `${INTERFACE_MMD} missing`); continue; }
+      const own = parseMmd(mmd(file));
+      const problems = [];
+      for (const [id, label] of own.nodes) {
+        if (iface.nodes.has(id)) {
+          if (iface.nodes.get(id) !== label) problems.push(`${id} label differs from the interface`);
+          if (iface.classes.get(id) !== own.classes.get(id)) problems.push(`${id} class differs from the interface`);
+          continue;
+        }
+        if (goalOf(own).has(id)) continue;
+        const shared = implementers.filter((f) => parseMmd(mmd(f)).nodes.has(id));
+        if (shared.length) problems.push(`${id} is also in ${shared.join(', ')}`);
+      }
+      record(name, !problems.length, problems.slice(0, 12).join('; ') + (problems.length > 12 ? `; and ${problems.length - 12} more` : ''));
+    }
+  }
+
+  for (const file of implementers) {
+    const name = `${file} implements every item of the interface`;
+    if (!iface) { record(name, false, `${INTERFACE_MMD} missing`); continue; }
+    const own = parseMmd(mmd(file));
+    const problems = [];
+    for (const [id, label] of iface.nodes) {
+      if (!own.nodes.has(id)) { problems.push(`${id} missing`); continue; }
+      if (own.nodes.get(id) !== label) problems.push(`${id} label differs`);
+      if (own.classes.get(id) !== iface.classes.get(id)) problems.push(`${id} class differs`);
+      if (iface.classes.get(id) !== 'iface') continue;
+      const proofs = [...(own.out.get(id) || [])].filter((e) => !iface.nodes.has(e.replace(/^(-->|-\.->)/, '')));
+      if (!proofs.length) problems.push(`${id} points to nothing outside the interface that proves it`);
+    }
+    record(name, !problems.length, problems.slice(0, 12).join('; ') + (problems.length > 12 ? `; and ${problems.length - 12} more` : ''));
+  }
+
+  for (const section of FOUNDATIONS) {
+    const page = `${section}.md`;
+    const drawn = existsSync(join(ROOT, MATH, page)) ? diagramsOf(join(MATH, page)) : [];
+    record(`${MATH}/${page} draws a diagram that implements the interface`, drawn.some((f) => implementers.includes(f)),
+      existsSync(join(ROOT, MATH, page)) ? drawn.join(', ') || 'no diagram' : 'page missing');
+  }
+}
+
+// URLs the math book published before a move. Each must still lead to a page of the built
+// site, directly or by a redirect in netlify.toml, which Netlify applies in production only.
+const PUBLISHED_URLS = [
+  '/math/numbers', '/math/numbers/foundations', '/math/numbers/naturals', '/math/numbers/integers',
+  '/math/numbers/rationals', '/math/numbers/classes', '/math/numbers/cauchy', '/math/numbers/reals',
+  '/math/linalg', '/math/linalg/lists', '/math/linalg/finsets', '/math/linalg/matrices',
+  '/math/linalg/blocks', '/math/linalg/schur',
+];
+
+/** Netlify's [[redirects]] from netlify.toml, in order: { from, to }. */
+function netlifyRedirects() {
+  const text = readFileSync(join(ROOT, 'netlify.toml'), 'utf8');
+  return text.split(/^\[\[redirects\]\]\s*$/m).slice(1).map((block) => ({
+    from: block.match(/^\s*from\s*=\s*"([^"]+)"/m)?.[1],
+    to: block.match(/^\s*to\s*=\s*"([^"]+)"/m)?.[1],
+  })).filter((r) => r.from && r.to);
+}
+
+/** Every published URL leads to a page in _site/, as `make serve` built it. */
+function checkPublishedUrls() {
+  const page = (url) => existsSync(join(ROOT, '_site', url, 'index.html')) || existsSync(join(ROOT, '_site', `${url}.html`));
+  const redirects = netlifyRedirects();
+  const lost = [];
+  for (const url of PUBLISHED_URLS) {
+    if (page(url)) continue;
+    // Netlify uses the first rule that matches; `/*` at the end of `from` is a splat.
+    const rule = redirects.find((r) => r.from === url || (r.from.endsWith('/*') && url.startsWith(r.from.slice(0, -1))));
+    const to = rule && (rule.from.endsWith('/*') ? rule.to.replace(':splat', url.slice(rule.from.length - 1)) : rule.to);
+    if (!to) lost.push(`${url}: no page and no redirect`);
+    else if (!page(to)) lost.push(`${url} → ${to}: no page there`);
+  }
+  record('serve: every URL the math book published leads to a page', !lost.length, lost.join('; '));
+}
+
 // ------------------------------------------------- tagged glossary (scripts/tagged-glossary.mjs)
 
 // The tags a glossary term may carry, as STYLEGUIDE.md lists them.
 const GLOSSARY_TAGS = [
   'math', 'kinesiology', 'snowboarding', 'lean-lang', 'logic', 'set theory',
   'number systems', 'measure theory', 'probability theory', 'kalman filtering', 'linear algebra',
+  'type theory',
 ];
 
 /** Every term in shared/glossary.md has at least one tag, and only tags from GLOSSARY_TAGS. */
@@ -1130,13 +1328,16 @@ async function checkTaggedGlossary() {
 
 async function main() {
   const modes = process.argv.slice(2).length ? process.argv.slice(2) : ['dev', 'serve'];
-  const unknown = modes.filter((mode) => !['dev', 'serve'].includes(mode));
-  if (unknown.length) throw new Error(`Unknown mode(s): ${unknown.join(' ')}. Use dev and/or serve.`);
+  const unknown = modes.filter((mode) => !['dev', 'serve', 'files'].includes(mode));
+  if (unknown.length) throw new Error(`Unknown mode(s): ${unknown.join(' ')}. Use dev, serve and/or files.`);
 
   checkNestedDiagrams();
   checkLeanCopies();
   checkDependencyLists();
+  checkStaticPaths();
+  checkInterfaceCut();
   checkGlossaryTags();
+  if (modes.length === 1 && modes[0] === 'files') return;
   await checkTaggedGlossary();
 
   const busy = await busyPorts();
@@ -1161,6 +1362,7 @@ async function main() {
     console.log('\n--- make serve');
     const server = await startServe();
     await checkPages('serve', tabs, (t, report, found) => checkContent('serve', t, report, found));
+    checkPublishedUrls();
     await stopAndCheckPorts(server, 'make serve');
   }
 }

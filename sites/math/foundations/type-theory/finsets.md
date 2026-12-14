@@ -2,11 +2,13 @@
 title: "Multisets, finite sets and sums"
 ---
 
-Mathlib's finite sums are sums over finite sets, and a finite set is a list without duplicates, up to the order of its entries. This page builds them in three steps from the [lists and permutations](lists.md) of the previous page: multisets, the {term}`quotient <Quotient>` of lists by permutation; finite sets and finite types; and the sum of a function over a finite set, with the laws that matrix algebra uses. It ends with the finite type `α ⊕ β`, whose sums split into a sum over $\alpha$ and a sum over $\beta$. Block matrices are indexed by such types.
+Mathlib's finite sums are sums over finite sets, and a finite set is a list without duplicates, up to the order of its entries. This page builds them in three steps from the [lists and permutations](lists.md) of the previous page: multisets, the {term}`quotient <Quotient in Lean>` of lists by permutation; finite sets and finite types; and the sum of a function over a finite set, with the laws that matrix algebra uses. It ends with the finite type `α ⊕ β`, whose sums split into a sum over $\alpha$ and a sum over $\beta$. Block matrices are indexed by such types.
+
+This page proves the items of the [interface](../../foundations.md) about finite sums: [Finite disjoint unions](#if-finset), [Laws of finite sums](#if-fsum), [Sums over a disjoint union](#if-sumdisj) and [Picking one term](#if-sumpick). To keep the diagram to what those items need, two proofs take shorter routes than Mathlib's, and each says so where it happens. The theorem [Finset.sum_comm](#thm-fsum), which swaps the order of a double sum, comes from `Multiset.sum_map_sum_map` instead of from sums over the product of two finite sets. The lemma [Fintype.sum_ite_eq](#lem-sumite) is proved by induction on the list underneath a finite set instead of by `Finset.sum_eq_single`.
 
 ## Multisets (Mathlib)
 
-A multiset is a list whose order is forgotten: two lists give the same multiset exactly when one is a permutation of the other. Mathlib makes this precise with a {term}`quotient <Quotient>`, as it does for the [Cauchy completion](#def-cauchy) that gives $\mathbb R$.
+A multiset is a list whose order is forgotten: two lists give the same multiset exactly when one is a permutation of the other. Mathlib makes this precise with a {term}`quotient <Quotient in Lean>`, as it does for the [Cauchy completion](#def-cauchy) that gives $\mathbb R$.
 
 (def-multiset)=
 ::::{div}
@@ -46,7 +48,7 @@ Every multiset is `↑l` for some list $l$, by `Quot.ind`, so a fact about all m
 ::::{prf:lemma} Multiset.induction_on, Multiset.map_cons, Multiset.sum_cons, Multiset.map_add, Multiset.map_map, Multiset.sum_add
 :enumerated: false
 
-For every property $p$ of {term}`multisets <Multiset>`: if $p\,0$ holds, and $p\,s$ implies $p\,(a ::_m s)$ for all $a$ and $s$, then $p\,s$ holds for every $s$. For all multisets $s$ and $t$, every $a$, and all functions $f$ and $g$: `map f (a ::ₘ s) = f a ::ₘ map f s`, `(map f (s + t)) = map f s + map f t`, `map g (map f s) = map (g ∘ f) s`, and, for a {term}`commutative ring`, `(a ::ₘ s).sum = a + s.sum` and `(s + t).sum = s.sum + t.sum`.
+For every property $p$ of {term}`multisets <Multiset>`: if $p\,0$ holds, and $p\,s$ implies $p\,(a ::_m s)$ for all $a$ and $s$, then $p\,s$ holds for every $s$. For all multisets $s$ and $t$, every $a$, and all functions $f$ and $g$: `map f (a ::ₘ s) = f a ::ₘ map f s`, `(map f (s + t)) = map f s + map f t`, `map g (map f s) = map (g ∘ f) s`, and, for a {term}`commutative ring <Commutative ring in Lean>`, `(a ::ₘ s).sum = a + s.sum` and `(s + t).sum = s.sum + t.sum`.
 
 :::{prf:proof}
 :enumerated: false
@@ -60,7 +62,7 @@ Each part starts with `Quot.ind`, or `Quotient.inductionOn₂` for two multisets
 
 *`map_add` and `map_map`.* `map f (↑l₁ + ↑l₂) ≡ ↑(map f (l₁ ++ l₂))` and `map g (map f ↑l) ≡ ↑(map g (map f l))`, and [List.map_append and List.map_map](#lem-listlaws) rewrite these to the right sides.
 
-*`sum_add`.* `(↑l₁ + ↑l₂).sum ≡ foldr (· + ·) 0 (l₁ ++ l₂)`, which is `foldr (· + ·) (foldr (· + ·) 0 l₂) l₁` by [List.foldr_append](#lem-listlaws). By induction on $l_1$, `foldr (· + ·) c l₁ = foldr (· + ·) 0 l₁ + c` for every $c$: for `[]` this is $c = 0 + c$, and for `a :: l₁` it is $a + (x + c) = (a + x) + c$, by associativity of $+$, a law of the {term}`commutative ring`. With $c :=$ `(↑l₂).sum` this is the claim.
+*`sum_add`.* `(↑l₁ + ↑l₂).sum ≡ foldr (· + ·) 0 (l₁ ++ l₂)`, which is `foldr (· + ·) (foldr (· + ·) 0 l₂) l₁` by [List.foldr_append](#lem-listlaws). By induction on $l_1$, `foldr (· + ·) c l₁ = foldr (· + ·) 0 l₁ + c` for every $c$: for `[]` this is $c = 0 + c$, and for `a :: l₁` it is $a + (x + c) = (a + x) + c$, by associativity of $+$, a law of the {term}`commutative ring <Commutative ring in Lean>`. With $c :=$ `(↑l₂).sum` this is the claim.
 :::
 ::::
 
@@ -70,7 +72,7 @@ The sum of a multiset behaves as a sum should: it splits over $+$, it commutes w
 ::::{prf:theorem} Multiset.sum_map_add, Multiset.sum_map_neg, Multiset.sum_map_mul_left, Multiset.sum_map_mul_right, Multiset.sum_map_zero, Multiset.sum_map_sum_map
 :enumerated: false
 
-For a {term}`commutative ring` $\alpha$, all {term}`multisets <Multiset>` $s$ and $t$, all functions $f$ and $g$ to $\alpha$ and every $a : \alpha$, with $\Sigma\,u$ for the {term}`multiset sum` `u.sum`:
+For a {term}`commutative ring <Commutative ring in Lean>` $\alpha$, all {term}`multisets <Multiset>` $s$ and $t$, all functions $f$ and $g$ to $\alpha$ and every $a : \alpha$, with $\Sigma\,u$ for the {term}`multiset sum` `u.sum`:
 
 1. $\Sigma\,\mathtt{map}\,(i \mapsto f\,i + g\,i)\,s = \Sigma\,\mathtt{map}\,f\,s + \Sigma\,\mathtt{map}\,g\,s$ and $\Sigma\,\mathtt{map}\,(i \mapsto -f\,i)\,s = -\Sigma\,\mathtt{map}\,f\,s$;
 2. $\Sigma\,\mathtt{map}\,(i \mapsto a \cdot f\,i)\,s = a \cdot \Sigma\,\mathtt{map}\,f\,s$ and $\Sigma\,\mathtt{map}\,(i \mapsto f\,i \cdot a)\,s = (\Sigma\,\mathtt{map}\,f\,s) \cdot a$;
@@ -81,7 +83,7 @@ For a {term}`commutative ring` $\alpha$, all {term}`multisets <Multiset>` $s$ an
 :enumerated: false
 :class: dropdown
 
-Mathlib proves parts 2 and 4 by `Multiset.induction_on`, and parts 1 and 3 from more general lemmas about multiset sums. The same induction proves all four, by [Multiset.induction_on](#lem-msind), with `map_cons` and `sum_cons` to take one step and the laws of the {term}`commutative ring` for the algebra. Rewriting uses the [equality laws](#lem-eq).
+Mathlib proves parts 2 and 4 by `Multiset.induction_on`, and parts 1 and 3 from more general lemmas about multiset sums. The same induction proves all four, by [Multiset.induction_on](#lem-msind), with `map_cons` and `sum_cons` to take one step and the laws of the {term}`commutative ring <Commutative ring in Lean>` for the algebra. Rewriting uses the [equality laws](#lem-eq).
 
 *Parts 1 to 3.* For $s = 0$ every sum is $0$, and $0 + 0 = 0$, $-0 = 0$, $a \cdot 0 = 0$ and $0 \cdot a = 0$. For $s = b ::_m s'$, `map_cons` and `sum_cons` take the term at $b$ out of each sum, and the induction hypothesis handles the rest. It remains to check $(f\,b + g\,b) + (x + y) = (f\,b + x) + (g\,b + y)$, by associativity and commutativity of $+$; $-f\,b + -x = -(f\,b + x)$, which holds because $(f\,b + x) + (-f\,b + -x) = 0$ and additive inverses are unique; $a \cdot f\,b + a \cdot x = a \cdot (f\,b + x)$ and $f\,b \cdot a + x \cdot a = (f\,b + x) \cdot a$, by distributivity; and $0 + 0 = 0$.
 
@@ -97,7 +99,7 @@ A finite set is a multiset without duplicates, and a type is finite when some fi
 ::::{div}
 :::{admonition}
 :class: dictionary
-```{embed} #term-finite set
+```{embed} #term-finite set in lean
 ```
 :::
 ::::
@@ -126,7 +128,7 @@ The laws of sums over finite sets are the laws of multiset sums, applied to the 
 ::::{prf:theorem} Finset.sum_add_distrib, Finset.sum_neg_distrib, Finset.sum_sub_distrib, Finset.mul_sum, Finset.sum_mul, Finset.sum_const_zero, Finset.sum_comm, Finset.sum_congr
 :enumerated: false
 
-For a {term}`commutative ring` $\alpha$, all {term}`finite sets <Finite set>` $s$ and $t$, all functions $f$ and $g$ to $\alpha$ and every $a : \alpha$ ({term}`sum over a finite set`):
+For a {term}`commutative ring <Commutative ring in Lean>` $\alpha$, all {term}`finite sets <Finite set in Lean>` $s$ and $t$, all functions $f$ and $g$ to $\alpha$ and every $a : \alpha$ ({term}`sum over a finite set`):
 
 1. $\sum_{i \in s} (f\,i + g\,i) = \sum_{i \in s} f\,i + \sum_{i \in s} g\,i$, $\sum_{i \in s} -f\,i = -\sum_{i \in s} f\,i$ and $\sum_{i \in s} (f\,i - g\,i) = \sum_{i \in s} f\,i - \sum_{i \in s} g\,i$;
 2. $a \cdot \sum_{i \in s} f\,i = \sum_{i \in s} a \cdot f\,i$ and $(\sum_{i \in s} f\,i) \cdot a = \sum_{i \in s} f\,i \cdot a$;
@@ -138,7 +140,7 @@ For a {term}`commutative ring` $\alpha$, all {term}`finite sets <Finite set>` $s
 :enumerated: false
 :class: dropdown
 
-By definition, $\sum_{i \in s} f\,i$ is `(map f s.val).sum`. So parts 1 to 4 are the [multiset sum laws](#thm-mssum) for the multisets `s.val` and `t.val`, except the law for $f\,i - g\,i$, which is the laws for $+$ and $-$ after rewriting $x - y = x + -y$, a law of the {term}`commutative ring`. Mathlib proves the laws of part 2 as cases of `map_sum`, for the additive maps $x \mapsto a \cdot x$ and $x \mapsto x \cdot a$, and part 4 through sums over the product of two finite sets (`Finset.sum_comm'`). For multisets, part 4 is `Multiset.sum_map_sum_map`, which gives the same statement directly.
+By definition, $\sum_{i \in s} f\,i$ is `(map f s.val).sum`. So parts 1 to 4 are the [multiset sum laws](#thm-mssum) for the multisets `s.val` and `t.val`, except the law for $f\,i - g\,i$, which is the laws for $+$ and $-$ after rewriting $x - y = x + -y$, a law of the {term}`commutative ring <Commutative ring in Lean>`. Mathlib proves the laws of part 2 as cases of `map_sum`, for the additive maps $x \mapsto a \cdot x$ and $x \mapsto x \cdot a$, and part 4 through sums over the product of two finite sets (`Finset.sum_comm'`). For multisets, part 4 is `Multiset.sum_map_sum_map`, which gives the same statement directly.
 
 *Part 5* (`Finset.sum_congr`). It suffices that `map f s.val = map g s.val` (`Multiset.map_congr`). By `Quot.ind`, `s.val` is `↑l` for a list $l$ whose entries are the elements of $s$, and `map f l = map g l` follows by induction on $l$: for `[]` both sides are `[]`, and for `b :: l` the heads agree because $b \in s$ by `mem_cons` in [the list lemmas](#lem-listlaws), and the tails agree by the induction hypothesis, since every entry of $l$ is an entry of `b :: l`.
 :::
@@ -187,7 +189,7 @@ The proof `_` that `map inl s.val + map inr t.val` has no duplicates is Mathlib'
 ::::{prf:lemma} Fintype.sum_sum_type
 :enumerated: false
 
-For {term}`finite types <Finite type>` $\alpha$ and $\beta$, a {term}`commutative ring` $M$ and every $f : \alpha \oplus \beta \to M$, $\sum_{x} f\,x = \sum_{a} f\,(\mathtt{inl}\,a) + \sum_{b} f\,(\mathtt{inr}\,b)$, with the {term}`sum of finite types`.
+For {term}`finite types <Finite type>` $\alpha$ and $\beta$, a {term}`commutative ring <Commutative ring in Lean>` $M$ and every $f : \alpha \oplus \beta \to M$, $\sum_{x} f\,x = \sum_{a} f\,(\mathtt{inl}\,a) + \sum_{b} f\,(\mathtt{inr}\,b)$, with the {term}`sum of finite types`.
 
 :::{prf:proof}
 :enumerated: false
@@ -203,7 +205,7 @@ A sum in which only one term can be nonzero has that term as its value. Matrix a
 ::::{prf:lemma} Fintype.sum_ite_eq, Fintype.sum_ite_eq'
 :enumerated: false
 
-For a {term}`finite type` $\iota$ with {term}`decidable equality <Decidable proposition>`, a {term}`commutative ring` $M$, every $i : \iota$ and every $f : \iota \to M$: $\sum_j (\text{if } i = j \text{ then } f\,j \text{ else } 0) = f\,i$, and $\sum_j (\text{if } j = i \text{ then } f\,j \text{ else } 0) = f\,i$ ({term}`if-then-else <If-then-else>`).
+For a {term}`finite type` $\iota$ with {term}`decidable equality <Decidable proposition>`, a {term}`commutative ring <Commutative ring in Lean>` $M$, every $i : \iota$ and every $f : \iota \to M$: $\sum_j (\text{if } i = j \text{ then } f\,j \text{ else } 0) = f\,i$, and $\sum_j (\text{if } j = i \text{ then } f\,j \text{ else } 0) = f\,i$ ({term}`if-then-else <If-then-else>`).
 
 :::{prf:proof}
 :enumerated: false
