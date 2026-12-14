@@ -12,22 +12,24 @@ project:
     subequation: false
   toc:
     - file: index.md
-    - file: numbers.md
+    - title: Lean
       children:
-        - file: numbers/foundations.md
-        - file: numbers/naturals.md
-        - file: numbers/integers.md
-        - file: numbers/rationals.md
-        - file: numbers/classes.md
-        - file: numbers/cauchy.md
-        - file: numbers/reals.md
-    - file: linalg.md
-      children:
-        - file: linalg/lists.md
-        - file: linalg/finsets.md
-        - file: linalg/matrices.md
-        - file: linalg/blocks.md
-        - file: linalg/schur.md
+        - file: numbers.md
+          children:
+            - file: numbers/foundations.md
+            - file: numbers/naturals.md
+            - file: numbers/integers.md
+            - file: numbers/rationals.md
+            - file: numbers/classes.md
+            - file: numbers/cauchy.md
+            - file: numbers/reals.md
+        - file: linalg.md
+          children:
+            - file: linalg/lists.md
+            - file: linalg/finsets.md
+            - file: linalg/matrices.md
+            - file: linalg/blocks.md
+            - file: linalg/schur.md
 
     # - file: reals.md
     # - file: probabilities.md
