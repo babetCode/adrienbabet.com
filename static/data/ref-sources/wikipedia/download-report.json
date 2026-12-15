@@ -1,0 +1,265 @@
+{
+  "successful": [
+    {
+      "title": "Directed graph",
+      "name": "Directed_graph",
+      "url": "https://en.wikipedia.org/wiki/Directed_graph",
+      "revision": "1351816889",
+      "file": "Directed_graph.md"
+    },
+    {
+      "title": "Recursion (computer science)",
+      "name": "Recursion_(computer_science)",
+      "url": "https://en.wikipedia.org/wiki/Recursion_(computer_science)",
+      "revision": "1390095927",
+      "file": "Recursion_(computer_science).md"
+    },
+    {
+      "title": "Depth-first search",
+      "name": "Depth-first_search",
+      "url": "https://en.wikipedia.org/wiki/Depth-first_search",
+      "revision": "1388244047",
+      "file": "Depth-first_search.md"
+    },
+    {
+      "title": "Theorem",
+      "name": "Theorem",
+      "url": "https://en.wikipedia.org/wiki/Theorem",
+      "revision": "1391618980",
+      "file": "Theorem.md"
+    },
+    {
+      "title": "Lemma (mathematics)",
+      "name": "Lemma_(mathematics)",
+      "url": "https://en.wikipedia.org/wiki/Lemma_(mathematics)",
+      "revision": "1376854754",
+      "file": "Lemma_(mathematics).md"
+    },
+    {
+      "title": "Interface (computing)",
+      "name": "Interface_(computing)",
+      "url": "https://en.wikipedia.org/wiki/Interface_(computing)",
+      "revision": "1359728482",
+      "file": "Interface_(computing).md"
+    },
+    {
+      "title": "Directed acyclic graph",
+      "name": "Directed_acyclic_graph",
+      "url": "https://en.wikipedia.org/wiki/Directed_acyclic_graph",
+      "revision": "1386027722",
+      "file": "Directed_acyclic_graph.md"
+    },
+    {
+      "title": "Dependency graph",
+      "name": "Dependency_graph",
+      "url": "https://en.wikipedia.org/wiki/Dependency_graph",
+      "revision": "1384855970",
+      "file": "Dependency_graph.md"
+    },
+    {
+      "title": "Reachability",
+      "name": "Reachability",
+      "url": "https://en.wikipedia.org/wiki/Reachability",
+      "revision": "1388564505",
+      "file": "Reachability.md"
+    },
+    {
+      "title": "Circular definition",
+      "name": "Circular_definition",
+      "url": "https://en.wikipedia.org/wiki/Circular_definition",
+      "revision": "1385033708",
+      "file": "Circular_definition.md"
+    },
+    {
+      "title": "Closure (mathematics)",
+      "name": "Closure_(mathematics)",
+      "url": "https://en.wikipedia.org/wiki/Closure_(mathematics)",
+      "revision": "1385208317",
+      "file": "Closure_(mathematics).md"
+    },
+    {
+      "title": "Upper and lower sets",
+      "name": "Upper_set",
+      "url": "https://en.wikipedia.org/wiki/Upper_and_lower_sets",
+      "revision": "1387617182",
+      "file": "Upper_set.md"
+    },
+    {
+      "title": "Primitive notion",
+      "name": "Primitive_notion",
+      "url": "https://en.wikipedia.org/wiki/Primitive_notion",
+      "revision": "1382479082",
+      "file": "Primitive_notion.md"
+    },
+    {
+      "title": "Well-defined expression",
+      "name": "Well-defined_expression",
+      "url": "https://en.wikipedia.org/wiki/Well-defined_expression",
+      "revision": "1388841978",
+      "file": "Well-defined_expression.md"
+    },
+    {
+      "title": "Counterexample",
+      "name": "Counterexample",
+      "url": "https://en.wikipedia.org/wiki/Counterexample",
+      "revision": "1389043312",
+      "file": "Counterexample.md"
+    },
+    {
+      "title": "Tree (abstract data type)",
+      "name": "Tree_(abstract_data_type)",
+      "url": "https://en.wikipedia.org/wiki/Tree_(abstract_data_type)",
+      "revision": "1317276420",
+      "file": "Tree_(abstract_data_type).md"
+    },
+    {
+      "title": "Well-founded relation",
+      "name": "Well-founded_relation",
+      "url": "https://en.wikipedia.org/wiki/Well-founded_relation",
+      "revision": "1389662204",
+      "file": "Well-founded_relation.md"
+    },
+    {
+      "title": "Kőnig's lemma",
+      "name": "Kőnig's_lemma",
+      "url": "https://en.wikipedia.org/wiki/K%C5%91nig%27s_lemma",
+      "revision": "1356860008",
+      "file": "Kőnig's_lemma.md"
+    },
+    {
+      "title": "Linear extension",
+      "name": "Linear_extension",
+      "url": "https://en.wikipedia.org/wiki/Linear_extension",
+      "revision": "1374260774",
+      "file": "Linear_extension.md"
+    },
+    {
+      "title": "Narrative hook",
+      "name": "Narrative_hook",
+      "url": "https://en.wikipedia.org/wiki/Narrative_hook",
+      "revision": "1356141133",
+      "file": "Narrative_hook.md"
+    },
+    {
+      "title": "Mathematical induction",
+      "name": "Mathematical_induction",
+      "url": "https://en.wikipedia.org/wiki/Mathematical_induction",
+      "revision": "1390024110",
+      "file": "Mathematical_induction.md"
+    },
+    {
+      "title": "Self-similarity",
+      "name": "Self-similarity",
+      "url": "https://en.wikipedia.org/wiki/Self-similarity",
+      "revision": "1376888850",
+      "file": "Self-similarity.md"
+    },
+    {
+      "title": "Knowledge space",
+      "name": "Knowledge_space",
+      "url": "https://en.wikipedia.org/wiki/Knowledge_space",
+      "revision": "1296952787",
+      "file": "Knowledge_space.md"
+    },
+    {
+      "title": "David Ausubel",
+      "name": "David_Ausubel",
+      "url": "https://en.wikipedia.org/wiki/David_Ausubel",
+      "revision": "1379744906",
+      "file": "David_Ausubel.md"
+    },
+    {
+      "title": "Rhetorical structure theory",
+      "name": "Rhetorical_structure_theory",
+      "url": "https://en.wikipedia.org/wiki/Rhetorical_structure_theory",
+      "revision": "1391422107",
+      "file": "Rhetorical_structure_theory.md"
+    },
+    {
+      "title": "Natural language generation",
+      "name": "Natural_language_generation",
+      "url": "https://en.wikipedia.org/wiki/Natural_language_generation",
+      "revision": "1372349595",
+      "file": "Natural_language_generation.md"
+    },
+    {
+      "title": "Euclid's lemma",
+      "name": "Euclid's_lemma",
+      "url": "https://en.wikipedia.org/wiki/Euclid%27s_lemma",
+      "revision": "1363371139",
+      "file": "Euclid's_lemma.md"
+    },
+    {
+      "title": "Integer",
+      "name": "Integer",
+      "url": "https://en.wikipedia.org/wiki/Integer",
+      "revision": "1389537737",
+      "file": "Integer.md"
+    },
+    {
+      "title": "Well-ordering principle",
+      "name": "Well-ordering_principle",
+      "url": "https://en.wikipedia.org/wiki/Well-ordering_principle",
+      "revision": "1371751019",
+      "file": "Well-ordering_principle.md"
+    },
+    {
+      "title": "Bézout's identity",
+      "name": "Bézout's_identity",
+      "url": "https://en.wikipedia.org/wiki/B%C3%A9zout%27s_identity",
+      "revision": "1381736260",
+      "file": "Bézout's_identity.md"
+    },
+    {
+      "title": "Greatest common divisor",
+      "name": "Greatest_common_divisor",
+      "url": "https://en.wikipedia.org/wiki/Greatest_common_divisor",
+      "revision": "1385849715",
+      "file": "Greatest_common_divisor.md"
+    },
+    {
+      "title": "Euclidean algorithm",
+      "name": "Euclidean_algorithm",
+      "url": "https://en.wikipedia.org/wiki/Euclidean_algorithm",
+      "revision": "1389419069",
+      "file": "Euclidean_algorithm.md"
+    },
+    {
+      "title": "Euclidean division",
+      "name": "Euclidean_division",
+      "url": "https://en.wikipedia.org/wiki/Euclidean_division",
+      "revision": "1388275510",
+      "file": "Euclidean_division.md"
+    },
+    {
+      "title": "Prime number",
+      "name": "Prime_number",
+      "url": "https://en.wikipedia.org/wiki/Prime_number",
+      "revision": "1389647489",
+      "file": "Prime_number.md"
+    },
+    {
+      "title": "Linear combination",
+      "name": "Linear_combination",
+      "url": "https://en.wikipedia.org/wiki/Linear_combination",
+      "revision": "1385307606",
+      "file": "Linear_combination.md"
+    },
+    {
+      "title": "Divisor",
+      "name": "Divisor",
+      "url": "https://en.wikipedia.org/wiki/Divisor",
+      "revision": "1385739225",
+      "file": "Divisor.md"
+    },
+    {
+      "title": "List of English words with disputed usage",
+      "name": "List_of_English_words_with_disputed_usage",
+      "url": "https://en.wikipedia.org/wiki/List_of_English_words_with_disputed_usage",
+      "revision": "1391042275",
+      "file": "List_of_English_words_with_disputed_usage.md"
+    }
+  ],
+  "failed": [],
+  "total": 37
+}

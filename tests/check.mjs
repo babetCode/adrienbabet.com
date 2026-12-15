@@ -1417,15 +1417,15 @@ function checkPageRightFigures() {
   record('no col-page-right figure covers a page outline', !problems.length, problems.join(', '));
 }
 
-/** The SEP articles (scripts/get_sep_md.py) are the dated archive URLs refs.bib cites, and nothing else
+/** The SEP articles (scripts/ref-sources/get_sep_md.py) are the dated archive URLs refs.bib cites, and nothing else
  *  lists them (so they can't drift); each has a cached page and a Markdown file, and math came out as $…$. */
 function checkSepArticles() {
-  const dir = join(ROOT, 'static/data/math/ref-sources/sep');
+  const dir = join(ROOT, 'static/data/ref-sources/sep');
   const read = (file) => (existsSync(join(dir, file)) ? readFileSync(join(dir, file), 'utf8') : '');
   const cited = [...new Set([...readFileSync(join(ROOT, 'refs.bib'), 'utf8').matchAll(/\burl\s*=\s*\{(https:\/\/plato\.stanford\.edu\/archives\/[^}\s]+)\}/g)].map((m) => m[1]))];
   const problems = [];
   if (existsSync(join(dir, 'urls.txt'))) problems.push('urls.txt exists: refs.bib is the only list of SEP articles');
-  if (!/refs\.bib/.test(readFileSync(join(ROOT, 'scripts/get_sep_md.py'), 'utf8'))) problems.push('get_sep_md.py does not read refs.bib');
+  if (!/refs\.bib/.test(readFileSync(join(ROOT, 'scripts/ref-sources/get_sep_md.py'), 'utf8'))) problems.push('get_sep_md.py does not read refs.bib');
   if (!cited.length) problems.push('refs.bib cites no SEP archive URL');
   for (const url of cited) {
     if (!/^https:\/\/plato\.stanford\.edu\/archives\/[a-z]+\d{4}\/entries\/[^/]+\/$/.test(url)) problems.push(`${url} is not a dated archive URL`);
@@ -1438,6 +1438,34 @@ function checkSepArticles() {
   }
   record('SEP articles come from refs.bib, each with a cached page and clean Markdown', !problems.length,
     cap(problems, 10) || `${cited.length} articles`);
+}
+
+/** The Wikipedia articles (scripts/ref-sources/get_wikipedia_md.py) are the ones the books link to, and nothing else
+ *  lists them; each has a cached page and a Markdown file whose math came out as $…$, not MathML. Keep WIKI_LINK and
+ *  the file naming in step with the script. */
+function checkWikipediaArticles() {
+  const WIKI_LINK = /https?:\/\/([a-z-]+)\.(?:m\.)?wikipedia\.org\/wiki\/((?:[^\s()<>[\]"'#]|\([^\s()<>[\]"']*\))+)/g;
+  const dir = join(ROOT, 'static/data/ref-sources/wikipedia');
+  const names = new Set();
+  for (const page of bookPages()) {
+    for (const [, lang, raw] of readFileSync(join(ROOT, page), 'utf8').matchAll(WIKI_LINK)) {
+      const title = decodeURIComponent(raw).replaceAll(' ', '_').replaceAll('/', '%2F');
+      names.add(lang === 'en' ? title : `${lang}.${title}`);
+    }
+  }
+  const problems = [];
+  if (existsSync(join(dir, 'urls.txt'))) problems.push('urls.txt exists: the books\' links are the only list of Wikipedia articles');
+  if (!names.size) problems.push('no book links to Wikipedia');
+  for (const name of names) {
+    if (!existsSync(join(dir, 'html-source-cache', `${name}.html`))) problems.push(`no cached page for ${name}`);
+    const file = join(dir, 'md-files', `${name}.md`);
+    const md = existsSync(file) ? readFileSync(file, 'utf8') : '';
+    if (!md) problems.push(`no Markdown for ${name}`);
+    else if (/<math|<section|mw:Extension/.test(md)) problems.push(`${name}.md still has Parsoid markup`);
+    else if (name === "Euclid's_lemma" && !/\$p\$/.test(md)) problems.push("Euclid's_lemma.md has no $p$: math was not converted");
+  }
+  record('Wikipedia articles come from the books\' links, each with a cached page and clean Markdown', !problems.length,
+    cap(problems, 10) || `${names.size} articles`);
 }
 
 /** Rule 5: every page but home's has full frontmatter, and its label is page-… and unique. */
@@ -1715,6 +1743,7 @@ async function main() {
   checkLeanMarkers();
   checkGlossaryTags();
   checkSepArticles();
+  checkWikipediaArticles();
   if (modes.length === 1 && modes[0] === 'files') return;
   await checkTaggedGlossary();
 

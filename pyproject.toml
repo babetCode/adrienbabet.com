@@ -17,4 +17,5 @@ package = false
 [dependency-groups]
 dev = [
     "nodejs-wheel==24.19.0",
+    "ruff>=0.17.7",
 ]

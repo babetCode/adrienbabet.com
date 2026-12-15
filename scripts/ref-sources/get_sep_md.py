@@ -7,14 +7,14 @@ The articles are the Stanford Encyclopedia entries cited in refs.bib: every url 
 that points into plato.stanford.edu/archives/. Those are dated archive URLs, so they do not
 change when SEP publishes a new edition. To add an article, cite it in refs.bib and rerun.
 
-    static/data/math/ref-sources/sep/
+    static/data/ref-sources/sep/
         html-source-cache/    raw pages as downloaded; a cached page is not fetched again
         md-files/             one Markdown file per article, plus index.md
         download-report.json  which articles worked
 
 Usage:
-    uv run scripts/get_sep_md.py             # download what is not cached, convert all
-    uv run scripts/get_sep_md.py --refresh   # download everything again
+    uv run scripts/ref-sources/get_sep_md.py             # download what is not cached, convert all
+    uv run scripts/ref-sources/get_sep_md.py --refresh   # download everything again
 
 Exits with status 1 if any article failed.
 """
@@ -34,9 +34,8 @@ from bs4 import BeautifulSoup
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-
-REPO = Path(__file__).resolve().parent.parent
-ROOT = REPO / "static" / "data" / "math" / "ref-sources" / "sep"
+REPO = Path(__file__).resolve().parents[2]  # scripts/ref-sources/ -> scripts/ -> repo root
+ROOT = REPO / "static" / "data" / "ref-sources" / "sep"
 REFS_FILE = REPO / "refs.bib"
 CACHE_DIR = ROOT / "html-source-cache"
 MD_DIR = ROOT / "md-files"
@@ -50,9 +49,15 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; SEPMarkdownDownloader/2.0)"}
 BIB_URL = re.compile(r"\burl\s*=\s*\{(https://plato\.stanford\.edu/archives/[^}\s]+)\}")
 
 # Matches a link to another SEP entry, in the current or an archived edition.
-ENTRY_LINK = re.compile(r"^https://plato\.stanford\.edu/(?:archives/[^/]+/)?entries/([^/]+)/?$")
+ENTRY_LINK = re.compile(
+    r"^https://plato\.stanford\.edu/(?:archives/[^/]+/)?entries/([^/]+)/?$"
+)
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s", datefmt="%H:%M:%S")
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    datefmt="%H:%M:%S",
+)
 logger = logging.getLogger(__name__)
 
 
@@ -171,8 +176,14 @@ def make_markdown(html, url, slugs):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--refresh", action="store_true", help="download every page again, ignoring the cache")
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        "--refresh",
+        action="store_true",
+        help="download every page again, ignoring the cache",
+    )
     args = parser.parse_args()
 
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -203,10 +214,17 @@ def main():
             output_file = MD_DIR / f"{slug}.md"
             output_file.write_text(markdown, encoding="utf-8")
 
-            successful.append({"title": title, "slug": slug, "url": url, "file": output_file.name})
-            logger.info("Saved %s (%s characters)%s", output_file.name, f"{len(markdown):,}", "" if downloaded else " [cached]")
+            successful.append(
+                {"title": title, "slug": slug, "url": url, "file": output_file.name}
+            )
+            logger.info(
+                "Saved %s (%s characters)%s",
+                output_file.name,
+                f"{len(markdown):,}",
+                "" if downloaded else " [cached]",
+            )
 
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - one bad article must not stop the batch; it is reported below
             failed.append({"url": url, "error": str(error)})
             logger.error("Failed: %s - %s", slug, error)
 
@@ -217,12 +235,19 @@ def main():
         "",
         f"Total articles: {len(successful)}",
         "",
-        *(f"- [{article['title']}]({article['file']})" for article in sorted(successful, key=lambda a: a["title"].lower())),
+        *(
+            f"- [{article['title']}]({article['file']})"
+            for article in sorted(successful, key=lambda a: a["title"].lower())
+        ),
     ]
     (MD_DIR / "index.md").write_text("\n".join(index_lines) + "\n", encoding="utf-8")
 
     REPORT_FILE.write_text(
-        json.dumps({"successful": successful, "failed": failed, "total": len(urls)}, indent=2, ensure_ascii=False),
+        json.dumps(
+            {"successful": successful, "failed": failed, "total": len(urls)},
+            indent=2,
+            ensure_ascii=False,
+        ),
         encoding="utf-8",
     )
 
