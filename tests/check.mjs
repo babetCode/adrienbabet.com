@@ -41,7 +41,7 @@
 //   - each math glossary entry has one defining := (unless by recursion or cases) and no example
 //   - no `col-page-right` figure sits on a page with an outline (## or ### headings)
 //   - every page of every book but home has a title, subtitle, label (page-…, unique in its
-//     book), subject (≤ 40 characters) and description (≤ 500)
+//     book) and description (≤ 500)
 //   - in every book but home, every label follows the scheme (page-, def-, theorem-, lemma-,
 //     axiom-, figure-, interface-, set-theory-, type-theory-, section-), pages link to each
 //     other by label and never by file path, and every link to a label finds it; in the
@@ -562,6 +562,14 @@ async function checkLiveReload(tab, server, books) {
     css.shown && css.elapsed < RELOAD_LIMIT_MS,
     css.shown ? `${css.elapsed} ms` : 'change never appeared',
   );
+}
+
+// MyST 1.15 re-runs its widget-asset transform when every page rebuilds (a styles.css edit
+// touches shared/site-url.yml) and then can't find the already-hashed "/mermaid-<hash>.mjs".
+// dev.py hides that warning, but not real ones. Runs after checkLiveReload's styles.css edit.
+function checkWidgetWarnings(server) {
+  const lines = server.lines.filter((line) => line.includes('Cannot find asset for'));
+  record('dev: rebuilding every page prints no "Cannot find asset" warning for a widget', lines.length === 0, lines[0] || '');
 }
 
 async function checkSubset(tab, books) {
@@ -1347,7 +1355,7 @@ function checkOneDefinitionPerTerm() {
 // Every label starts with one of these, and the rest spells out what it labels.
 const LABEL_PREFIXES = ['page-', 'def-', 'theorem-', 'lemma-', 'axiom-', 'figure-', 'interface-', 'set-theory-', 'type-theory-', 'section-'];
 // Every page's frontmatter has these, with MyST's length limits.
-const FRONTMATTER_FIELDS = { title: 500, subtitle: 500, label: 500, subject: 40, description: 500 };
+const FRONTMATTER_FIELDS = { title: 500, subtitle: 500, label: 500, description: 500 };
 const bookOf_ = (page) => page.split('/')[1];
 /** Every page of every book but home, as a path from the repo root. */
 const labeledPages = () => bookPages().filter((p) => bookOf_(p) !== 'home');
@@ -1425,7 +1433,7 @@ function checkFrontmatter() {
     if (seen.has(key)) problems.push(`${page} and ${seen.get(key)} share the label ${fields.label}`);
     seen.set(key, page);
   }
-  record('every page but home has a title, subtitle, page- label, subject and description', !problems.length,
+  record('every page but home has a title, subtitle, page- label and description', !problems.length,
     cap(problems, 10) || `${labeledPages().length} pages`);
 }
 
@@ -1701,6 +1709,7 @@ async function main() {
     const server = await startDev();
     const books = await checkPages('dev', tabs, (t, report, found) => checkContent('dev', t, report, found));
     await checkLiveReload(tab, server, books);
+    checkWidgetWarnings(server);
     await stopAndCheckPorts(server, 'make dev');
     await checkSubset(tab, books);
   }

@@ -10,7 +10,7 @@ Proofs have long been my favorite type of writing. In high school, I would regul
 
 Ordinary language does not fit together like a puzzle. Words are colloquially used with vague meanings, and interpreted differently by each person in each context. To extend the puzzle piece analogy: some of the pieces overlap, some have gaps, and others cause [dispute](https://en.wikipedia.org/wiki/List_of_English_words_with_disputed_usage) over whether they should have been in the puzzle box to begin with. At risk of stating the obvious: the solution to the vague, context dependent meaning of words is to define their meaning. However, not all methods of definition provide an adequate solution. [Dictionaries](https://plato.stanford.edu/archives/fall2023/entries/definitions/#DicDef), for example, are designed for learning colloquial usage, and are therefore only somewhat helpful. Luckily, logicians have been pondering this subject for centuries.
 
-In W. D. Ross's translation of the 350 BCE treatise *Metaphysics*, Aristotle writes "definition is the formula of the essence" [-@aristotle_metaphysics_ross]. However, there are many ways to describe a things essence.  Luckily, logicians found a solution to this
+In W. D. Ross's translation of the 350 BCE treatise *Metaphysics*, Aristotle writes "definition is the formula of the essence" [-@aristotle_metaphysics_ross]. However, there are many ways to describe a things essence.  Luckily, logicians have been working on this
 
 and the language was precisely {term}`defined <definition>`. Because of this, it is a good outlet for my urge to try and make a well-founded model of the (likely not so well-founded) world.
 
@@ -18,6 +18,5 @@ and the language was precisely {term}`defined <definition>`. Because of this, it
 :class: dictionary
 ![](#term-well-founded)
 :::
-
 
 The book is organized around an [interface](#page-foundations): a short list of definitions and facts about logic, sets, functions, numbers and finite sums. The chapters on [Linear algebra](#page-linear-algebra), [Calculus](#page-calculus), [Probabilities](#page-probabilities) and the [Kalman filter](#page-kalman-filter) rest on the interface alone, so they read the same whichever foundation proves it. The two foundations are optional, for readers who want to see everything built from the ground up: [Set theory](#page-set-theory) builds the interface from the axioms of ZFC, and [Type theory](#page-type-theory) builds it from the kernel of the Lean proof assistant and its library, Mathlib.

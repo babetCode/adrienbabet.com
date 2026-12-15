@@ -23,6 +23,7 @@ import http.client
 import http.server
 import mimetypes
 import os
+import re
 import signal
 import socket
 import subprocess
@@ -48,6 +49,10 @@ DATA = ROOT / "static" / "data"
 # Hidden: MyST's startup banner (it advertises the hidden ports), per-request
 # logs from the theme servers, and Node's deprecation warnings.
 NOISE = ("Warning", "trace-warnings", "Server started on port", "http://localhost:3", "💌")
+# MyST 1.15 re-runs its widget-asset step on a rebuilt page, which by then points at the
+# hashed copy ("/mermaid-<hash>.mjs"), and warns it can't find it. The copy is there and the
+# widget works, so hide only that warning: a real one names a relative path.
+HASHED_ASSET = re.compile(r"Cannot find asset for '\w+' \"/[^/\"]+-[0-9a-f]{32}\.\w+\"")
 PRELOAD_JS = """\
 // Written by dev.py. `myst start` serves every book at "/", so move this book
 // under its /<book> prefix: restore BASE_URL (which `myst start` drops) and
@@ -139,7 +144,7 @@ def start_book(book: str) -> subprocess.Popen:
 def relay_output(book: str, proc: subprocess.Popen) -> None:
     for line in proc.stdout:
         line = line.rstrip()
-        if line.strip() and not any(noise in line for noise in NOISE):
+        if line.strip() and not any(noise in line for noise in NOISE) and not HASHED_ASSET.search(line):
             print(f"[{book}] {line}", flush=True)
 
 
