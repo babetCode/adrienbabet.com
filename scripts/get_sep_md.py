@@ -3,12 +3,11 @@
 """
 Download Stanford Encyclopedia of Philosophy articles and convert them to Markdown.
 
-The article URLs live in static/data/math/sep/urls.txt, one per line (blank lines and
-lines starting with # are ignored). They are the archived, dated URLs from refs.bib, so
-they do not change when SEP publishes a new edition.
+The articles are the Stanford Encyclopedia entries cited in refs.bib: every url = {...}
+that points into plato.stanford.edu/archives/. Those are dated archive URLs, so they do not
+change when SEP publishes a new edition. To add an article, cite it in refs.bib and rerun.
 
-    static/data/math/sep/
-        urls.txt              input
+    static/data/math/ref-sources/sep/
         html-source-cache/    raw pages as downloaded; a cached page is not fetched again
         md-files/             one Markdown file per article, plus index.md
         download-report.json  which articles worked
@@ -36,8 +35,9 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 
-ROOT = Path(__file__).resolve().parent.parent / "static" / "data" / "math" / "sep"
-URLS_FILE = ROOT / "urls.txt"
+REPO = Path(__file__).resolve().parent.parent
+ROOT = REPO / "static" / "data" / "math" / "ref-sources" / "sep"
+REFS_FILE = REPO / "refs.bib"
 CACHE_DIR = ROOT / "html-source-cache"
 MD_DIR = ROOT / "md-files"
 REPORT_FILE = ROOT / "download-report.json"
@@ -45,6 +45,9 @@ REPORT_FILE = ROOT / "download-report.json"
 REQUEST_DELAY = 1.5  # seconds between downloads, to be polite to the SEP server
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; SEPMarkdownDownloader/2.0)"}
+
+# A url field of refs.bib that points into SEP's dated archive.
+BIB_URL = re.compile(r"\burl\s*=\s*\{(https://plato\.stanford\.edu/archives/[^}\s]+)\}")
 
 # Matches a link to another SEP entry, in the current or an archived edition.
 ENTRY_LINK = re.compile(r"^https://plato\.stanford\.edu/(?:archives/[^/]+/)?entries/([^/]+)/?$")
@@ -54,11 +57,10 @@ logger = logging.getLogger(__name__)
 
 
 def read_urls():
-    """Read the article URLs from urls.txt."""
-    lines = (line.strip() for line in URLS_FILE.read_text(encoding="utf-8").splitlines())
-    urls = [line for line in lines if line and not line.startswith("#")]
+    """The archived SEP URLs cited in refs.bib, in order, without repeats."""
+    urls = list(dict.fromkeys(BIB_URL.findall(REFS_FILE.read_text(encoding="utf-8"))))
     if not urls:
-        raise SystemExit(f"No URLs in {URLS_FILE}")
+        raise SystemExit(f"No plato.stanford.edu/archives URLs in {REFS_FILE}")
     return urls
 
 
@@ -184,7 +186,7 @@ def main():
     failed = []
     need_delay = False
 
-    logger.info("Articles: %d (from %s)", len(urls), URLS_FILE)
+    logger.info("Articles: %d (from %s)", len(urls), REFS_FILE.name)
 
     for index, url in enumerate(urls, start=1):
         slug = get_slug(url)
