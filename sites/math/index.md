@@ -8,7 +8,9 @@ description: "A book of proofs, organized around a short interface of definition
 
 Proofs have long been my favorite type of writing. In high school, I would regularly spend hours on the [AoPS TeXeR](https://artofproblemsolving.com/texer), drafting proofs for my homework problems. It was often a [type 2](https://www.rei.com/blog/climb/fun-scale#:~:text=Type%202%20fun%20is%20miserable%20while%20it%E2%80%99s%20happening%2C%20but%20fun%20in%20retrospect.) experience, but something about the rigor was satisfying. It was like building a puzzle where the pieces were made of language.
 
-Ordinary language does not fit together like a puzzle. Words are colloquially used with vague meanings that with context, and are interpreted differently by different people. At risk of overextending the analogy: some of the puzzle pieces overlap, some have gaps, and others dissolve into amorphous clouds while people [argue](https://en.wikipedia.org/wiki/List_of_English_words_with_disputed_usage) over whether they even belonged in this puzzle box to begin with.
+Ordinary language does not fit together like a puzzle. Words are colloquially used with vague meanings, and interpreted differently by each person in each context. To extend the analogy: some of the puzzle pieces overlap, some have gaps, and others dissolve into amorphous clouds while people [argue](https://en.wikipedia.org/wiki/List_of_English_words_with_disputed_usage) about whether they should have been in the puzzle box to begin with.
+
+[@aristotle_metaphysics_ross] Since ordinary [dictionaries](https://plato.stanford.edu/archives/fall2023/entries/definitions/#DicDef) are designed for learning colloquial usage, they are not very helpful in this department. We need a more precise way of crafting definitions to avoid the issues of context and person dependency. Lo
 
 and the language was precisely {term}`defined <definition>`. Because of this, it is a good outlet for my urge to try and make a well-founded model of the (likely not so well-founded) world.
 

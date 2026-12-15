@@ -10,6 +10,8 @@ project:
     - name: Adrien Babet
   plugins:
     - ../../scripts/tagged-glossary.mjs
+  bibliography:
+      - ../../refs.bib
   # github: https://github.com/babetCode/adrienbabet.com
 site:
   template: book-theme
@@ -20,4 +22,3 @@ site:
     logo_dark: ../../static/favicon-ab-dark.svg
     style: ../../static/css/styles.css
     hide_authors: true
-    
