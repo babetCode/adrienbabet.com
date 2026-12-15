@@ -1417,6 +1417,29 @@ function checkPageRightFigures() {
   record('no col-page-right figure covers a page outline', !problems.length, problems.join(', '));
 }
 
+/** The SEP articles (scripts/get_sep_md.py): urls.txt lists exactly the dated archive URLs refs.bib cites
+ *  (so a new SEP edition can't change them), each has a cached page and a Markdown file, and math came out as $…$. */
+function checkSepArticles() {
+  const dir = join(ROOT, 'static/data/math/sep');
+  const read = (file) => (existsSync(join(dir, file)) ? readFileSync(join(dir, file), 'utf8') : '');
+  const listed = read('urls.txt').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+  const cited = [...readFileSync(join(ROOT, 'refs.bib'), 'utf8').matchAll(/https:\/\/plato\.stanford\.edu\/archives\/[^}\s]+/g)].map((m) => m[0]);
+  const problems = [];
+  for (const url of cited) if (!listed.includes(url)) problems.push(`refs.bib cites ${url}, not in urls.txt`);
+  for (const url of listed) {
+    if (!/^https:\/\/plato\.stanford\.edu\/archives\/[a-z]+\d{4}\/entries\/[^/]+\/$/.test(url)) problems.push(`${url} is not a dated archive URL`);
+    if (!cited.includes(url)) problems.push(`${url} is not cited in refs.bib`);
+    const slug = url.split('/').filter(Boolean).pop();
+    if (!existsSync(join(dir, 'html-source-cache', `${slug}.html`))) problems.push(`no cached page for ${slug}`);
+    const md = read(`md-files/${slug}.md`);
+    if (!md) problems.push(`no Markdown for ${slug}`);
+    else if (/<div id="aueditable"/.test(md)) problems.push(`${slug}.md still has SEP's wrapper div`);
+    else if (slug === 'lambda-calculus' && !md.includes('$\\lambda$')) problems.push('lambda-calculus.md has no $\\lambda$: math was not converted');
+  }
+  record('SEP urls.txt matches refs.bib, with a cached page and clean Markdown for each', !problems.length,
+    cap(problems, 10) || `${listed.length} articles`);
+}
+
 /** Rule 5: every page but home's has full frontmatter, and its label is page-… and unique. */
 function checkFrontmatter() {
   const problems = [];
@@ -1691,6 +1714,7 @@ async function main() {
   checkLabelsAndLinks();
   checkLeanMarkers();
   checkGlossaryTags();
+  checkSepArticles();
   if (modes.length === 1 && modes[0] === 'files') return;
   await checkTaggedGlossary();
 

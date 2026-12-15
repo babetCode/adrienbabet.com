@@ -4,7 +4,11 @@ version = "0.1.0"
 description = "Source for adrienbabet.com, built with MyST"
 requires-python = ">=3.13"
 dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "markdownify>=1.2.4",
     "mystmd==1.15.0",
+    "pypandoc-binary>=1.17",
+    "requests>=2.34.2",
 ]
 
 [tool.uv]

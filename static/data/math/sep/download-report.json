@@ -1,0 +1,228 @@
+{
+  "successful": [
+    {
+      "title": "Abstract Objects",
+      "slug": "abstract-objects",
+      "url": "https://plato.stanford.edu/archives/fall2025/entries/abstract-objects/",
+      "file": "abstract-objects.md"
+    },
+    {
+      "title": "Algebra",
+      "slug": "algebra",
+      "url": "https://plato.stanford.edu/archives/win2022/entries/algebra/",
+      "file": "algebra.md"
+    },
+    {
+      "title": "Algebraic Propositional Logic",
+      "slug": "logic-algebraic-propositional",
+      "url": "https://plato.stanford.edu/archives/sum2022/entries/logic-algebraic-propositional/",
+      "file": "logic-algebraic-propositional.md"
+    },
+    {
+      "title": "Alternative Axiomatic Set Theories",
+      "slug": "settheory-alternative",
+      "url": "https://plato.stanford.edu/archives/win2025/entries/settheory-alternative/",
+      "file": "settheory-alternative.md"
+    },
+    {
+      "title": "Analysis",
+      "slug": "analysis",
+      "url": "https://plato.stanford.edu/archives/fall2026/entries/analysis/",
+      "file": "analysis.md"
+    },
+    {
+      "title": "Category Theory",
+      "slug": "category-theory",
+      "url": "https://plato.stanford.edu/archives/spr2026/entries/category-theory/",
+      "file": "category-theory.md"
+    },
+    {
+      "title": "Definitions",
+      "slug": "definitions",
+      "url": "https://plato.stanford.edu/archives/fall2023/entries/definitions/",
+      "file": "definitions.md"
+    },
+    {
+      "title": "Descartes’ Mathematics",
+      "slug": "descartes-mathematics",
+      "url": "https://plato.stanford.edu/archives/sum2025/entries/descartes-mathematics/",
+      "file": "descartes-mathematics.md"
+    },
+    {
+      "title": "Fictionalism in the Philosophy of Mathematics",
+      "slug": "fictionalism-mathematics",
+      "url": "https://plato.stanford.edu/archives/spr2025/entries/fictionalism-mathematics/",
+      "file": "fictionalism-mathematics.md"
+    },
+    {
+      "title": "First-order Model Theory",
+      "slug": "modeltheory-fo",
+      "url": "https://plato.stanford.edu/archives/spr2024/entries/modeltheory-fo/",
+      "file": "modeltheory-fo.md"
+    },
+    {
+      "title": "Formalism in the Philosophy of Mathematics",
+      "slug": "formalism-mathematics",
+      "url": "https://plato.stanford.edu/archives/spr2025/entries/formalism-mathematics/",
+      "file": "formalism-mathematics.md"
+    },
+    {
+      "title": "Hilbert’s Program",
+      "slug": "hilbert-program",
+      "url": "https://plato.stanford.edu/archives/win2023/entries/hilbert-program/",
+      "file": "hilbert-program.md"
+    },
+    {
+      "title": "Inconsistent Mathematics",
+      "slug": "mathematics-inconsistent",
+      "url": "https://plato.stanford.edu/archives/win2022/entries/mathematics-inconsistent/",
+      "file": "mathematics-inconsistent.md"
+    },
+    {
+      "title": "Independence and Large Cardinals",
+      "slug": "independence-large-cardinals",
+      "url": "https://plato.stanford.edu/archives/sum2011/entries/independence-large-cardinals/",
+      "file": "independence-large-cardinals.md"
+    },
+    {
+      "title": "Indispensability Arguments in the Philosophy of Mathematics",
+      "slug": "mathphil-indis",
+      "url": "https://plato.stanford.edu/archives/sum2024/entries/mathphil-indis/",
+      "file": "mathphil-indis.md"
+    },
+    {
+      "title": "Intuitionism in the Philosophy of Mathematics",
+      "slug": "intuitionism",
+      "url": "https://plato.stanford.edu/archives/fall2026/entries/intuitionism/",
+      "file": "intuitionism.md"
+    },
+    {
+      "title": "Kurt Gödel",
+      "slug": "goedel",
+      "url": "https://plato.stanford.edu/archives/fall2025/entries/goedel/",
+      "file": "goedel.md"
+    },
+    {
+      "title": "Mathematical Explanation",
+      "slug": "mathematics-explanation",
+      "url": "https://plato.stanford.edu/archives/win2025/entries/mathematics-explanation/",
+      "file": "mathematics-explanation.md"
+    },
+    {
+      "title": "Model Theory",
+      "slug": "model-theory",
+      "url": "https://plato.stanford.edu/archives/fall2026/entries/model-theory/",
+      "file": "model-theory.md"
+    },
+    {
+      "title": "Nominalism in the Philosophy of Mathematics",
+      "slug": "nominalism-mathematics",
+      "url": "https://plato.stanford.edu/archives/fall2020/entries/nominalism-mathematics/",
+      "file": "nominalism-mathematics.md"
+    },
+    {
+      "title": "Non-wellfounded Set Theory",
+      "slug": "nonwellfounded-set-theory",
+      "url": "https://plato.stanford.edu/archives/sum2018/entries/nonwellfounded-set-theory/",
+      "file": "nonwellfounded-set-theory.md"
+    },
+    {
+      "title": "Philosophy of Mathematics",
+      "slug": "philosophy-mathematics",
+      "url": "https://plato.stanford.edu/archives/sum2026/entries/philosophy-mathematics/",
+      "file": "philosophy-mathematics.md"
+    },
+    {
+      "title": "Platonism in the Philosophy of Mathematics",
+      "slug": "platonism-mathematics",
+      "url": "https://plato.stanford.edu/archives/sum2024/entries/platonism-mathematics/",
+      "file": "platonism-mathematics.md"
+    },
+    {
+      "title": "Plural Quantification",
+      "slug": "plural-quant",
+      "url": "https://plato.stanford.edu/archives/fall2026/entries/plural-quant/",
+      "file": "plural-quant.md"
+    },
+    {
+      "title": "Proof Theory",
+      "slug": "proof-theory",
+      "url": "https://plato.stanford.edu/archives/win2024/entries/proof-theory/",
+      "file": "proof-theory.md"
+    },
+    {
+      "title": "Reverse Mathematics",
+      "slug": "reverse-mathematics",
+      "url": "https://plato.stanford.edu/archives/sum2024/entries/reverse-mathematics/",
+      "file": "reverse-mathematics.md"
+    },
+    {
+      "title": "Set Theory",
+      "slug": "set-theory",
+      "url": "https://plato.stanford.edu/archives/spr2023/entries/set-theory/",
+      "file": "set-theory.md"
+    },
+    {
+      "title": "Structuralism in the Philosophy of Mathematics",
+      "slug": "structuralism-mathematics",
+      "url": "https://plato.stanford.edu/archives/fall2025/entries/structuralism-mathematics/",
+      "file": "structuralism-mathematics.md"
+    },
+    {
+      "title": "Tarski’s Truth Definitions",
+      "slug": "tarski-truth",
+      "url": "https://plato.stanford.edu/archives/win2022/entries/tarski-truth/",
+      "file": "tarski-truth.md"
+    },
+    {
+      "title": "The Continuum Hypothesis",
+      "slug": "continuum-hypothesis",
+      "url": "https://plato.stanford.edu/archives/win2023/entries/continuum-hypothesis/",
+      "file": "continuum-hypothesis.md"
+    },
+    {
+      "title": "The Early Development of Set Theory",
+      "slug": "settheory-early",
+      "url": "https://plato.stanford.edu/archives/win2025/entries/settheory-early/",
+      "file": "settheory-early.md"
+    },
+    {
+      "title": "The Epsilon Calculus",
+      "slug": "epsilon-calculus",
+      "url": "https://plato.stanford.edu/archives/fall2024/entries/epsilon-calculus/",
+      "file": "epsilon-calculus.md"
+    },
+    {
+      "title": "The Frege-Hilbert Controversy",
+      "slug": "frege-hilbert",
+      "url": "https://plato.stanford.edu/archives/spr2026/entries/frege-hilbert/",
+      "file": "frege-hilbert.md"
+    },
+    {
+      "title": "The Lambda Calculus",
+      "slug": "lambda-calculus",
+      "url": "https://plato.stanford.edu/archives/fall2026/entries/lambda-calculus/",
+      "file": "lambda-calculus.md"
+    },
+    {
+      "title": "The Mathematics of Boolean Algebra",
+      "slug": "boolalg-math",
+      "url": "https://plato.stanford.edu/archives/spr2022/entries/boolalg-math/",
+      "file": "boolalg-math.md"
+    },
+    {
+      "title": "Type Theory",
+      "slug": "type-theory",
+      "url": "https://plato.stanford.edu/archives/fall2026/entries/type-theory/",
+      "file": "type-theory.md"
+    },
+    {
+      "title": "Zermelo’s Axiomatization of Set Theory",
+      "slug": "zermelo-set-theory",
+      "url": "https://plato.stanford.edu/archives/fall2024/entries/zermelo-set-theory/",
+      "file": "zermelo-set-theory.md"
+    }
+  ],
+  "failed": [],
+  "total": 37
+}

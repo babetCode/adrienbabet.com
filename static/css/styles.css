@@ -1,33 +1,33 @@
-/* Light-mode palette. `html:root` outranks the theme's own `:root` defaults. */
+/* Light mode: Gruvbox Light Hard. `html:root` outranks the theme's own `:root` defaults. */
 html:root {
-  --myst-color-bg: #fffff0;
-  --myst-color-bg-secondary: #eeeee0;
-  --myst-color-surface: #e0e0d0;
-  --myst-color-surface-hover: #d0d0c0;
-  --myst-color-text: #000000;
-  --myst-color-prose-body: #000000;
-  --myst-color-text-secondary: #333333;
-  --myst-color-text-tertiary: #555555;
-  --myst-color-border: #808080;
-  --myst-color-border-strong: #000000;
-  --myst-color-focus-ring: #000000;
-  --myst-color-focus-outline: #000000;
+  --myst-color-bg: #f9f5d7;              /* bg0_hard */
+  --myst-color-bg-secondary: #ebdbb2;    /* bg1 */
+  --myst-color-surface: #d5c4a1;         /* bg2 */
+  --myst-color-surface-hover: #bdae93;   /* bg3 */
+  --myst-color-text: #3c3836;            /* fg1 */
+  --myst-color-prose-body: #3c3836;      /* fg1 */
+  --myst-color-text-secondary: #504945;  /* fg2 */
+  --myst-color-text-tertiary: #665c54;   /* fg3 */
+  --myst-color-border: #a89984;          /* bg4 */
+  --myst-color-border-strong: #282828;   /* fg0 */
+  --myst-color-focus-ring: #076678;      /* blue accent */
+  --myst-color-focus-outline: #076678;   /* blue accent */
 }
 
-/* Dark-mode palette (the theme toggle adds .dark to <html>) */
+/* Dark mode: Gruvbox Dark Hard (the theme toggle adds .dark to <html>) */
 html.dark {
-  --myst-color-bg: #000000;
-  --myst-color-bg-secondary: #101010;
-  --myst-color-surface: #202020;
-  --myst-color-surface-hover: #303030;
-  --myst-color-text: #c0c0c0;
-  --myst-color-prose-body: #c0c0c0;
-  --myst-color-text-secondary: #a0a0a0;
-  --myst-color-text-tertiary: #808080;
-  --myst-color-border: #606060;
-  --myst-color-border-strong: #c0c0c0;
-  --myst-color-focus-ring: #c0c0c0;
-  --myst-color-focus-outline: #c0c0c0;
+  --myst-color-bg: #1d2021;              /* bg0_hard */
+  --myst-color-bg-secondary: #282828;    /* bg0 */
+  --myst-color-surface: #3c3836;         /* bg1 */
+  --myst-color-surface-hover: #504945;   /* bg2 */
+  --myst-color-text: #ebdbb2;            /* fg1 */
+  --myst-color-prose-body: #ebdbb2;      /* fg1 */
+  --myst-color-text-secondary: #d5c4a1;  /* fg2 */
+  --myst-color-text-tertiary: #a89984;   /* fg4 */
+  --myst-color-border: #665c54;          /* bg3 */
+  --myst-color-border-strong: #fbf1c7;   /* fg0 */
+  --myst-color-focus-ring: #83a598;      /* blue accent */
+  --myst-color-focus-outline: #83a598;   /* blue accent */
 }
 
 /* Retro look: square corners and instant hover/state changes everywhere */
