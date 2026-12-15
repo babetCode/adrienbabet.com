@@ -2,7 +2,7 @@
 title: "Block matrices"
 subtitle: Matrices assembled from four blocks
 label: page-block-matrices
-subject: Linear algebra
+# subject: Linear algebra
 description: "Block matrices, whose rows and columns are indexed by disjoint unions: their products with vectors, the quadratic form of a square block matrix, their transposes, and when two of them are equal."
 ---
 

@@ -2,7 +2,7 @@
 title: Kalman filter
 label: page-kalman-filter
 subtitle: "Estimating a changing state from noisy measurements"
-subject: "Kalman filter"
+# subject: "Kalman filter"
 description: "The Kalman filter predicts the next state of a system and corrects the prediction with a measurement, weighting each by its uncertainty. This chapter builds it from the linear algebra and probabilities chapters, starting with the optimal gain."
 ---
 

@@ -2,7 +2,7 @@
 title: Probabilities
 subtitle: The variance of a combination of independent random variables, from measures and integrals
 label: page-probabilities
-subject: Probability theory
+# subject: Probability theory
 description: "Builds σ-algebras, measures, the integral of a nonnegative function, the mean, the variance, the covariance and independence from the interface, and proves that Var(aX + bY) = a² Var X + b² Var Y for independent square-integrable random variables X and Y."
 ---
 

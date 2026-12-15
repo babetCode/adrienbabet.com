@@ -2,7 +2,7 @@
 title: "Logic and equality"
 subtitle: Formulas, the rules of classical logic, and equality defined from membership
 label: page-set-theory-logic-and-equality
-subject: Set theory
+# subject: Set theory
 description: "The language and logic of ZFC: formulas built from membership with not, and and there exists, the rules of classical first-order logic, and equality defined from membership. It proves the interface's items Classical logic, Equality and Excluded middle."
 ---
 

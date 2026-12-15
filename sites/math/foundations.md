@@ -2,7 +2,7 @@
 title: Foundations
 subtitle: The definitions and facts that every later chapter rests on
 label: page-foundations
-subject: Foundations of mathematics
+# subject: Foundations of mathematics
 description: "The interface of the math book: the definitions, and the facts about logic, sets, functions, quotients, natural and real numbers and finite sums, that every later chapter assumes. Set theory and type theory each prove all of these facts, so the later chapters read the same over either foundation."
 ---
 

@@ -2,7 +2,7 @@
 title: Set theory
 subtitle: The interface built from the axioms of ZFC
 label: page-set-theory
-subject: Set theory
+# subject: Set theory
 description: "The set-theory foundation of the math book: every item of the interface proved in ZFC, from the rules of classical logic and seven axioms, by building functions, quotients, the natural numbers, the integers, the rationals, the real numbers as Dedekind cuts, and finite sums."
 ---
 

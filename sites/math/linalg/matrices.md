@@ -2,7 +2,7 @@
 title: "Vectors and matrices"
 subtitle: Real vectors and matrices, their products, transposes and inverses
 label: page-vectors-and-matrices
-subject: Linear algebra
+# subject: Linear algebra
 description: "Real vectors and matrices indexed by finite sets, the dot product, products of matrices and vectors, the identity matrix, transposes and inverses, with the laws of each that the Schur complement theorem needs."
 ---
 

@@ -2,7 +2,7 @@
 title: "Multisets, finite sets and sums"
 subtitle: Mathlib's multisets, finite sets, finite types and finite sums, and their laws
 label: page-type-theory-finite-sets-and-sums
-subject: Type theory
+# subject: Type theory
 description: "Mathlib's multisets, lists up to the order of their entries, and the finite sets, finite types and sums built on them: a sum along any listing of a finite type is Mathlib's sum, sums obey the laws of finite sums, a sum over a sum type splits in two, and a sum with one nonzero term is that term."
 ---
 

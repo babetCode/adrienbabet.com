@@ -2,7 +2,7 @@
 title: "The Schur complement"
 subtitle: When a symmetric block matrix is positive semidefinite
 label: page-schur-complement
-subject: Linear algebra
+# subject: Linear algebra
 description: "Symmetric, positive semidefinite and positive definite matrices, completing the square in the quadratic form of a block matrix, and the Schur complement theorem: with a positive definite, invertible block D, a block matrix is positive semidefinite exactly when its Schur complement is."
 ---
 

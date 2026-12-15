@@ -2,7 +2,7 @@
 title: "ℝ"
 subtitle: The real numbers as Dedekind cuts of rational numbers
 label: page-set-theory-real-numbers
-subject: Set theory
+# subject: Set theory
 description: "The real numbers in ZFC, as Dedekind cuts: sets of rational numbers that record which rationals lie below a real number. This page builds the operations on cuts, proves that they make an ordered field, and proves that every nonempty set of cuts that is bounded above has a least upper bound, its union."
 ---
 

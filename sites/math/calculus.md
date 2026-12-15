@@ -2,7 +2,7 @@
 title: Calculus
 subtitle: Limits, and the facts about measurable functions and integrals that the Probabilities chapter assumes
 label: page-calculus
-subject: Calculus
+# subject: Calculus
 description: "This chapter is not written yet. It will build limits of sequences and the monotone convergence theorem from the interface, and prove the three facts that the Probabilities chapter states without proof."
 ---
 

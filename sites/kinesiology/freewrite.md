@@ -2,7 +2,7 @@
 title: Philosophy
 label: page-philosophy-freewrite
 subtitle: "Why definitions should be rigorous"
-subject: "Philosophy"
+# subject: "Philosophy"
 description: "A draft essay on rigor in definitions: what a definition is, and why necessary and sufficient requirements still work for words whose meaning depends on context."
 ---
 
@@ -226,5 +226,3 @@ In reinforcement learning, a higher reward indicates a better behavior. the agen
 in supervised learning, a lower loss indicates a better behavior. the model tries to reduce prediction error. feedback is immediate and dense. you are told the correct answer, supervised signal exists for each example, direct mapping of input to target. “Try things; I’ll tell you how good they were later.”
 
 ## Defining the reward function
-
-

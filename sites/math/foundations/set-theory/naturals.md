@@ -2,7 +2,7 @@
 title: "ℕ"
 subtitle: The natural numbers as sets, with induction, recursion, arithmetic and order
 label: page-set-theory-natural-numbers
-subject: Set theory
+# subject: Set theory
 description: "The natural numbers in ZFC: 0 is the empty set and each number is the set of the numbers below it. The Axiom of Infinity gives the set ℕ, and this page proves induction and recursion, defines addition, multiplication and the order, and proves their laws, which together make the interface's item The natural numbers."
 ---
 

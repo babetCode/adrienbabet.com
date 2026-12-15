@@ -2,7 +2,7 @@
 title: Type theory
 subtitle: The interface proved in Lean, from the kernel's rules through Mathlib's real numbers and finite sums
 label: page-type-theory
-subject: Type theory
+# subject: Type theory
 description: "The type-theory foundation builds the interface as the Lean proof assistant and its library Mathlib do: from the Lean kernel's universes, inductive types and quotients, through the natural numbers, integers and rationals, Mathlib's classes and Cauchy sequences, to the real numbers, lists, multisets, finite sets and finite sums."
 site:
   hide_outline: true

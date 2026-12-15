@@ -2,7 +2,7 @@
 title: "Sets and functions"
 subtitle: Separation, pairs, unions, power sets and choice, and the sets built from them
 label: page-set-theory-sets-and-functions
-subject: Set theory
+# subject: Set theory
 description: "Five axioms of ZFC, Separation, Pairing, Union, Power Set and Choice, and the sets built from them: subsets, pairs, unions, ordered pairs, products, functions, definition by cases, disjoint unions and quotients. It proves the interface's items about sets, functions, disjoint unions, quotients and choice."
 ---
 

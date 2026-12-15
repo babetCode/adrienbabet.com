@@ -2,7 +2,7 @@
 title: "Mathlib classes"
 subtitle: Mathlib's algebra, order and completeness classes, its sets, and their instances on ℕ, ℤ and ℚ
 label: page-type-theory-classes
-subject: Type theory
+# subject: Type theory
 description: "Mathlib's classes of commutative rings, fields, partial, linear and lattice orders, strict ordered rings, absolute values, Archimedean and floor rings and conditionally complete linear orders, with Mathlib's sets and their bounds, and the instances that make ℕ, ℤ and ℚ members of these classes."
 ---
 

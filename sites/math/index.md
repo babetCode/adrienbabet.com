@@ -2,7 +2,7 @@
 title: Math
 label: page-math
 subtitle: "Proofs built on one short interface"
-subject: "Mathematics"
+# subject: "Mathematics"
 description: "A book of proofs, organized around a short interface of definitions and facts about logic, sets, functions, numbers and finite sums. The chapters on linear algebra, calculus, probabilities and the Kalman filter rest on the interface alone, and two optional foundations, set theory and type theory, prove it."
 ---
 

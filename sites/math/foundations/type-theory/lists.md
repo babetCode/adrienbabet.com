@@ -2,7 +2,7 @@
 title: "Lists and permutations"
 subtitle: Lean's lists, their operations and permutations, and folds that ignore the order
 label: page-type-theory-lists-and-permutations
-subject: Type theory
+# subject: Type theory
 description: "Lean's lists with append, map, right fold and length, membership and lists without duplicates, the permutations between lists and the facts about them that finite sums need, and Mathlib's lemma that folding a left-commutative function over a list does not depend on the order of its entries."
 ---
 

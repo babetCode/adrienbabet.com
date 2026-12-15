@@ -2,7 +2,7 @@
 title: Writing Process
 label: page-writing-process
 subtitle: "Plan, draft and edit a text that teaches one concept"
-subject: "Writing"
+# subject: "Writing"
 description: "A three-stage process for writing a text that teaches a target concept from a baseline the reader already holds: plan a concept DAG, draft one section per concept, and edit until the text is grounded and focused."
 ---
 

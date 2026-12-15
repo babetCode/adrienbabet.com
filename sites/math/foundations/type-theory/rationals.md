@@ -2,7 +2,7 @@
 title: "ℚ: Rat (Lean core)"
 subtitle: "The rational numbers as fractions in lowest terms"
 label: page-type-theory-rational-numbers
-subject: "Type theory"
+# subject: "Type theory"
 description: "Lean's rational numbers, each a fraction in lowest terms with a proof that it is reduced, with normalization, arithmetic, powers, the order and its decisions, and the floor, and the proofs that they form an ordered field."
 ---
 
@@ -518,4 +518,3 @@ If $z \le$ `Rat.floor q`, then $\mathtt{ofInt}\,z \le \mathtt{ofInt}\,(\mathtt{R
 Conversely, if $\mathtt{ofInt}\,z \le q$, then `Rat.floor (ofInt z)` $\le$ `Rat.floor q` by `Rat.floor_monotone`, and `Rat.floor (ofInt z)` $= z$ by `Rat.floor_intCast`.
 :::
 ::::
-

@@ -2,7 +2,7 @@
 title: Snowboarding
 label: page-snowboarding
 subtitle: "Riding technique, coming soon"
-subject: "Snowboarding"
+# subject: "Snowboarding"
 description: "A book on snowboarding technique. It is coming soon."
 ---
 

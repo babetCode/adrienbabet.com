@@ -2,7 +2,7 @@
 title: Reals
 subtitle: Mathlib's real numbers, their instances and their completeness
 label: page-type-theory-real-numbers
-subject: Type theory
+# subject: Type theory
 description: "Mathlib's real numbers, a structure around the Cauchy completion of ℚ: their arithmetic and order, the instances that make ℝ a field, a linear order, a strict ordered ring and an Archimedean floor ring, and the proof that every nonempty set of reals that is bounded above has a least upper bound."
 ---
 

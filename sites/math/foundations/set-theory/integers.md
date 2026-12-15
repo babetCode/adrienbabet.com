@@ -2,7 +2,7 @@
 title: "ℤ"
 subtitle: The integers as classes of pairs of natural numbers
 label: page-set-theory-integers
-subject: Set theory
+# subject: Set theory
 description: "The integers in ZFC, as equivalence classes of pairs of natural numbers, each class standing for a difference. This page defines their addition, negation, multiplication and order, shows that these don't depend on the pairs chosen, and proves that ℤ is an ordered integral domain that contains the natural numbers."
 ---
 

@@ -2,7 +2,7 @@
 title: "ℕ: Nat (Lean core)"
 subtitle: "The natural numbers as an inductive type"
 label: page-type-theory-natural-numbers
-subject: "Type theory"
+# subject: "Type theory"
 description: "Lean's natural numbers, built as an inductive type, with induction, recursion, arithmetic, the order, decidable equality and order, division with remainder, the greatest common divisor and coprimality, all proved from the recursor."
 ---
 

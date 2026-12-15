@@ -2,7 +2,7 @@
 title: "Finite sums"
 subtitle: Finite sets, sums over them, and the laws of finite sums
 label: page-set-theory-finite-sums
-subject: Set theory
+# subject: Set theory
 description: "Finite sets in ZFC, whose elements can be listed by a natural number, and sums over them along such a list. This page proves that every list gives the same sum, by generalized commutativity, and proves the interface's items about finite disjoint unions, the laws of finite sums, sums over a disjoint union and picking one term."
 ---
 

@@ -2,7 +2,7 @@
 title: "ℤ: Int (Lean core)"
 subtitle: "The integers as an inductive type with two constructors"
 label: page-type-theory-integers
-subject: "Type theory"
+# subject: "Type theory"
 description: "Lean's integers, each a natural number or the negative of a successor, with their arithmetic, order, decidable equality and order, division with remainder and absolute value, and the proofs that they form a commutative ring with a linear order."
 ---
 

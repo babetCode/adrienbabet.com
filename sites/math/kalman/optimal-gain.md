@@ -2,7 +2,7 @@
 title: Optimal Gain
 subtitle: The blend of two estimates with independent errors that has the smallest variance
 label: page-optimal-gain
-subject: Kalman filter
+# subject: Kalman filter
 description: "Two estimates of the same quantity, with independent errors of variances P and R, are blended as (1 − a) X + a Y. This chapter proves that the variance of the blend is smallest exactly at the gain a = P / (P + R), where it is P R / (P + R), below both P and R."
 ---
 

@@ -2,7 +2,7 @@
 title: Linear algebra
 subtitle: The Schur complement theorem, from the interface up
 label: page-linear-algebra
-subject: Linear algebra
+# subject: Linear algebra
 description: "The chapter proves the Schur complement theorem: with a positive definite, invertible block D, the block matrix with blocks A, B, Bᵀ and D is positive semidefinite exactly when A − B D⁻¹ Bᵀ is. It builds vectors, matrices, their products, transposes, inverses and block matrices from finite sums."
 ---
 

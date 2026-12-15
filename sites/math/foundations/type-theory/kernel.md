@@ -2,7 +2,7 @@
 title: "The Lean kernel"
 subtitle: "Primitives, logic, quotients and the three axioms"
 label: page-type-theory-kernel
-subject: "Type theory"
+# subject: "Type theory"
 description: "What the Lean kernel provides (universes, dependent functions, inductive types, definitional equality and quotients), the logical connectives, Booleans and decidability that Lean's core library builds on them, and the three axioms, Quot.sound, propext and Classical.choice, with function extensionality and the law of excluded middle that they prove."
 ---
 

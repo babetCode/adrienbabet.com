@@ -2,7 +2,7 @@
 title: "ℚ"
 subtitle: The rational numbers as classes of pairs of integers
 label: page-set-theory-rational-numbers
-subject: Set theory
+# subject: Set theory
 description: "The rational numbers in ZFC, as equivalence classes of pairs of integers with a nonzero second entry, each class standing for a quotient. This page defines their operations and order, shows that these are well defined, and proves that ℚ is an ordered field in which the natural numbers are unbounded."
 ---
 

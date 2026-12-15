@@ -2,7 +2,7 @@
 title: "Cauchy sequences (Mathlib)"
 subtitle: Cauchy sequences of rationals, their arithmetic and order, and the Cauchy completion
 label: page-type-theory-cauchy-sequences
-subject: Type theory
+# subject: Type theory
 description: "Mathlib's Cauchy sequences of rational numbers: their pointwise arithmetic, the sequences that tend to zero, the order, joins and meets, and inverses, and the quotient by sequences whose difference tends to zero, the Cauchy completion, which is a field."
 ---
 
