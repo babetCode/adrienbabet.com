@@ -160,4 +160,3 @@ body:has(.myst-toc a:is([href="/snowboarding/"], [href="/snowboarding"])) a.myst
 p:has(+ .flush) {
   margin-bottom: 0 !important;
 }
-
