@@ -187,7 +187,7 @@ Each kind above answers a question about a definition. Answers to the same quest
 ```{mermaid}
 flowchart TB
     %% Invisible links (~~~): put "report or decide" above "a definition", and stack
-    %% answers and questions vertically, so the diagram stays narrow and its text readable.
+    %% each question's answers, so the diagram stays narrow and its text readable.
     lexical ~~~ stipulative
     stipulative ~~~ purpose
     purpose ~~~ def
@@ -218,11 +218,6 @@ flowchart TB
     genus ~~~ othershape
     explicit ~~~ recursive ~~~ circular
     predicative ~~~ impredicative
-    ostensive ~~~ intensional
-    conditional ~~~ listed
-    extensional ~~~ rule
-    othershape ~~~ self
-    circular ~~~ totality
     classDef start fill:#076678,stroke:#076678,color:#f9f5d7
     class def start
 ```
