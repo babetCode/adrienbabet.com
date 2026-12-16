@@ -96,6 +96,12 @@ Cauchy sequence strict order in Lean {tags}`math, number systems, type theory`
 Cauchy sequence type in Lean {tags}`math, number systems, type theory`
 : `CauSeq ℚ abs` is the {term}`subtype <Subtype in Lean>` `{f : ℕ → ℚ // IsCauSeq abs f}` of the {term}`Cauchy sequences <Cauchy sequence in Lean>` of {term}`rational numbers <Rational number in Lean>`.
 
+Characterization {tags}`math, logic`
+: (Of a kind of object) an {term}`intensional definition` whose requirements are properties the object must have, and which does not say what the object is made of.
+
+Circular definition {tags}`math, logic`
+: (Of a term) a definition that uses the term itself, directly or through the definitions of the terms it uses.
+
 Classical choose in Lean {tags}`math, lean-lang, logic, type theory`
 : For a predicate $p$ on a type $\alpha$ and a proof $h$ of the {term}`existential quantifier <Existential quantifier in Lean>` $\exists x, p\,x$, `Classical.choose h` is the `val` field of the {term}`indefinite description <Indefinite description in Lean>` `Classical.indefiniteDescription p h`, an element of $\alpha$.
 
@@ -117,14 +123,23 @@ Comparison by less and equal in Lean {tags}`math, lean-lang, type theory`
 Complete ordered field {tags}`math, number systems`
 : An {term}`ordered field` is complete when every {term}`nonempty <Nonempty set>` {term}`subset` of it that is {term}`bounded above` has a {term}`least upper bound`.
 
+Conditional definition {tags}`math, logic`
+: (Of a term) a definition that applies only when a stated condition holds.
+
 Conditionally complete linear order in Lean {tags}`math, type theory`
 : For a type $\alpha$, an instance of the class `ConditionallyCompleteLinearOrder α` is a {term}`lattice <Lattice in Lean>` on $\alpha$ together with functions `sSup, sInf : Set α → α` on {term}`sets <Set in Lean>`, a proof of $a \le b \lor b \le a$ for all $a$ and $b$ (a {term}`disjunction <Disjunction in Lean>`), {term}`decisions <Decidable proposition in Lean>` of $a \le b$, $a = b$ and $a < b$, and a function `compare`, with these laws for every set $s$: if $s$ is {term}`nonempty <Nonempty set in Lean>` and {term}`bounded above <Bounded above in Lean>`, then `IsLUB s (sSup s)` ({term}`least upper bound <Least upper bound in Lean>`); if $s$ is nonempty and {term}`bounded below <Bounded below in Lean>`, then `IsGLB s (sInf s)` ({term}`greatest lower bound <Greatest lower bound in Lean>`); if $s$ is not bounded above, then `sSup s = sSup ∅`, and if $s$ is not bounded below, then `sInf s = sInf ∅` ({term}`negation <Negation in Lean>`, {term}`equality <Equality in Lean>`, {term}`empty set <Empty set in Lean>`); and `compare a b = compareOfLessAndEq a b` ({term}`comparison by less and equal <Comparison by less and equal in Lean>`).
 
 Conjunction in Lean {tags}`math, lean-lang, logic, type theory`
 : For propositions $a$ and $b$, the conjunction $a \land b$ (Lean's `And a b`) is the structure with the single constructor `And.intro : a → b → a ∧ b`. Its fields `left : a` and `right : b` are the two proofs.
 
+Conservative {tags}`math, logic`
+: (Of a definition) every sentence that does not use the defined term, and is provable with the definition, is provable without it.
+
 Constant Cauchy sequence in Lean {tags}`math, number systems, type theory`
 : For a {term}`rational number <Rational number in Lean>` $x$, `const x` is the element of the {term}`Cauchy sequence type <Cauchy sequence type in Lean>` with `const x n := x` for every $n$, together with a proof that it is a {term}`Cauchy sequence <Cauchy sequence in Lean>`.
+
+Construction {tags}`math, logic`
+: (Of an object meeting a {term}`characterization`) a definition of the object from objects that already exist, together with a proof that it has the properties of the characterization.
 
 Copairing in ZFC {tags}`math, set theory`
 : For {term}`functions <Function in ZFC>` $f : A \to C$ and $g : B \to C$, $[f, g] := \{p \in (A \sqcup B) \times C : p = (\iota_1(a), f(a)) \text{ for some } a \in A, \text{ or } p = (\iota_2(b), g(b)) \text{ for some } b \in B\}$ ({term}`disjoint union <Disjoint union in ZFC>`, {term}`Cartesian product <Cartesian product in ZFC>`).
@@ -147,8 +162,6 @@ Decision from a proof in Lean {tags}`math, lean-lang, logic, type theory`
 Dedekind cut in ZFC {tags}`math, number systems, set theory`
 : A Dedekind cut is a {term}`subset <Subset in ZFC>` $\alpha$ of $\mathbb Q$ such that $\alpha \neq \emptyset$ and $\alpha \neq \mathbb Q$; every $q \in \mathbb Q$ with $q < p$ for some $p \in \alpha$ is in $\alpha$; and every $p \in \alpha$ has $p < p'$ for some $p' \in \alpha$ ({term}`order on ℚ <Rational number order in ZFC>`).
 
-Definition {tags}`math, kinesiology, logic`
-: (Of a term) a set of requirements which are necessary and sufficient to be in the category labeled by the term.  
 
 Definition by cases {tags}`math, logic`
 : For a statement $p$ and elements $a$ and $b$ of a {term}`set <Set>` $A$, the element $\begin{cases} a & \text{if } p, \\ b & \text{otherwise} \end{cases}$ of $A$ is $a$ if $p$ holds and $b$ if $p$ does not hold.
@@ -158,6 +171,9 @@ Definition by cases in ZFC {tags}`math, logic, set theory`
 
 Dependent if-then-else in Lean {tags}`math, lean-lang, type theory`
 : For a {term}`decidable proposition <Decidable proposition in Lean>` $c$ and functions $t : c \to \alpha$ and $e : \lnot c \to \alpha$, `dite c t e`, written `if h : c then t h else e h`, is defined by `Bool.rec` on `decide c`, applied to `reflects_decide`. When `decide c` is `true`, `reflects_decide` is a proof of $c$, by the definition of {term}`Boolean reflection <Boolean reflection in Lean>`, and it is passed to $t$. When `decide c` is `false`, it is a proof of the {term}`negation <Negation in Lean>` $\lnot c$, and it is passed to $e$.
+
+Descriptive definition {tags}`math, logic`
+: (Of a term in use) a definition that states how the term is already used.
 
 Difference {tags}`math`
 : For {term}`sets <Set>` $A$ and $B$, the difference of $A$ and $B$ is $A \setminus B := \{x \in A : x \notin B\}$.
@@ -198,6 +214,9 @@ Division {tags}`math`
 Dot product {tags}`math, linear algebra`
 : For {term}`vectors <Vector>` $u$ and $v$ on a {term}`finite set` $I$, the dot product of $u$ and $v$ is $u \cdot v := \sum_{i \in I} u_i v_i$ ({term}`finite sum`).
 
+Eliminable {tags}`math, logic`
+: (Of a definition) every sentence that uses the defined term is equivalent to a sentence that does not use it.
+
 Empty multiset in Lean {tags}`math, type theory`
 : For a type $\alpha$, the empty {term}`multiset <Multiset in Lean>` is `0 := ↑[]`, the class of the empty {term}`list <List in Lean>`.
 
@@ -222,6 +241,12 @@ Equivalence relation in ZFC {tags}`math, set theory`
 Existential quantifier in Lean {tags}`math, lean-lang, logic, type theory`
 : For a predicate $p : \alpha \to \mathrm{Prop}$, the proposition $\exists x, p\,x$ (Lean's `Exists p`) is the inductive type with the single constructor `Exists.intro (w : α) : p w → ∃ x, p x`. Its recursor proves a proposition $c$ from $\exists x, p\,x$, given a proof of $c$ from every $w$ with $p\,w$.
 
+Explication {tags}`math, logic`
+: (Of a term in use) a definition that keeps the central uses of the term and is {term}`stipulative <Stipulative definition>` on the rest.
+
+Explicit definition {tags}`math, logic`
+: (Of a term $X$) a statement that $X$ means an expression that does not contain $X$.
+
 Extended nonnegative real addition {tags}`math, number systems`
 : For {term}`extended nonnegative real numbers <Extended nonnegative real number>` $x$ and $y$, the sum $x + y$ is defined by cases ({term}`definition by cases`): $x + y := \begin{cases} r + s & \text{if } x = r \text{ and } y = s \text{ for nonnegative real numbers } r \text{ and } s, \\ \infty & \text{otherwise.} \end{cases}$
 
@@ -230,6 +255,9 @@ Extended nonnegative real number {tags}`math, number systems`
 
 Extended nonnegative real order {tags}`math, number systems`
 : For {term}`extended nonnegative real numbers <Extended nonnegative real number>` $x$ and $y$, $x \le y$ when $y = \infty$, or when $x$ and $y$ are {term}`nonnegative real numbers <Nonnegative real number>` with $x \le y$ in $\mathbb R$.
+
+Extensional definition {tags}`math, logic`
+: (Of a term) a list of every object in the category labeled by the term.
 
 False in Lean {tags}`math, lean-lang, logic, type theory`
 : The proposition `False` is the inductive type with no constructors. The kernel adds the recursor `False.rec`, which turns a proof $h$ of `False` into an element of $C\,h$, for every type $C\,h$ given for each proof $h$ of `False`.
@@ -279,6 +307,9 @@ Function in ZFC {tags}`math, set theory`
 Function set in ZFC {tags}`math, set theory`
 : For {term}`sets <Set in ZFC>` $A$ and $B$, $B^A := \{f \in \mathcal P(A \times B) : f \text{ is a function } A \to B\}$ ({term}`power set <Power set in ZFC>`, {term}`Cartesian product <Cartesian product in ZFC>`, {term}`function <Function in ZFC>`, {term}`set-builder notation <Set-builder notation in ZFC>`).
 
+Genus–differentia definition {tags}`math, logic`
+: (Of a term) a definition by a broader category, the genus, and a property, the differentia, that sets the members of the category labeled by the term apart from the rest of the genus.
+
 Greatest common divisor in Lean {tags}`math, number systems, type theory`
 : For {term}`natural numbers <Natural number in Lean>` $m$ and $n$, `Nat.gcd m n`, written $\gcd\,m\,n$, is `if m = zero then n else gcd (n % m) m`, using {term}`if-then-else <If-then-else in Lean>` and the {term}`remainder <Natural number remainder in Lean>`. It is defined by structural recursion on a bound for $m$ (Lean's `WellFounded.Nat.fix`), as the remainder is.
 
@@ -308,6 +339,12 @@ Image in ZFC {tags}`math, set theory`
 
 Implication in ZFC {tags}`math, logic, set theory`
 : For {term}`formulas <Formula in ZFC>` $\varphi$ and $\psi$, $\varphi \to \psi :\Leftrightarrow \lnot(\varphi \land \lnot\psi)$, read "if $\varphi$, then $\psi$".
+
+Implicit definition {tags}`math, logic`
+: (Of several terms) a list of statements that use the terms, taken together as requirements on their meanings.
+
+Impredicative definition {tags}`math, logic`
+: (Of a term) a definition whose requirements refer to every member of a collection that contains the object being defined.
 
 Indefinite description in Lean {tags}`math, lean-lang, logic, type theory`
 : For a predicate $p$ on a type $\alpha$ and a proof $h$ of the {term}`existential quantifier <Existential quantifier in Lean>` $\exists x, p\,x$, `Classical.indefiniteDescription p h` is `Classical.choice _`, the element of the {term}`subtype <Subtype in Lean>` `{x // p x}` that the axiom of choice picks, given a proof `_` that the subtype is a {term}`nonempty type <Nonempty type in Lean>`.
@@ -425,6 +462,9 @@ Integrable function {tags}`math, measure theory`
 
 Integral of a simple function {tags}`math, measure theory`
 : For a {term}`probability measure` $\mu$ on a {term}`measurable space` $(\Omega, \mathcal F)$ and a {term}`simple function` $s$, the integral of $s$ is the {term}`real number` $\int s \, d\mu := \sum_{a \in \operatorname{ran} s} a \cdot \mu\big(s^{-1}[\{a\}]\big)$ ({term}`finite sum`, {term}`range`, {term}`preimage`, {term}`singleton`).
+
+Intensional definition {tags}`math, kinesiology, logic`
+: (Of a term) a set of requirements which are necessary and sufficient to be in the category labeled by the term.
 
 Intersection {tags}`math`
 : For {term}`subsets <Subset>` $A$ and $B$ of a {term}`set <Set>` $X$, the intersection of $A$ and $B$ is $A \cap B := \{x \in X : x \in A \text{ and } x \in B\}$.
@@ -663,6 +703,9 @@ Negation of a set in Lean {tags}`math, type theory`
 Negative part {tags}`math, measure theory`
 : For a function $X$ from a {term}`set <Set>` $\Omega$ to $\mathbb R$, the negative part of $X$ is the function $X^- : \Omega \to \mathbb R$ with $X^-(\omega) := \max(-X(\omega), 0)$ for every $\omega \in \Omega$ ({term}`maximum`).
 
+Nominal definition {tags}`math, logic`
+: (Of a term) a statement of what the term means.
+
 Non-strict order in ZFC {tags}`math, set theory`
 : For a {term}`relation <Relation in ZFC>` $<$ on a set $A$ and elements $a, b \in A$, $a \le b :\Leftrightarrow (a < b \lor a = b)$ ({term}`disjunction <Disjunction in ZFC>`, {term}`equality <Equality in ZFC>`).
 
@@ -698,6 +741,9 @@ Ordered pair in ZFC {tags}`math, set theory`
 
 Ordering in Lean {tags}`math, lean-lang, type theory`
 : The type `Ordering` is the inductive type with the three constructors `lt`, `eq` and `gt`.
+
+Ostensive definition {tags}`math, logic`
+: (Of a term) an example of the category labeled by the term, pointed out in the context where the term is introduced.
 
 Pair set in ZFC {tags}`math, set theory`
 : For {term}`sets <Set in ZFC>` $a$ and $b$, the pair $\{a, b\}$ is the set $p$ with $x \in p \leftrightarrow (x = a \lor x = b)$ for every $x$ ({term}`equality <Equality in ZFC>`, {term}`disjunction <Disjunction in ZFC>`).
@@ -746,6 +792,9 @@ Preimage in Lean {tags}`math, type theory`
 
 Preimage in ZFC {tags}`math, set theory`
 : For a {term}`function <Function in ZFC>` $f : A \to B$ and a {term}`subset <Subset in ZFC>` $T$ of $B$, $f^{-1}[T] := \{a \in A : f(a) \in T\}$ ({term}`set-builder notation <Set-builder notation in ZFC>`).
+
+Primitive term {tags}`math, logic`
+: (Of a development) a term that the development uses without defining it.
 
 Probability measure {tags}`math, probability theory`
 : A {term}`measure` $\mu$ on a {term}`measurable space` $(\Omega, \mathcal F)$ is a probability measure when $\mu(\Omega) = 1$.
@@ -873,6 +922,9 @@ Real commutative ring in Lean {tags}`math, number systems, type theory`
 Real conditionally complete linear order in Lean {tags}`math, number systems, type theory`
 : The instance of the {term}`conditionally complete linear order <Conditionally complete linear order in Lean>` class on the {term}`real numbers <Real number in Lean>` is built from the {term}`real linear order <Real linear order in Lean>` and the {term}`real lattice <Real lattice in Lean>`, with `sSup` the {term}`real supremum <Real supremum in Lean>` and `sInf` the {term}`real infimum <Real infimum in Lean>`.
 
+Real definition {tags}`math, logic`
+: (Of a thing) a statement of what the thing is.
+
 Real field in Lean {tags}`math, number systems, type theory`
 : The instance `Real.instField` of the {term}`field <Field in Lean>` class on the {term}`real numbers <Real number in Lean>` extends the {term}`real commutative ring <Real commutative ring in Lean>`. Its inverse is `Real.inv′` (the {term}`real inverse <Real inverse in Lean>`), and its division $a / b$ is $a \cdot b^{-1}$. Its integer power is Mathlib's default `zpowRec`, defined by cases on the {term}`integer <Integer in Lean>`: `zpow (ofNat n) a` is $a^n$, and `zpow (negSucc n) a` is $(a^{n+1})^{-1}$. Its `ratCast` and `nnratCast` are those of the {term}`real arithmetic <Real arithmetic in Lean>`, and its `qsmul q a` and `nnqsmul q a` are `ratCast q · a` and `nnratCast q · a`, for a {term}`rational number <Rational number in Lean>` or a {term}`nonnegative rational <Nonnegative rational in Lean>` $q$.
 
@@ -939,6 +991,9 @@ Real subtraction in Lean {tags}`math, number systems, type theory`
 Real supremum in Lean {tags}`math, number systems, type theory`
 : For a {term}`set <Set in Lean>` $s$ of {term}`real numbers <Real number in Lean>`, `sSup s` is defined by cases with a {term}`dependent if-then-else <Dependent if-then-else in Lean>`: if $s$ is {term}`nonempty <Nonempty set in Lean>` and {term}`bounded above <Bounded above in Lean>` (a {term}`conjunction <Conjunction in Lean>`, decided by {term}`classical decidability <Classical decidability in Lean>`), it is `Classical.choose` ({term}`Classical choose <Classical choose in Lean>`) of the proof `Real.exists_isLUB` that $s$ has a {term}`least upper bound <Least upper bound in Lean>`, and otherwise it is $0$.
 
+Recursive definition {tags}`math, logic`
+: (Of a function on the {term}`natural numbers <Natural number>`) a pair of requirements: its value at $0$, and its value at $n + 1$ in terms of its value at $n$.
+
 Relation {tags}`math`
 : A relation on a {term}`set <Set>` $A$ is a property $R$ of two elements of $A$, and $a \mathrel{R} b$ says that $R$ holds of $a$ and $b$.
 
@@ -980,6 +1035,9 @@ Singleton in ZFC {tags}`math, set theory`
 
 Square-integrable function {tags}`math, measure theory`
 : For a {term}`probability measure` $\mu$ on a {term}`measurable space` $(\Omega, \mathcal F)$, a {term}`measurable function` $X : \Omega \to \mathbb R$ is square-integrable, written $X \in L^2(\mu)$, when the function $X^2 : \omega \mapsto X(\omega)^2$ ({term}`power`) has $\int X^2 \, d\mu < \infty$ ({term}`Lebesgue integral`, {term}`order <Extended nonnegative real order>`).
+
+Stipulative definition {tags}`math, logic`
+: (Of a term) a definition that gives the term a meaning by decision, without claiming that the meaning agrees with earlier uses of the term.
 
 Strict order {tags}`math`
 : For a {term}`partial order` $\le$ on a set $A$ and elements $a, b \in A$, $a < b :\Leftrightarrow (a \le b \text{ and } a \neq b)$.
@@ -1069,7 +1127,7 @@ Vector sum {tags}`math, linear algebra`
 : For {term}`vectors <Vector>` $x$ and $y$ on a {term}`set <Set>` $I$, the sum $x + y$ is the vector on $I$ with entries $(x + y)_i := x_i + y_i$.
 
 Well-Founded {tags}`math, kinesiology, logic`
-: (Of a structure) all terms within the structure are either primitive, or {term}`defined <definition>` in terms of primitives (there are no infinitely descending chains of definitions).
+: (Of a structure) all terms within the structure are either primitive, or {term}`defined <Intensional definition>` in terms of primitives (there are no infinitely descending chains of definitions).
 
 Well-founded recursion in Lean {tags}`math, lean-lang, type theory`
 : For a proof $w$ that a relation $r$ on a type $\alpha$ is {term}`well founded <Well-founded relation in Lean>`, a type $C\,x$ for each $x : \alpha$, and $F : (x : \alpha) \to ((y : \alpha) \to r\,y\,x \to C\,y) \to C\,x$, the value `WellFounded.fix w F x : C x` is defined by the recursor `Acc.rec` of {term}`accessibility <Accessibility in Lean>`, on the proof of `Acc r x` that $w$ gives: at each $x$ it applies $F$ to the values at all $y$ with $r\,y\,x$.
