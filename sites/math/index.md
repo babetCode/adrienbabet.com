@@ -96,22 +96,13 @@ An explicit definition passes two tests [@sep-definitions]:
 ![](#term-conservative)
 :::
 
-{term}`Subtraction`, $a - b := a + (-b)$, passes both: each $-$ between two terms can be rewritten away, and no fact about $+$ becomes provable that wasn't before. A circular definition fails the first:
+{term}`Subtraction`, $a - b := a + (-b)$, passes both: each $-$ between two terms can be rewritten away, and no fact about $+$ becomes provable that wasn't before. Defining "$n$ is even" as "$n + 2$ is even" fails the first, because rewriting the word brings it back:
 
 :::{admonition}
 :class: dictionary
 ```{embed} #term-circular definition
 ```
 :::
-
-The book's definitions form a dependency graph, with an arrow from each definition to the words it uses, and the graph has no cycles:
-
-:::{admonition}
-:class: dictionary
-![](#term-well-founded)
-:::
-
-Each chapter draws its graph as a diagram, and following the arrows from any chapter ends at the interface.
 
 {term}`Division` is a conditional definition:
 
@@ -131,9 +122,9 @@ The {term}`power` is a recursive definition:
 ```
 :::
 
-$a^0 := 1$ and $a^{n + 1} := a^n \cdot a$ use powers to define powers, but only smaller ones, and [the natural numbers](#interface-natural-numbers) guarantee that exactly one function meets both clauses. The circularity is in the format, not the meaning [@sep-definitions].
+$a^0 := 1$ and $a^{n + 1} := a^n \cdot a$ use powers to define powers, but unlike the circular "even", only smaller ones: $a^3$ comes from $a^2$, and so on down to $a^0$, where the chain stops. [The natural numbers](#interface-natural-numbers) guarantee that exactly one function meets both clauses, so the circularity is in the format, not the meaning [@sep-definitions].
 
-Set theory's definition of the {term}`natural numbers <Natural number in ZFC>` is impredicative:
+The {term}`least upper bound` of a set is the least of all its upper bounds, and is itself one of them. That makes it an impredicative definition:
 
 :::{admonition}
 :class: dictionary
@@ -141,17 +132,13 @@ Set theory's definition of the {term}`natural numbers <Natural number in ZFC>` i
 ```
 :::
 
-It defines them as the elements of every {term}`inductive set <Inductive set in ZFC>`, and $\mathbb N$ is itself an inductive set. Russell's vicious-circle principle forbids this: "whatever involves *all* of a collection must not be one of the collection" [@sep-definitions]. The {term}`least upper bound` breaks the principle the same way, being the least of all the upper bounds and one of them. Both foundations accept impredicative definitions, and so does this book.
+Russell's vicious-circle principle forbids this: "whatever involves *all* of a collection must not be one of the collection" [@sep-definitions]. Mathematics needs least upper bounds to define the real numbers, so this book accepts impredicative definitions.
 
-## Definitions are shorthand
+## Definitions form a graph
 
-Whitehead and Russell called the definitions of *Principia Mathematica* "strictly speaking, typographical conveniences" [@sep-definitions]. By the test of eliminability, every definition in this book is one: a sentence that uses a defined word can be rewritten without it, and because the dependency graph is well founded, the rewriting ends.
+Each definition uses words defined before it, and each proof uses results proved before it. Every chapter draws these dependencies as a diagram. Each node is a definition, a lemma, a theorem, or a fact the chapter assumes without proof. Each arrow points from a node to something it depends on: a solid arrow to a definition that its statement uses, and a dashed arrow to a result that its proof uses. A definition can depend on a fact as well as on other definitions: the power points to [the natural numbers](#interface-natural-numbers), the fact that guarantees its two clauses define a function.
 
-Logicians have objected that definitions are more than conveniences [@sep-definitions]. A definition's letters are variables: $a - b := a + (-b)$ rewrites $s - t$ as $s + (-t)$ for any terms $s$ and $t$, so a sentence can quantify over them. A definition also answers to rules a convenience does not. In a passage where $y$ is fixed, writing $Gx$ for "$x > y$ and $x < 10$" is a harmless convenience. As a definition it holds for every $y$, so $G5$ is true when $y = 0$ and false when $y = 7$, and the definition proves a contradiction. These arguments show what kind of shorthand a definition is, not that it is something else. A definition is shorthand with variables that must pass the two tests.
-
-## Where the shorthand ends
-
-The rewriting ends in primitives:
+A circular definition is a cycle in this graph: following the arrows from a word leads back to it, directly or through the definitions of other words. The book's graph has no cycles, and following its arrows down always ends at words used without definition:
 
 :::{admonition}
 :class: dictionary
@@ -159,7 +146,32 @@ The rewriting ends in primitives:
 ```
 :::
 
-Which words are primitive depends on where a development starts. The chapters start at the [interface](#page-foundations), where the primitives, besides the words of logic, are set and function. The interface does not define them one at a time. It states facts about them, for instance that a property of the elements of a set cuts out a subset:
+A graph like this is well founded:
+
+:::{admonition}
+:class: dictionary
+![](#term-well-founded)
+:::
+
+## Definitions are shorthand
+
+Well-foundedness is what makes every definition shorthand. Whitehead and Russell called the definitions of *Principia Mathematica* "strictly speaking, typographical conveniences" [@sep-definitions]. By the test of eliminability, every definition in this book is one: a sentence that uses a defined word can be rewritten without it, and because the graph is well founded, rewriting again and again ends in a sentence that uses only primitives. Proofs unfold the same way: each dashed arrow can be replaced by the proof it points to, and the replacing ends.
+
+Logicians have objected that definitions are more than conveniences [@sep-definitions]. A definition's letters are variables: $a - b := a + (-b)$ rewrites $s - t$ as $s + (-t)$ for any terms $s$ and $t$, so a sentence can quantify over them. A definition also answers to rules a convenience does not. In a passage where $y$ is fixed, writing $Gx$ for "$x > y$ and $x < 10$" is a harmless convenience. As a definition it holds for every $y$, so $G5$ is true when $y = 0$ and false when $y = 7$, and the definition proves a contradiction. These arguments show what kind of shorthand a definition is, not that it is something else. A definition is shorthand with variables that must pass the two tests.
+
+So every chapter, unfolded far enough, is a sentence about its primitives. What those sentences say depends on which primitives the unfolding reaches.
+
+## Choosing the bottom
+
+Which words are primitive depends on where a development starts, and this book has two starting points. [Set theory](#page-set-theory) starts from one primitive relation, membership. [Type theory](#page-type-theory) starts from the rules of the kernel of Lean. Both build the same mathematics, but not in the same way.
+
+Set theory defines the {term}`natural numbers <Natural number in ZFC>` as the elements of every {term}`inductive set <Inductive set in ZFC>`, a set that contains $\emptyset$ and the successor of each of its elements. It builds $2$ as $\{\emptyset, \{\emptyset\}\}$, so in set theory $1 \in 2$. Type theory builds $2$ by applying a successor constructor twice, and $1 \in 2$ is not even a sentence there. A chapter that used $1 \in 2$ would be true in one foundation and meaningless in the other.
+
+Fully unfolded, a chapter would be a long sentence about membership in one foundation and a different one about Lean's types in the other. Neither tells a reader much about matrices or probabilities. So the chapters stop above both foundations, at a layer that each of them can supply: the [interface](#page-foundations).
+
+## The interface
+
+The interface's primitives, besides the words of logic, are set and function. It does not define them one at a time. It states facts about them, for instance that a property of the elements of a set cuts out a subset:
 
 :::{admonition}
 :class: dictionary
@@ -176,7 +188,7 @@ The interface takes Hilbert's view, and defines its most important objects by ch
 ![](#term-characterization)
 :::
 
-The real numbers are [defined](#interface-def-real-number) as the elements of a {term}`complete ordered field`, the natural numbers by $0$, the successor and induction, and a {term}`power set` as a set whose elements are exactly the subsets of a given set. Many different systems meet each characterization, but any two complete ordered fields are isomorphic, so a sentence stated in terms of the characterization is true of both or of neither.
+The real numbers are [defined](#interface-def-real-number) as the elements of a {term}`complete ordered field`, the natural numbers by $0$, the successor and recursion, and a {term}`power set` as a set whose elements are exactly the subsets of a given set. Many different systems meet each characterization, but any two complete ordered fields are isomorphic, so a sentence stated in terms of the characterization is true of both or of neither.
 
 The foundations take Frege's view. Each starts from fixed primitives and gives a construction for each characterization:
 
@@ -192,12 +204,12 @@ Carnap called a definition of this kind an explication [@sep-definitions]:
 ![](#term-explication)
 :::
 
-A construction keeps what the characterization says and adds facts nobody meant. Set theory builds $2$ as $\{\emptyset, \{\emptyset\}\}$, so in set theory $1 \in 2$. Type theory builds $2$ by applying a successor constructor twice, and $1 \in 2$ is not even a sentence there. Neither fact follows from the characterization, so no chapter can use either one. That is why a chapter word stands for different expressions in the two foundations, and the chapter's proofs hold in both.
+A construction keeps what the characterization says and adds facts nobody meant, such as $1 \in 2$ in set theory. Those facts do not follow from the characterization, so no chapter can use them. That is why a chapter word stands for different expressions in the two foundations, and the chapter's proofs hold in both.
 
 ## How the book is built
 
 - **The chapters**, on [Linear algebra](#page-linear-algebra), [Calculus](#page-calculus), [Probabilities](#page-probabilities) and the [Kalman filter](#page-kalman-filter), make stipulative definitions, each shown in a box with the dictionary icon and each using only words defined before it. They prove their theorems from these definitions and the interface alone.
 - **The [interface](#page-foundations)** holds the primitives, the characterizations, and a short list of facts the chapters assume. A fact belongs there only when the two foundations prove it in different ways; anything else is proved once, in a chapter.
-- **The foundations** are optional. [Set theory](#page-set-theory) starts from membership and the axioms of ZFC. [Type theory](#page-type-theory) starts from the kernel of Lean and builds as Mathlib does. Each constructs objects that meet every characterization and proves every fact of the interface as a theorem.
+- **The foundations** are optional. Each constructs objects that meet every characterization and proves every fact of the interface as a theorem.
 
 So you can read the chapters taking the interface on trust, and read the foundations only to see the bottom of the graph.
