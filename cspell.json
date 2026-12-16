@@ -4,7 +4,8 @@
     "adrienbabet.com",
     "Babet",
     "Kalman",
-    "Mathlib"
+    "Mathlib",
+    "stipulative"
   ],
   "ignorePaths": [
     "**/*.py"

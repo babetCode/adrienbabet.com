@@ -6,27 +6,21 @@ subtitle: "Proofs built on one short interface"
 description: "A book of proofs, organized around a short interface of definitions and facts about logic, sets, functions, numbers and finite sums. The introduction traces the kinds of definition from Socrates to Carnap, and shows the job each one does in the book."
 ---
 
-Proofs have long been my favorite type of writing. In high school, I would regularly spend hours on the [AoPS TeXeR](https://artofproblemsolving.com/texer), drafting proofs for my homework problems. It was often a [type 2](https://www.rei.com/blog/climb/fun-scale#:~:text=Type%202%20fun%20is%20miserable%20while%20it%E2%80%99s%20happening%2C%20but%20fun%20in%20retrospect.) experience, but something about the rigor was satisfying. It was like building a puzzle where the pieces were made of language.
+Proofs have long been one of my favorite types of writing. It's like building a puzzle where the pieces are made of language. It's often a type 2 experience[^type-2-fun], but something about the rigor is satisfying. While some of these chapters may be a bit dense for ordinary reading pleasure, the goal of this page is to preview some of the satisfaction that becomes possible when the language fits together just right. We will discuss definitions, how they work to together, and how the coming chapters use them.
 
-Ordinary language does not fit together like a puzzle. Words have vague meanings, read differently by each person in each context: some pieces overlap, some leave gaps, and some cause [dispute](https://en.wikipedia.org/wiki/List_of_English_words_with_disputed_usage) over whether they belong in the box at all. The fix is to define them, but not every kind of definition fixes them. So how should we create precise definitions?
+[^type-2-fun]: Type 2 fun is fun only in retrospect. See [REI - Fun Scale](https://www.rei.com/blog/climb/fun-scale#:~:text=Type%202%20fun%20is%20miserable%20while%20it%E2%80%99s%20happening%2C%20but%20fun%20in%20retrospect).
 
-## What a definition is for
+## Definitions
 
-Philosophers have asked this since Plato's early dialogues, in which Socrates asks questions like "What is piety?" [@sep-definitions]. He wanted the essence of piety itself, not a report on how people use the word:
+Ordinary language does not fit together like a puzzle. Words are colloquially used with vague meanings, interpreted differently by each person in each context: some pieces overlap, some leave gaps, and some cause dispute over whether they belong in the puzzle box at all[^english-disputes]. The solution to a word with nebulous meaning is clear: we must define its meaning. The question then becomes: how should we define its meaning?
 
-:::{admonition}
-:class: dictionary
-```{embed} #term-real definition
-```
-:::
+[^english-disputes]: Dozens of examples can be found at https://en.wikipedia.org/wiki/List_of_English_words_with_disputed_usage and https://en.wikipedia.org/wiki/English_usage_controversies.
 
-:::{admonition}
-:class: dictionary
-```{embed} #term-nominal definition
-```
-:::
+### Goal of the definition
 
-A nominal definition can report existing use, as a dictionary does, or set a new one:
+Most dictionaries aim to describe how words are used colloquially [^colloquial-dictionary] and are therefore only somewhat helpful for precision. These are called *descriptive definitions*.
+
+[^colloquial-dictionary]: Which occasionally causes further dispute. [Anywho](https://www.merriam-webster.com/dictionary/anywho), [irregardless](https://www.merriam-webster.com/dictionary/irregardless) of how [cringey](https://www.merriam-webster.com/dictionary/cringey) [adulting](https://www.merriam-webster.com/dictionary/adulting) gets, let's [utilize](https://www.merriam-webster.com/dictionary/utilize) the [ginormous](https://www.merriam-webster.com/dictionary/ginormous) [expresso](https://www.merriam-webster.com/dictionary/expresso) machine, [unthaw](https://www.merriam-webster.com/dictionary/unthaw) the pastries, [orientate](https://www.merriam-webster.com/dictionary/orientate) ourselves toward the kitchen, and [conversate](https://www.merriam-webster.com/dictionary/conversate) about whether making coffee is [funner](https://www.merriam-webster.com/dictionary/funner) than eating what is [supposably](https://www.merriam-webster.com/dictionary/supposably) the [funnest](https://www.merriam-webster.com/dictionary/funnest) breakfast of our lives.
 
 :::{admonition}
 :class: dictionary
@@ -34,33 +28,19 @@ A nominal definition can report existing use, as a dictionary does, or set a new
 ```
 :::
 
+However, instead of asking "how do people usually use this word?", we might prefer to ask "what definition of this word is best suited to describe the things we wish to talk about?". Definitions which are chosen this way are called *stipulative definitions*.
+
 :::{admonition}
 :class: dictionary
 ```{embed} #term-stipulative definition
 ```
 :::
 
-Frege held that mathematics should give only stipulative definitions [@sep-definitions], and this book does. Once "even" is stipulated to mean "a multiple of two", the sentence "every even number is a multiple of two" cannot turn out false. A mathematical definition does not discover an essence. It decides what a word will mean, and the proofs work out what follows.
+For example, once the word "even" is stipulated to mean "a multiple of two", the sentence "every even number is a multiple of two" cannot turn out false. A mathematical definitions are stipulative; they decide what a word will mean, and the proofs work out what follows.
 
-## How a definition states its meaning
+## Method of the definition
 
-A definition can fix what a word applies to in [three ways](https://en.wikipedia.org/wiki/Extensional_and_intensional_definitions). It can list everything the word applies to:
-
-:::{admonition}
-:class: dictionary
-```{embed} #term-extensional definition
-```
-:::
-
-There is no list of the even numbers, and a list is a condition in disguise anyway: defining $S$ as $\{a, b, c\}$ says that $x \in S$ exactly when $x = a$ or $x = b$ or $x = c$. A definition can also point:
-
-:::{admonition}
-:class: dictionary
-```{embed} #term-ostensive definition
-```
-:::
-
-Nobody can point at a number. That leaves stating the condition outright, and every definition in this book does:
+A definition can point, as when someone says "that color is teal". That is an {term}`ostensive definition`, and nobody can point at a number. Every definition in this book except a few at the bottom, which [the interface](#page-foundations) handles differently, states a condition instead:
 
 :::{admonition}
 :class: dictionary
@@ -68,23 +48,23 @@ Nobody can point at a number. That leaves stating the condition outright, and ev
 ```
 :::
 
-The rest of this section is kinds of intensional definition. The oldest is Plato's: start from a general kind and split it by some property, as *rational animal* splits *animal* [@sep-analysis].
+One way to state a condition is to list everything that meets it:
 
 :::{admonition}
 :class: dictionary
-```{embed} #term-genus–differentia definition
+```{embed} #term-extensional definition
 ```
 :::
 
-The standard form is explicit:
+Defining $S$ as $\{a, b, c\}$ says that $x \in S$ exactly when $x = a$ or $x = b$ or $x = c$. That is a condition, so a list is a kind of intensional definition, even though the two are [often presented as opposites](https://en.wikipedia.org/wiki/Extensional_and_intensional_definitions). It only works when there are finitely many things to list: there is no list of the even numbers.
 
-:::{admonition}
-:class: dictionary
-```{embed} #term-explicit definition
-```
-:::
+The oldest way is Plato's: start from a broader category and narrow it by a property, as *rational animal* narrows *animal* [@sep-analysis]. That is a {term}`genus–differentia definition`. "Even integer" is one: the genus is the integers, and the differentia is being a multiple of two.
 
-An explicit definition passes two tests [@sep-definitions]:
+Most definitions in this book have neither shape. Their condition is just some statement about other words, and what matters is how that statement relates to the word being defined.
+
+## Two tests
+
+A stipulative definition cannot misreport how a word is used, but it can still go wrong in two ways: it can leave the word without a definite meaning, or it can slip in a new claim. Two tests rule these out [@sep-definitions]:
 
 :::{admonition}
 :class: dictionary
@@ -96,7 +76,15 @@ An explicit definition passes two tests [@sep-definitions]:
 ![](#term-conservative)
 :::
 
-{term}`Subtraction`, $a - b := a + (-b)$, passes both: each $-$ between two terms can be rewritten away, and no fact about $+$ becomes provable that wasn't before. Defining "$n$ is even" as "$n + 2$ is even" fails the first, because rewriting the word brings it back:
+The simplest way to pass both is to define a word by an expression that does not contain it:
+
+:::{admonition}
+:class: dictionary
+```{embed} #term-explicit definition
+```
+:::
+
+{term}`Subtraction`, $a - b := a + (-b)$, is explicit. Each $-$ between two terms can be rewritten away, and no fact about $+$ becomes provable that wasn't before. A definition that uses its own word fails the first test:
 
 :::{admonition}
 :class: dictionary
@@ -104,17 +92,9 @@ An explicit definition passes two tests [@sep-definitions]:
 ```
 :::
 
-{term}`Division` is a conditional definition:
+Defining "$n$ is even" as "$n + 2$ is even" brings "even" back every time it is rewritten. Worse, it fixes no meaning at all: the condition holds if "even" is true of every integer, of none, of the multiples of two, or of the rest, and the definition cannot say which.
 
-:::{admonition}
-:class: dictionary
-```{embed} #term-conditional definition
-```
-:::
-
-$a / b := a \cdot b^{-1}$ applies only when $b \neq 0$, so $1 / 0$ is not part of the language and the definition does not need to eliminate it [@sep-definitions].
-
-The {term}`power` is a recursive definition:
+The {term}`power` looks circular, but is not:
 
 :::{admonition}
 :class: dictionary
@@ -122,9 +102,19 @@ The {term}`power` is a recursive definition:
 ```
 :::
 
-$a^0 := 1$ and $a^{n + 1} := a^n \cdot a$ use powers to define powers, but unlike the circular "even", only smaller ones: $a^3$ comes from $a^2$, and so on down to $a^0$, where the chain stops. [The natural numbers](#interface-natural-numbers) guarantee that exactly one function meets both clauses, so the circularity is in the format, not the meaning [@sep-definitions].
+$a^0 := 1$ and $a^{n + 1} := a^n \cdot a$ use powers to define powers, but only smaller ones: $a^3$ comes from $a^2$, and so on down to $a^0$, where the chain stops. [The natural numbers](#interface-natural-numbers) guarantee that exactly one function meets both clauses, so $a^n$ can be rewritten as "the value at $n$ of the one function that meets both clauses", and the definition passes both tests [@sep-definitions]. The circularity is in the format, not the meaning.
 
-The {term}`least upper bound` of a set is the least of all its upper bounds, and is itself one of them. That makes it an impredicative definition:
+{term}`Division` seems to fail the first test:
+
+:::{admonition}
+:class: dictionary
+```{embed} #term-conditional definition
+```
+:::
+
+$a / b := a \cdot b^{-1}$ applies only when $b \neq 0$, so it gives no way to rewrite $1 / 0$. The fix is to leave $1 / 0$ out of the language. A conditional definition passes both tests for the sentences its condition allows, and those are the only sentences it was meant to make [@sep-definitions].
+
+The last kind passes both tests and was rejected anyway. The {term}`least upper bound` of a set is the least of all its upper bounds, and is itself one of them:
 
 :::{admonition}
 :class: dictionary
@@ -132,39 +122,52 @@ The {term}`least upper bound` of a set is the least of all its upper bounds, and
 ```
 :::
 
-Russell's vicious-circle principle forbids this: "whatever involves *all* of a collection must not be one of the collection" [@sep-definitions]. Mathematics needs least upper bounds to define the real numbers, so this book accepts impredicative definitions.
+Russell's vicious-circle principle forbids this: "whatever involves *all* of a collection must not be one of the collection" [@sep-definitions]. His worry was the paradoxes, not the two tests. Mathematics needs least upper bounds to define the real numbers, so this book accepts impredicative definitions.
 
-The adjectives so far sort definitions in two independent ways, by what a definition is for and by how it states its meaning, and some of them imply others:
+## How the kinds combine
+
+Each kind above answers a question about a definition. Answers to the same question exclude each other, but answers to different questions combine [@sep-definitions]: a dictionary can define a color word by pointing, and this book defines division both explicitly and conditionally.
 
 ```{mermaid}
-flowchart BT
-    subgraph purpose["What it is for"]
-        direction BT
-        descriptive["descriptive"] --> nominal["nominal"]
-        stipulative["stipulative"] --> nominal
-        real["real"]
-    end
-    subgraph form["How it states its meaning"]
-        direction BT
-        genus["genus–differentia"] --> explicit["explicit"]
-        explicit --> intensional["intensional"]
-        circular["circular"] --> intensional
-        conditional["conditional"] --> intensional
-        recursive["recursive"] --> intensional
-        impredicative["impredicative"] --> intensional
-        extensional["extensional"] -.->|"restates as"| intensional
-        ostensive["ostensive"]
-    end
-    subgraph tests["Tests"]
-        direction BT
-        eliminable["eliminable"]
-        conservative["conservative"]
-    end
-    explicit --> eliminable
-    explicit --> conservative
+flowchart LR
+    def["a definition"]
+    def --> purpose(["Does it report a use<br>or decide one?"])
+    purpose --> descriptive["descriptive"]
+    purpose --> stipulative["stipulative"]
+    def --> means(["Does it give one example,<br>or state a condition?"])
+    means --> ostensive["ostensive"]
+    means --> intensional["intensional"]
+    intensional --> shape(["What shape is the condition?"])
+    shape --> extensional["extensional: a list"]
+    shape --> genus["genus–differentia"]
+    shape --> othershape["any other"]
+    intensional --> self(["Does the condition use the word?"])
+    self --> explicit["explicit: no"]
+    self --> recursive["recursive: only at smaller values"]
+    self --> circular["circular: yes"]
+    intensional --> scope(["Does it hold everywhere?"])
+    scope --> everywhere["yes"]
+    scope --> conditional["conditional: only under a condition"]
+    intensional --> totality(["Does it refer to all of a collection that contains what it defines?"])
+    totality --> predicative["no"]
+    totality --> impredicative["impredicative: yes"]
 ```
 
-*A solid arrow from one adjective to another means that every definition described by the first is also described by the second: every explicit definition is intensional, eliminable and conservative. The dashed arrow means that a list can be restated as a condition. Ostensive has no arrows, because pointing leaves the condition to the listener. A definition takes one adjective from each group, so a definition in this book is stipulative, and also intensional or one of the kinds below it.*
+*Each rounded box is a question, and the boxes below it are its answers. A definition gives one answer to each question it reaches. The last four questions are only asked of an intensional definition, because only a condition has a shape, can contain the word, can hold under a further condition, or can refer to a collection.*
+
+Every definition in this book is stipulative and intensional, so what tells them apart is their answers to the last four questions. Here are the examples from this page:
+
+| Definition | Shape | Uses the word? | Conditional? | Impredicative? |
+|---|---|---|---|---|
+| even: a multiple of two | genus–differentia | explicit | no | no |
+| $S := \{a, b, c\}$ | extensional | explicit | no | no |
+| subtraction: $a - b := a + (-b)$ | other | explicit | no | no |
+| division: $a / b := a \cdot b^{-1}$ | other | explicit | yes, $b \neq 0$ | no |
+| power: $a^{n+1} := a^n \cdot a$ | other | recursive | no | no |
+| least upper bound | genus–differentia | explicit | no | yes |
+| even: $n + 2$ is even (rejected) | other | circular | no | no |
+
+The two tests are not in the diagram, because they are not choices: every definition in this book passes both. Only the circular one in the last row fails.
 
 ## Definitions form a graph
 

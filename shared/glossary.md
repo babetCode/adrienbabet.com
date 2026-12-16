@@ -100,7 +100,7 @@ Characterization {tags}`math, logic`
 : (Of a kind of object) an {term}`intensional definition` whose requirements are properties the object must have, and which does not say what the object is made of.
 
 Circular definition {tags}`math, logic`
-: (Of a term) a definition that uses the term itself, directly or through the definitions of the terms it uses.
+: (Of a term) a definition that uses the term itself, directly or through the definitions of the terms it uses, and is not a {term}`recursive definition`.
 
 Classical choose in Lean {tags}`math, lean-lang, logic, type theory`
 : For a predicate $p$ on a type $\alpha$ and a proof $h$ of the {term}`existential quantifier <Existential quantifier in Lean>` $\exists x, p\,x$, `Classical.choose h` is the `val` field of the {term}`indefinite description <Indefinite description in Lean>` `Classical.indefiniteDescription p h`, an element of $\alpha$.
@@ -257,7 +257,7 @@ Extended nonnegative real order {tags}`math, number systems`
 : For {term}`extended nonnegative real numbers <Extended nonnegative real number>` $x$ and $y$, $x \le y$ when $y = \infty$, or when $x$ and $y$ are {term}`nonnegative real numbers <Nonnegative real number>` with $x \le y$ in $\mathbb R$.
 
 Extensional definition {tags}`math, logic`
-: (Of a term) a list of every object in the category labeled by the term.
+: (Of a term) an {term}`intensional definition` whose requirement is to be one of the objects on a given list.
 
 False in Lean {tags}`math, lean-lang, logic, type theory`
 : The proposition `False` is the inductive type with no constructors. The kernel adds the recursor `False.rec`, which turns a proof $h$ of `False` into an element of $C\,h$, for every type $C\,h$ given for each proof $h$ of `False`.
@@ -308,7 +308,7 @@ Function set in ZFC {tags}`math, set theory`
 : For {term}`sets <Set in ZFC>` $A$ and $B$, $B^A := \{f \in \mathcal P(A \times B) : f \text{ is a function } A \to B\}$ ({term}`power set <Power set in ZFC>`, {term}`Cartesian product <Cartesian product in ZFC>`, {term}`function <Function in ZFC>`, {term}`set-builder notation <Set-builder notation in ZFC>`).
 
 Genus–differentia definition {tags}`math, logic`
-: (Of a term) a definition by a broader category, the genus, and a property, the differentia, that sets the members of the category labeled by the term apart from the rest of the genus.
+: (Of a term) an {term}`intensional definition` whose requirements are to belong to a broader category, the genus, and to have a property, the differentia, that sets the members of the category labeled by the term apart from the rest of the genus.
 
 Greatest common divisor in Lean {tags}`math, number systems, type theory`
 : For {term}`natural numbers <Natural number in Lean>` $m$ and $n$, `Nat.gcd m n`, written $\gcd\,m\,n$, is `if m = zero then n else gcd (n % m) m`, using {term}`if-then-else <If-then-else in Lean>` and the {term}`remainder <Natural number remainder in Lean>`. It is defined by structural recursion on a bound for $m$ (Lean's `WellFounded.Nat.fix`), as the remainder is.
@@ -703,9 +703,6 @@ Negation of a set in Lean {tags}`math, type theory`
 Negative part {tags}`math, measure theory`
 : For a function $X$ from a {term}`set <Set>` $\Omega$ to $\mathbb R$, the negative part of $X$ is the function $X^- : \Omega \to \mathbb R$ with $X^-(\omega) := \max(-X(\omega), 0)$ for every $\omega \in \Omega$ ({term}`maximum`).
 
-Nominal definition {tags}`math, logic`
-: (Of a term) a statement of what the term means.
-
 Non-strict order in ZFC {tags}`math, set theory`
 : For a {term}`relation <Relation in ZFC>` $<$ on a set $A$ and elements $a, b \in A$, $a \le b :\Leftrightarrow (a < b \lor a = b)$ ({term}`disjunction <Disjunction in ZFC>`, {term}`equality <Equality in ZFC>`).
 
@@ -743,7 +740,7 @@ Ordering in Lean {tags}`math, lean-lang, type theory`
 : The type `Ordering` is the inductive type with the three constructors `lt`, `eq` and `gt`.
 
 Ostensive definition {tags}`math, logic`
-: (Of a term) an example of the category labeled by the term, pointed out in the context where the term is introduced.
+: (Of a term) a definition that points out members of the category labeled by the term, in the context where the term is introduced.
 
 Pair set in ZFC {tags}`math, set theory`
 : For {term}`sets <Set in ZFC>` $a$ and $b$, the pair $\{a, b\}$ is the set $p$ with $x \in p \leftrightarrow (x = a \lor x = b)$ for every $x$ ({term}`equality <Equality in ZFC>`, {term}`disjunction <Disjunction in ZFC>`).
@@ -921,9 +918,6 @@ Real commutative ring in Lean {tags}`math, number systems, type theory`
 
 Real conditionally complete linear order in Lean {tags}`math, number systems, type theory`
 : The instance of the {term}`conditionally complete linear order <Conditionally complete linear order in Lean>` class on the {term}`real numbers <Real number in Lean>` is built from the {term}`real linear order <Real linear order in Lean>` and the {term}`real lattice <Real lattice in Lean>`, with `sSup` the {term}`real supremum <Real supremum in Lean>` and `sInf` the {term}`real infimum <Real infimum in Lean>`.
-
-Real definition {tags}`math, logic`
-: (Of a thing) a statement of what the thing is.
 
 Real field in Lean {tags}`math, number systems, type theory`
 : The instance `Real.instField` of the {term}`field <Field in Lean>` class on the {term}`real numbers <Real number in Lean>` extends the {term}`real commutative ring <Real commutative ring in Lean>`. Its inverse is `Real.inv′` (the {term}`real inverse <Real inverse in Lean>`), and its division $a / b$ is $a \cdot b^{-1}$. Its integer power is Mathlib's default `zpowRec`, defined by cases on the {term}`integer <Integer in Lean>`: `zpow (ofNat n) a` is $a^n$, and `zpow (negSucc n) a` is $(a^{n+1})^{-1}$. Its `ratCast` and `nnratCast` are those of the {term}`real arithmetic <Real arithmetic in Lean>`, and its `qsmul q a` and `nnqsmul q a` are `ratCast q · a` and `nnratCast q · a`, for a {term}`rational number <Rational number in Lean>` or a {term}`nonnegative rational <Nonnegative rational in Lean>` $q$.
