@@ -3,7 +3,7 @@ title: Foundations
 subtitle: The definitions and facts that every later chapter rests on
 label: page-foundations
 # subject: Foundations of mathematics
-description: "The interface of the math book: the definitions, and the facts about logic, sets, functions, quotients, natural and real numbers and finite sums, that every later chapter assumes. Set theory and type theory each prove all of these facts, so the later chapters read the same over either foundation."
+description: "The interface of the math book: its primitive notions, set and function, its characterizations of the natural and real numbers and of constructions on sets, and the facts about logic, sets, functions, numbers and finite sums that every later chapter assumes. Set theory and type theory each prove all of these facts, so the later chapters read the same over either foundation."
 ---
 
 Every chapter after this part rests on the definitions and facts on this page, the *interface*, and on nothing else. Below the interface are two foundations, two ways of building mathematics from nothing, and each one proves every item of the interface. [Set theory](#page-set-theory) builds it from the axioms of ZFC. [Type theory](#page-type-theory) builds it from the kernel of the Lean proof assistant and the definitions of its library, Mathlib. You can take the interface on trust and skip both foundations, or read either one to see how the numbers, sets and sums of the later chapters are built from the ground up.
@@ -18,7 +18,13 @@ flowchart TB
 
 The two foundations build the same objects in different ways. In set theory the natural number $2$ is the set $\{\emptyset, \{\emptyset\}\}$, and in type theory it is `succ (succ zero)`, an element of an inductive type. A theorem about matrices never needs to know which, because its proof uses only facts that hold in both foundations, and the interface lists those facts. Seen from a later chapter, each item of the interface is an assumption: the chapter's dependency diagram ends at the interface's nodes, as it would at axioms. Seen from a foundation, each item is a theorem: the foundation's diagram has the interface's nodes at the top, each pointing to what proves it. So the interface is a cut through the dependency graph of the whole book. Above the cut, the graph is the same whichever foundation is below it.
 
-Both foundations are classical, and both have the axiom of choice: ZFC has the [Axiom of Choice](#set-theory-axiom-choice), and Lean has [Classical.choice](#type-theory-axiom-choice), from which it proves [excluded middle](#type-theory-theorem-excluded-middle). That is why the interface can include [Excluded middle](#interface-excluded-middle) and [Choice](#interface-choice). Over a foundation without the axiom of choice, such as ZF, the item Choice would have no proof, and neither would the results of the later chapters that use it.
+The interface characterizes each object by what can be done with it, not by how it is built. It does not say what the natural numbers are made of. It says that they start at $0$, that each has a successor, and that a function on them can be defined by recursion, and both foundations' natural numbers do all of that. A {term}`disjoint union` is anything with two one-to-one maps into it that cover it without overlapping, and the real numbers are any {term}`complete ordered field`. So the interface leaves out every fact that only one construction has: in set theory $1 \in 2$, and in type theory $2$ is a term `succ (succ zero)`, but the interface never says what a number is made of, so neither fact follows from it, and no later chapter can depend on it.
+
+Two words of the interface, set and function, are primitive notions: the interface does not define them in terms of anything simpler. Their boxes below say how to read them, and the items say everything the later chapters assume about them. Each foundation gives them a meaning of its own. In set theory a function is a set of ordered pairs, and in type theory it is a primitive of the Lean kernel. The interface uses neither meaning, only the items that both prove.
+
+An item belongs in the interface only if the foundations prove it in different ways. A fact that follows from other items in the same way over either foundation belongs above the interface, in the chapter that needs it, where it is proved once. Limits of sequences, for example, follow from [ℝ is complete](#interface-real-completeness) by the same proof in both, so they belong to the Calculus chapter and not here.
+
+Both foundations are classical: ZFC is a theory in classical logic, and Lean proves [excluded middle](#type-theory-theorem-excluded-middle) from its axiom of choice, [Classical.choice](#type-theory-axiom-choice). That is why the interface can include [Excluded middle](#interface-excluded-middle). Both foundations also have the axiom of choice, but no later chapter needs it yet, so it is not an item. A later chapter that needs it will add it, and then only foundations with the axiom of choice will prove that chapter.
 
 The interface is written in the ordinary language of sets, functions and numbers, as the later chapters are, and each foundation proves its items as they are stated here. Set theory reads that language as it stands. Type theory reads a set as a type, and a subset of a set as one of Mathlib's sets of elements of a type, which it turns into a type of its own when a subset is used as a set ([Subsets are sets](#interface-subsets)).
 
@@ -27,8 +33,6 @@ The interface is written in the ordinary language of sets, functions and numbers
 These are the interface's definitions. Each foundation builds objects that fit them.
 
 ### Sets, functions and relations
-
-The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B$, $f(a)$ for its value at $a \in A$, and $(A_i)_{i \in I}$ for the family that has the value $A_i$ at each $i \in I$, which is a function on $I$.
 
 (interface-def-set)=
 ::::{div}
@@ -39,12 +43,64 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 :::
 ::::
 
+(interface-def-function)=
+::::{div}
+:::{admonition}
+:class: dictionary
+![](#term-function)
+:::
+::::
+
+(interface-def-family)=
+::::{div}
+:::{admonition}
+:class: dictionary
+![](#term-family)
+:::
+::::
+
+(interface-def-relation)=
+::::{div}
+:::{admonition}
+:class: dictionary
+![](#term-relation)
+:::
+::::
+
 (interface-def-subset)=
 ::::{div}
 % lean: Set.Subset
 :::{admonition}
 :class: dictionary
 ![](#term-subset)
+:::
+::::
+
+(interface-def-one-element-set)=
+::::{div}
+% lean: Unique
+:::{admonition}
+:class: dictionary
+```{embed} #term-one-element set
+```
+:::
+::::
+
+(interface-def-power-set)=
+::::{div}
+% lean: Set
+:::{admonition}
+:class: dictionary
+![](#term-power set)
+:::
+::::
+
+(interface-def-function-set)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-function set
+```
 :::
 ::::
 
@@ -168,25 +224,6 @@ The interface writes $f : A \to B$ for a function $f$ from a set $A$ to a set $B
 :class: dictionary
 ```{embed} #term-disjoint union
 ```
-:::
-::::
-
-(interface-def-equivalence-relation)=
-::::{div}
-% lean: Equivalence
-:::{admonition}
-:class: dictionary
-```{embed} #term-equivalence relation
-```
-:::
-::::
-
-(interface-def-quotient)=
-::::{div}
-% lean: Quotient, Quotient.mk
-:::{admonition}
-:class: dictionary
-![](#term-quotient)
 :::
 ::::
 
@@ -431,7 +468,7 @@ Here $e$ lists the elements of $S$ as $e(0), \ldots, e(n - 1)$, and $s_n$ adds u
 
 ```{anywidget} ../../static/widgets/mermaid/mermaid.mjs
 :css: ../../static/widgets/mermaid/mermaid.css
-{ "src": "/data/math/interface.mmd", "label": "The interface of the math book: its vocabulary of sets, functions, relations, order, algebra, numbers and finite sums, and its items about logic, sets, functions, quotients, the natural numbers, the real numbers and finite sums, which the later chapters assume and each foundation proves" }
+{ "src": "/data/math/interface.mmd", "label": "The interface of the math book: its vocabulary of sets, functions, relations, order, algebra, numbers and finite sums, and its items about logic, sets, functions, power sets, function sets, the natural numbers, the real numbers and finite sums, which the later chapters assume and each foundation proves" }
 ```
 
 The interface. The rectangles are its vocabulary, defined above, and the rounded boxes are its items, stated below. Each arrow points from a node to a {term}`definition` that its statement uses, or to an item that provides an object it uses. Neither foundation appears here: each one's diagram contains this one and adds, for every item, solid arrows to the definitions that build it and dashed arrows to the results that prove it. Drag to pan, pinch or hold Ctrl/⌘ and scroll to zoom, and press Fit to see the whole graph again.
@@ -481,16 +518,6 @@ For every statement $p$ and all elements $a$ and $b$ of a {term}`set <Set>` $A$,
 *Set theory:* [Definition by cases in ZFC](#set-theory-theorem-definition-by-cases), from Separation, Pairing and Union. *Type theory:* [if-then-else](#type-theory-def-if-then-else), `if p then a else b`, with [classical decidability](#type-theory-def-classical-decidability), and [dite_eq_left, dite_eq_right, ite_eq_left, ite_eq_right](#type-theory-lemma-if-then-else).
 :::
 
-(interface-choice)=
-:::{prf:assumption} Choice
-:enumerated: false
-% lean: Classical.choice
-
-For every family $(A_i)_{i \in I}$ of {term}`nonempty <Nonempty set>` {term}`sets <Set>`, some function $c$ on $I$ has $c(i) \in A_i$ for every $i \in I$.
-
-*Set theory:* the [Axiom of Choice](#set-theory-axiom-choice). *Type theory:* $c := i \mapsto$ `Classical.choice` $h_i$, where $h_i$ is the proof that $A_i$ is nonempty, by [Classical.choice](#type-theory-axiom-choice).
-:::
-
 ### Sets and functions
 
 (interface-sets)=
@@ -501,6 +528,16 @@ For every family $(A_i)_{i \in I}$ of {term}`nonempty <Nonempty set>` {term}`set
 For every {term}`set <Set>` $A$ and every property $p$ of elements of $A$, there is a {term}`subset` $\{x \in A : p(x)\}$ of $A$ whose elements are the $x \in A$ with $p(x)$: for every $a \in A$, $a \in \{x \in A : p(x)\}$ exactly when $p(a)$. Two subsets of $A$ with the same elements are equal.
 
 *Set theory:* [Separation](#set-theory-axiom-separation) and the [definition of equality](#set-theory-def-equality). *Type theory:* [Set.ext and Set.mem_ofPred](#type-theory-lemma-set-extensionality), for Mathlib's [sets](#type-theory-def-set) `{x | p x}`.
+:::
+
+(interface-functions-from-rules)=
+:::{prf:assumption} Functions from rules
+:enumerated: false
+% lean: Classical.choose, Classical.choose_spec
+
+For all {term}`sets <Set>` $A$ and $B$ and every property $R$ of an element of $A$ and an element of $B$: if every $a \in A$ has exactly one $b \in B$ with $R(a, b)$, then some {term}`function` $f : A \to B$ has $R(a, f(a))$ for every $a \in A$.
+
+*Set theory:* [Functions from rules in ZFC](#set-theory-lemma-functions-from-rules), with $f$ the set of the pairs $(a, b) \in A \times B$ with $R(a, b)$, cut out by Separation. *Type theory:* $f := a \mapsto$ `Classical.choose` $h_a$, where $h_a$ is the proof that some $b$ has $R(a, b)$, with [Classical.choose](#type-theory-def-classical-choose) and [Classical.choose_spec](#type-theory-lemma-choose-specification).
 :::
 
 (interface-function-extensionality)=
@@ -523,24 +560,43 @@ Every {term}`subset` $S$ of a {term}`set <Set>` $A$ is itself a set, whose eleme
 *Set theory:* $S$ is already a set ([Separation](#set-theory-axiom-separation)), and $f|_S$ is the [restriction](#set-theory-def-restriction) $\{p \in f : p = (a, f(a)) \text{ for some } a \in S\}$, a function by [Restrictions](#set-theory-lemma-restrictions). *Type theory:* the [subtype](#type-theory-def-subtype) `{x // x ∈ S}`, whose elements pair an $x$ with a proof of $x \in S$, and $f|_S$ applies $f$ to the first component.
 :::
 
+(interface-power-sets)=
+:::{prf:assumption} Power sets
+:enumerated: false
+% lean: Set
+
+For every {term}`set <Set>` $A$, there is a {term}`power set` $\mathcal P(A)$ of $A$: a set whose elements are exactly the {term}`subsets <Subset>` of $A$.
+
+*Set theory:* the [power set](#set-theory-def-power-set), by the [Power Set](#set-theory-axiom-power-set) axiom. *Type theory:* the type of Mathlib's [sets](#type-theory-def-set) of elements of $A$, whose elements are exactly the subsets of $A$.
+:::
+
+(interface-function-sets)=
+:::{prf:assumption} Function sets
+:enumerated: false
+
+For all {term}`sets <Set>` $A$ and $B$, there is a {term}`function set` $B^A$: a set whose elements are exactly the {term}`functions <Function>` $A \to B$.
+
+*Set theory:* the [function set](#set-theory-def-function-set), cut out of $\mathcal P(A \times B)$ by Separation, with [Function sets in ZFC](#set-theory-lemma-function-sets). *Type theory:* the function type $A \to B$, a primitive of the [Lean kernel](#page-type-theory-kernel).
+:::
+
+(interface-one-element-set)=
+:::{prf:assumption} A one-element set
+:enumerated: false
+% lean: Unit, PUnit.unit
+
+Some {term}`set <Set>` has {term}`exactly one element <One-element set>`.
+
+*Set theory:* the set $1 = \{\emptyset\}$, by part 5 of [Disjoint unions in ZFC](#set-theory-theorem-disjoint-unions). *Type theory:* the type [Unit](#type-theory-def-unit-type).
+:::
+
 (interface-disjoint-unions)=
 :::{prf:assumption} Disjoint unions
 :enumerated: false
-% lean: Sum, Sum.elim, Sum.inl.inj, Sum.inr.inj, Sum.inl_ne_inr, Unit
+% lean: Sum, Sum.elim, Sum.inl.inj, Sum.inr.inj, Sum.inl_ne_inr
 
-For all {term}`sets <Set>` $A$ and $B$, there is a {term}`disjoint union` $A \sqcup B$ of $A$ and $B$, with functions $\iota_1 : A \to A \sqcup B$ and $\iota_2 : B \to A \sqcup B$. For all functions $f : A \to C$ and $g : B \to C$, some function $[f, g] : A \sqcup B \to C$ has $[f, g](\iota_1(a)) = f(a)$ for every $a \in A$ and $[f, g](\iota_2(b)) = g(b)$ for every $b \in B$. Some set has exactly one element.
+For all {term}`sets <Set>` $A$ and $B$, there is a {term}`disjoint union` $A \sqcup B$ of $A$ and $B$, with functions $\iota_1 : A \to A \sqcup B$ and $\iota_2 : B \to A \sqcup B$. For all functions $f : A \to C$ and $g : B \to C$, some function $[f, g] : A \sqcup B \to C$ has $[f, g](\iota_1(a)) = f(a)$ for every $a \in A$ and $[f, g](\iota_2(b)) = g(b)$ for every $b \in B$.
 
-*Set theory:* [Disjoint unions in ZFC](#set-theory-theorem-disjoint-unions), with $A \sqcup B := (\{0\} \times A) \cup (\{1\} \times B)$, $\iota_1(a) := (0, a)$ and $\iota_2(b) := (1, b)$, the [copairing](#set-theory-def-copairing) $[f, g]$, and the one-element set $1 = \{\emptyset\}$. *Type theory:* the [sum type](#type-theory-def-sum-type) `A ⊕ B`, with `inl` and `inr` for $\iota_1$ and $\iota_2$ and [Sum.elim](#type-theory-def-sum-elimination) `f g` for $[f, g]$, [Sum.inl.inj, Sum.inr.inj, Sum.inl_ne_inr](#type-theory-lemma-sum-type-injections), and the type [Unit](#type-theory-def-unit-type).
-:::
-
-(interface-quotients)=
-:::{prf:assumption} Quotients
-:enumerated: false
-% lean: Quotient, Quotient.eq, Quotient.lift, Quot.ind
-
-For every {term}`equivalence relation` $\sim$ on a {term}`set <Set>` $A$, there is a {term}`quotient` $A/{\sim}$ of $A$ by $\sim$, with an element $[a]$ for each $a \in A$. For every function $f : A \to B$ with $f(a) = f(b)$ whenever $a \sim b$, some function $\bar f : A/{\sim} \to B$ has $\bar f([a]) = f(a)$ for every $a \in A$.
-
-*Set theory:* [Quotients in ZFC](#set-theory-theorem-quotients), whose elements are the equivalence classes. *Type theory:* the [quotient](#type-theory-def-quotient), with `⟦a⟧` for $[a]$, [Quotient.eq](#type-theory-lemma-quotient-equality) and the [quotient lift](#type-theory-def-quotient-lift), with `Quotient.lift f _` for $\bar f$. Every element is some `⟦a⟧` by the kernel's `Quot.ind`.
+*Set theory:* [Disjoint unions in ZFC](#set-theory-theorem-disjoint-unions), with $A \sqcup B := (\{0\} \times A) \cup (\{1\} \times B)$, $\iota_1(a) := (0, a)$ and $\iota_2(b) := (1, b)$, and the [copairing](#set-theory-def-copairing) $[f, g]$. *Type theory:* the [sum type](#type-theory-def-sum-type) `A ⊕ B`, with `inl` and `inr` for $\iota_1$ and $\iota_2$ and [Sum.elim](#type-theory-def-sum-elimination) `f g` for $[f, g]$, and [Sum.inl.inj, Sum.inr.inj, Sum.inl_ne_inr](#type-theory-lemma-sum-type-injections).
 :::
 
 ### Numbers
@@ -633,4 +689,4 @@ For a {term}`finite set` $I$, a {term}`commutative ring` $R$, every $i \in I$ an
 *Set theory:* [Picking one term in ZFC](#set-theory-theorem-picking-one-term). *Type theory:* [Fintype.sum_ite_eq, Fintype.sum_ite_eq'](#type-theory-lemma-picking-one-term).
 :::
 
-Later chapters will add items as they need them. The Calculus chapter will need limits of sequences, which follow from [ℝ is complete](#interface-real-completeness) but are not stated here yet.
+A later chapter adds an item only when it needs a fact that the foundations prove in different ways. Both foundations prove that every equivalence relation has a quotient, and both have the axiom of choice, but no chapter uses either yet. Each would become an item as soon as a chapter did.

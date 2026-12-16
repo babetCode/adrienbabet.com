@@ -3,10 +3,10 @@ title: "Sets and functions"
 subtitle: Separation, pairs, unions, power sets and choice, and the sets built from them
 label: page-set-theory-sets-and-functions
 # subject: Set theory
-description: "Five axioms of ZFC, Separation, Pairing, Union, Power Set and Choice, and the sets built from them: subsets, pairs, unions, ordered pairs, products, functions, definition by cases, disjoint unions and quotients. It proves the interface's items about sets, functions, disjoint unions, quotients and choice."
+description: "Five axioms of ZFC, Separation, Pairing, Union, Power Set and Choice, and the sets built from them: subsets, pairs, unions, ordered pairs, products, functions, definition by cases, disjoint unions and quotients. It proves the interface's items about sets, subsets, functions, power sets, function sets, disjoint unions and a one-element set."
 ---
 
-Every object of ZFC is a set, so pairs, functions and equivalence classes are sets too, each built by an axiom from sets already there. This page states five axioms, Separation, Pairing, Union, Power Set and Choice, and builds the sets that the later pages and the [interface](#page-foundations) use: subsets, pairs, unions, ordered pairs, products, functions, definition by cases, disjoint unions and quotients. It proves the items [Sets](#interface-sets), [Subsets are sets](#interface-subsets), [Function extensionality](#interface-function-extensionality), [Definition by cases](#interface-definition-by-cases), [Disjoint unions](#interface-disjoint-unions), [Quotients](#interface-quotients) and [Choice](#interface-choice).
+Every object of ZFC is a set, so pairs, functions and equivalence classes are sets too, each built by an axiom from sets already there. This page states five axioms, Separation, Pairing, Union, Power Set and Choice, and builds the sets that the later pages and the [interface](#page-foundations) use: subsets, pairs, unions, ordered pairs, products, functions, function sets, definition by cases, disjoint unions and quotients. It proves the items [Sets](#interface-sets), [Power sets](#interface-power-sets), [Definition by cases](#interface-definition-by-cases), [Function extensionality](#interface-function-extensionality), [Functions from rules](#interface-functions-from-rules), [Subsets are sets](#interface-subsets), [Function sets](#interface-function-sets), [Disjoint unions](#interface-disjoint-unions) and [A one-element set](#interface-one-element-set).
 
 ## Separation and the empty set
 
@@ -148,6 +148,8 @@ By [Uniqueness of sets](#set-theory-lemma-uniqueness-of-sets), each set that [Pa
 ```
 :::
 ::::
+
+By [Power Set](#set-theory-axiom-power-set), every set has a power set, whose elements are exactly its subsets. This proves the item [Power sets](#interface-power-sets) of the interface.
 
 ## Definition by cases
 
@@ -356,6 +358,49 @@ Every element of $f|_S$ is a pair $(a, f(a))$ with $a \in S$ and $f(a) \in B$, s
 
 With [Restrictions](#set-theory-lemma-restrictions), the item [Subsets are sets](#interface-subsets) holds: a subset $S$ of $A$ is a set, and $f|_S$ is a function on $S$ with the values of $f$.
 
+A rule that gives each element of $A$ exactly one value in $B$ is a function: Separation cuts its set of pairs out of $A \times B$.
+
+(set-theory-lemma-functions-from-rules)=
+::::{prf:lemma} Functions from rules in ZFC
+:enumerated: false
+
+For all sets $A$ and $B$ and every formula $\varphi(a, b)$: if every $a \in A$ has exactly one $b \in B$ with $\varphi(a, b)$, then the set $f := \{p \in A \times B : p = (a, b) \text{ for some } a \text{ and } b \text{ with } \varphi(a, b)\}$ is a function $f : A \to B$ with $\varphi(a, f(a))$ for every $a \in A$ ({term}`function <Function in ZFC>`, {term}`Cartesian product <Cartesian product in ZFC>`, {term}`set-builder notation <Set-builder notation in ZFC>`, {term}`unique existence <Unique existence in ZFC>`).
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Every element of $f$ is in $A \times B$, so $f$ is a {term}`relation <Relation in ZFC>` from $A$ to $B$. Let $a \in A$, and let $b$ be the element of $B$ with $\varphi(a, b)$. Then $(a, b) \in A \times B$ by [Pairs lie in a power set](#set-theory-lemma-pairs-in-power-set), so $(a, b) \in f$. If $(a, b') \in f$, then $(a, b') = (a'', b'')$ for some $a''$ and $b''$ with $\varphi(a'', b'')$, so $a'' = a$ and $b'' = b'$ by [Ordered pairs](#set-theory-theorem-ordered-pairs), and $\varphi(a, b')$ by the [Equality laws in ZFC](#set-theory-theorem-equality-laws). Since $(a, b') \in A \times B$, also $b' \in B$, again by Ordered pairs, so $b' = b$, because $b$ is the only element of $B$ with $\varphi(a, b)$. So $b$ is the only element paired with $a$ in $f$: $f$ is a function on $A$, and $f(a) = b$, so $\varphi(a, f(a))$.
+:::
+::::
+
+This proves the item [Functions from rules](#interface-functions-from-rules) of the interface. A function $A \to B$ is a subset of $A \times B$, so the functions from $A$ to $B$ are all elements of one power set, and Separation collects them.
+
+(set-theory-def-function-set)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-function set in zfc
+```
+:::
+::::
+
+(set-theory-lemma-function-sets)=
+::::{prf:lemma} Function sets in ZFC
+:enumerated: false
+
+For all sets $A$ and $B$ and every set $f$: $f \in B^A$ if and only if $f$ is a function $A \to B$ ({term}`function set <Function set in ZFC>`, {term}`function <Function in ZFC>`).
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+If $f \in B^A$, then $f$ is a function $A \to B$ by the definition of $B^A$. Conversely, a function $f : A \to B$ is a {term}`relation <Relation in ZFC>` from $A$ to $B$, so $f \subseteq A \times B$, and $f \in \mathcal P(A \times B)$ by the definition of the {term}`power set <Power set in ZFC>`. So $f$ is an element of $\mathcal P(A \times B)$ that is a function $A \to B$, and $f \in B^A$.
+:::
+::::
+
+This proves the item [Function sets](#interface-function-sets) of the interface.
+
 (set-theory-def-indexed-union)=
 ::::{div}
 :::{admonition}
@@ -419,7 +464,7 @@ Parts 1 to 4 rewrite with [Ordered pairs](#set-theory-theorem-ordered-pairs) and
 :::
 ::::
 
-This proves the item [Disjoint unions](#interface-disjoint-unions) of the interface, with the one-element set $\{\emptyset\}$.
+Parts 1 to 4 prove the item [Disjoint unions](#interface-disjoint-unions) of the interface, and part 5 proves the item [A one-element set](#interface-one-element-set), with the one-element set $\{\emptyset\}$.
 
 ## Equivalence classes and quotients
 
@@ -506,7 +551,7 @@ Part 1 is the definition of $A/{\sim}$, and part 2 is [Equivalence classes](#set
 :::
 ::::
 
-This proves the item [Quotients](#interface-quotients) of the interface.
+The [integers](#page-set-theory-integers) and the [rational numbers](#page-set-theory-rational-numbers) are quotients of this kind. No item of the interface is about quotients: they are how this foundation builds its numbers, below the interface.
 
 ## Choice
 
@@ -519,4 +564,4 @@ The last axiom of this page is the only one that asserts a set that no formula d
 For every {term}`function <Function in ZFC>` $A$ on a set $I$ with $A(i) \neq \emptyset$ for every $i \in I$, some function $c$ on $I$ has $c(i) \in A(i)$ for every $i \in I$ ({term}`empty set <Empty set in ZFC>`).
 :::
 
-The Axiom of Choice is often stated for a set $F$ of nonempty sets: some function on $F$ picks an element of each. That form is the one above for the function on $F$ whose value at each $x \in F$ is $x$. Conversely, the form above follows from that form applied to the range of $A$: if $d$ picks an element $d(y)$ of each $y$ in the range, then $c(i) := d(A(i))$ picks an element of each $A(i)$. The Axiom of Choice is the item [Choice](#interface-choice) of the interface, and no other page of this section uses it: the real numbers below are built without it.
+The Axiom of Choice is often stated for a set $F$ of nonempty sets: some function on $F$ picks an element of each. That form is the one above for the function on $F$ whose value at each $x \in F$ is $x$. Conversely, the form above follows from that form applied to the range of $A$: if $d$ picks an element $d(y)$ of each $y$ in the range, then $c(i) := d(A(i))$ picks an element of each $A(i)$. No item of the interface needs the Axiom of Choice, and no other page of this section uses it: the real numbers below are built without it. It is stated here because it is part of ZFC. A later chapter that needs choice would add it to the interface as an item, and this axiom would prove it.

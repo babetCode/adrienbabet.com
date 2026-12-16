@@ -281,6 +281,8 @@ The completeness of $\mathbb R$ is a statement about sets, so the last class nee
 :::
 ::::
 
+For every type $\alpha$, `Set α` is itself a type, whose elements are exactly the sets of elements of $\alpha$. Read as the interface reads them, those are the subsets of $\alpha$, so `Set α` is a power set of $\alpha$. This proves the item [Power sets](#interface-power-sets) of the interface.
+
 (type-theory-def-empty-set)=
 ::::{div}
 :::{admonition}

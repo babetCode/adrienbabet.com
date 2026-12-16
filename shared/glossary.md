@@ -216,9 +216,6 @@ Equality in ZFC {tags}`math, logic, set theory`
 Equivalence class in ZFC {tags}`math, set theory`
 : For an {term}`equivalence relation <Equivalence relation in ZFC>` $\sim$ on a set $A$ and an element $a \in A$, the equivalence class of $a$ is $[a] := \{x \in A : x \sim a\}$ ({term}`set-builder notation <Set-builder notation in ZFC>`).
 
-Equivalence relation {tags}`math`
-: A relation $\sim$ on a {term}`set <Set>` $A$ is an equivalence relation when, for all $a, b, c \in A$: $a \sim a$; $a \sim b$ implies $b \sim a$; and $a \sim b$ and $b \sim c$ imply $a \sim c$.
-
 Equivalence relation in ZFC {tags}`math, set theory`
 : A {term}`relation <Relation in ZFC>` $\sim$ on a set $A$ is an equivalence relation when, for all $a, b, c \in A$: $a \sim a$; $a \sim b$ implies $b \sim a$; and $a \sim b$ and $b \sim c$ imply $a \sim c$.
 
@@ -236,6 +233,9 @@ Extended nonnegative real order {tags}`math, number systems`
 
 False in Lean {tags}`math, lean-lang, logic, type theory`
 : The proposition `False` is the inductive type with no constructors. The kernel adds the recursor `False.rec`, which turns a proof $h$ of `False` into an element of $C\,h$, for every type $C\,h$ given for each proof $h$ of `False`.
+
+Family {tags}`math`
+: For a {term}`set <Set>` $I$, a family $(x_i)_{i \in I}$ is a {term}`function` on $I$, and $x_i$ is its value at $i \in I$.
 
 Field {tags}`math`
 : A field is a {term}`commutative ring` with $0 \neq 1$ and with an element $a^{-1}$, the inverse of $a$, for each $a \neq 0$, such that $a \cdot a^{-1} = 1$.
@@ -267,8 +267,17 @@ Floor ring in Lean {tags}`math, type theory`
 Formula in ZFC {tags}`math, logic, set theory`
 : The formulas of ZFC are the strings of symbols built by these rules: $x \in y$ is a formula for all variables $x$ and $y$; and for all formulas $\varphi$ and $\psi$ and every variable $x$, $\lnot\varphi$, $(\varphi \land \psi)$ and $\exists x\,\varphi$ are formulas.
 
+Function {tags}`math`
+: A function $f : A \to B$ from a {term}`set <Set>` $A$ to a set $B$, also called a function on $A$, gives for each element $a$ of $A$ exactly one element $f(a)$ of $B$, its value at $a$.
+
+Function set {tags}`math`
+: For {term}`sets <Set>` $A$ and $B$, a function set from $A$ to $B$ is a set $B^A$ whose elements are exactly the {term}`functions <Function>` $A \to B$.
+
 Function in ZFC {tags}`math, set theory`
 : A function $f : A \to B$ from a {term}`set <Set in ZFC>` $A$ to a set $B$, also called a function on $A$, is a {term}`relation <Relation in ZFC>` $f$ from $A$ to $B$ such that, for every $a \in A$, exactly one $b$ has $(a, b) \in f$; that $b$ is written $f(a)$, the value of $f$ at $a$ ({term}`unique existence <Unique existence in ZFC>`).
+
+Function set in ZFC {tags}`math, set theory`
+: For {term}`sets <Set in ZFC>` $A$ and $B$, $B^A := \{f \in \mathcal P(A \times B) : f \text{ is a function } A \to B\}$ ({term}`power set <Power set in ZFC>`, {term}`Cartesian product <Cartesian product in ZFC>`, {term}`function <Function in ZFC>`, {term}`set-builder notation <Set-builder notation in ZFC>`).
 
 Greatest common divisor in Lean {tags}`math, number systems, type theory`
 : For {term}`natural numbers <Natural number in Lean>` $m$ and $n$, `Nat.gcd m n`, written $\gcd\,m\,n$, is `if m = zero then n else gcd (n % m) m`, using {term}`if-then-else <If-then-else in Lean>` and the {term}`remainder <Natural number remainder in Lean>`. It is defined by structural recursion on a bound for $m$ (Lean's `WellFounded.Nat.fix`), as the remainder is.
@@ -307,7 +316,7 @@ Independent functions {tags}`math, probability theory`
 : For a {term}`probability measure` $\mu$ on a {term}`measurable space` $(\Omega, \mathcal F)$, two {term}`measurable functions <Measurable function>` $X, Y : \Omega \to \mathbb R$ are independent when $\mu\big(X^{-1}[A] \cap Y^{-1}[B]\big) = \mu\big(X^{-1}[A]\big) \cdot \mu\big(Y^{-1}[B]\big)$ for all {term}`Borel sets <Borel set>` $A$ and $B$ ({term}`preimage`, {term}`intersection`).
 
 Indexed union {tags}`math`
-: For a family $(A_i)_{i \in I}$ of {term}`subsets <Subset>` of a {term}`set <Set>` $X$, the union of the family is $\bigcup_{i \in I} A_i := \{x \in X : x \in A_i \text{ for some } i \in I\}$.
+: For a {term}`family` $(A_i)_{i \in I}$ of {term}`subsets <Subset>` of a {term}`set <Set>` $X$, the union of the family is $\bigcup_{i \in I} A_i := \{x \in X : x \in A_i \text{ for some } i \in I\}$.
 
 Indexed union in Lean {tags}`math, type theory`
 : For a family $s : \iota \to$ `Set α` of {term}`sets <Set in Lean>`, the indexed union `⋃ i, s i` (Mathlib's `Set.iUnion s`) is the set whose elements are the $x : \alpha$ with $x \in s\,i$ for some $i : \iota$ (an {term}`existential quantifier <Existential quantifier in Lean>`).
@@ -511,7 +520,7 @@ Lower bounds in Lean {tags}`math, type theory`
 : In a {term}`partial order <Partial order in Lean>` $\alpha$, the lower bounds of a {term}`set <Set in Lean>` $s$ form the set `lowerBounds s := {x | ∀ a, a ∈ s → x ≤ a}`.
 
 Matrix {tags}`math, linear algebra`
-: For {term}`sets <Set>` $I$ and $J$, an $I \times J$ matrix is a family $M = (M_i)_{i \in I}$ of {term}`vectors <Vector>` $M_i$ on $J$, the rows of $M$; its entry in row $i \in I$ and column $j \in J$ is $M_{ij} := M_i(j)$.
+: For {term}`sets <Set>` $I$ and $J$, an $I \times J$ matrix is a {term}`family` $M = (M_i)_{i \in I}$ of {term}`vectors <Vector>` $M_i$ on $J$, the rows of $M$; its entry in row $i \in I$ and column $j \in J$ is $M_{ij} := M_i(j)$.
 
 Matrix difference {tags}`math, linear algebra`
 : For $I \times J$ {term}`matrices <Matrix>` $M$ and $N$, the difference $M - N$ is the $I \times J$ matrix with entries $(M - N)_{ij} := M_{ij} - N_{ij}$ ({term}`subtraction`).
@@ -672,6 +681,9 @@ Nonnegative rational in Lean {tags}`math, number systems, type theory`
 Nonnegative real number {tags}`math, number systems`
 : The nonnegative real numbers are the elements of $[0, \infty) := \{r \in \mathbb R : 0 \le r\}$, the {term}`real numbers <Real number>` $r$ with $0 \le r$.
 
+One-element set {tags}`math`
+: A {term}`set <Set>` $A$ has exactly one element when some $a \in A$ has $x = a$ for every $x \in A$.
+
 Option type in Lean {tags}`math, lean-lang, type theory`
 : For a type $\alpha$, `Option α` is the inductive type with the constructors `none : Option α` and `some : α → Option α`. The kernel adds the recursor `Option.rec`.
 
@@ -691,13 +703,13 @@ Pair set in ZFC {tags}`math, set theory`
 : For {term}`sets <Set in ZFC>` $a$ and $b$, the pair $\{a, b\}$ is the set $p$ with $x \in p \leftrightarrow (x = a \lor x = b)$ for every $x$ ({term}`equality <Equality in ZFC>`, {term}`disjunction <Disjunction in ZFC>`).
 
 Pairwise disjoint family {tags}`math`
-: A family $(A_i)_{i \in I}$ of {term}`sets <Set>` is pairwise disjoint when $A_i$ and $A_j$ are {term}`disjoint <Disjoint sets>` for every two distinct $i, j \in I$.
+: A {term}`family` $(A_i)_{i \in I}$ of {term}`sets <Set>` is pairwise disjoint when $A_i$ and $A_j$ are {term}`disjoint <Disjoint sets>` for every two distinct $i, j \in I$.
 
 Pairwise disjoint family in Lean {tags}`math, type theory`
 : A family $s : \iota \to$ `Set α` of {term}`sets <Set in Lean>` is pairwise disjoint, `Pairwise (Disjoint on s)`, when `Disjoint (s i) (s j)` for all $i, j : \iota$ with $i \ne j$ ({term}`disjoint sets <Disjoint sets in Lean>`, {term}`inequality <Inequality in Lean>`).
 
 Partial order {tags}`math`
-: A partial order on a {term}`set <Set>` $A$ is a relation $\le$ on $A$ such that, for all $a, b, c \in A$: $a \le a$; $a \le b$ and $b \le c$ imply $a \le c$; and $a \le b$ and $b \le a$ imply $a = b$.
+: A partial order on a {term}`set <Set>` $A$ is a {term}`relation` $\le$ on $A$ such that, for all $a, b, c \in A$: $a \le a$; $a \le b$ and $b \le c$ imply $a \le c$; and $a \le b$ and $b \le a$ imply $a = b$.
 
 Partial order in Lean {tags}`math, type theory`
 : For a type $\alpha$, an instance of the class `PartialOrder α` provides relations $\le$ and $<$ on $\alpha$ with these laws, for all $a, b, c : \alpha$: $a \le a$; $a \le b \to b \le c \to a \le c$; $a < b \leftrightarrow a \le b \land \lnot(b \le a)$; and $a \le b \to b \le a \to a = b$ ({term}`logical equivalence <Logical equivalence in Lean>`, {term}`conjunction <Conjunction in Lean>`, {term}`negation <Negation in Lean>`, {term}`equality <Equality in Lean>`).
@@ -717,6 +729,9 @@ Positive semidefinite matrix {tags}`math, linear algebra`
 Power {tags}`math`
 : For an element $a$ of a {term}`commutative ring` and a {term}`natural number` $n$, the power $a^n$ is defined by recursion on $n$: $a^0 := 1$ and $a^{n + 1} := a^n \cdot a$.
 
+Power set {tags}`math`
+: For a {term}`set <Set>` $A$, a power set of $A$ is a set $\mathcal P(A)$ whose elements are exactly the {term}`subsets <Subset>` of $A$.
+
 Power set in ZFC {tags}`math, set theory`
 : For a {term}`set <Set in ZFC>` $A$, the power set $\mathcal P(A)$ is the set $P$ with $x \in P \leftrightarrow x \subseteq A$ for every $x$ ({term}`subset <Subset in ZFC>`).
 
@@ -734,9 +749,6 @@ Preimage in ZFC {tags}`math, set theory`
 
 Probability measure {tags}`math, probability theory`
 : A {term}`measure` $\mu$ on a {term}`measurable space` $(\Omega, \mathcal F)$ is a probability measure when $\mu(\Omega) = 1$.
-
-Quotient {tags}`math`
-: For an {term}`equivalence relation` $\sim$ on a {term}`set <Set>` $A$, a quotient of $A$ by $\sim$ is a set $A/{\sim}$ together with a function $a \mapsto [a]$ from $A$ to $A/{\sim}$ such that every element of $A/{\sim}$ is $[a]$ for some $a \in A$, and $[a] = [b]$ exactly when $a \sim b$, for all $a, b \in A$.
 
 Quotient in Lean {tags}`math, lean-lang, type theory`
 : For a {term}`setoid <Setoid in Lean>` $s$ on a type $\alpha$, the quotient type `Quotient s` is `Quot s.r`, the kernel's quotient of $\alpha$ by the relation of $s$, and the element of `Quotient s` that $a : \alpha$ maps to, written `⟦a⟧`, is `Quot.mk s.r a`.
@@ -927,6 +939,9 @@ Real subtraction in Lean {tags}`math, number systems, type theory`
 Real supremum in Lean {tags}`math, number systems, type theory`
 : For a {term}`set <Set in Lean>` $s$ of {term}`real numbers <Real number in Lean>`, `sSup s` is defined by cases with a {term}`dependent if-then-else <Dependent if-then-else in Lean>`: if $s$ is {term}`nonempty <Nonempty set in Lean>` and {term}`bounded above <Bounded above in Lean>` (a {term}`conjunction <Conjunction in Lean>`, decided by {term}`classical decidability <Classical decidability in Lean>`), it is `Classical.choose` ({term}`Classical choose <Classical choose in Lean>`) of the proof `Real.exists_isLUB` that $s$ has a {term}`least upper bound <Least upper bound in Lean>`, and otherwise it is $0$.
 
+Relation {tags}`math`
+: A relation on a {term}`set <Set>` $A$ is a property $R$ of two elements of $A$, and $a \mathrel{R} b$ says that $R$ holds of $a$ and $b$.
+
 Relation in ZFC {tags}`math, set theory`
 : A relation from a {term}`set <Set in ZFC>` $A$ to a set $B$ is a {term}`subset <Subset in ZFC>` $R$ of $A \times B$, and $a\,R\,b$ means $(a, b) \in R$. A relation on $A$ is a relation from $A$ to $A$ ({term}`Cartesian product <Cartesian product in ZFC>`).
 
@@ -1048,7 +1063,7 @@ Variance {tags}`math, probability theory, kalman filtering`
 : For a {term}`probability measure` $\mu$ and a {term}`square-integrable function` $X$, the variance of $X$ is $\operatorname{Var}_\mu(X) := \int (X - E_\mu X)^2 \, d\mu$ ({term}`Lebesgue integral`, {term}`mean`, {term}`power`), the integral of the function $\omega \mapsto (X(\omega) - E_\mu X)^2$.
 
 Vector {tags}`math, linear algebra`
-: For a {term}`set <Set>` $I$, a vector on $I$ is a function $x : I \to \mathbb R$ ({term}`real number`); its entry at $i \in I$ is $x_i := x(i)$.
+: For a {term}`set <Set>` $I$, a vector on $I$ is a {term}`function` $x : I \to \mathbb R$ ({term}`real number`); its entry at $i \in I$ is $x_i := x(i)$.
 
 Vector sum {tags}`math, linear algebra`
 : For {term}`vectors <Vector>` $x$ and $y$ on a {term}`set <Set>` $I$, the sum $x + y$ is the vector on $I$ with entries $(x + y)_i := x_i + y_i$.

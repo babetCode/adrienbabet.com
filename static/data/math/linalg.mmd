@@ -105,12 +105,14 @@ flowchart TB
   end
 
   subgraph IL["Interface: Logic, sets and functions"]
-    IF_QUOT(["Quotients: a quotient A/∼ for every equivalence relation ∼ on A;<br/>for f : A → B with a ∼ b → f(a) = f(b), some f̄ : A/∼ → B with f̄([a]) = f(a)"])
-    IF_DISJ(["Disjoint unions: a disjoint union A ⊔ B with ι₁ : A → A ⊔ B and ι₂ : B → A ⊔ B;<br/>for f : A → C and g : B → C, some [f, g] : A ⊔ B → C with [f, g](ι₁(a)) = f(a)<br/>and [f, g](ι₂(b)) = g(b); a set with exactly one element"])
+    IF_FUNRULE(["Functions from rules: if every a ∈ A has exactly one b ∈ B with R(a, b),<br/>some f : A → B has R(a, f(a)) for every a ∈ A"])
+    IF_POWSET(["Power sets: for every set A, a power set 𝒫(A) of A"])
+    IF_FUNSET(["Function sets: for all sets A and B, a function set Bᴬ"])
+    IF_ONE(["A one-element set: some set has exactly one element"])
+    IF_DISJ(["Disjoint unions: a disjoint union A ⊔ B with ι₁ : A → A ⊔ B and ι₂ : B → A ⊔ B;<br/>for f : A → C and g : B → C, some [f, g] : A ⊔ B → C with [f, g](ι₁(a)) = f(a)<br/>and [f, g](ι₂(b)) = g(b)"])
     IF_SUBSET(["Subsets are sets: every subset S of A is a set,<br/>and every f : A → B restricts to f|S : S → B"])
     IF_FUNEXT(["Function extensionality: for f, g : A → B,<br/>if f(x) = g(x) for every x ∈ A, then f = g"])
     IF_SETS(["Sets: for every set A and property p of its elements, the subset {x ∈ A : p(x)},<br/>with a ∈ {x ∈ A : p(x)} ↔ p(a) for a ∈ A; subsets of A with the same elements are equal"])
-    IF_CHOICE(["Choice: for every family of nonempty sets Aᵢ, i ∈ I,<br/>some function c on I has c(i) ∈ Aᵢ for every i ∈ I"])
     IF_CASES(["Definition by cases: for every statement p and a, b ∈ A,<br/>an element of A that is a if p holds and b otherwise"])
     IF_EM(["Excluded middle: p ∨ ¬p for every statement p"])
     IF_EQ(["Equality: a = a, a = b → b = a, a = b → b = c → a = c,<br/>and a = b → (P(a) → P(b)) for every property P"])
@@ -118,8 +120,6 @@ flowchart TB
   end
 
   subgraph ISV["Interface: Vocabulary of sets, functions and relations"]
-    IF_QUOTDEF["quotient A/∼: a set with [a] ∈ A/∼ for each a ∈ A,<br/>every element some [a], and [a] = [b] ↔ a ∼ b"]
-    IF_EQREL["equivalence relation ∼ on A: reflexive, symmetric and transitive"]
     IF_DISJDEF["disjoint union A ⊔ B: a set with ι₁ : A → A ⊔ B and ι₂ : B → A ⊔ B, both one-to-one,<br/>ι₁(a) ≠ ι₂(b), and every element some ι₁(a) or some ι₂(b)"]
     IF_CASESDEF["definition by cases: (a if p, and b otherwise)<br/>is a when p holds and b when it does not"]
     IF_PAIRWISE["pairwise disjoint family: Aᵢ and Aⱼ disjoint<br/>for every two distinct i, j ∈ I"]
@@ -133,6 +133,12 @@ flowchart TB
     IF_INTER["intersection: A ∩ B := {x ∈ X : x ∈ A and x ∈ B} for A, B ⊆ X"]
     IF_UNION["union: A ∪ B := {x ∈ X : x ∈ A or x ∈ B} for A, B ⊆ X"]
     IF_NONEMPTY["nonempty set: a set with at least one element"]
+    IF_FUNSETDEF["function set Bᴬ: a set whose elements are exactly the functions A → B"]
+    IF_POWDEF["power set 𝒫(A): a set whose elements are exactly the subsets of A"]
+    IF_ONEDEF["one-element set A: some a ∈ A with x = a for every x ∈ A"]
+    IF_REL["relation R on A: a property R of two elements a, b of A, written a R b"]
+    IF_FAMILY["family (xᵢ)_(i ∈ I): a function on I, with value xᵢ at i"]
+    IF_FUNC["function f : A → B: exactly one value f(a) ∈ B for each a ∈ A"]
     IF_SUBSETOF["subset: S ⊆ A when every element of S is an element of A"]
     IF_SET["set: a collection of objects, its elements; a ∈ A"]
   end
@@ -202,12 +208,10 @@ flowchart TB
   IF_FSUM --> IF_FSUMDEF & IF_FINITE & IF_MINUS
   IF_FINSET --> IF_FINITE & IF_DISJDEF
   IF_FSUMWD --> IF_FSUMDEF & IF_FINITE
-  IF_QUOT --> IF_QUOTDEF & IF_EQREL
-  IF_DISJ --> IF_DISJDEF & IF_SET
-  IF_SUBSET --> IF_SUBSETOF & IF_SET
-  IF_FUNEXT --> IF_SET & IF_LOGIC
+  IF_DISJ --> IF_DISJDEF & IF_FUNC
+  IF_SUBSET --> IF_SUBSETOF & IF_FUNC
+  IF_FUNEXT --> IF_FUNC & IF_LOGIC
   IF_SETS --> IF_SUBSETOF & IF_SET & IF_LOGIC
-  IF_CHOICE --> IF_NONEMPTY & IF_SET
   IF_CASES --> IF_CASESDEF & IF_SET & IF_LOGIC
   IF_EM --> IF_LOGIC
   IF_EQ --> IF_LOGIC
@@ -233,17 +237,15 @@ flowchart TB
   IF_MAX --> IF_LINORD & IF_CASES
   IF_LINORD --> IF_PORD
   IF_LT --> IF_PORD
-  IF_PORD --> IF_SET & IF_LOGIC
-  IF_QUOTDEF --> IF_EQREL & IF_SET
-  IF_EQREL --> IF_SET & IF_LOGIC
-  IF_DISJDEF --> IF_SET & IF_LOGIC
+  IF_PORD --> IF_REL
+  IF_DISJDEF --> IF_FUNC & IF_LOGIC
   IF_CASESDEF --> IF_SET & IF_LOGIC
-  IF_PAIRWISE --> IF_DISJOINT
+  IF_PAIRWISE --> IF_DISJOINT & IF_FAMILY
   IF_DISJOINT --> IF_SET
-  IF_IUNION --> IF_SUBSETOF & IF_SETS
-  IF_RANGE --> IF_SET & IF_SETS
-  IF_PREIMAGE --> IF_SUBSETOF & IF_SETS
-  IF_IMAGE --> IF_SUBSETOF & IF_SETS
+  IF_IUNION --> IF_SUBSETOF & IF_SETS & IF_FAMILY
+  IF_RANGE --> IF_FUNC & IF_SETS
+  IF_PREIMAGE --> IF_SUBSETOF & IF_SETS & IF_FUNC
+  IF_IMAGE --> IF_SUBSETOF & IF_SETS & IF_FUNC
   IF_SINGLETON --> IF_SET & IF_SETS
   IF_DIFF --> IF_SET & IF_SETS
   IF_INTER --> IF_SUBSETOF & IF_SETS
@@ -251,6 +253,16 @@ flowchart TB
   IF_NONEMPTY --> IF_SET
   IF_SUBSETOF --> IF_SET
   IF_SET --> IF_LOGIC
+  IF_FUNRULE --> IF_FUNC & IF_SET & IF_LOGIC
+  IF_POWSET --> IF_POWDEF
+  IF_FUNSET --> IF_FUNSETDEF
+  IF_ONE --> IF_ONEDEF
+  IF_FUNSETDEF --> IF_FUNC & IF_SET
+  IF_POWDEF --> IF_SUBSETOF & IF_SET
+  IF_ONEDEF --> IF_SET & IF_LOGIC
+  IF_REL --> IF_SET & IF_LOGIC
+  IF_FAMILY --> IF_FUNC
+  IF_FUNC --> IF_SET
 
   %% ───────── Styling ─────────
   classDef defn fill:#e8f0fe,stroke:#3b6db3,color:#111
@@ -260,5 +272,5 @@ flowchart TB
   class SYMM,PSD,PD,BLOCK,VECTOR,MATRIX,VECSUM,MATDIFF,TRANSPOSE,DOT,MATVEC,MATMUL,IDENTITY,INVERTIBLE,INVERSE defn
   class LEM_PDPSD,LEM_SYMMBLOCK,THM_SCHUREQ,THM_FB11,LEM_PSDSWAP,LEM_DISJFUN,LEM_BLOCKVEC,LEM_BLOCKT,THM_DOT,THM_MATMUL,THM_MATONE,THM_TRANSPOSE,LEM_INVUNIQUE,LEM_INVERSE thm
   class G goal
-  class IF_REALDEF,IF_NATDEF,IF_FSUMDEF,IF_FINITE,IF_CPLFIELD,IF_ABS,IF_OFIELD,IF_DIV,IF_FIELD,IF_POWER,IF_MINUS,IF_CRING,IF_GLB,IF_LUB,IF_BDDBELOW,IF_BDDABOVE,IF_LOWER,IF_UPPER,IF_MIN,IF_MAX,IF_LINORD,IF_LT,IF_PORD,IF_QUOTDEF,IF_EQREL,IF_DISJDEF,IF_CASESDEF,IF_PAIRWISE,IF_DISJOINT,IF_IUNION,IF_RANGE,IF_PREIMAGE,IF_IMAGE,IF_SINGLETON,IF_DIFF,IF_INTER,IF_UNION,IF_NONEMPTY,IF_SUBSETOF,IF_SET defn
-  class IF_RCOMPLETE,IF_RFIELD,IF_NAT,IF_SUMPICK,IF_SUMDISJ,IF_FSUM,IF_FINSET,IF_FSUMWD,IF_QUOT,IF_DISJ,IF_SUBSET,IF_FUNEXT,IF_SETS,IF_CHOICE,IF_CASES,IF_EM,IF_EQ,IF_LOGIC iface
+  class IF_REALDEF,IF_NATDEF,IF_FSUMDEF,IF_FINITE,IF_CPLFIELD,IF_ABS,IF_OFIELD,IF_DIV,IF_FIELD,IF_POWER,IF_MINUS,IF_CRING,IF_GLB,IF_LUB,IF_BDDBELOW,IF_BDDABOVE,IF_LOWER,IF_UPPER,IF_MIN,IF_MAX,IF_LINORD,IF_LT,IF_PORD,IF_DISJDEF,IF_CASESDEF,IF_PAIRWISE,IF_DISJOINT,IF_IUNION,IF_RANGE,IF_PREIMAGE,IF_IMAGE,IF_SINGLETON,IF_DIFF,IF_INTER,IF_UNION,IF_NONEMPTY,IF_SUBSETOF,IF_SET,IF_FUNSETDEF,IF_POWDEF,IF_ONEDEF,IF_REL,IF_FAMILY,IF_FUNC defn
+  class IF_RCOMPLETE,IF_RFIELD,IF_NAT,IF_SUMPICK,IF_SUMDISJ,IF_FSUM,IF_FINSET,IF_FSUMWD,IF_DISJ,IF_SUBSET,IF_FUNEXT,IF_SETS,IF_CASES,IF_EM,IF_EQ,IF_LOGIC,IF_FUNRULE,IF_POWSET,IF_FUNSET,IF_ONE iface
