@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-
 """
 Download the Wikipedia articles the books link to and convert them to Markdown.
 

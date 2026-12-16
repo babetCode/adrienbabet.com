@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-
 """
 Download Stanford Encyclopedia of Philosophy articles and convert them to Markdown.
 

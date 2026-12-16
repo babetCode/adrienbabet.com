@@ -16,7 +16,7 @@ Ordinary language does not fit together like a puzzle. Words are colloquially us
 
 [^english-disputes]: Dozens of examples can be found at https://en.wikipedia.org/wiki/List_of_English_words_with_disputed_usage and https://en.wikipedia.org/wiki/English_usage_controversies.
 
-### Goal of the definition
+### Goals of definition
 
 Most dictionaries aim to describe how words are used colloquially [^colloquial-dictionary] and are therefore only somewhat helpful for precision. These are called *descriptive definitions*.
 
@@ -28,7 +28,7 @@ Most dictionaries aim to describe how words are used colloquially [^colloquial-d
 ```
 :::
 
-However, instead of asking "how do people usually use this word?", we might prefer to ask "what definition of this word is best suited to describe the things we wish to talk about?". Definitions which are chosen this way are called *stipulative definitions*.
+However, instead of asking "how do people usually use this word?", we might instead ask "what definition of this word is best suited to describe the things we wish to talk about?". Definitions which are chosen this way are called *stipulative definitions*.
 
 :::{admonition}
 :class: dictionary
@@ -36,19 +36,21 @@ However, instead of asking "how do people usually use this word?", we might pref
 ```
 :::
 
-For example, once the word "even" is stipulated to mean "a multiple of two", the sentence "every even number is a multiple of two" cannot turn out false. A mathematical definitions are stipulative; they decide what a word will mean, and the proofs work out what follows.
+For example, once the word "even" is stipulated to mean "a multiple of two", the sentence "every even number is a multiple of two" cannot turn out false. Mathematical definitions are stipulative; they decide what a word will mean, and the proofs work out what follows. The definitions in this book are stipulative.
 
-## Method of the definition
+### Methods of definition
 
-A definition can point, as when someone says "that color is teal". That is an {term}`ostensive definition`, and nobody can point at a number. Every definition in this book except a few at the bottom, which [the interface](#page-foundations) handles differently, states a condition instead:
+All definitions, whether {term}`descriptive <descriptive definition>` or {term}`stipulative <stipulative definition>`, can use either of two methods: they can define by example, or by requirements. When an example is used as a definition, we call it *ostensive*.
 
 :::{admonition}
 :class: dictionary
-```{embed} #term-intensional definition
+```{embed} #term-ostensive definition
 ```
 :::
 
-One way to state a condition is to list everything that meets it:
+For example, if you ask "what is cyan?", and someone points at a [robin egg](https://commons.wikimedia.org/wiki/File:American_Robin_Eggs_in_Nest.jpg) and says "that color is cyan", that is an ostensive definition. While this is a fast way to get a heuristic for concrete concepts, it may lack precision, especially when the term sometimes labels things much different from those listed[^ostensive-clarification].
+
+The most precise ostensive definition points out every member of the category. We call this *extensional*.
 
 :::{admonition}
 :class: dictionary
@@ -56,11 +58,27 @@ One way to state a condition is to list everything that meets it:
 ```
 :::
 
-Defining $S$ as $\{a, b, c\}$ says that $x \in S$ exactly when $x = a$ or $x = b$ or $x = c$. That is a condition, so a list is a kind of intensional definition, even though the two are [often presented as opposites](https://en.wikipedia.org/wiki/Extensional_and_intensional_definitions). It only works when there are finitely many things to list: there is no list of the even numbers.
+For example, english-speaking children are often taught the extensional definition of the alphabet:
 
-The oldest way is Plato's: start from a broader category and narrow it by a property, as *rational animal* narrows *animal* [@sep-analysis]. That is a {term}`genus–differentia definition`. "Even integer" is one: the genus is the integers, and the differentia is being a multiple of two.
+:::{div .text-center}
+a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z.
+:::
 
-Most definitions in this book have neither shape. Their condition is just some statement about other words, and what matters is how that statement relates to the word being defined.
+However, there are many categories which we wish to define precisely, but which are too big to enumerate. In order to define these terms, we must use requirements. If a definition uses a rule or set of requirements which are necessary and sufficient to be described by a word, we call it *intensional*.
+
+[^ostensive-clarification]: Without clarification, one might assume that only eggs could be cyan.
+
+:::{admonition}
+:class: dictionary
+```{embed} #term-intensional definition
+```
+:::
+
+For example, our definition of "intensional definition" is itself intensional:
+- if a definition is intensional $\rightarrow$ then it is a rule or set of requirements which are necessary and sufficient to be in the category labeled by the term *(necessary)*.
+- If a definition is a rule or set of requirements which are necessary and sufficient to be in the category labeled by the term $\rightarrow$ then it is intensional *(sufficient)*.
+
+Since "being on the list" is a requirement of {term}`extensional definitions <extensional definition>`, they are also intensional.
 
 ## Two tests
 

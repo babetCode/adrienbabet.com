@@ -257,7 +257,7 @@ Extended nonnegative real order {tags}`math, number systems`
 : For {term}`extended nonnegative real numbers <Extended nonnegative real number>` $x$ and $y$, $x \le y$ when $y = \infty$, or when $x$ and $y$ are {term}`nonnegative real numbers <Nonnegative real number>` with $x \le y$ in $\mathbb R$.
 
 Extensional definition {tags}`math, logic`
-: (Of a term) an {term}`intensional definition` whose requirement is to be one of the objects on a given list.
+: (Of a term) a definition which lists all members of the category labeled by the term.
 
 False in Lean {tags}`math, lean-lang, logic, type theory`
 : The proposition `False` is the inductive type with no constructors. The kernel adds the recursor `False.rec`, which turns a proof $h$ of `False` into an element of $C\,h$, for every type $C\,h$ given for each proof $h$ of `False`.
@@ -464,7 +464,7 @@ Integral of a simple function {tags}`math, measure theory`
 : For a {term}`probability measure` $\mu$ on a {term}`measurable space` $(\Omega, \mathcal F)$ and a {term}`simple function` $s$, the integral of $s$ is the {term}`real number` $\int s \, d\mu := \sum_{a \in \operatorname{ran} s} a \cdot \mu\big(s^{-1}[\{a\}]\big)$ ({term}`finite sum`, {term}`range`, {term}`preimage`, {term}`singleton`).
 
 Intensional definition {tags}`math, kinesiology, logic`
-: (Of a term) a set of requirements which are necessary and sufficient to be in the category labeled by the term.
+: (Of a term) a definition consisting of a rule or set of requirements which are necessary and sufficient to be in the category labeled by the term.
 
 Intersection {tags}`math`
 : For {term}`subsets <Subset>` $A$ and $B$ of a {term}`set <Set>` $X$, the intersection of $A$ and $B$ is $A \cap B := \{x \in X : x \in A \text{ and } x \in B\}$.
@@ -740,7 +740,7 @@ Ordering in Lean {tags}`math, lean-lang, type theory`
 : The type `Ordering` is the inductive type with the three constructors `lt`, `eq` and `gt`.
 
 Ostensive definition {tags}`math, logic`
-: (Of a term) a definition that points out members of the category labeled by the term, in the context where the term is introduced.
+: (Of a term) a definition which defines a term by pointing out members of the category labeled by the term.
 
 Pair set in ZFC {tags}`math, set theory`
 : For {term}`sets <Set in ZFC>` $a$ and $b$, the pair $\{a, b\}$ is the set $p$ with $x \in p \leftrightarrow (x = a \lor x = b)$ for every $x$ ({term}`equality <Equality in ZFC>`, {term}`disjunction <Disjunction in ZFC>`).
