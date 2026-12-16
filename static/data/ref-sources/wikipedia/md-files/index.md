@@ -1,6 +1,6 @@
 # Wikipedia
 
-Total articles: 37
+Total articles: 38
 
 - [Bézout's identity](<Bézout's_identity.md>)
 - [Circular definition](<Circular_definition.md>)
@@ -15,6 +15,7 @@ Total articles: 37
 - [Euclid's lemma](<Euclid's_lemma.md>)
 - [Euclidean algorithm](<Euclidean_algorithm.md>)
 - [Euclidean division](<Euclidean_division.md>)
+- [Extensional and intensional definitions](<Extensional_and_intensional_definitions.md>)
 - [Greatest common divisor](<Greatest_common_divisor.md>)
 - [Integer](<Integer.md>)
 - [Interface (computing)](<Interface_(computing).md>)

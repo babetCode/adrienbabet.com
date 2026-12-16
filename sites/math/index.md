@@ -13,6 +13,8 @@ Ordinary language does not fit together like a puzzle. Words are colloquially us
 ---
 brainstorming
 
+https://en.wikipedia.org/wiki/Extensional_and_intensional_definitions
+
 In W. D. Ross's translation of the 350 BCE treatise *Metaphysics*, Aristotle writes "definition is the formula of the essence" [-@aristotle_metaphysics_ross]. However, there are many ways to describe a things essence.  Luckily, logicians have been working on this
 
 and the language was precisely {term}`defined <definition>`. Because of this, it is a good outlet for my urge to try and make a well-founded model of the (likely not so well-founded) world.
