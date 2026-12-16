@@ -471,7 +471,7 @@ Here $e$ lists the elements of $S$ as $e(0), \ldots, e(n - 1)$, and $s_n$ adds u
 { "src": "/data/math/interface.mmd", "label": "The interface of the math book: its vocabulary of sets, functions, relations, order, algebra, numbers and finite sums, and its items about logic, sets, functions, power sets, function sets, the natural numbers, the real numbers and finite sums, which the later chapters assume and each foundation proves" }
 ```
 
-The interface. The rectangles are its vocabulary, defined above, and the rounded boxes are its items, stated below. Each arrow points from a node to a {term}`definition` that its statement uses, or to an item that provides an object it uses. Neither foundation appears here: each one's diagram contains this one and adds, for every item, solid arrows to the definitions that build it and dashed arrows to the results that prove it. Drag to pan, pinch or hold Ctrl/⌘ and scroll to zoom, and press Fit to see the whole graph again.
+The interface. The rectangles are its vocabulary, defined above, and the rounded boxes are its items, stated below. Each arrow points from a node to a {term}`definition <Intensional definition>` that its statement uses, or to an item that provides an object it uses. Neither foundation appears here: each one's diagram contains this one and adds, for every item, solid arrows to the definitions that build it and dashed arrows to the results that prove it. Drag to pan, pinch or hold Ctrl/⌘ and scroll to zoom, and press Fit to see the whole graph again.
 :::
 
 Each item below is stated once and proved twice, and each says where each foundation proves it. The later chapters link to these items, never to a foundation.
