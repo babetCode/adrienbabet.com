@@ -134,6 +134,38 @@ The {term}`least upper bound` of a set is the least of all its upper bounds, and
 
 Russell's vicious-circle principle forbids this: "whatever involves *all* of a collection must not be one of the collection" [@sep-definitions]. Mathematics needs least upper bounds to define the real numbers, so this book accepts impredicative definitions.
 
+The adjectives so far sort definitions in two independent ways, by what a definition is for and by how it states its meaning, and some of them imply others:
+
+```{mermaid}
+flowchart BT
+    subgraph purpose["What it is for"]
+        direction BT
+        descriptive["descriptive"] --> nominal["nominal"]
+        stipulative["stipulative"] --> nominal
+        real["real"]
+    end
+    subgraph form["How it states its meaning"]
+        direction BT
+        genus["genus–differentia"] --> explicit["explicit"]
+        explicit --> intensional["intensional"]
+        circular["circular"] --> intensional
+        conditional["conditional"] --> intensional
+        recursive["recursive"] --> intensional
+        impredicative["impredicative"] --> intensional
+        extensional["extensional"] -.->|"restates as"| intensional
+        ostensive["ostensive"]
+    end
+    subgraph tests["Tests"]
+        direction BT
+        eliminable["eliminable"]
+        conservative["conservative"]
+    end
+    explicit --> eliminable
+    explicit --> conservative
+```
+
+*A solid arrow from one adjective to another means that every definition described by the first is also described by the second: every explicit definition is intensional, eliminable and conservative. The dashed arrow means that a list can be restated as a condition. Ostensive has no arrows, because pointing leaves the condition to the listener. A definition takes one adjective from each group, so a definition in this book is stipulative, and also intensional or one of the kinds below it.*
+
 ## Definitions form a graph
 
 Each definition uses words defined before it, and each proof uses results proved before it. Every chapter draws these dependencies as a diagram. Each node is a definition, a lemma, a theorem, or a fact the chapter assumes without proof. Each arrow points from a node to something it depends on: a solid arrow to a definition that its statement uses, and a dashed arrow to a result that its proof uses. A definition can depend on a fact as well as on other definitions: the power points to [the natural numbers](#interface-natural-numbers), the fact that guarantees its two clauses define a function.
