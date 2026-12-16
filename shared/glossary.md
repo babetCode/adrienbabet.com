@@ -469,7 +469,7 @@ Integral of a simple function {tags}`math, measure theory`
 : For a {term}`probability measure` $\mu$ on a {term}`measurable space` $(\Omega, \mathcal F)$ and a {term}`simple function` $s$, the integral of $s$ is the {term}`real number` $\int s \, d\mu := \sum_{a \in \operatorname{ran} s} a \cdot \mu\big(s^{-1}[\{a\}]\big)$ ({term}`finite sum`, {term}`range`, {term}`preimage`, {term}`singleton`).
 
 Intensional definition {tags}`math, kinesiology, logic`
-: A {term}`definition` which is not {term}`ostensive <ostensive definition>`, and whose {term}`definiens` consists of a rule or set of requirements which are necessary and sufficient to be in the category labeled by the {term}`definiendum`.
+: A {term}`definition` whose {term}`definiens` consists of a rule or set of requirements which are necessary and sufficient to be in the category labeled by the {term}`definiendum`.
 
 Intersection {tags}`math`
 : For {term}`subsets <Subset>` $A$ and $B$ of a {term}`set <Set>` $X$, the intersection of $A$ and $B$ is $A \cap B := \{x \in X : x \in A \text{ and } x \in B\}$.

@@ -6,7 +6,7 @@ subtitle: "Proofs built on one short interface"
 description: "A book of proofs, organized around a short interface of definitions and facts about logic, sets, functions, numbers and finite sums. The introduction traces the kinds of definition from Socrates to Carnap, and shows the job each one does in the book."
 ---
 
-Proofs have long been one of my favorite types of writing. It's like building a puzzle where the pieces are made of language. It's often a type 2 experience[^type-2-fun], but something about the rigor is satisfying. While some of these chapters may be a bit dense for ordinary reading pleasure, the goal of this page is to preview some of the satisfaction that becomes possible when the language fits together just right. We will discuss definitions, how they work to together, and how the coming chapters use them.
+Proofs have long been one of my favorite types of writing. It's like building a puzzle where the pieces are made of language. It's often a type 2 experience[^type-2-fun], but something about the rigor is satisfying. While some of these chapters may be a bit dense for ordinary reading pleasure, the goal of this page is to preview some of the satisfaction that becomes possible when the language fits together just right. We will discuss definitions, how they work together, and how the coming chapters use them.
 
 [^type-2-fun]: Type 2 fun is fun only in retrospect. See [REI - Fun Scale](https://www.rei.com/blog/climb/fun-scale#:~:text=Type%202%20fun%20is%20miserable%20while%20it%E2%80%99s%20happening%2C%20but%20fun%20in%20retrospect).
 
@@ -72,7 +72,7 @@ A {term}`definition`'s {term}`definiens` may be constructed using a variety of m
 ```
 :::
 
-For example, if you ask "what is cyan?", and someone points at a [robin egg](https://commons.wikimedia.org/wiki/File:American_Robin_Eggs_in_Nest.jpg) and says "that color is cyan", that is an ostensive definition. While this is a fast way to get a heuristic for concrete concepts, it may lack precision, especially when the {term}`definiendum` may also labels things much different from those listed[^ostensive-clarification].
+For example, if you ask "what is cyan?", and someone points at a [robin egg](https://commons.wikimedia.org/wiki/File:American_Robin_Eggs_in_Nest.jpg) and says "that color is cyan", that is an ostensive definition. While this is a fast way to get a heuristic for concrete concepts, it may lack precision, especially when the {term}`definiendum` may also label things much different from those listed[^ostensive-clarification].
 
 [^ostensive-clarification]: Without clarification, one might assume that only eggs could be cyan.
 
@@ -92,7 +92,7 @@ a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z.
 
 However, there are many categories which we wish to define precisely, but which are too big to enumerate. In order to define these terms, we must use requirements.
 
-If a definition uses a rule or set of requirements which are necessary and sufficient to be described by a word, rather than examples, we call it *intensional*.
+If a definition's definiens is a rule or set of requirements which are necessary and sufficient to be described by a word, whether or not it also points out examples, we call it *intensional*.
 
 :::{admonition}
 :class: dictionary
@@ -101,12 +101,22 @@ If a definition uses a rule or set of requirements which are necessary and suffi
 :::
 
 For example, our definition of "intensional definition" is itself intensional:
-- if a definition is intensional $\rightarrow$ then it is a definition which is not ostensive, and whose definiens consists of a rule or set of requirements which are necessary and sufficient to be in the category labeled by the definiendum. *(necessary)*.
-- If a definition is is not ostensive, and its definiens consists of a rule or set of requirements which is necessary and sufficient to be in the category labeled by the definiendum $\rightarrow$ then it is intensional *(sufficient)*.
+- If a definition is intensional $\rightarrow$ then its definiens consists of a rule or set of requirements which are necessary and sufficient to be in the category labeled by the definiendum *(necessary)*.
+- If a definition's definiens consists of a rule or set of requirements which are necessary and sufficient to be in the category labeled by the definiendum $\rightarrow$ then it is intensional *(sufficient)*.
 
-Since all {term}`extensional definitions <extensional definition>` are equivalent to the necessary and sufficient rule "anything in this list", they are also {term}`intensional <intensional definition>`[^extensional-vs-intensional].
+Since the list in every {term}`extensional definition` states the necessary and sufficient rule "is one of the things in this list", all extensional definitions are also {term}`intensional <intensional definition>`[^extensional-vs-intensional].
 
-[^extensional-vs-intensional]: While the stipulative definitions used in this book force extensional definitions to be a subcategory of intensional definitions, 
+[^extensional-vs-intensional]: Common usage does not settle how the two kinds relate. Wikipedia's [article](https://en.wikipedia.org/wiki/Extensional_and_intensional_definitions) says
+
+    **I.** that an intensional definition gives meaning "by specifying necessary and sufficient conditions for when the term should be used",
+    
+    **II.** that an extensional definition gives meaning "by specifying every object that falls under the definition of the term in question", and
+    
+    **III.** that the two are opposite approaches.
+    
+    Any two of these claims can hold together, but not all three: the list "$a$, $b$, $c$" states the condition "$x$ is $a$, $b$ or $c$", which is necessary and sufficient, so a list is also an intensional definition. Logic textbooks keep the two apart by asking an intensional definition for attributes instead of conditions. For Hurley, an intensional definition "assigns a meaning to a word by indicating the qualities or attributes that the word connotes" [@hurley-concise-introduction-to-logic, p. 104], and for Copi, Cohen and McMahon, "the set of attributes shared by all and only those objects to which a general term refers is called the intension (or connotation) of that term" [@copi-introduction-to-logic, p. 91]. But being $a$, $b$ or $c$ is an attribute, shared by all and only $a$, $b$ and $c$, so the opposition still fails unless some attributes are ruled out, and neither book says which. Copi's "the set" also assumes that only one set of attributes fits, which the book's own next example disproves: "equilateral triangle" and "equiangular triangle" have different intensions and the same extension [@copi-introduction-to-logic, pp. 91–92]. The textbooks also disagree with Wikipedia about lists: for them an extensional definition may name only some of the members, and is complete when it names them all [@hurley-concise-introduction-to-logic, pp. 102–103].
+  
+    This book keeps the first two claims and drops the third, for two reasons. A necessary and sufficient condition is exactly what a definition in mathematics must supply: it leaves no object about which the word's application is in doubt, and it is what lets a proof replace the word by its definiens. And mathematics already reads a list as a condition: the set $\{a, b\}$ is the set whose elements are exactly the $x$ with $x = a$ or $x = b$, which is how the set-theory foundation defines a {term}`pair <Pair set in ZFC>`. So an extensional definition here is an intensional definition whose condition is a list, and a list that leaves members out is only ostensive, as on Wikipedia, where an ostensive definition points to "one or more members of a set (but not necessarily all)".
 
 ## Two tests
 
@@ -175,31 +185,49 @@ Russell's vicious-circle principle forbids this: "whatever involves *all* of a c
 Each kind above answers a question about a definition. Answers to the same question exclude each other, but answers to different questions combine [@sep-definitions]: a dictionary can define a color word by pointing, and this book defines division both explicitly and conditionally.
 
 ```{mermaid}
-flowchart LR
+flowchart TB
+    %% Invisible links (~~~): put "report or decide" above "a definition", and stack
+    %% answers and questions vertically, so the diagram stays narrow and its text readable.
+    lexical ~~~ stipulative
+    stipulative ~~~ purpose
+    purpose ~~~ def
     def["a definition"]
     def --> purpose(["Does it report a use<br>or decide one?"])
-    purpose --> lexical["lexical"]
-    purpose --> stipulative["stipulative"]
-    def --> means(["Does it give one example,<br>or state a condition?"])
-    means --> ostensive["ostensive"]
-    means --> intensional["intensional"]
-    intensional --> shape(["What shape is the condition?"])
-    shape --> extensional["extensional: a list"]
-    shape --> genus["genus–differentia"]
-    shape --> othershape["any other"]
-    intensional --> self(["Does the condition use the word?"])
-    self --> explicit["explicit: no"]
-    self --> recursive["recursive: only at smaller values"]
-    self --> circular["circular: yes"]
+    purpose -->|report| lexical["lexical"]
+    purpose -->|decide| stipulative["stipulative"]
+    def --> means(["Does it state a necessary<br>and sufficient condition?"])
+    means -->|no| ostensive["e.g. an ostensive definition<br>that leaves members out"]
+    means ---->|yes| intensional["intensional"]
     intensional --> scope(["Does it hold everywhere?"])
-    scope --> everywhere["yes"]
-    scope --> conditional["conditional: only under a condition"]
-    intensional --> totality(["Does it refer to all of a collection that contains what it defines?"])
-    totality --> predicative["no"]
-    totality --> impredicative["impredicative: yes"]
+    scope -->|yes| unconditional["unconditional"]
+    scope -->|no| conditional["conditional"]
+    intensional --> listed(["Is the condition a list?"])
+    listed -->|yes| extensional["extensional, and so<br>explicit and predicative"]
+    listed ---->|no| rule["not a list"]
+    rule --> shape(["Is it a wider kind<br>and a difference?"])
+    shape -->|yes| genus["genus–differentia"]
+    shape -->|no| othershape["other"]
+    rule --> self(["Does the condition use the word?"])
+    self -->|no| explicit["explicit"]
+    self -->|only at smaller values| recursive["recursive"]
+    self -->|yes| circular["circular"]
+    rule --> totality(["Does it refer to all of a collection that contains what it defines?"])
+    totality -->|no| predicative["predicative"]
+    totality -->|yes| impredicative["impredicative"]
+    unconditional ~~~ conditional
+    genus ~~~ othershape
+    explicit ~~~ recursive ~~~ circular
+    predicative ~~~ impredicative
+    ostensive ~~~ intensional
+    conditional ~~~ listed
+    extensional ~~~ rule
+    othershape ~~~ self
+    circular ~~~ totality
+    classDef start fill:#076678,stroke:#076678,color:#f9f5d7
+    class def start
 ```
 
-*Each rounded box is a question, and the boxes below it are its answers. A definition gives one answer to each question it reaches. The last four questions are only asked of an intensional definition, because only a condition has a shape, can contain the word, can hold under a further condition, or can refer to a collection.*
+*Each rounded box is a question, and the arrows from it lead to its answers. A definition gives one answer to each question it reaches. The questions after "intensional" are only asked of an intensional definition, because only a condition can be a list, can contain the word, or can hold under a further condition. A list is never asked whether it uses the word or is impredicative: it only names its members. An extensional definition is also ostensive: its list points out every member.*
 
 Every definition in this book is stipulative and intensional, so what tells them apart is their answers to the last four questions. Here are the examples from this page:
 
