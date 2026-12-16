@@ -78,7 +78,9 @@ For example, our definition of "intensional definition" is itself intensional:
 - if a definition is intensional $\rightarrow$ then it is a rule or set of requirements which are necessary and sufficient to be in the category labeled by the term *(necessary)*.
 - If a definition is a rule or set of requirements which are necessary and sufficient to be in the category labeled by the term $\rightarrow$ then it is intensional *(sufficient)*.
 
-Since "being on the list" is a requirement of {term}`extensional definitions <extensional definition>`, they are also intensional.
+Since all {term}`extensional definitions <extensional definition>` are equivalent to the necessary and sufficient rule "anything in this list", they are also {term}`intensional <intensional definition>`[^extensional-vs-intensional].
+
+[^extensional-vs-intensional]: While the stipulative definitions used in this book force extensional definitions to be a subcategory of intensional definitions, 
 
 ## Two tests
 
