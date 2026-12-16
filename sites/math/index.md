@@ -10,21 +10,45 @@ Proofs have long been one of my favorite types of writing. It's like building a 
 
 [^type-2-fun]: Type 2 fun is fun only in retrospect. See [REI - Fun Scale](https://www.rei.com/blog/climb/fun-scale#:~:text=Type%202%20fun%20is%20miserable%20while%20it%E2%80%99s%20happening%2C%20but%20fun%20in%20retrospect).
 
-## Definitions
+## Anatomy of a definition
 
 Ordinary language does not fit together like a puzzle. Words are colloquially used with vague meanings, interpreted differently by each person in each context: some pieces overlap, some leave gaps, and some cause dispute over whether they belong in the puzzle box at all[^english-disputes]. The solution to a word with nebulous meaning is clear: we must define its meaning. The question then becomes: how should we define its meaning?
 
 [^english-disputes]: Dozens of examples can be found at https://en.wikipedia.org/wiki/List_of_English_words_with_disputed_usage and https://en.wikipedia.org/wiki/English_usage_controversies.
 
-### Goals of definition
+:::{admonition}
+:class: dictionary
+```{embed} #term-definition
+```
+:::
 
-Most dictionaries aim to describe how words are used colloquially [^colloquial-dictionary] and are therefore only somewhat helpful for precision. These are called *descriptive definitions*.
+Every definition has two sides: the term whose meaning is in question, and the content which supplies that meaning. The term being defined is called the *definiendum*.
+
+:::{admonition}
+:class: dictionary
+```{embed} #term-definiendum
+```
+:::
+
+Whatever does the defining is called the *definiens*.
+
+:::{admonition}
+:class: dictionary
+```{embed} #term-definiens
+```
+:::
+
+For example, if we define "even" as "a multiple of two", then "even" is the definiendum and "a multiple of two" is the definiens. How the two are related depends on what we want the definition to do.
+
+## Goals of definition
+
+Most dictionaries aim to describe how words are used colloquially [^colloquial-dictionary] and are therefore only somewhat helpful for precision. These are called *lexical definitions*.
 
 [^colloquial-dictionary]: Which occasionally causes further dispute. [Anywho](https://www.merriam-webster.com/dictionary/anywho), [irregardless](https://www.merriam-webster.com/dictionary/irregardless) of how [cringey](https://www.merriam-webster.com/dictionary/cringey) [adulting](https://www.merriam-webster.com/dictionary/adulting) gets, let's [utilize](https://www.merriam-webster.com/dictionary/utilize) the [ginormous](https://www.merriam-webster.com/dictionary/ginormous) [expresso](https://www.merriam-webster.com/dictionary/expresso) machine, [unthaw](https://www.merriam-webster.com/dictionary/unthaw) the pastries, [orientate](https://www.merriam-webster.com/dictionary/orientate) ourselves toward the kitchen, and [conversate](https://www.merriam-webster.com/dictionary/conversate) about whether making coffee is [funner](https://www.merriam-webster.com/dictionary/funner) than eating what is [supposably](https://www.merriam-webster.com/dictionary/supposably) the [funnest](https://www.merriam-webster.com/dictionary/funnest) breakfast of our lives.
 
 :::{admonition}
 :class: dictionary
-```{embed} #term-descriptive definition
+```{embed} #term-lexical definition
 ```
 :::
 
@@ -36,11 +60,11 @@ However, instead of asking "how do people usually use this word?", we might inst
 ```
 :::
 
-For example, once the word "even" is stipulated to mean "a multiple of two", the sentence "every even number is a multiple of two" cannot turn out false. Mathematical definitions are stipulative; they decide what a word will mean, and the proofs work out what follows. The definitions in this book are stipulative.
+For example, once the word "even" is stipulated to mean "a multiple of two", the sentence "every even number is a multiple of two" cannot turn out false. Mathematical definitions are stipulative; they decide what a word will mean, and the proofs work out what follows.
 
 ### Methods of definition
 
-All definitions, whether {term}`descriptive <descriptive definition>` or {term}`stipulative <stipulative definition>`, can use either of two methods: they can define by example, or by requirements. When an example is used as a definition, we call it *ostensive*.
+A {term}`definition`'s {term}`definiens` may be constructed using a variety of methods, regardless of whether it is {term}`lexical <lexical definition>` or {term}`stipulative <stipulative definition>`. When the {term}`definiens` points at examples, we call it *ostensive*.
 
 :::{admonition}
 :class: dictionary
@@ -48,7 +72,9 @@ All definitions, whether {term}`descriptive <descriptive definition>` or {term}`
 ```
 :::
 
-For example, if you ask "what is cyan?", and someone points at a [robin egg](https://commons.wikimedia.org/wiki/File:American_Robin_Eggs_in_Nest.jpg) and says "that color is cyan", that is an ostensive definition. While this is a fast way to get a heuristic for concrete concepts, it may lack precision, especially when the term sometimes labels things much different from those listed[^ostensive-clarification].
+For example, if you ask "what is cyan?", and someone points at a [robin egg](https://commons.wikimedia.org/wiki/File:American_Robin_Eggs_in_Nest.jpg) and says "that color is cyan", that is an ostensive definition. While this is a fast way to get a heuristic for concrete concepts, it may lack precision, especially when the {term}`definiendum` may also labels things much different from those listed[^ostensive-clarification].
+
+[^ostensive-clarification]: Without clarification, one might assume that only eggs could be cyan.
 
 The most precise ostensive definition points out every member of the category. We call this *extensional*.
 
@@ -60,13 +86,13 @@ The most precise ostensive definition points out every member of the category. W
 
 For example, english-speaking children are often taught the extensional definition of the alphabet:
 
-:::{div .text-center}
+:::{div .text-center .flush}
 a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z.
 :::
 
-However, there are many categories which we wish to define precisely, but which are too big to enumerate. In order to define these terms, we must use requirements. If a definition uses a rule or set of requirements which are necessary and sufficient to be described by a word, we call it *intensional*.
+However, there are many categories which we wish to define precisely, but which are too big to enumerate. In order to define these terms, we must use requirements.
 
-[^ostensive-clarification]: Without clarification, one might assume that only eggs could be cyan.
+If a definition uses a rule or set of requirements which are necessary and sufficient to be described by a word, rather than examples, we call it *intensional*.
 
 :::{admonition}
 :class: dictionary
@@ -75,8 +101,8 @@ However, there are many categories which we wish to define precisely, but which 
 :::
 
 For example, our definition of "intensional definition" is itself intensional:
-- if a definition is intensional $\rightarrow$ then it is a rule or set of requirements which are necessary and sufficient to be in the category labeled by the term *(necessary)*.
-- If a definition is a rule or set of requirements which are necessary and sufficient to be in the category labeled by the term $\rightarrow$ then it is intensional *(sufficient)*.
+- if a definition is intensional $\rightarrow$ then it is a definition which is not ostensive, and whose definiens consists of a rule or set of requirements which are necessary and sufficient to be in the category labeled by the definiendum. *(necessary)*.
+- If a definition is is not ostensive, and its definiens consists of a rule or set of requirements which is necessary and sufficient to be in the category labeled by the definiendum $\rightarrow$ then it is intensional *(sufficient)*.
 
 Since all {term}`extensional definitions <extensional definition>` are equivalent to the necessary and sufficient rule "anything in this list", they are also {term}`intensional <intensional definition>`[^extensional-vs-intensional].
 
@@ -152,7 +178,7 @@ Each kind above answers a question about a definition. Answers to the same quest
 flowchart LR
     def["a definition"]
     def --> purpose(["Does it report a use<br>or decide one?"])
-    purpose --> descriptive["descriptive"]
+    purpose --> lexical["lexical"]
     purpose --> stipulative["stipulative"]
     def --> means(["Does it give one example,<br>or state a condition?"])
     means --> ostensive["ostensive"]

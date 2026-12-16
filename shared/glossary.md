@@ -162,6 +162,14 @@ Decision from a proof in Lean {tags}`math, lean-lang, logic, type theory`
 Dedekind cut in ZFC {tags}`math, number systems, set theory`
 : A Dedekind cut is a {term}`subset <Subset in ZFC>` $\alpha$ of $\mathbb Q$ such that $\alpha \neq \emptyset$ and $\alpha \neq \mathbb Q$; every $q \in \mathbb Q$ with $q < p$ for some $p \in \alpha$ is in $\alpha$; and every $p \in \alpha$ has $p < p'$ for some $p' \in \alpha$ ({term}`order on ℚ <Rational number order in ZFC>`).
 
+Definiendum {tags}`math, logic`
+: (Of a {term}`definition`) the term being defined.
+
+Definiens {tags}`math, logic`
+: (Of a {term}`definition`) the statement or content that gives the meaning of the {term}`definiendum`.
+
+Definition {tags}`math, logic`
+: (Of a term) a statement (or words, symbols, examples, gestures, etc...) that specifies what the term means or applies to.
 
 Definition by cases {tags}`math, logic`
 : For a statement $p$ and elements $a$ and $b$ of a {term}`set <Set>` $A$, the element $\begin{cases} a & \text{if } p, \\ b & \text{otherwise} \end{cases}$ of $A$ is $a$ if $p$ holds and $b$ if $p$ does not hold.
@@ -171,9 +179,6 @@ Definition by cases in ZFC {tags}`math, logic, set theory`
 
 Dependent if-then-else in Lean {tags}`math, lean-lang, type theory`
 : For a {term}`decidable proposition <Decidable proposition in Lean>` $c$ and functions $t : c \to \alpha$ and $e : \lnot c \to \alpha$, `dite c t e`, written `if h : c then t h else e h`, is defined by `Bool.rec` on `decide c`, applied to `reflects_decide`. When `decide c` is `true`, `reflects_decide` is a proof of $c$, by the definition of {term}`Boolean reflection <Boolean reflection in Lean>`, and it is passed to $t$. When `decide c` is `false`, it is a proof of the {term}`negation <Negation in Lean>` $\lnot c$, and it is passed to $e$.
-
-Descriptive definition {tags}`math, logic`
-: (Of a term in use) a definition that states how the term is already used.
 
 Difference {tags}`math`
 : For {term}`sets <Set>` $A$ and $B$, the difference of $A$ and $B$ is $A \setminus B := \{x \in A : x \notin B\}$.
@@ -257,7 +262,7 @@ Extended nonnegative real order {tags}`math, number systems`
 : For {term}`extended nonnegative real numbers <Extended nonnegative real number>` $x$ and $y$, $x \le y$ when $y = \infty$, or when $x$ and $y$ are {term}`nonnegative real numbers <Nonnegative real number>` with $x \le y$ in $\mathbb R$.
 
 Extensional definition {tags}`math, logic`
-: (Of a term) a definition which lists all members of the category labeled by the term.
+: An {term}`ostensive definition` which is exhaustive: it lists all members of the category labeled by the term.
 
 False in Lean {tags}`math, lean-lang, logic, type theory`
 : The proposition `False` is the inductive type with no constructors. The kernel adds the recursor `False.rec`, which turns a proof $h$ of `False` into an element of $C\,h$, for every type $C\,h$ given for each proof $h$ of `False`.
@@ -464,7 +469,7 @@ Integral of a simple function {tags}`math, measure theory`
 : For a {term}`probability measure` $\mu$ on a {term}`measurable space` $(\Omega, \mathcal F)$ and a {term}`simple function` $s$, the integral of $s$ is the {term}`real number` $\int s \, d\mu := \sum_{a \in \operatorname{ran} s} a \cdot \mu\big(s^{-1}[\{a\}]\big)$ ({term}`finite sum`, {term}`range`, {term}`preimage`, {term}`singleton`).
 
 Intensional definition {tags}`math, kinesiology, logic`
-: (Of a term) a definition consisting of a rule or set of requirements which are necessary and sufficient to be in the category labeled by the term.
+: A {term}`definition` which is not {term}`ostensive <ostensive definition>`, and whose {term}`definiens` consists of a rule or set of requirements which are necessary and sufficient to be in the category labeled by the {term}`definiendum`.
 
 Intersection {tags}`math`
 : For {term}`subsets <Subset>` $A$ and $B$ of a {term}`set <Set>` $X$, the intersection of $A$ and $B$ is $A \cap B := \{x \in X : x \in A \text{ and } x \in B\}$.
@@ -507,6 +512,9 @@ Lebesgue integral {tags}`math, measure theory`
 
 Left-commutative function in Lean {tags}`math, linear algebra, type theory`
 : For types $\alpha$ and $\beta$, a function $f : \alpha \to \beta \to \beta$ is left-commutative, `LeftCommutative f`, when $f\,a_1\,(f\,a_2\,b) = f\,a_2\,(f\,a_1\,b)$ for all $a_1, a_2 : \alpha$ and $b : \beta$ ({term}`equality <Equality in Lean>`).
+
+Lexical definition {tags}`math, logic`
+: A {term}`definition` that states how its {term}`definiendum` is commonly used.
 
 Limit zero in Lean {tags}`math, number systems, type theory`
 : An element $f$ of the {term}`Cauchy sequence type <Cauchy sequence type in Lean>` tends to zero, `LimZero f`, when for every $\varepsilon > 0$ there is an index $i$ with $\mathrm{abs}\,(f\,j) < \varepsilon$ for all $j \ge i$ (an {term}`existential quantifier <Existential quantifier in Lean>`, with the {term}`natural number order <Natural number order in Lean>`, the {term}`lattice absolute value <Lattice absolute value in Lean>` and the {term}`rational linear order <Rational linear order in Lean>`).
@@ -740,7 +748,7 @@ Ordering in Lean {tags}`math, lean-lang, type theory`
 : The type `Ordering` is the inductive type with the three constructors `lt`, `eq` and `gt`.
 
 Ostensive definition {tags}`math, logic`
-: (Of a term) a definition which defines a term by pointing out members of the category labeled by the term.
+: A {term}`definition` whose {term}`definiens` supplies meaning by pointing out examples from the category labeled by the {term}`definiendum`.
 
 Pair set in ZFC {tags}`math, set theory`
 : For {term}`sets <Set in ZFC>` $a$ and $b$, the pair $\{a, b\}$ is the set $p$ with $x \in p \leftrightarrow (x = a \lor x = b)$ for every $x$ ({term}`equality <Equality in ZFC>`, {term}`disjunction <Disjunction in ZFC>`).
@@ -1031,7 +1039,7 @@ Square-integrable function {tags}`math, measure theory`
 : For a {term}`probability measure` $\mu$ on a {term}`measurable space` $(\Omega, \mathcal F)$, a {term}`measurable function` $X : \Omega \to \mathbb R$ is square-integrable, written $X \in L^2(\mu)$, when the function $X^2 : \omega \mapsto X(\omega)^2$ ({term}`power`) has $\int X^2 \, d\mu < \infty$ ({term}`Lebesgue integral`, {term}`order <Extended nonnegative real order>`).
 
 Stipulative definition {tags}`math, logic`
-: (Of a term) a definition that gives the term a meaning by decision, without claiming that the meaning agrees with earlier uses of the term.
+: A {term}`definition` that assigns a meaning by decision, without necessarily claiming that the meaning agrees with common use of the {term}`definiendum`.
 
 Strict order {tags}`math`
 : For a {term}`partial order` $\le$ on a set $A$ and elements $a, b \in A$, $a < b :\Leftrightarrow (a \le b \text{ and } a \neq b)$.

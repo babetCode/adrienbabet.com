@@ -11,8 +11,9 @@ its /<book> prefix: it restores BASE_URL (which `myst start` drops) and sets
 the router's basename, which the theme compiled in as "/". The basename is
 patched in memory as the theme loads; no theme files are changed.
 
-MyST doesn't watch static/ (including static/css/styles.css), so this script does, and touches
-shared/site-url.yml (which every book extends) to make every book reload.
+MyST doesn't watch static/ (including static/css/styles.css), and ignores changes to files
+it includes from outside a book, such as shared/glossary.md. So this script watches both,
+and touches shared/site-url.yml (which every book extends) to make every book reload.
 
 Usage (from the repo root; `make dev` runs this):
     uv run scripts/dev.py             # every book
@@ -46,6 +47,9 @@ MSU_MENU = ROOT / "static" / "msu-menu" / "msu-menu.html"
 # Data files fetched by pages (e.g. the Mermaid widget's diagrams), served at /data/ as
 # build.py copies them into _site/data/.
 DATA = ROOT / "static" / "data"
+# Each book's glossary.md includes this. MyST 1.15 sees it change but skips it, because
+# its path relative to the book ("../../shared/glossary.md") starts with a dot.
+GLOSSARY = ROOT / "shared" / "glossary.md"
 # Hidden: MyST's startup banner (it advertises the hidden ports), per-request
 # logs from the theme servers, and Node's deprecation warnings.
 NOISE = ("Warning", "trace-warnings", "Server started on port", "http://localhost:3", "💌")
@@ -183,9 +187,9 @@ def stop_books(procs: dict[str, subprocess.Popen]) -> None:
     signal_all(signal.SIGKILL)
 
 
-def watch_styles_and_static() -> None:
+def watch_static_and_glossary() -> None:
     def snapshot() -> dict:
-        files = (ROOT / "static").rglob("*")  # includes css/styles.css
+        files = [*(ROOT / "static").rglob("*"), GLOSSARY]  # static/ includes css/styles.css
         return {f: f.stat().st_mtime_ns for f in files if f.is_file()}
 
     seen = snapshot()
@@ -194,7 +198,7 @@ def watch_styles_and_static() -> None:
         now = snapshot()
         if now != seen:
             seen = now
-            log("static/ changed; reloading every book")
+            log("static/ or the shared glossary changed; reloading every book")
             os.utime(NAV_FILE)
 
 
@@ -379,7 +383,7 @@ def main() -> None:
             wait_until_ready(book, procs[book])
 
         threading.Thread(target=server.serve_forever, daemon=True).start()
-        threading.Thread(target=watch_styles_and_static, daemon=True).start()
+        threading.Thread(target=watch_static_and_glossary, daemon=True).start()
         log(f"live at http://localhost:{PORT}  ({', '.join(running)}). Ctrl+C to stop.")
         while True:
             for book, proc in procs.items():

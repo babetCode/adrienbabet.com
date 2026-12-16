@@ -562,6 +562,22 @@ async function checkLiveReload(tab, server, books) {
     css.shown && css.elapsed < RELOAD_LIMIT_MS,
     css.shown ? `${css.elapsed} ms` : 'change never appeared',
   );
+
+  // MyST itself skips changes to this included file, so dev.py reloads every book for it.
+  // That rebuilds in full, so this only requires the change to show, not to be instant.
+  await tab.goto(`${ORIGIN}${book}glossary`);
+  const term = `site-check-glossary-${Date.now()}`;
+  const glossary = await timeLiveEdit(
+    tab,
+    join(ROOT, 'shared', 'glossary.md'),
+    `\n\n${term}\n`,
+    `document.body.innerText.includes(${JSON.stringify(term)})`,
+  );
+  record(
+    `dev: editing shared/glossary.md updates the open ${book}glossary tab`,
+    glossary.shown,
+    glossary.shown ? `${glossary.elapsed} ms` : 'change never appeared',
+  );
 }
 
 // MyST 1.15 re-runs its widget-asset transform when every page rebuilds (a styles.css edit

@@ -150,3 +150,14 @@ body:has(.myst-toc a:is([href="/snowboarding/"], [href="/snowboarding"])) a.myst
   -webkit-mask: var(--dictionary-icon) center / contain no-repeat;
   mask: var(--dictionary-icon) center / contain no-repeat;
 }
+
+/* No space in or around the block: `:::{div .flush}`. */
+.flush,
+.flush * {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+p:has(+ .flush) {
+  margin-bottom: 0 !important;
+}
+
