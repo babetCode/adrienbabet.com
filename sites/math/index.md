@@ -3,7 +3,7 @@ title: Math
 label: page-math
 subtitle: "Proofs built on one short interface"
 # subject: "Mathematics"
-description: "A book of proofs, organized around a short interface of definitions and facts about logic, sets, functions, numbers and finite sums. The introduction traces the kinds of definition from Socrates to Carnap, and shows the job each one does in the book."
+description: "A book of proofs, organized around a short interface of definitions and facts about logic, sets, functions, numbers and finite sums. The introduction shows how definitions and theorems form a well-founded graph, why definitions can be used as abbreviations, and how one interface lets the same proofs rest on different foundations."
 ---
 
 Proofs have long been one of my favorite types of writing. It's often a type 2 experience[^type-2-fun], but something about the rigor is satisfying. It's like building a puzzle where the pieces are made of language. 
@@ -121,29 +121,87 @@ Since the list in every {term}`extensional definition` states the necessary and 
 
     This book keeps the first two claims and drops the third, because necessary and sufficient definitions allow us to use a {term}`definiendum` as a shorthand for its corresponding {term}`definiens`, and substitute one for the other in mathematical proof. So an extensional definition here is an intensional definition whose condition is a list, and a list that leaves members out is only ostensive, as on Wikipedia, where an ostensive definition points to "one or more members of a set (but not necessarily all)".
 
-## Two tests
+## Dependencies between definitions
 
-A stipulative definition cannot misreport how a word is used, but it can still go wrong in two ways: it can leave the word without a definite meaning, or it can slip in a new claim. Two tests rule these out [@sep-definitions]:
+An {term}`intensional definition`'s requirements are written in words, and many of those words need definitions of their own. For example, we may define $\sqrt 2$ as "the positive real number whose square is 2". To understand this {term}`definiens`, we must know what "positive", "real number" and "square" mean. To trust it, we need something more: a proof that exactly one positive real number has square 2. Without that proof, we have no reason to believe that "the positive real number whose square is 2" names one number.
 
-:::{admonition}
-:class: dictionary
-![](#term-eliminable)
-:::
+In order to keep track of what depends on what, we draw a point, or *node*, for each definition and each proposition, and an arrow, or *edge*, from each node to every node which it depends on. We call the result a *dependency graph*.
 
 :::{admonition}
 :class: dictionary
-![](#term-conservative)
-:::
-
-The simplest way to pass both is to define a word by an expression that does not contain it:
-
-:::{admonition}
-:class: dictionary
-```{embed} #term-explicit definition
+```{embed} #term-dependency graph
 ```
 :::
 
-{term}`Subtraction`, $a - b := a + (-b)$, is explicit. Each $-$ between two terms can be rewritten away, and no fact about $+$ becomes provable that wasn't before. A definition that uses its own word fails the first test:
+Our dependency graphs have two kinds of nodes. A node which introduces a term, such as $\sqrt 2$, is a *definition node*.
+
+:::{admonition}
+:class: dictionary
+```{embed} #term-definition node
+```
+:::
+
+A node which states a proposition, such as "exactly one positive real number has square 2", is a *theorem node*. The claim that something exists is a proposition like every other, so it gets a theorem node of its own.
+
+:::{admonition}
+:class: dictionary
+```{embed} #term-theorem node
+```
+:::
+
+A node can depend on another in two ways. It may use a term which the other introduces, in which case we draw a *definitional edge*.
+
+:::{admonition}
+:class: dictionary
+```{embed} #term-definitional edge
+```
+:::
+
+It may also rely on a proposition which the other states, in which case we draw a *justificational edge*.
+
+:::{admonition}
+:class: dictionary
+```{embed} #term-justificational edge
+```
+:::
+
+A theorem node needs justificational edges to the results which its proof uses. A definition can need them too. "The largest real number" is worded like a definition, but if $M$ were the largest real number, then $M + 1 \leq M$, and therefore $1 \leq 0$. Likewise, "the real number whose square is 4" describes both $2$ and $-2$, so if it named one number, both $2$ and $-2$ would be that number, and $2 = -2$. A description is only safe as a name once a theorem node says that exactly one object fits it [@sep-definitions].
+
+Here is the dependency graph for our example:
+
+```{mermaid}
+flowchart TB
+    history["the diagonal of a<br>square with side 1"]
+    root["√2: the positive real<br>number whose square is 2"]
+    exists(["Exactly one positive real<br>number has square 2"])
+    real["real number"]
+    field(["ℝ is a complete<br>ordered field (assumed)"])
+    history o-. motivates .-o root
+    root -.-> exists
+    root --> real
+    exists --> real
+    exists -.-> field
+    real -.-> field
+    classDef aside fill:none,stroke:#928374,color:#928374
+    class history aside
+    linkStyle 0 stroke:#928374
+```
+
+*Rectangles are definition nodes, and rounded boxes are theorem nodes. A solid arrow is a definitional edge, and a dashed arrow is a justificational edge. The gray line is not an edge, but a conceptual link, explained below. For brevity, the graph leaves out the definitions of "positive" and "square".*
+
+Not every relationship belongs in this graph. The number $\sqrt 2$ is famous from geometry, where Greek mathematicians discovered that the diagonal of a square with side 1 has a length which no fraction gives. That story explains why we care about $\sqrt 2$, but neither its definition nor the proof that it exists relies on geometry. We call such a relationship a *conceptual link*.
+
+:::{admonition}
+:class: dictionary
+```{embed} #term-conceptual link
+```
+:::
+
+A conceptual link can run against the edges. The [Linear algebra](#page-linear-algebra) chapter chooses its goal, the Schur complement theorem, with the [Kalman filter](#page-kalman-filter) in mind, but nothing in the theorem's proof relies on filtering. It is the Kalman filter which depends on the linear algebra. If conceptual links were edges, these two relationships would form a loop.
+
+## Well-founded graphs
+
+Not every dependency graph makes sense. Suppose that we define "$n$ is even" to mean "$n + 2$ is even". The {term}`definiens` uses the very term which is being defined, so the node for "even" has an edge to itself. Following that edge, we learn that 4 is even exactly when 6 is, which holds exactly when 8 is, and so on, without ever finding out whether 4 is even[^revision-theory].
 
 :::{admonition}
 :class: dictionary
@@ -151,9 +209,92 @@ The simplest way to pass both is to define a word by an expression that does not
 ```
 :::
 
-Defining "$n$ is even" as "$n + 2$ is even" brings "even" back every time it is rewritten. Worse, it fixes no meaning at all: the condition holds if "even" is true of every integer, of none, of the multiples of two, or of the rest, and the definition cannot say which.
+The same trouble arises from a longer loop, such as two definitions which each use the other, and even from a path which never returns but never stops[^endless-path]. In order to rule all of these out, we require the graph to be *well founded*[^well-founded].
 
-The {term}`power` looks circular, but is not:
+[^revision-theory]: Some logicians do give a meaning to circular definitions, but the terms which they define cannot always be eliminated [@sep-definitions].
+
+[^endless-path]: For example, if for each natural number $n$ we defined the word $w_n$ to mean "$w_{n+1}$", no word would appear twice along the way, and yet no word would ever receive a meaning.
+
+[^well-founded]: Mathematicians usually say that a graph is well founded when every nonempty collection of its nodes has a member with no edge to a member of the collection. Such a graph has no endless path, and a weak form of the axiom of choice, called dependent choice, gives the converse.
+
+:::{admonition}
+:class: dictionary
+```{embed} #term-well-founded
+```
+:::
+
+For a graph with finitely many nodes, like each one drawn in this book, being well founded amounts to having no *cycle*: no path which returns to the node where it started. The reason is that a path which takes more steps than there are nodes must visit some node twice. A graph with no cycle is called a *directed acyclic graph*, or DAG.
+
+:::{admonition}
+:class: dictionary
+```{embed} #term-directed acyclic graph
+```
+:::
+
+The requirement applies to definitional and justificational edges together. Suppose that the proof that exactly one positive real number has square 2 began "consider $\sqrt 2$". The definitional edges would contain no cycle by themselves, and neither would the justificational edges. Nevertheless, the definition would be waiting on the theorem, and the theorem on the definition.
+
+At the bottom of a well-founded graph are the things which we neither define by other terms nor prove. Some definitions are *primitive*: they explain a term in words which we trust the reader to understand, like the definition of "definition" at the top of this page, marked with a hammer.
+
+:::{admonition}
+:class: dictionary
+```{embed} #term-primitive
+```
+:::
+
+Some theorem nodes are *assumptions*, which assert a proposition without proving it.
+
+:::{admonition}
+:class: dictionary
+```{embed} #term-assumption
+```
+:::
+
+Why require all of this? A well-founded graph allows a kind of induction. Suppose that a property holds of a node whenever it holds of every node to which that node's edges point. Then the property holds of every node. For otherwise some node would lack it, that node would have an edge to another node which lacks it, that one to a third, and so on along a path which never ends.
+
+Well-foundedness gives us much of what we want from a book of mathematics. No proof can argue in a circle. Following the edges of a theorem node downward, we eventually reach the assumptions on which it rests. The nodes of a finite graph can be listed so that each comes after all the nodes to which it points, which is an order in which a book can introduce them. And, provided that every definition is an abbreviation, every statement can be rewritten using only primitive terms. That proviso needs an argument, which [the next section](#section-abbreviations) gives.
+
+(section-abbreviations)=
+## Definitions as abbreviations
+
+Rewriting a statement means replacing each defined term in it by its {term}`definiens`. When a definition allows this in every sentence, we call it an *abbreviation*.
+
+:::{admonition}
+:class: dictionary
+```{embed} #term-abbreviation
+```
+:::
+
+Replacing words is only harmless if the definition passes two tests [@sep-definitions]. It must let us remove the new term from every sentence, and it must not let us prove something new about the old ones.
+
+:::{admonition}
+:class: dictionary
+```{embed} #term-eliminable
+```
+:::
+
+:::{admonition}
+:class: dictionary
+```{embed} #term-conservative
+```
+:::
+
+For example, {term}`subtraction`, $a - b := a + (-b)$, passes both: every $-$ between two terms can be rewritten away, and nothing about $+$ becomes provable which was not provable before. Our definition of $\sqrt 2$ passes too, once we have proved that exactly one number fits it: the sentence "$\sqrt 2 < 3/2$" says the same as "some positive real number $x$ with $x^2 = 2$ has $x < 3/2$".
+
+### Objections to abbreviation
+
+Not everyone agrees that definitions are abbreviations. Whitehead and Russell wrote that the definitions of their *Principia Mathematica* were "strictly speaking, typographical conveniences" [@sep-definitions]. The Stanford Encyclopedia of Philosophy replies that this view is "not really tenable" even for the simplest definitions, and that a definition such as $Gx$ for "$x > 3$ and $x < 10$" is not a "mere abbreviation" at all. Since we intend to use our definitions as abbreviations, we should answer its objections.
+
+The first objection is that, in a definition such as $a - b := a + (-b)$, the letters are genuine variables, which may be replaced by other expressions and bound by words such as "every" [@sep-definitions]. So the definition does not abbreviate one string of symbols. We agree, and we mean something broader by an abbreviation: whatever we substitute for $a$ and $b$, the resulting difference abbreviates the resulting sum. We only need care when the {term}`definiens` has a variable of its own. For example, let "$n$ is even" abbreviate "$n = 2k$ for some integer $k$". If we carelessly replace $n$ by $k$, then "$k$ is even" becomes "$k = 2k$ for some integer $k$", which is true because $0 = 2 \cdot 0$, whatever number our first $k$ was. So we first rename the variable of the definiens, and "$k$ is even" abbreviates "$k = 2m$ for some integer $m$". The renaming is mechanical, so the word "even" can still be removed mechanically.
+
+The second objection is that, if definitions were abbreviations, the definiendum would have to be shorter than the definiens, "but no such requirement exists" [@sep-definitions]. We ask for no such thing. An abbreviation, in our sense, only lets one expression replace another. We usually make definitions in order to write less, but a definition which made its sentences longer could still be eliminable and conservative.
+
+The third objection is that a definition has rules to follow, while an abbreviation has none. Consider defining $Gx$ to mean "$x > y$ and $x < 10$". The Encyclopedia calls this illegitimate, although "if it is viewed as a mere abbreviation, there is nothing illegitimate about it" [@sep-definitions]. The trouble is that $y$ appears in the definiens but not in the definiendum, so the definition holds for every number $y$. Taking $y = 0$, $G5$ means "$5 > 0$ and $5 < 10$", which is true. Taking $y = 7$, $G5$ means "$5 > 7$ and $5 < 10$", which is false. The definition proves a contradiction, so it is not conservative. We agree that such a definition must be ruled out, so our abbreviations have a rule of their own: every variable which is not bound inside a definiens appears in the definiendum. Here, we may write $G_y x$ instead, which keeps $y$ in sight.
+
+The last objection is that many definitions do more than abbreviate: they "introduce meaningful items into our discourse" [@sep-definitions]. Whitehead and Russell themselves remark that their definition of cardinal number "contains an analysis of a common idea, and may therefore express a notable advance" [@sep-definitions]. This is true, and it is why choosing definitions is so much of the work of mathematics. But it does not conflict with abbreviation, which is a claim about logic. A new word can change how we think, while the two tests guarantee that it adds nothing to what we can prove.
+
+### Recursive and conditional definitions
+
+Two kinds of definition seem to fail the tests. The first kind defines a function on the natural numbers one value at a time.
 
 :::{admonition}
 :class: dictionary
@@ -161,9 +302,9 @@ The {term}`power` looks circular, but is not:
 ```
 :::
 
-$a^0 := 1$ and $a^{n + 1} := a^n \cdot a$ use powers to define powers, but only smaller ones: $a^3$ comes from $a^2$, and so on down to $a^0$, where the chain stops. [The natural numbers](#interface-natural-numbers) guarantee that exactly one function meets both clauses, so $a^n$ can be rewritten as "the value at $n$ of the one function that meets both clauses", and the definition passes both tests [@sep-definitions]. The circularity is in the format, not the meaning.
+For example, the {term}`power` $a^n$ is defined by $a^0 := 1$ and $a^{n + 1} := a^n \cdot a$. These equations use powers to define powers, and they give no way to rewrite $a^n$ when $n$ is a variable. The remedy is a proposition which the interface assumes: [recursion on the natural numbers](#interface-natural-numbers) says that exactly one function $f$ has $f(0) = 1$ and $f(n + 1) = f(n) \cdot a$ for every $n$. So we let $a^n$ abbreviate $f(n)$, and the two equations become theorems about it [@sep-definitions]. In the dependency graph, the node for powers has no edge to itself, only a justificational edge to recursion.
 
-{term}`Division` seems to fail the first test:
+The second kind only applies some of the time.
 
 :::{admonition}
 :class: dictionary
@@ -171,114 +312,79 @@ $a^0 := 1$ and $a^{n + 1} := a^n \cdot a$ use powers to define powers, but only 
 ```
 :::
 
-$a / b := a \cdot b^{-1}$ applies only when $b \neq 0$, so it gives no way to rewrite $1 / 0$. The fix is to leave $1 / 0$ out of the language. A conditional definition passes both tests for the sentences its condition allows, and those are the only sentences it was meant to make [@sep-definitions].
+For example, {term}`division` is defined by $a / b := a \cdot b^{-1}$ only when $b \neq 0$, so the definition gives no way to rewrite $1 / 0$. There are two remedies [@sep-definitions]. We may leave $1 / 0$ out of the language, or we may treat it as a "don't care" case and choose a value for it. The chapters of this book take the first remedy: they write $a / b$ only where $b \neq 0$ is known. One of the book's foundations takes the second and sets $1 / 0 = 0$, but since the chapters never ask what $1 / 0$ is, this choice does not affect them.
 
-The last kind passes both tests and was rejected anyway. The {term}`least upper bound` of a set is the least of all its upper bounds, and is itself one of them:
+To sum up, we hold every definition which is not primitive to three rules. Its definiens uses neither the term being defined nor a term which depends on it. Every variable which is free in its definiens appears in its definiendum. And if it names an object, a theorem node says that exactly one object fits. In the classical logic of this book, a definition which follows these rules, within its condition if it has one, is an abbreviation which is eliminable and conservative [@sep-definitions]. By induction on the graph, every statement can then be rewritten using only primitive terms, however long the result may be.
 
-:::{admonition}
-:class: dictionary
-```{embed} #term-impredicative definition
-```
-:::
+## Theories and formalizations
 
-Russell's vicious-circle principle forbids this: "whatever involves *all* of a collection must not be one of the collection" [@sep-definitions]. His worry was the paradoxes, not the two tests. Mathematics needs least upper bounds to define the real numbers, so this book accepts impredicative definitions.
+Which primitive terms are left at the bottom of the graph depends on how we choose to build. For example, consider ordered pairs. What we want from a pair is that $(a, b) = (c, d)$ exactly when $a = c$ and $b = d$. Kuratowski defined $(a, b)$ as the set $\{\{a\}, \{a, b\}\}$, and Wiener had earlier defined it as $\{\{\{a\}, \emptyset\}, \{\{b\}\}\}$. Both definitions give pairs the property which we want. Each also gives them properties which nobody asked for: $\{a\}$ is always an element of Kuratowski's pair, but it is an element of Wiener's only when $a = \{b\}$.
 
-## How the kinds combine
-
-Each kind above answers a question about a definition. Answers to the same question exclude each other, but answers to different questions combine [@sep-definitions]: a dictionary can define a color word by pointing, and this book defines division both explicitly and conditionally.
-
-```{mermaid}
-flowchart TB
-    %% Invisible links (~~~): put "report or decide" above "a definition", and stack
-    %% each question's answers, so the diagram stays narrow and its text readable.
-    lexical ~~~ stipulative
-    stipulative ~~~ purpose
-    purpose ~~~ def
-    def["a definition"]
-    def --> purpose(["Does it report a use<br>or decide one?"])
-    purpose -->|report| lexical["lexical"]
-    purpose -->|decide| stipulative["stipulative"]
-    def --> means(["Does it state a necessary<br>and sufficient condition?"])
-    means -->|no| ostensive["e.g. an ostensive definition<br>that leaves members out"]
-    means ---->|yes| intensional["intensional"]
-    intensional --> scope(["Does it hold everywhere?"])
-    scope -->|yes| unconditional["unconditional"]
-    scope -->|no| conditional["conditional"]
-    intensional --> listed(["Is the condition a list?"])
-    listed -->|yes| extensional["extensional, and so<br>explicit and predicative"]
-    listed ---->|no| rule["not a list"]
-    rule --> shape(["Is it a wider kind<br>and a difference?"])
-    shape -->|yes| genus["genus–differentia"]
-    shape -->|no| othershape["other"]
-    rule --> self(["Does the condition use the word?"])
-    self -->|no| explicit["explicit"]
-    self -->|only at smaller values| recursive["recursive"]
-    self -->|yes| circular["circular"]
-    rule --> totality(["Does it refer to all of a collection that contains what it defines?"])
-    totality -->|no| predicative["predicative"]
-    totality -->|yes| impredicative["impredicative"]
-    unconditional ~~~ conditional
-    genus ~~~ othershape
-    explicit ~~~ recursive ~~~ circular
-    predicative ~~~ impredicative
-    classDef start fill:#076678,stroke:#076678,color:#f9f5d7
-    class def start
-```
-
-*Each rounded box is a question, and the arrows from it lead to its answers. A definition gives one answer to each question it reaches. The questions after "intensional" are only asked of an intensional definition, because only a condition can be a list, can contain the word, or can hold under a further condition. A list is never asked whether it uses the word or is impredicative: it only names its members. An extensional definition is also ostensive: its list points out every member.*
-
-Every definition in this book is stipulative and intensional, so what tells them apart is their answers to the last four questions. Here are the examples from this page:
-
-| Definition | Shape | Uses the word? | Conditional? | Impredicative? |
-|---|---|---|---|---|
-| even: a multiple of two | genus–differentia | explicit | no | no |
-| $S := \{a, b, c\}$ | extensional | explicit | no | no |
-| subtraction: $a - b := a + (-b)$ | other | explicit | no | no |
-| division: $a / b := a \cdot b^{-1}$ | other | explicit | yes, $b \neq 0$ | no |
-| power: $a^{n+1} := a^n \cdot a$ | other | recursive | no | no |
-| least upper bound | genus–differentia | explicit | no | yes |
-| even: $n + 2$ is even (rejected) | other | circular | no | no |
-
-The two tests are not in the diagram, because they are not choices: every definition in this book passes both. Only the circular one in the last row fails.
-
-## Definitions form a graph
-
-Each definition uses words defined before it, and each proof uses results proved before it. Every chapter draws these dependencies as a diagram. Each node is a definition, a lemma, a theorem, or a fact the chapter assumes without proof. Each arrow points from a node to something it depends on: a solid arrow to a definition that its statement uses, and a dashed arrow to a result that its proof uses. A definition can depend on a fact as well as on other definitions: the power points to [the natural numbers](#interface-natural-numbers), the fact that guarantees its two clauses define a function.
-
-A circular definition is a cycle in this graph: following the arrows from a word leads back to it, directly or through the definitions of other words. The book's graph has no cycles, and following its arrows down always ends at words used without definition:
+Rather than define an object by what it is made of, we prefer to define it by the properties which it must have.
 
 :::{admonition}
 :class: dictionary
-```{embed} #term-primitive term
+```{embed} #term-characterization
 ```
 :::
 
-A graph like this is well founded:
+When we do make such an object out of things which we already have, we call that a *construction*.
 
 :::{admonition}
 :class: dictionary
-![](#term-well-founded)
+```{embed} #term-construction
+```
 :::
 
-## Definitions are shorthand
+The theorems which follow from characterizations alone form an *abstract theory*.
 
-Well-foundedness is what makes every definition shorthand. Whitehead and Russell called the definitions of *Principia Mathematica* "strictly speaking, typographical conveniences" [@sep-definitions]. By the test of eliminability, every definition in this book is one: a sentence that uses a defined word can be rewritten without it, and because the graph is well founded, rewriting again and again ends in a sentence that uses only primitives. Proofs unfold the same way: each dashed arrow can be replaced by the proof it points to, and the replacing ends.
+:::{admonition}
+:class: dictionary
+```{embed} #term-abstract theory
+```
+:::
 
-Logicians have objected that definitions are more than conveniences [@sep-definitions]. A definition's letters are variables: $a - b := a + (-b)$ rewrites $s - t$ as $s + (-t)$ for any terms $s$ and $t$, so a sentence can quantify over them. A definition also answers to rules a convenience does not. In a passage where $y$ is fixed, writing $Gx$ for "$x > y$ and $x < 10$" is a harmless convenience. As a definition it holds for every $y$, so $G5$ is true when $y = 0$ and false when $y = 7$, and the definition proves a contradiction. These arguments show what kind of shorthand a definition is, not that it is something else. A definition is shorthand with variables that must pass the two tests.
+Every construction needs material to build with, which is supplied by a *foundation*.
 
-So every chapter, unfolded far enough, is a sentence about its primitives. What those sentences say depends on which primitives the unfolding reaches.
+:::{admonition}
+:class: dictionary
+```{embed} #term-foundation
+```
+:::
 
-## Choosing the bottom
+A choice of constructions in one foundation which meets a theory's characterizations is a *formalization* of the theory.
 
-Which words are primitive depends on where a development starts, and this book has two starting points. [Set theory](#page-set-theory) starts from one primitive relation, membership. [Type theory](#page-type-theory) starts from the rules of the kernel of Lean. Both build the same mathematics, but not in the same way.
+:::{admonition}
+:class: dictionary
+```{embed} #term-formalization
+```
+:::
 
-Set theory defines the {term}`natural numbers <Natural number in ZFC>` as the elements of every {term}`inductive set <Inductive set in ZFC>`, a set that contains $\emptyset$ and the successor of each of its elements. It builds $2$ as $\{\emptyset, \{\emptyset\}\}$, so in set theory $1 \in 2$. Type theory builds $2$ by applying a successor constructor twice, and $1 \in 2$ is not even a sentence there. A chapter that used $1 \in 2$ would be true in one foundation and meaningless in the other.
+Every theorem of an abstract theory holds in each of its formalizations, because its proof uses only properties which each formalization has. The converse does not hold: "$\{a\}$ is an element of $(a, b)$" is true of Kuratowski's pairs, but it is not a theorem about pairs.
 
-Fully unfolded, a chapter would be a long sentence about membership in one foundation and a different one about Lean's types in the other. Neither tells a reader much about matrices or probabilities. So the chapters stop above both foundations, at a layer that each of them can supply: the [interface](#page-foundations).
+The same happens with numbers. The natural numbers are characterized by zero, successors and [recursion](#interface-natural-numbers). In [set theory](#page-set-theory), $2$ is constructed as $\{\emptyset, \{\emptyset\}\}$, so $1 \in 2$. The book's [other foundation](#page-type-theory) builds $2$ by applying a successor to zero twice, and there $1 \in 2$ is not even a sentence. A theorem which is proved from the characterization alone holds in both, while a proof which relied on $1 \in 2$ would only work in one.
 
 ## The interface
 
-The interface's primitives, besides the words of logic, are set and function. It does not define them one at a time. It states facts about them, for instance that a property of the elements of a set cuts out a subset:
+This suggests a way to write a book of mathematics which does not care which foundation lies below it. Let the chapters use only abstract theories, and let each foundation supply formalizations. The dependency graph then splits in two, with the chapters above and a foundation below. The edges from the chapters reach down only as far as a list of terms and propositions, which we call the *interface*.
+
+:::{admonition}
+:class: dictionary
+```{embed} #term-interface
+```
+:::
+
+Seen from above, the interface is where every path ends: its propositions are assumptions, and its terms are primitive or defined from primitive ones. Seen from below, a foundation gives each term a meaning and each assumption a proof. When more than one foundation can provide these, we call the interface *foundation-agnostic*.
+
+:::{admonition}
+:class: dictionary
+```{embed} #term-foundation-agnostic
+```
+:::
+
+This is what makes the arrangement worthwhile. Take a theorem of a chapter, with its proof. Replace each term of the interface by the meaning which a foundation gives it, and each use of an assumption by the foundation's proof of it. The result is a proof in that foundation. So a theorem which is proved once, from the interface, is a theorem of every foundation which provides the interface.
+
+Besides the words of logic, the interface of this book has two terms which it does not explain by means of others: *set* and *function*. The interface has nothing more basic for a definition of them to abbreviate, so it states facts about them instead, which the chapters assume. Such a list of statements is an *implicit definition*[^hilbert].
 
 :::{admonition}
 :class: dictionary
@@ -286,37 +392,16 @@ The interface's primitives, besides the words of logic, are set and function. It
 ```
 :::
 
-Hilbert defined *point*, *line* and *lies on* this way in his 1899 *Foundations of Geometry*, and wrote to Frege that "the basic elements can be thought of in any way one likes" [@sep-frege-hilbert]. Frege objected that axioms must be true statements about words whose meaning is already fixed [@sep-frege-hilbert]. This book uses both views, at different layers.
+[^hilbert]: Hilbert introduced *point*, *line* and *lies on* this way in his 1899 *Foundations of Geometry*, and wrote to Frege that "the basic elements can be thought of in any way one likes" [@sep-frege-hilbert].
 
-The interface takes Hilbert's view, and defines its most important objects by characterization:
-
-:::{admonition}
-:class: dictionary
-![](#term-characterization)
-:::
-
-The real numbers are [defined](#interface-def-real-number) as the elements of a {term}`complete ordered field`, the natural numbers by $0$, the successor and recursion, and a {term}`power set` as a set whose elements are exactly the subsets of a given set. Many different systems meet each characterization, but any two complete ordered fields are isomorphic, so a sentence stated in terms of the characterization is true of both or of neither.
-
-The foundations take Frege's view. Each starts from fixed primitives and gives a construction for each characterization:
-
-:::{admonition}
-:class: dictionary
-![](#term-construction)
-:::
-
-Carnap called a definition of this kind an explication [@sep-definitions]:
-
-:::{admonition}
-:class: dictionary
-![](#term-explication)
-:::
-
-A construction keeps what the characterization says and adds facts nobody meant, such as $1 \in 2$ in set theory. Those facts do not follow from the characterization, so no chapter can use them. That is why a chapter word stands for different expressions in the two foundations, and the chapter's proofs hold in both.
+The interface treats numbers in the same spirit. It says that $\mathbb R$ is a {term}`complete ordered field`, and never what the elements of $\mathbb R$ are.
 
 ## How the book is built
 
-- **The chapters**, on [Linear algebra](#page-linear-algebra), [Calculus](#page-calculus), [Probabilities](#page-probabilities) and the [Kalman filter](#page-kalman-filter), make stipulative definitions, each shown in a box with the dictionary icon and each using only words defined before it. They prove their theorems from these definitions and the interface alone.
-- **The [interface](#page-foundations)** holds the primitives, the characterizations, and a short list of facts the chapters assume. A fact belongs there only when the two foundations prove it in different ways; anything else is proved once, in a chapter.
-- **The foundations** are optional. Each constructs objects that meet every characterization and proves every fact of the interface as a theorem.
+- **The chapters**, on [Linear algebra](#page-linear-algebra), [Calculus](#page-calculus), [Probabilities](#page-probabilities) and the [Kalman filter](#page-kalman-filter), make stipulative, intensional definitions, each shown in a box with the dictionary icon. They prove their theorems from these definitions and the interface. Calculus is not written yet, so until it is, Probabilities states three facts without proof.
+- **The [interface](#page-foundations)** lists the terms and assumptions which the chapters may use. A fact belongs there only when the two foundations prove it in different ways; one which follows from the others by the same proof over both is proved once, in a chapter.
+- **The two foundations** are optional. Each constructs the interface's objects and proves each of its assumptions.
 
-So you can read the chapters taking the interface on trust, and read the foundations only to see the bottom of the graph.
+The chapters with theorems each draw their part of the dependency graph, with a solid arrow to a definition which a node uses and a dashed arrow to a result which a proof uses. In those drawings, an arrow to an assumption which provides an object, such as $\mathbb R$, is also solid.
+
+So you can read the chapters taking the interface on trust, and read a foundation only to see what lies at the bottom of the graph. This is the puzzle which I find so satisfying: each piece has a definite shape, no piece rests on itself, and the bottom layer can be swapped for another without disturbing what we built on top of it.

@@ -1,16 +1,25 @@
 % Single source of glossary terms; included by sites/<book>/glossary.md
 :::{glossary}  
+Abbreviation {tags}`math, logic`
+: (Of a {term}`definition`) in every sentence, its {term}`definiendum` may be replaced by its {term}`definiens`, and the reverse, whatever is substituted for their variables. 
+
 Absolute value {tags}`math`
 : For an element $a$ of an {term}`ordered field`, the absolute value of $a$ is $|a| := \max(a, -a)$ ({term}`maximum`).
 
 Absolute value in Lean {tags}`math, type theory`
 : For {term}`commutative rings <Commutative ring in Lean>` $R$ and $S$, with a {term}`partial order <Partial order in Lean>` on $S$, a function $f : R \to S$ is an absolute value, `IsAbsoluteValue f`, when for all $x, y : R$: $0 \le f\,x$; $f\,x = 0 \leftrightarrow x = 0$ (using {term}`equality <Equality in Lean>` and {term}`logical equivalence <Logical equivalence in Lean>`); $f\,(x + y) \le f\,x + f\,y$; and $f\,(x \cdot y) = f\,x \cdot f\,y$.
 
+Abstract theory {tags}`math, logic`
+: (Of a list of {term}`characterizations <Characterization>`) the propositions which can be proved using no properties of their objects except the ones which the characterizations require. 
+
 Accessibility in Lean {tags}`math, lean-lang, type theory`
 : For a relation $r$ on a type $\alpha$, `Acc r` is the inductive family of propositions with one constructor, `Acc.intro x : (∀ y, r y x → Acc r y) → Acc r x`: an element $x$ is accessible when every $y$ with $r\,y\,x$ is. The kernel adds the recursor `Acc.rec`.
 
 Archimedean in Lean {tags}`math, type theory`
 : A {term}`commutative ring <Commutative ring in Lean>` $\alpha$ with a {term}`partial order <Partial order in Lean>` is Archimedean, `Archimedean α`, when for all $x, y : \alpha$ with $0 < y$ there is a {term}`natural number <Natural number in Lean>` $n$ with $x \le n \bullet y$ (an {term}`existential quantifier <Existential quantifier in Lean>`), where $n \bullet y$ is the scalar multiple `nsmul n y` of the commutative ring.
+
+Assumption {tags}`math, logic`
+: A {term}`theorem node` which gives no proof of its proposition. 
 
 Biconditional in ZFC {tags}`math, logic, set theory`
 : For {term}`formulas <Formula in ZFC>` $\varphi$ and $\psi$, $\varphi \leftrightarrow \psi :\Leftrightarrow (\varphi \to \psi) \land (\psi \to \varphi)$, read "$\varphi$ if and only if $\psi$" ({term}`implication <Implication in ZFC>`).
@@ -123,6 +132,9 @@ Comparison by less and equal in Lean {tags}`math, lean-lang, type theory`
 Complete ordered field {tags}`math, number systems`
 : An {term}`ordered field` is complete when every {term}`nonempty <Nonempty set>` {term}`subset` of it that is {term}`bounded above` has a {term}`least upper bound`.
 
+Conceptual link {tags}`math, logic`
+: A relationship of motivation or history between two nodes of a {term}`dependency graph`, which is not one of the graph's edges. 
+
 Conditional definition {tags}`math, logic`
 : (Of a term) a definition that applies only when a stated condition holds.
 
@@ -177,6 +189,15 @@ Definition by cases {tags}`math, logic`
 Definition by cases in ZFC {tags}`math, logic, set theory`
 : For a {term}`formula <Formula in ZFC>` $p$ and {term}`sets <Set in ZFC>` $a$ and $b$, $\begin{cases} a & \text{if } p, \\ b & \text{otherwise} \end{cases} := \bigcup\{x \in \{a, b\} : (x = a \land p) \lor (x = b \land \lnot p)\}$ ({term}`union set <Union set in ZFC>`, {term}`pair set <Pair set in ZFC>`, {term}`set-builder notation <Set-builder notation in ZFC>`).
 
+Definition node {tags}`math, logic`
+: A node of a {term}`dependency graph` which introduces a term for a mathematical object, structure or property. 
+
+Definitional edge {tags}`math, logic`
+: An edge of a {term}`dependency graph` from a node to a {term}`definition node` whose term the first node uses. 
+
+Dependency graph {tags}`math, logic`
+: A graph with a node for each of a collection of definitions and propositions, and an edge from each node to every node which it depends on. 
+
 Dependent if-then-else in Lean {tags}`math, lean-lang, type theory`
 : For a {term}`decidable proposition <Decidable proposition in Lean>` $c$ and functions $t : c \to \alpha$ and $e : \lnot c \to \alpha$, `dite c t e`, written `if h : c then t h else e h`, is defined by `Bool.rec` on `decide c`, applied to `reflects_decide`. When `decide c` is `true`, `reflects_decide` is a proof of $c$, by the definition of {term}`Boolean reflection <Boolean reflection in Lean>`, and it is passed to $t$. When `decide c` is `false`, it is a proof of the {term}`negation <Negation in Lean>` $\lnot c$, and it is passed to $e$.
 
@@ -188,6 +209,9 @@ Difference in Lean {tags}`math, type theory`
 
 Difference in ZFC {tags}`math, set theory`
 : For {term}`sets <Set in ZFC>` $A$ and $B$, $A \setminus B := \{x \in A : x \notin B\}$ ({term}`set-builder notation <Set-builder notation in ZFC>`).
+
+Directed acyclic graph {tags}`math, logic`
+: A collection of nodes, and of edges which each go from a node to a node, in which no path along the edges returns to the node where it started. 
 
 Disjoint sets {tags}`math`
 : Two {term}`sets <Set>` $A$ and $B$ are disjoint when no element of $A$ is an element of $B$.
@@ -220,7 +244,7 @@ Dot product {tags}`math, linear algebra`
 : For {term}`vectors <Vector>` $u$ and $v$ on a {term}`finite set` $I$, the dot product of $u$ and $v$ is $u \cdot v := \sum_{i \in I} u_i v_i$ ({term}`finite sum`).
 
 Eliminable {tags}`math, logic`
-: (Of a definition) every sentence that uses the defined term is equivalent to a sentence that does not use it.
+: (Of a definition) every sentence that uses the defined term is, by the definition, provably equivalent to a sentence that does not use it.
 
 Empty multiset in Lean {tags}`math, type theory`
 : For a type $\alpha$, the empty {term}`multiset <Multiset in Lean>` is `0 := ↑[]`, the class of the empty {term}`list <List in Lean>`.
@@ -297,8 +321,17 @@ Finite type in Lean {tags}`math, linear algebra, type theory`
 Floor ring in Lean {tags}`math, type theory`
 : For a {term}`commutative ring <Commutative ring in Lean>` $\alpha$ with a {term}`linear order <Linear order in Lean>`, an instance of the class `FloorRing α` provides functions `floor, ceil : α → ℤ`, written $\lfloor a\rfloor$ and $\lceil a\rceil$ (Mathlib's `Int.floor` and `Int.ceil`), with the laws $z \le \lfloor a\rfloor \leftrightarrow \mathtt{intCast}\,z \le a$ and $\lceil a\rceil \le z \leftrightarrow a \le \mathtt{intCast}\,z$ for every $a : \alpha$ and every {term}`integer <Integer in Lean>` $z$ ({term}`logical equivalence <Logical equivalence in Lean>`, {term}`integer order <Integer order in Lean>`).
 
+Formalization {tags}`math, logic`
+: (Of an {term}`abstract theory`) {term}`constructions <Construction>`, in one {term}`foundation`, of objects which meet all of the theory's {term}`characterizations <Characterization>`. 
+
 Formula in ZFC {tags}`math, logic, set theory`
 : The formulas of ZFC are the strings of symbols built by these rules: $x \in y$ is a formula for all variables $x$ and $y$; and for all formulas $\varphi$ and $\psi$ and every variable $x$, $\lnot\varphi$, $(\varphi \land \psi)$ and $\exists x\,\varphi$ are formulas.
+
+Foundation {tags}`math, logic`
+: A list of {term}`primitive <Primitive>` terms and {term}`assumptions <Assumption>`, none of them proved from anything further, from which mathematical objects are constructed. 
+
+Foundation-agnostic {tags}`math, logic`
+: (Of an {term}`interface`) at least two {term}`foundations <Foundation>` can each give a meaning to every one of its terms and a proof to every one of its propositions. 
 
 Function {tags}`math`
 : A function $f : A \to B$ from a {term}`set <Set>` $A$ to a set $B$, also called a function on $A$, gives for each element $a$ of $A$ exactly one element $f(a)$ of $B$, its value at $a$.
@@ -471,6 +504,9 @@ Integral of a simple function {tags}`math, measure theory`
 Intensional definition {tags}`math, kinesiology, logic`
 : A {term}`definition` whose {term}`definiens` consists of a rule or set of requirements which are necessary and sufficient to be in the category labeled by the {term}`definiendum`.
 
+Interface {tags}`math, logic`
+: (Of a body of mathematics) the terms and propositions which it uses without defining or proving them. 
+
 Intersection {tags}`math`
 : For {term}`subsets <Subset>` $A$ and $B$ of a {term}`set <Set>` $X$, the intersection of $A$ and $B$ is $A \cap B := \{x \in X : x \in A \text{ and } x \in B\}$.
 
@@ -485,6 +521,9 @@ Inverse matrix {tags}`math, linear algebra`
 
 Invertible matrix {tags}`math, linear algebra`
 : For a {term}`finite set` $I$, an $I \times I$ {term}`matrix <Matrix>` $A$ is invertible when some $I \times I$ matrix $B$ has $AB = \mathbf 1_I$ and $BA = \mathbf 1_I$ ({term}`matrix multiplication`, {term}`identity matrix`).
+
+Justificational edge {tags}`math, logic`
+: An edge of a {term}`dependency graph` from a node to a {term}`theorem node` whose proposition the first node relies on. 
 
 Lattice absolute value in Lean {tags}`math, type theory`
 : On the {term}`rational numbers <Rational number in Lean>`, $\mathrm{abs}\,a := a \sqcup -a$ (Mathlib's $|a|$), where $\sqcup$ is the join of the {term}`lattice of a linear order <Lattice of a linear order in Lean>` for the {term}`rational linear order <Rational linear order in Lean>`, and $-a$ is the {term}`rational negation <Rational negation in Lean>`.
@@ -798,6 +837,9 @@ Preimage in Lean {tags}`math, type theory`
 Preimage in ZFC {tags}`math, set theory`
 : For a {term}`function <Function in ZFC>` $f : A \to B$ and a {term}`subset <Subset in ZFC>` $T$ of $B$, $f^{-1}[T] := \{a \in A : f(a) \in T\}$ ({term}`set-builder notation <Set-builder notation in ZFC>`).
 
+Primitive {tags}`math, logic`
+: (Of a {term}`definition`) it explains its {term}`definiendum` to the reader, but no proof may replace the definiendum by the {term}`definiens`. 
+
 Primitive term {tags}`math, logic`
 : (Of a development) a term that the development uses without defining it.
 
@@ -1089,6 +1131,9 @@ Symmetric matrix {tags}`math, linear algebra`
 Tautology in ZFC {tags}`math, logic, set theory`
 : A {term}`formula <Formula in ZFC>` is a tautology when it is true for every assignment of *true* or *false* to its parts of the forms $x \in y$ and $\exists x\,\varphi$, where $\lnot\varphi$ is true exactly when $\varphi$ is false, and $\varphi \land \psi$ is true exactly when $\varphi$ and $\psi$ are both true.
 
+Theorem node {tags}`math, logic`
+: A node of a {term}`dependency graph` which asserts a proposition. 
+
 True in Lean {tags}`math, lean-lang, logic, type theory`
 : The proposition `True` is the inductive type with the single constructor `True.intro : True`.
 
@@ -1129,7 +1174,7 @@ Vector sum {tags}`math, linear algebra`
 : For {term}`vectors <Vector>` $x$ and $y$ on a {term}`set <Set>` $I$, the sum $x + y$ is the vector on $I$ with entries $(x + y)_i := x_i + y_i$.
 
 Well-Founded {tags}`math, kinesiology, logic`
-: (Of a structure) all terms within the structure are either primitive, or {term}`defined <Intensional definition>` in terms of primitives (there are no infinitely descending chains of definitions).
+: (Of a structure of dependencies) every chain which follows its dependencies from one item to the next comes to an end.
 
 Well-founded recursion in Lean {tags}`math, lean-lang, type theory`
 : For a proof $w$ that a relation $r$ on a type $\alpha$ is {term}`well founded <Well-founded relation in Lean>`, a type $C\,x$ for each $x : \alpha$, and $F : (x : \alpha) \to ((y : \alpha) \to r\,y\,x \to C\,y) \to C\,x$, the value `WellFounded.fix w F x : C x` is defined by the recursor `Acc.rec` of {term}`accessibility <Accessibility in Lean>`, on the proof of `Acc r x` that $w$ gives: at each $x$ it applies $F$ to the values at all $y$ with $r\,y\,x$.
