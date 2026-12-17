@@ -163,13 +163,13 @@ Dedekind cut in ZFC {tags}`math, number systems, set theory`
 : A Dedekind cut is a {term}`subset <Subset in ZFC>` $\alpha$ of $\mathbb Q$ such that $\alpha \neq \emptyset$ and $\alpha \neq \mathbb Q$; every $q \in \mathbb Q$ with $q < p$ for some $p \in \alpha$ is in $\alpha$; and every $p \in \alpha$ has $p < p'$ for some $p' \in \alpha$ ({term}`order on ℚ <Rational number order in ZFC>`).
 
 Definiendum {tags}`math, logic`
-: (Of a {term}`definition`) the term being defined.
+: The thing in a {term}`definition` whose meaning is being defined.
 
 Definiens {tags}`math, logic`
-: (Of a {term}`definition`) the statement or content that gives the meaning of the {term}`definiendum`.
+: The thing in a {term}`definition` which specifies the meaning of the {term}`definiendum`.
 
 Definition {tags}`math, logic`
-: (Of a term) a statement (or words, symbols, examples, gestures, etc...) that specifies what the term means or applies to.
+: A pairing of one thing (often a word, symbol or notation) with another thing (often words, symbols, examples, or gesture) that specifies what the first thing means or applies to.
 
 Definition by cases {tags}`math, logic`
 : For a statement $p$ and elements $a$ and $b$ of a {term}`set <Set>` $A$, the element $\begin{cases} a & \text{if } p, \\ b & \text{otherwise} \end{cases}$ of $A$ is $a$ if $p$ holds and $b$ if $p$ does not hold.

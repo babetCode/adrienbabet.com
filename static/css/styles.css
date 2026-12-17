@@ -136,9 +136,16 @@ body:has(.myst-toc a:is([href="/snowboarding/"], [href="/snowboarding"])) a.myst
 
 /* Admonitions with `:class: dictionary` show the Material Symbols "dictionary-sharp" icon
    before the glossary term they embed (`![](#term-...)`). Leave out the title: the icon
-   stands in for it. It's a mask over the text colour, so it follows light and dark mode.
-   Icon: Google Material Symbols, Apache-2.0, github.com/google/material-design-icons */
-.myst-admonition.dictionary dt > strong::before {
+   stands in for it. The term takes the body text's colour, and the icon is a mask over that
+   colour, so both follow light and dark mode.
+   Icon: Google Material Symbols, Apache-2.0, github.com/google/material-design-icons
+
+   `:class: primitive` shows the same icon, with a hammer and brick to its left.
+   Icon: andrsrxn "hammer-brick", MIT, github.com/andrsrxn/icons */
+.myst-admonition:is(.dictionary, .primitive) dt > strong {
+  color: inherit;
+}
+.myst-admonition:is(.dictionary, .primitive) dt > strong::before {
   --dictionary-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 14.225h1.125l.575-1.65h2.6l.6 1.65H10l-2.425-6.45h-1.15zm2.025-2.575l.95-2.675h.05l.95 2.675zM13 17.05q1.1-.525 2.213-.787T17.5 16q.9 0 1.763.15T21 16.6V6.7q-.825-.35-1.713-.525T17.5 6q-1.175 0-2.325.3T13 7.2zM12 20q-1.2-.95-2.6-1.475T6.5 18q-1.325 0-2.775.5T1 20.05V5.55Q2.1 4.8 3.588 4.4T6.5 4q1.45 0 2.838.375T12 5.5q1.275-.75 2.663-1.125T17.5 4q1.425 0 2.913.4T23 5.55v14.5Q21.75 19 20.287 18.5T17.5 18q-1.5 0-2.9.525T12 20m2-10.1V8.2q.825-.35 1.688-.525T17.5 7.5q.65 0 1.275.1T20 7.85v1.6q-.6-.225-1.213-.337T17.5 9q-.95 0-1.825.238T14 9.9m0 5.5v-1.7q.825-.35 1.688-.525T17.5 13q.65 0 1.275.1t1.225.25v1.6q-.6-.225-1.213-.338T17.5 14.5q-.95 0-1.825.225T14 15.4m0-2.75v-1.7q.825-.35 1.688-.525t1.812-.175q.65 0 1.275.1T20 10.6v1.6q-.6-.225-1.213-.338T17.5 11.75q-.95 0-1.825.238T14 12.65'/%3E%3C/svg%3E");
   content: "";
   display: inline-block;
@@ -150,6 +157,12 @@ body:has(.myst-toc a:is([href="/snowboarding/"], [href="/snowboarding"])) a.myst
   -webkit-mask: var(--dictionary-icon) center / contain no-repeat;
   mask: var(--dictionary-icon) center / contain no-repeat;
 }
+.myst-admonition.primitive dt > strong::before {
+  --hammer-brick-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none'%3E%3Cpath fill='currentColor' d='m8.48 8.45l2.45 2.21l-6.22 6.89c-.4.45-.61.68-.86.76a1 1 0 0 1-.54.03c-.25-.06-.48-.26-.93-.67c-.45-.4-.68-.61-.76-.86a1 1 0 0 1-.03-.54c.06-.26.26-.48.67-.93z' opacity='.2'/%3E%3Cpath stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m11.1 10.47l-6.45 7.15c-.4.45-.61.68-.86.76a1 1 0 0 1-.54.03c-.25-.06-.48-.27-.93-.67s-.68-.62-.76-.87a1 1 0 0 1-.03-.53c.06-.26.26-.49.67-.94l6.45-7.14'/%3E%3Cpath stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m10.54 11.1l.57-.63l.12-.14a1 1 0 0 1 1.3-.06l.13.12l.39.34c.24.22.26.59.04.83s-.2.61.04.83l.69.61c.35.32.52.48.71.55a1 1 0 0 0 .76-.04c.18-.09.34-.26.66-.61l1.91-2.13c.32-.35.48-.53.55-.72a1 1 0 0 0-.04-.75a3 3 0 0 0-.61-.66l-.7-.62a.6.6 0 0 0-.8.04a.6.6 0 0 1-.82.04l-.75-.68a.6.6 0 0 1-.04-.82c.16-.19.2-.46.06-.66a8 8 0 0 0-1.3-1.5a11 11 0 0 0-5.14-2.68c-.7-.14-1.04-.22-1.23.1c-.18.3.1.61.64 1.23c2.61 2.97 1.6 4.46.93 5.21m1.91 2L8.9 8.81'/%3E%3Cpath fill='currentColor' fill-rule='evenodd' d='M12.97 20.13c0-.6 0-.9.08-1.15c.15-.42.49-.76.91-.91c.25-.09.55-.09 1.16-.09h4.92c.6 0 .9 0 1.15.09c.43.15.76.49.92.91c.08.25.08.55.08 1.15s0 .91-.08 1.15a1.5 1.5 0 0 1-.92.92c-.24.08-.54.08-1.15.08h-4.92c-.6 0-.91 0-1.15-.08a1.5 1.5 0 0 1-.92-.92c-.08-.24-.08-.54-.08-1.15' clip-rule='evenodd' opacity='.2'/%3E%3Cpath stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M20.04 22.28h-4.92c-.6 0-.91 0-1.15-.08a1.5 1.5 0 0 1-.92-.92c-.08-.24-.08-.54-.08-1.15c0-.6 0-.9.08-1.15c.15-.42.49-.76.91-.91c.25-.09.55-.09 1.16-.09h4.92c.6 0 .9 0 1.15.09c.43.15.76.49.92.91c.08.25.08.55.08 1.15s0 .91-.08 1.15a1.5 1.5 0 0 1-.92.92c-.24.08-.54.08-1.15.08'/%3E%3C/g%3E%3C/svg%3E");
+  width: 3.4em;
+  -webkit-mask: var(--hammer-brick-icon) left / 1.5em 1.5em no-repeat, var(--dictionary-icon) right / 1.5em 1.5em no-repeat;
+  mask: var(--hammer-brick-icon) left / 1.5em 1.5em no-repeat, var(--dictionary-icon) right / 1.5em 1.5em no-repeat;
+}
 
 /* No space in or around the block: `:::{div .flush}`. */
 .flush,
@@ -159,4 +172,16 @@ body:has(.myst-toc a:is([href="/snowboarding/"], [href="/snowboarding"])) a.myst
 }
 p:has(+ .flush) {
   margin-bottom: 0 !important;
+}
+
+/*
+ * Search box: the page's colour at rest. Hovered or focused (so while it's open, too), it keeps
+ * the theme's darker colour.
+ * Chrome's default focus outline is rounded whatever border-radius says, so draw it solid.
+ */
+html:root :is(.myst-search-bar, .myst-search-input):not(:hover, :focus) {
+  background-color: var(--myst-color-bg);
+}
+.myst-search-input:focus-visible {
+  outline-style: solid;
 }

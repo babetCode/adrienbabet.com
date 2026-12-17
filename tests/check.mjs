@@ -18,7 +18,8 @@
 //         page, sizes nodes and subgraph titles to be read, opens fitted, zooms with its
 //         buttons and Ctrl+scroll (not plain scroll), pans by dragging, refits, and
 //         recolours for dark mode without losing the view, and opens dark on a dark page
-//       - every `:class: dictionary` admonition shows the dictionary icon by its term
+//       - every `:class: dictionary` admonition shows the dictionary icon by its term, both in the text's colour, and every
+//         `:class: primitive` one a hammer and brick left of that icon
 //       - the navbar marks the book the page is in (and none on home), across the top and
 //         in the sidebar drawer
 //   - every diagram under static/data/ that says `%% contains: other.mmd` contains that
@@ -613,14 +614,14 @@ async function checkSubset(tab, books) {
 // What a page holds that has checks of its own; runs inside the browser. `widgets` and
 // `rendered`: anywidgets on the page, and how many have drawn something. `diagrams`: the
 // .mmd source of each Mermaid widget (static/widgets/mermaid/), in page order.
-// `dictionary`: admonitions with `:class: dictionary`.
+// `dictionary`: admonitions with `:class: dictionary` or `:class: primitive`.
 const SURVEY = `(() => {
   const hosts = [...document.querySelectorAll('.myst-anywidget')];
   return {
     widgets: hosts.length,
     rendered: hosts.filter((h) => h.shadowRoot && h.shadowRoot.childElementCount).length,
     diagrams: hosts.map((h) => h.shadowRoot && h.shadowRoot.querySelector('.mmd')).filter(Boolean).map((r) => r.dataset.src),
-    dictionary: document.querySelectorAll('.myst-admonition.dictionary').length,
+    dictionary: document.querySelectorAll('.myst-admonition:is(.dictionary, .primitive)').length,
   };
 })()`;
 
@@ -636,6 +637,40 @@ const NAV_MARKED = `(() => {
     drawer: marked('a.myst-primary-sidebar-item-short', (s) => Number(s.fontWeight) >= 700),
   };
 })()`;
+
+// ------------------------------------------------------------ search box
+
+// The navbar's search button is the page's colour at rest, and it and the open search field
+// take the theme's darker colour when focused, light and dark. Chrome's own focus outline (`auto`) has round corners
+// whatever border-radius says, so the field's has to be another style.
+async function checkSearchBox(mode, tab, report, { page }) {
+  await tab.goto(ORIGIN + page);
+  const problems = [];
+  const opened = await tab.waitFor(`(() => {
+    if (document.querySelector('.myst-search-input')) return true;
+    document.querySelector('.myst-search-bar')?.click();
+    return false;
+  })()`, 15000);
+  if (!opened) problems.push('the search box did not open');
+  for (const theme of opened ? ['light', 'dark'] : []) {
+    const got = await tab.eval(`(() => {
+      document.documentElement.classList.toggle('dark', ${theme === 'dark'});
+      const style = (selector) => getComputedStyle(document.querySelector(selector));
+      document.activeElement.blur();
+      const got = { page: style('body').backgroundColor, resting: style('.myst-search-bar').backgroundColor };
+      document.querySelector('.myst-search-bar').focus();
+      // The open dialog can keep focus to itself, which leaves the button unfocused.
+      got.bar = document.activeElement.matches('.myst-search-bar') ? style('.myst-search-bar').backgroundColor : null;
+      document.querySelector('.myst-search-input').focus();
+      return { ...got, field: style('.myst-search-input').backgroundColor, outline: style('.myst-search-input').outlineStyle };
+    })()`);
+    if (got.resting !== got.page) problems.push(`${theme}: the bar is ${got.resting}, page is ${got.page}`);
+    for (const part of ['bar', 'field']) if (got[part] === got.page) problems.push(`${theme}: the focused ${part} is not darker than the page`);
+    if (got.outline === 'auto') problems.push(`${theme}: the field has the browser's rounded focus outline`);
+  }
+  await tab.eval(`document.documentElement.classList.remove('dark')`);
+  report(`${mode}: the search box is the page's colour, darker when focused, with square corners`, !problems.length, problems.join('; '));
+}
 
 /** Visit every page, find what's on it, and check each thing wherever it turns up. */
 async function checkContent(mode, tab, report, { pages, books }) {
@@ -675,6 +710,7 @@ async function checkContent(mode, tab, report, { pages, books }) {
       found.dictionary += survey.dictionary;
     }
   }
+  await checkSearchBox(mode, tab, report, { page: pages[0] });
   report(`${mode}: links to page labels lead to those pages`, labelLinksSeen > 0 && labelProblems.length === 0,
     labelProblems.slice(0, 8).join('; ') || `${labelLinksSeen} links`);
   report(`${mode}: the navbar marks the book each page is in`, navProblems.length === 0,
@@ -923,15 +959,18 @@ async function checkDiagram(mode, tab, report, { page, base, index, src }) {
 }
 
 // --------------- admonitions with `:class: dictionary` show a dictionary icon by their term
+// (`:class: primitive` too, with a hammer and brick to its left)
 
-// Each `:class: dictionary` admonition on the page: whether it embeds a glossary term, and
+// Each `:class: dictionary` or `:class: primitive` admonition on the page: whether it embeds a glossary term, and
 // the icon before the term; runs inside the browser. styles.css draws the icon as a CSS
 // mask on the bold term's ::before, so it takes the term's colour.
-const DICTIONARY_ICONS = `[...document.querySelectorAll('.myst-admonition.dictionary')].map((admonition) => {
+const DICTIONARY_ICONS = `[...document.querySelectorAll('.myst-admonition:is(.dictionary, .primitive)')].map((admonition) => {
   const term = admonition.querySelector('dt > strong');
   if (!term) return null;
   const icon = getComputedStyle(term, '::before');
-  return { term: term.textContent.trim(), mask: icon.maskImage || icon.webkitMaskImage, width: parseFloat(icon.width) || 0 };
+  return { term: term.textContent.trim(), mask: icon.maskImage || icon.webkitMaskImage, width: parseFloat(icon.width) || 0,
+    primitive: admonition.classList.contains('primitive'), fontSize: parseFloat(icon.fontSize),
+    color: getComputedStyle(term).color, textColor: getComputedStyle(admonition.querySelector('dd')).color };
 })`;
 
 async function checkDictionaryIcons(mode, tab, report, { page, base }) {
@@ -942,6 +981,12 @@ async function checkDictionaryIcons(mode, tab, report, { page, base }) {
     if (!icon) return problems.push(`admonition ${i + 1} embeds no glossary term`);
     if (!/^url\("data:image\/svg\+xml/.test(icon.mask || '')) problems.push(`${icon.term}: icon mask is ${icon.mask}`);
     if (!(icon.width > 0)) problems.push(`${icon.term}: icon has no width`);
+    if (icon.color !== icon.textColor) problems.push(`${icon.term}: term and icon are ${icon.color}, text is ${icon.textColor}`);
+    // Two icons side by side: the hammer and brick (stroked paths) first, then the dictionary.
+    if (!icon.primitive) return;
+    const images = (icon.mask || '').split(/,\s*(?=url\()/);
+    if (images.length !== 2 || !images[0].includes('stroke')) problems.push(`${icon.term}: no hammer and brick before the dictionary icon`);
+    if (!(icon.width >= 3 * icon.fontSize)) problems.push(`${icon.term}: no room for two icons`);
   });
   report(`${mode}: ${page} dictionary admonitions show the dictionary icon by their term`, icons.length > 0 && problems.length === 0,
     problems.join('; ') || icons.map((icon) => icon.term).join(', '));
@@ -1059,6 +1104,17 @@ function checkStaticPaths() {
   const broken = bookPages().flatMap((page) => staticPaths(page)
     .filter((p) => !existsSync(join(ROOT, p.file))).map((p) => `${page}: ${p.path}`));
   record('every path into static/ resolves from its page', !broken.length, broken.join('; '));
+}
+
+/** The navbar logo is an image, so it can't inherit the text colour: its fills repeat it. */
+function checkLogoColor() {
+  const css = readFileSync(join(ROOT, 'static/css/styles.css'), 'utf8');
+  const problems = [['html:root', 'favicon-ab.svg'], ['html.dark', 'favicon-ab-dark.svg']].flatMap(([theme, file]) => {
+    const text = css.match(new RegExp(`${theme.replace('.', '\\.')} \\{[^}]*--myst-color-text: (#\\w+);`))?.[1];
+    const fills = [...readFileSync(join(ROOT, 'static', file), 'utf8').matchAll(/fill="([^"]*)"/g)].map((m) => m[1]);
+    return text && fills.length && fills.every((fill) => fill === text) ? [] : [`${file} fills ${fills.join(', ')}, text is ${text}`];
+  });
+  record('the logo is the colour of the text, light and dark', !problems.length, problems.join('; '));
 }
 
 // ------------------------------------------- foundations and the interface (sites/math)
@@ -1749,6 +1805,7 @@ async function main() {
   checkLeanCopies();
   checkDependencyLists();
   checkStaticPaths();
+  checkLogoColor();
   checkInterfaceCut();
   checkAgnosticText();
   checkFoundationNames();

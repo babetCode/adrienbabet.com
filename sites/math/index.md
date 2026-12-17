@@ -6,21 +6,24 @@ subtitle: "Proofs built on one short interface"
 description: "A book of proofs, organized around a short interface of definitions and facts about logic, sets, functions, numbers and finite sums. The introduction traces the kinds of definition from Socrates to Carnap, and shows the job each one does in the book."
 ---
 
-Proofs have long been one of my favorite types of writing. It's like building a puzzle where the pieces are made of language. It's often a type 2 experience[^type-2-fun], but something about the rigor is satisfying. While some of these chapters may be a bit dense for ordinary reading pleasure, the goal of this page is to preview some of the satisfaction that becomes possible when the language fits together just right. We will discuss definitions, how they work together, and how the coming chapters use them.
+Proofs have long been one of my favorite types of writing. It's often a type 2 experience[^type-2-fun], but something about the rigor is satisfying. It's like building a puzzle where the pieces are made of language. 
 
 [^type-2-fun]: Type 2 fun is fun only in retrospect. See [REI - Fun Scale](https://www.rei.com/blog/climb/fun-scale#:~:text=Type%202%20fun%20is%20miserable%20while%20it%E2%80%99s%20happening%2C%20but%20fun%20in%20retrospect).
 
-## Anatomy of a definition
-
 Ordinary language does not fit together like a puzzle. Words are colloquially used with vague meanings, interpreted differently by each person in each context: some pieces overlap, some leave gaps, and some cause dispute over whether they belong in the puzzle box at all[^english-disputes]. The solution to a word with nebulous meaning is clear: we must define its meaning. The question then becomes: how should we define its meaning?
+
+The goal of this page is to preview some of the satisfaction that becomes possible when the language fits together just right. We will discuss definitions, how they work together, and how the coming chapters use them.
 
 [^english-disputes]: Dozens of examples can be found at https://en.wikipedia.org/wiki/List_of_English_words_with_disputed_usage and https://en.wikipedia.org/wiki/English_usage_controversies.
 
 :::{admonition}
-:class: dictionary
+:class: primitive
 ```{embed} #term-definition
 ```
 :::
+*(The hammer icon indicates this is a {term}`primitive` definition, as discussed below).*
+
+## Anatomy of a definition
 
 Every definition has two sides: the term whose meaning is in question, and the content which supplies that meaning. The term being defined is called the *definiendum*.
 
@@ -38,11 +41,11 @@ Whatever does the defining is called the *definiens*.
 ```
 :::
 
-For example, if we define "even" as "a multiple of two", then "even" is the definiendum and "a multiple of two" is the definiens. How the two are related depends on what we want the definition to do.
+For example, if we define "the pope" as "the head of the catholic church", then "the pope" is the definiendum and "the head of the catholic church" is the definiens.
 
-## Goals of definition
+## Purpose of definition
 
-Most dictionaries aim to describe how words are used colloquially [^colloquial-dictionary] and are therefore only somewhat helpful for precision. These are called *lexical definitions*.
+Not all definitions have the same purpose. For example, most dictionaries aim to describe how words are used colloquially [^colloquial-dictionary] and are therefore only somewhat helpful for making precise claims. If a definition aligns with common use, we call it a *lexical definition*.
 
 [^colloquial-dictionary]: Which occasionally causes further dispute. [Anywho](https://www.merriam-webster.com/dictionary/anywho), [irregardless](https://www.merriam-webster.com/dictionary/irregardless) of how [cringey](https://www.merriam-webster.com/dictionary/cringey) [adulting](https://www.merriam-webster.com/dictionary/adulting) gets, let's [utilize](https://www.merriam-webster.com/dictionary/utilize) the [ginormous](https://www.merriam-webster.com/dictionary/ginormous) [expresso](https://www.merriam-webster.com/dictionary/expresso) machine, [unthaw](https://www.merriam-webster.com/dictionary/unthaw) the pastries, [orientate](https://www.merriam-webster.com/dictionary/orientate) ourselves toward the kitchen, and [conversate](https://www.merriam-webster.com/dictionary/conversate) about whether making coffee is [funner](https://www.merriam-webster.com/dictionary/funner) than eating what is [supposably](https://www.merriam-webster.com/dictionary/supposably) the [funnest](https://www.merriam-webster.com/dictionary/funnest) breakfast of our lives.
 
@@ -52,7 +55,7 @@ Most dictionaries aim to describe how words are used colloquially [^colloquial-d
 ```
 :::
 
-However, instead of asking "how do people usually use this word?", we might instead ask "what definition of this word is best suited to describe the things we wish to talk about?". Definitions which are chosen this way are called *stipulative definitions*.
+However, we sometimes only care about a definitions which are specifically chosen for their ability to describe the things we wish to talk about. These definitions are called *stipulative definitions*.
 
 :::{admonition}
 :class: dictionary
@@ -106,17 +109,17 @@ For example, our definition of "intensional definition" is itself intensional:
 
 Since the list in every {term}`extensional definition` states the necessary and sufficient rule "is one of the things in this list", all extensional definitions are also {term}`intensional <intensional definition>`[^extensional-vs-intensional].
 
-[^extensional-vs-intensional]: Common usage does not settle how the two kinds relate. Wikipedia's [article](https://en.wikipedia.org/wiki/Extensional_and_intensional_definitions) says
+[^extensional-vs-intensional]: Common usage does not settle how {term}`extensional <extensional definition>` and {term}`intensional <intensional definition>` definitions relate. Wikipedia's [article](https://en.wikipedia.org/wiki/Extensional_and_intensional_definitions) says
 
-    **I.** that an intensional definition gives meaning "by specifying necessary and sufficient conditions for when the term should be used",
+    - that an intensional definition gives meaning "by specifying necessary and sufficient conditions for when the term should be used",
     
-    **II.** that an extensional definition gives meaning "by specifying every object that falls under the definition of the term in question", and
+    - that an extensional definition gives meaning "by specifying every object that falls under the definition of the term in question", and
     
-    **III.** that the two are opposite approaches.
+    - that they are two distinct approaches.
     
     Any two of these claims can hold together, but not all three: the list "$a$, $b$, $c$" states the condition "$x$ is $a$, $b$ or $c$", which is necessary and sufficient, so a list is also an intensional definition. Logic textbooks keep the two apart by asking an intensional definition for attributes instead of conditions. For Hurley, an intensional definition "assigns a meaning to a word by indicating the qualities or attributes that the word connotes" [@hurley-concise-introduction-to-logic, p. 104], and for Copi, Cohen and McMahon, "the set of attributes shared by all and only those objects to which a general term refers is called the intension (or connotation) of that term" [@copi-introduction-to-logic, p. 91]. But being $a$, $b$ or $c$ is an attribute, shared by all and only $a$, $b$ and $c$, so the opposition still fails unless some attributes are ruled out, and neither book says which. Copi's "the set" also assumes that only one set of attributes fits, which the book's own next example disproves: "equilateral triangle" and "equiangular triangle" have different intensions and the same extension [@copi-introduction-to-logic, pp. 91–92]. The textbooks also disagree with Wikipedia about lists: for them an extensional definition may name only some of the members, and is complete when it names them all [@hurley-concise-introduction-to-logic, pp. 102–103].
-  
-    This book keeps the first two claims and drops the third, for two reasons. A necessary and sufficient condition is exactly what a definition in mathematics must supply: it leaves no object about which the word's application is in doubt, and it is what lets a proof replace the word by its definiens. And mathematics already reads a list as a condition: the set $\{a, b\}$ is the set whose elements are exactly the $x$ with $x = a$ or $x = b$, which is how the set-theory foundation defines a {term}`pair <Pair set in ZFC>`. So an extensional definition here is an intensional definition whose condition is a list, and a list that leaves members out is only ostensive, as on Wikipedia, where an ostensive definition points to "one or more members of a set (but not necessarily all)".
+
+    This book keeps the first two claims and drops the third, because necessary and sufficient definitions allow us to use a {term}`definiendum` as a shorthand for its corresponding {term}`definiens`, and substitute one for the other in mathematical proof. So an extensional definition here is an intensional definition whose condition is a list, and a list that leaves members out is only ostensive, as on Wikipedia, where an ostensive definition points to "one or more members of a set (but not necessarily all)".
 
 ## Two tests
 
