@@ -10,9 +10,11 @@ Every chapter after this part rests on the definitions and facts on this page, t
 
 ```mermaid
 flowchart TB
-  K[Kalman filter] --> LA[Linear algebra] & P[Probability]
-  P --> C[Calculus]
-  LA & C & P --> I([The interface])
+  K[Kalman filter] --> P[Probabilities] & LA[Linear algebra]
+  P --> M[Measure and integration] & LA
+  M --> LA & C[Calculus]
+  LA --> C
+  K & P & M & LA & C --> I([The interface])
   I -.-> ST[Set theory] & TT[Type theory]
 ```
 
@@ -24,7 +26,7 @@ Two words of the interface, set and function, are primitive notions: the interfa
 
 An item belongs in the interface only if the foundations prove it in different ways. A fact that follows from other items in the same way over either foundation belongs above the interface, in the chapter that needs it, where it is proved once. Limits of sequences, for example, follow from [ℝ is complete](#interface-real-completeness) by the same proof in both, so they belong to the Calculus chapter and not here.
 
-Both foundations are classical: ZFC is a theory in classical logic, and Lean proves [excluded middle](#type-theory-theorem-excluded-middle) from its axiom of choice, [Classical.choice](#type-theory-axiom-choice). That is why the interface can include [Excluded middle](#interface-excluded-middle). Both foundations also have the axiom of choice, but no later chapter needs it yet, so it is not an item. A later chapter that needs it will add it, and then only foundations with the axiom of choice will prove that chapter.
+Both foundations are classical: ZFC is a theory in classical logic, and Lean proves [excluded middle](#type-theory-theorem-excluded-middle) from its axiom of choice, [Classical.choice](#type-theory-axiom-choice). That is why the interface can include [Excluded middle](#interface-excluded-middle). Both foundations also have the axiom of choice. The later chapters need only a weak form of it, [Countable choice](#interface-countable-choice), which picks one element from each set of a sequence of nonempty sets: the [Calculus](#page-calculus) chapter uses it to pick points that approach a supremum, and the construction of Lebesgue measure that the [Measure and integration](#page-measure-and-integration) chapter cites uses it to pick covers. So it is an item, and only foundations with countable choice prove those chapters.
 
 The interface is written in the ordinary language of sets, functions and numbers, as the later chapters are, and each foundation proves its items as they are stated here. Set theory reads that language as it stands. Type theory reads a set as a type, and a subset of a set as one of Mathlib's sets of elements of a type, which it turns into a type of its own when a subset is used as a set ([Subsets are sets](#interface-subsets)).
 
@@ -39,7 +41,8 @@ These are the interface's definitions. Each foundation builds objects that fit t
 % lean: Set
 :::{admonition}
 :class: dictionary
-![](#term-set)
+```{embed} #term-set
+```
 :::
 ::::
 
@@ -47,7 +50,8 @@ These are the interface's definitions. Each foundation builds objects that fit t
 ::::{div}
 :::{admonition}
 :class: dictionary
-![](#term-function)
+```{embed} #term-function
+```
 :::
 ::::
 
@@ -55,7 +59,8 @@ These are the interface's definitions. Each foundation builds objects that fit t
 ::::{div}
 :::{admonition}
 :class: dictionary
-![](#term-family)
+```{embed} #term-family
+```
 :::
 ::::
 
@@ -63,7 +68,8 @@ These are the interface's definitions. Each foundation builds objects that fit t
 ::::{div}
 :::{admonition}
 :class: dictionary
-![](#term-relation)
+```{embed} #term-relation
+```
 :::
 ::::
 
@@ -72,7 +78,8 @@ These are the interface's definitions. Each foundation builds objects that fit t
 % lean: Set.Subset
 :::{admonition}
 :class: dictionary
-![](#term-subset)
+```{embed} #term-subset
+```
 :::
 ::::
 
@@ -91,7 +98,8 @@ These are the interface's definitions. Each foundation builds objects that fit t
 % lean: Set
 :::{admonition}
 :class: dictionary
-![](#term-power set)
+```{embed} #term-power set
+```
 :::
 ::::
 
@@ -119,7 +127,8 @@ These are the interface's definitions. Each foundation builds objects that fit t
 % lean: Set.union
 :::{admonition}
 :class: dictionary
-![](#term-union)
+```{embed} #term-union
+```
 :::
 ::::
 
@@ -128,7 +137,8 @@ These are the interface's definitions. Each foundation builds objects that fit t
 % lean: Set.inter
 :::{admonition}
 :class: dictionary
-![](#term-intersection)
+```{embed} #term-intersection
+```
 :::
 ::::
 
@@ -137,7 +147,8 @@ These are the interface's definitions. Each foundation builds objects that fit t
 % lean: Set.diff
 :::{admonition}
 :class: dictionary
-![](#term-difference)
+```{embed} #term-difference
+```
 :::
 ::::
 
@@ -146,7 +157,8 @@ These are the interface's definitions. Each foundation builds objects that fit t
 % lean: Set.instSingletonSet, Set.mem_singleton_iff
 :::{admonition}
 :class: dictionary
-![](#term-singleton)
+```{embed} #term-singleton
+```
 :::
 ::::
 
@@ -155,7 +167,8 @@ These are the interface's definitions. Each foundation builds objects that fit t
 % lean: Set.image
 :::{admonition}
 :class: dictionary
-![](#term-image)
+```{embed} #term-image
+```
 :::
 ::::
 
@@ -164,7 +177,8 @@ These are the interface's definitions. Each foundation builds objects that fit t
 % lean: Set.preimage
 :::{admonition}
 :class: dictionary
-![](#term-preimage)
+```{embed} #term-preimage
+```
 :::
 ::::
 
@@ -173,7 +187,8 @@ These are the interface's definitions. Each foundation builds objects that fit t
 % lean: Set.range
 :::{admonition}
 :class: dictionary
-![](#term-range)
+```{embed} #term-range
+```
 :::
 ::::
 
@@ -264,7 +279,8 @@ These are the interface's definitions. Each foundation builds objects that fit t
 % lean: Max.max, max_def
 :::{admonition}
 :class: dictionary
-![](#term-maximum)
+```{embed} #term-maximum
+```
 :::
 ::::
 
@@ -273,7 +289,8 @@ These are the interface's definitions. Each foundation builds objects that fit t
 % lean: Min.min, min_def
 :::{admonition}
 :class: dictionary
-![](#term-minimum)
+```{embed} #term-minimum
+```
 :::
 ::::
 
@@ -354,7 +371,8 @@ These are the interface's definitions. Each foundation builds objects that fit t
 % lean: HSub.hSub, sub_eq_add_neg
 :::{admonition}
 :class: dictionary
-![](#term-subtraction)
+```{embed} #term-subtraction
+```
 :::
 ::::
 
@@ -363,7 +381,8 @@ These are the interface's definitions. Each foundation builds objects that fit t
 % lean: NPow.npow, pow_zero, pow_succ
 :::{admonition}
 :class: dictionary
-![](#term-power)
+```{embed} #term-power
+```
 :::
 ::::
 
@@ -372,7 +391,8 @@ These are the interface's definitions. Each foundation builds objects that fit t
 % lean: Field, mul_inv_cancel₀, zero_ne_one
 :::{admonition}
 :class: dictionary
-![](#term-field)
+```{embed} #term-field
+```
 :::
 ::::
 
@@ -381,7 +401,8 @@ These are the interface's definitions. Each foundation builds objects that fit t
 % lean: HDiv.hDiv, div_eq_mul_inv
 :::{admonition}
 :class: dictionary
-![](#term-division)
+```{embed} #term-division
+```
 :::
 ::::
 
@@ -599,6 +620,16 @@ For all {term}`sets <Set>` $A$ and $B$, there is a {term}`disjoint union` $A \sq
 *Set theory:* [Disjoint unions in ZFC](#set-theory-theorem-disjoint-unions), with $A \sqcup B := (\{0\} \times A) \cup (\{1\} \times B)$, $\iota_1(a) := (0, a)$ and $\iota_2(b) := (1, b)$, and the [copairing](#set-theory-def-copairing) $[f, g]$. *Type theory:* the [sum type](#type-theory-def-sum-type) `A ⊕ B`, with `inl` and `inr` for $\iota_1$ and $\iota_2$ and [Sum.elim](#type-theory-def-sum-elimination) `f g` for $[f, g]$, and [Sum.inl.inj, Sum.inr.inj, Sum.inl_ne_inr](#type-theory-lemma-sum-type-injections).
 :::
 
+(interface-countable-choice)=
+:::{prf:assumption} Countable choice
+:enumerated: false
+% lean: Classical.choice, Classical.choose, Classical.choose_spec
+
+For every {term}`set <Set>` $X$ and every {term}`family` $(A_n)_{n \in \mathbb N}$ of {term}`nonempty <Nonempty set>` {term}`subsets <Subset>` of $X$, some {term}`function` $f : \mathbb N \to X$ has $f(n) \in A_n$ for every $n \in \mathbb N$ ({term}`natural number`).
+
+*Set theory:* the Axiom of [Choice](#set-theory-axiom-choice), applied to the function $n \mapsto A_n$ on $\mathbb N$. *Type theory:* [Classical.choice](#type-theory-axiom-choice), through [Classical.choose](#type-theory-def-classical-choose): $f(n)$ is `Classical.choose` applied to a proof that $A_n$ has an element.
+:::
+
 ### Numbers
 
 (interface-natural-numbers)=
@@ -689,4 +720,4 @@ For a {term}`finite set` $I$, a {term}`commutative ring` $R$, every $i \in I$ an
 *Set theory:* [Picking one term in ZFC](#set-theory-theorem-picking-one-term). *Type theory:* [Fintype.sum_ite_eq, Fintype.sum_ite_eq'](#type-theory-lemma-picking-one-term).
 :::
 
-A later chapter adds an item only when it needs a fact that the foundations prove in different ways. Both foundations prove that every equivalence relation has a quotient, and both have the axiom of choice, but no chapter uses either yet. Each would become an item as soon as a chapter did.
+A later chapter adds an item only when it needs a fact that the foundations prove in different ways. Both foundations prove that every equivalence relation has a quotient, but no chapter uses quotients yet. They would become an item as soon as a chapter did, as countable choice did when the Calculus chapter needed it.

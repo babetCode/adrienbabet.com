@@ -1,37 +1,36 @@
 ---
 title: "Vectors and matrices"
-subtitle: Real vectors and matrices, their products, transposes and inverses
+subtitle: Vectors in ℝⁿ and m × n matrices, their sums, products and transposes, dot products and lengths
 label: page-vectors-and-matrices
 # subject: Linear algebra
-description: "Real vectors and matrices indexed by finite sets, the dot product, products of matrices and vectors, the identity matrix, transposes and inverses, with the laws of each that the Schur complement theorem needs."
+description: "Vectors in ℝⁿ and real m × n matrices: sums, scalar multiples, the matrix-vector and matrix products, the identity matrix and standard basis vectors, the transpose and symmetric matrices, the dot product, outer products, the Euclidean norm and the Cauchy–Schwarz inequality, with the laws of each."
 ---
 
-A vector assigns a real number to each element of an index set, and a matrix assigns one to each pair of a row index and a column index. The index sets are arbitrary {term}`sets <Set>`, {term}`finite <Finite set>` wherever a sum runs over them, rather than $\{1, \ldots, n\}$, so that a block matrix can index its rows by a {term}`disjoint union` $I \sqcup J$, as the [block matrices](#page-block-matrices) do. Each entry of a product below is a {term}`finite sum`, so the laws of products follow from the [laws of finite sums](#interface-finite-sum-laws) and the laws of $\mathbb R$, which is an [ordered field](#interface-real-ordered-field) and so a {term}`commutative ring`. This page defines vectors and matrices and proves the laws that the [Schur complement](#page-schur-complement) needs: those of the dot product, of products, of the identity matrix, of transposes and of inverses.
+A Kalman filter keeps its estimate of a system's state as a list of numbers, such as a position and a velocity, and describes how the state moves and how it is measured by tables of numbers. The lists are vectors and the tables are matrices. This page defines both, the operations on them, and the laws those operations obey. The later pages of the chapter, and the [Kalman filter](#page-kalman-filter) chapter, use these laws on nearly every line.
 
-## Vectors and matrices
+The running example is the robot of Chiani, Petris and Win [@chiani-simple-derivation]: a robot moves along a line, its state is its position $d$ and velocity $\dot d$, and every half second a sensor measures its position. Each section ends with what its definitions say about the robot.
+
+As in the [Calculus](#page-calculus) chapter, a law of the ordered field $\mathbb R$, such as $a(b + c) = ab + ac$, is cited as [ℝ is an ordered field](#interface-real-ordered-field).
+
+## Vectors
+
+A vector is a point of the {term}`Euclidean space` $\mathbb R^n$ of the Calculus chapter, seen as a list of numbers to compute with.
 
 (def-vector)=
 ::::{div}
 :::{admonition}
 :class: dictionary
-![](#term-vector)
+```{embed} #term-vector
+```
 :::
 ::::
 
-(def-matrix)=
-::::{div}
-% lean: Matrix, Matrix.of
-:::{admonition}
-:class: dictionary
-![](#term-matrix)
-:::
-::::
+For example, the robot's state at time $0$ is estimated as $\hat x_0 = \begin{bmatrix} 0 \\ 4 \end{bmatrix} \in \mathbb R^2$: position $0$ and velocity $4$. Two vectors are equal when their coordinates are, by [Function extensionality](#interface-function-extensionality).
 
-Vectors are added, and matrices subtracted, entry by entry.
+Vectors are added, subtracted and scaled coordinate by coordinate.
 
 (def-vector-sum)=
 ::::{div}
-% lean: Pi.instAdd, Pi.add_apply
 :::{admonition}
 :class: dictionary
 ```{embed} #term-vector sum
@@ -39,9 +38,65 @@ Vectors are added, and matrices subtracted, entry by entry.
 :::
 ::::
 
+(def-vector-difference)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-vector difference
+```
+:::
+::::
+
+(def-scalar-multiple-of-a-vector)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-scalar multiple of a vector
+```
+:::
+::::
+
+For example, $\begin{bmatrix} 0 \\ 4 \end{bmatrix} + 0.5 \begin{bmatrix} 4 \\ 0 \end{bmatrix} = \begin{bmatrix} 2 \\ 4 \end{bmatrix}$: after half a second at velocity $4$, the robot has moved $2$. The zero vector $0 = (0, \ldots, 0)$ of the [Continuity](#page-continuity) page has $x + 0 = x$ for every $x$.
+
+## Matrices
+
+A matrix is a rectangular table of real numbers. We record it as the list of its rows, each row a vector.
+
+(def-matrix)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-matrix
+```
+:::
+::::
+
+(def-column-of-a-matrix)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-column of a matrix
+```
+:::
+::::
+
+We write a matrix as its table of entries, row by row. For example, the robot's state moves by
+
+$$F = \begin{bmatrix} 1 & 0.5 \\ 0 & 1 \end{bmatrix} \in \mathbb R^{2 \times 2},$$
+
+with $F_{11} = 1$, $F_{12} = 0.5$, $F_{21} = 0$ and $F_{22} = 1$. Its first row is $(1, 0.5)$ and its second column is $\begin{bmatrix} 0.5 \\ 1 \end{bmatrix}$. The sensor reads the position only, which the $1 \times 2$ matrix $H = \begin{bmatrix} 1 & 0 \end{bmatrix}$ records. By [Function extensionality](#interface-function-extensionality), applied to each row and then to the list of rows, two matrices of the same size are equal when their entries are.
+
+(def-matrix-sum)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-matrix sum
+```
+:::
+::::
+
 (def-matrix-difference)=
 ::::{div}
-% lean: Matrix.sub, Matrix.sub_apply
 :::{admonition}
 :class: dictionary
 ```{embed} #term-matrix difference
@@ -49,62 +104,52 @@ Vectors are added, and matrices subtracted, entry by entry.
 :::
 ::::
 
-Transposing exchanges rows and columns.
-
-(def-transpose)=
+(def-scalar-multiple-of-a-matrix)=
 ::::{div}
-% lean: Matrix.transpose, Matrix.transpose_apply
 :::{admonition}
 :class: dictionary
-```{embed} #term-matrix transpose
+```{embed} #term-scalar multiple of a matrix
 ```
 :::
 ::::
 
-## The dot product
-
-(def-dot-product)=
+(def-zero-matrix)=
 ::::{div}
-% lean: dotProduct
 :::{admonition}
 :class: dictionary
-```{embed} #term-dot product
+```{embed} #term-zero matrix
 ```
 :::
 ::::
 
-(theorem-dot-product-laws)=
-::::{prf:theorem} Laws of the dot product
+For example, the robot's process noise has covariance $Q = 0.01 \, I_2$, the scalar multiple of the identity matrix defined below, and $F - I_2 = \begin{bmatrix} 0 & 0.5 \\ 0 & 0 \end{bmatrix}$.
+
+(theorem-vector-and-matrix-arithmetic)=
+::::{prf:theorem} Arithmetic of vectors and matrices
 :enumerated: false
-% lean: dotProduct_comm, add_dotProduct, dotProduct_add, zero_dotProduct
 
-For a {term}`finite set` $I$ and {term}`vectors <Vector>` $u$, $v$ and $w$ on $I$ ({term}`dot product`, {term}`vector sum`):
+For all {term}`vectors <Vector>` $x, y, z \in \mathbb R^n$ and real numbers $a, b$ ({term}`vector sum`, {term}`vector difference`, {term}`scalar multiple of a vector`):
 
-1. $u \cdot v = v \cdot u$;
-2. $(u + v) \cdot w = u \cdot w + v \cdot w$ and $u \cdot (v + w) = u \cdot v + u \cdot w$;
-3. if $u_i = 0$ for every $i \in I$, then $u \cdot v = 0$.
+1. $(x + y) + z = x + (y + z)$, $x + y = y + x$, $x + 0 = x$ and $x - x = 0$;
+2. $a (x + y) = a x + a y$, $(a + b) x = a x + b x$, $(ab) x = a (b x)$ and $1 x = x$;
+3. $x - y = x + (-1) y$.
+
+The same laws hold for $m \times n$ {term}`matrices <Matrix>` $A$, $B$ and $C$ in place of $x$, $y$ and $z$, with the {term}`zero matrix` in place of $0$ ({term}`matrix sum`, {term}`matrix difference`, {term}`scalar multiple of a matrix`).
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Each side is a {term}`finite sum` over $I$. Each law follows from a law of $\mathbb R$, which is a {term}`commutative ring` because it is an [ordered field](#interface-real-ordered-field), applied to every term, with part 5 of the [laws of finite sums](#interface-finite-sum-laws) to rewrite the terms, and then another of those laws. Rewriting uses the [laws of equality](#interface-equality).
-
-*Part 1.* $u_i v_i = v_i u_i$ for every $i \in I$, by commutativity of multiplication, so $\sum_{i \in I} u_i v_i = \sum_{i \in I} v_i u_i$.
-
-*Part 2.* $(u + v)_i\, w_i = (u_i + v_i)\, w_i = u_i w_i + v_i w_i$ for every $i \in I$, by distributivity, so $(u + v) \cdot w = \sum_{i \in I} (u_i w_i + v_i w_i)$, which part 1 of the laws of finite sums splits into $u \cdot w + v \cdot w$. The second law follows from the first and from part 1 of this theorem: $u \cdot (v + w) = (v + w) \cdot u = v \cdot u + w \cdot u = u \cdot v + u \cdot w$.
-
-*Part 3.* $u_i v_i = 0 \cdot v_i = 0$ for every $i \in I$, since $0 \cdot a = 0$ in every commutative ring, so $u \cdot v = \sum_{i \in I} 0$, which is $0$ by part 3 of the laws of finite sums.
+Each side is computed coordinate by coordinate, or entry by entry, and each law is the same law of [ℝ as an ordered field](#interface-real-ordered-field) for those numbers. Two vectors or matrices with the same coordinates or entries are equal, by [Function extensionality](#interface-function-extensionality).
 :::
 ::::
 
 ## Products
 
-A matrix times a vector, and a matrix times a matrix, sum over the column index of the left factor.
+A matrix acts on a vector: row by row, it multiplies the vector's coordinates by the row's entries and adds them up. This is how $F$ moves the robot's state.
 
 (def-matrix-vector-product)=
 ::::{div}
-% lean: Matrix.mulVec
 :::{admonition}
 :class: dictionary
 ```{embed} #term-matrix-vector product
@@ -112,9 +157,16 @@ A matrix times a vector, and a matrix times a matrix, sum over the column index 
 :::
 ::::
 
+For example,
+
+$$F \hat x_0 = \begin{bmatrix} 1 & 0.5 \\ 0 & 1 \end{bmatrix} \begin{bmatrix} 0 \\ 4 \end{bmatrix} = \begin{bmatrix} 1 \cdot 0 + 0.5 \cdot 4 \\ 0 \cdot 0 + 1 \cdot 4 \end{bmatrix} = \begin{bmatrix} 2 \\ 4 \end{bmatrix}, \qquad H F \hat x_0 = \begin{bmatrix} 1 & 0 \end{bmatrix} \begin{bmatrix} 2 \\ 4 \end{bmatrix} = 2,$$
+
+the robot's predicted state and predicted position reading after half a second. (Here $H F \hat x_0 \in \mathbb R^1$, which we write as the number $2$.)
+
+The product of two matrices is the matrix whose columns are the first matrix times the columns of the second, so that applying $B$ and then $A$ is the same as applying $AB$.
+
 (def-matrix-multiplication)=
 ::::{div}
-% lean: Matrix.instHMulOfFintypeOfMulOfAddCommMonoid, Matrix.mul_apply
 :::{admonition}
 :class: dictionary
 ```{embed} #term-matrix multiplication
@@ -122,51 +174,57 @@ A matrix times a vector, and a matrix times a matrix, sum over the column index 
 :::
 ::::
 
+For example, $F F = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$ moves the state by one second, and $H F = \begin{bmatrix} 1 & 0.5 \end{bmatrix}$ predicts the position reading half a second ahead. The product depends on the order: $\begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix} \begin{bmatrix} 0 & 0 \\ 1 & 0 \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}$, while the product in the other order is $\begin{bmatrix} 0 & 0 \\ 0 & 1 \end{bmatrix}$.
+
 (theorem-matrix-multiplication-laws)=
 ::::{prf:theorem} Laws of products
 :enumerated: false
-% lean: Matrix.mul_assoc, Matrix.mulVec_mulVec, Matrix.mulVec_add, Matrix.sub_mulVec, dotProduct_sub
 
-For {term}`finite sets <Finite set>` $I$, $J$, $K$ and $L$, $I \times J$ {term}`matrices <Matrix>` $M$ and $M'$, a $J \times K$ matrix $N$, a $K \times L$ matrix $P$, a {term}`vector` $u$ on $I$, vectors $x$ and $y$ on $J$, and a vector $z$ on $K$ ({term}`matrix multiplication`, {term}`matrix-vector product`, {term}`vector sum`, {term}`matrix difference`, {term}`dot product`):
+For matrices $A, A' \in \mathbb R^{m \times n}$, $B, B' \in \mathbb R^{n \times p}$ and $C \in \mathbb R^{p \times q}$, vectors $x, y \in \mathbb R^n$ and $z \in \mathbb R^p$, and a real number $c$ ({term}`matrix multiplication`, {term}`matrix-vector product`, {term}`matrix sum`, {term}`scalar multiple of a matrix`, {term}`vector sum`, {term}`scalar multiple of a vector`):
 
-1. $(MN)P = M(NP)$;
-2. $(MN)z = M(Nz)$;
-3. $M(x + y) = Mx + My$;
-4. $u \cdot (M - M')x = u \cdot Mx - u \cdot M'x$.
+1. $(AB)C = A(BC)$ and $(AB)z = A(Bz)$;
+2. $A(B + B') = AB + AB'$, $(A + A')B = AB + A'B$, $A(x + y) = Ax + Ay$ and $(A + A')x = Ax + A'x$, and the same with $-$ in place of $+$;
+3. $(cA)B = c(AB) = A(cB)$ and $A(cx) = c(Ax) = (cA)x$;
+4. $A 0 = 0$ and $0 x = 0$, for zero vectors and {term}`zero matrices <Zero matrix>` of the right sizes;
+5. the $k$-th {term}`column <Column of a matrix>` of $AB$ is $A$ times the $k$-th column of $B$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Two vectors on a set are equal when their entries are, by [function extensionality](#interface-function-extensionality), and two matrices are equal when their entries are, by function extensionality applied to each row and then to the family of rows. Each entry is a {term}`finite sum`, and the [laws of finite sums](#interface-finite-sum-laws), with the laws of $\mathbb R$ as a {term}`commutative ring` ([ℝ is an ordered field](#interface-real-ordered-field)), give each part. Rewriting uses the [laws of equality](#interface-equality).
+Two matrices are equal when their entries are, and two vectors when their coordinates are, by [Function extensionality](#interface-function-extensionality). Each entry is a {term}`finite sum`, and the [laws of finite sums](#interface-finite-sum-laws), with the laws of [ℝ as an ordered field](#interface-real-ordered-field), give each part.
 
-*Part 1.* For $i \in I$ and $l \in L$, part 2 of the laws of finite sums, applied to each $k \in K$ with part 5, moves $P_{kl}$ into the inner sum:
+*Part 1.* For $i \le m$ and $l \le q$, part 2 of the laws of finite sums moves $C_{kl}$ into the inner sum, associativity of multiplication regroups each term, part 4 exchanges the two sums, and part 2 takes $A_{ij}$ out:
 
-$$((MN)P)_{il} = \sum_{k \in K} \Big(\sum_{j \in J} M_{ij} N_{jk}\Big) P_{kl} = \sum_{k \in K} \sum_{j \in J} (M_{ij} N_{jk}) P_{kl}.$$
+$$((AB)C)_{il} = \sum_{k = 1}^p \Big( \sum_{j = 1}^n A_{ij} B_{jk} \Big) C_{kl} = \sum_{j = 1}^n A_{ij} \sum_{k = 1}^p B_{jk} C_{kl} = (A(BC))_{il}.$$
 
-Each term is $M_{ij} (N_{jk} P_{kl})$, by associativity of multiplication. Part 4 of the laws of finite sums exchanges the two sums, and part 2 takes $M_{ij}$ out of the inner sum:
+The law for $z$ is the same computation with $z_k$ in place of $C_{kl}$.
 
-$$\sum_{j \in J} \sum_{k \in K} M_{ij} (N_{jk} P_{kl}) = \sum_{j \in J} M_{ij} \sum_{k \in K} N_{jk} P_{kl} = (M(NP))_{il}.$$
+*Parts 2 and 3* follow from distributivity and from part 1 and part 2 of the laws of finite sums: for example $(A(x + y))_i = \sum_j A_{ij}(x_j + y_j) = \sum_j A_{ij} x_j + \sum_j A_{ij} y_j$.
 
-*Part 2* is the same computation, with $z_k$ in place of $P_{kl}$: $((MN)z)_i = \sum_{k \in K} \sum_{j \in J} M_{ij} (N_{jk} z_k) = \sum_{j \in J} M_{ij} \sum_{k \in K} N_{jk} z_k = (M(Nz))_i$.
+*Part 4.* Each term of each sum is a product with a factor $0$, and part 3 of the laws of finite sums gives $0$.
 
-*Part 3.* For $i \in I$, $(M(x + y))_i = \sum_{j \in J} M_{ij} (x_j + y_j) = \sum_{j \in J} (M_{ij} x_j + M_{ij} y_j)$ by distributivity, which part 1 of the laws of finite sums splits into $(Mx)_i + (My)_i = (Mx + My)_i$.
-
-*Part 4.* For $i \in I$, $((M - M')x)_i = \sum_{j \in J} (M_{ij} - M'_{ij})\, x_j = \sum_{j \in J} (M_{ij} x_j - M'_{ij} x_j) = (Mx)_i - (M'x)_i$, by the law $(a - b)\,c = ac - bc$ of every commutative ring and part 1 of the laws of finite sums. In the same way,
-
-$$u \cdot (M - M')x = \sum_{i \in I} u_i \big((Mx)_i - (M'x)_i\big) = \sum_{i \in I} u_i (Mx)_i - \sum_{i \in I} u_i (M'x)_i = u \cdot Mx - u \cdot M'x.$$
+*Part 5.* Both vectors have $i$-th coordinate $\sum_j A_{ij} B_{jk}$.
 :::
 ::::
 
-By part 1 of the [laws of products](#theorem-matrix-multiplication-laws), a product of three matrices doesn't depend on how it is grouped, so we write $MNP$ for $(MN)P$.
+By part 1, a product of three or more matrices doesn't depend on how it is grouped, so we write $ABC$ for $(AB)C$ and $ABx$ for $(AB)x$.
 
-## The identity matrix
+## The identity matrix and the standard basis
 
-The identity matrix has $1$ on the diagonal and $0$ elsewhere. Its products leave every matrix and every vector unchanged, because in each sum only the term on the diagonal is left.
+The identity matrix leaves every vector unchanged. Its entries, and those of the standard basis vectors, are given by the Kronecker delta.
+
+(def-kronecker-delta)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-kronecker delta
+```
+:::
+::::
 
 (def-identity-matrix)=
 ::::{div}
-% lean: Matrix.one, Matrix.one_apply
 :::{admonition}
 :class: dictionary
 ```{embed} #term-identity matrix
@@ -174,125 +232,191 @@ The identity matrix has $1$ on the diagonal and $0$ elsewhere. Its products leav
 :::
 ::::
 
+(def-standard-basis-vector)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-standard basis vector
+```
+:::
+::::
+
+For example, $I_2 = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}$, and $e_1 = \begin{bmatrix} 1 \\ 0 \end{bmatrix}$ and $e_2 = \begin{bmatrix} 0 \\ 1 \end{bmatrix}$ are the columns of $I_2$. When the size is clear from the product it appears in, we write $I$ for $I_n$.
+
 (theorem-identity-matrix-laws)=
 ::::{prf:theorem} Laws of the identity matrix
 :enumerated: false
-% lean: Matrix.one_mul, Matrix.mul_one, Matrix.one_mulVec
 
-For {term}`finite sets <Finite set>` $I$ and $J$, an $I \times J$ {term}`matrix <Matrix>` $M$ and a {term}`vector` $x$ on $I$: $\mathbf 1_I M = M$, $M \mathbf 1_J = M$ and $\mathbf 1_I x = x$ ({term}`identity matrix`, {term}`matrix multiplication`, {term}`matrix-vector product`).
+For a matrix $A \in \mathbb R^{m \times n}$ and a vector $x \in \mathbb R^n$ ({term}`identity matrix`, {term}`standard basis vector`, {term}`matrix multiplication`, {term}`matrix-vector product`):
+
+1. $I_m A = A$, $A I_n = A$ and $I_n x = x$;
+2. $A e_j$ is the $j$-th {term}`column <Column of a matrix>` of $A$, and $x = x_1 e_1 + \cdots + x_n e_n$;
+3. if $A e_j = B e_j$ for every $j \le n$, for a matrix $B \in \mathbb R^{m \times n}$, then $A = B$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-We compare entries, which suffices by [function extensionality](#interface-function-extensionality). Rewriting uses the [laws of equality](#interface-equality).
-
-For $i \in I$ and $j \in J$, $(\mathbf 1_I M)_{ij} = \sum_{k \in I} (\mathbf 1_I)_{ik} M_{kj}$. For each $k \in I$, the term $(\mathbf 1_I)_{ik} M_{kj}$ equals
-
-$$\begin{cases} M_{kj} & \text{if } k = i, \\ 0 & \text{otherwise}. \end{cases}$$
-
-By [Excluded middle](#interface-excluded-middle), either $i = k$ or $i \neq k$. If $i = k$, then $k = i$ by the laws of equality, and both sides are $M_{kj}$, the left one because $1 \cdot M_{kj} = M_{kj}$. If $i \neq k$, then $k \neq i$, and both sides are $0$, the left one because $0 \cdot M_{kj} = 0$. Both cases use [Definition by cases](#interface-definition-by-cases), and the laws of $\mathbb R$ as a {term}`commutative ring` ([ℝ is an ordered field](#interface-real-ordered-field)). Part 5 of the [laws of finite sums](#interface-finite-sum-laws) rewrites each term, and [Picking one term](#interface-picking-one-term) leaves $M_{ij}$.
-
-The entry $(\mathbf 1_I x)_i = \sum_{k \in I} (\mathbf 1_I)_{ik}\, x_k$ is $x_i$ in the same way. In $(M \mathbf 1_J)_{ij} = \sum_{k \in J} M_{ik} (\mathbf 1_J)_{kj}$, the term at $k$ is $M_{ik}$ if $k = j$ and $0$ otherwise, by the same two cases, and Picking one term leaves $M_{ij}$.
+In each sum $\sum_k (I_m)_{ik} A_{kj}$, $\sum_k A_{ik}(I_n)_{kj}$ and $\sum_k (I_n)_{ik} x_k$, the term at $k$ is the factor beside the {term}`Kronecker delta` if $k$ is the other index and $0$ otherwise, by [Definition by cases](#interface-definition-by-cases) and [Excluded middle](#interface-excluded-middle). [Picking one term](#interface-picking-one-term) leaves that one factor, which gives part 1 and the first claim of part 2: $(A e_j)_i = \sum_k A_{ik} \delta_{kj} = A_{ij}$. For the second claim, the $i$-th coordinate of $\sum_j x_j e_j$ is $\sum_j x_j \delta_{ji} = x_i$, by the same item. Part 3 follows from part 2: $A$ and $B$ have the same columns, hence the same entries, so they are equal by [Function extensionality](#interface-function-extensionality).
 :::
 ::::
 
-## Transposes
+## The transpose
 
-Transposing reverses the order of a product, and it moves a matrix from one side of a dot product to the other.
+Transposing a matrix turns its rows into columns. In the Kalman filter it appears every time an uncertainty is carried through a matrix, as in $F P F^\top$.
+
+(def-transpose)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-matrix transpose
+```
+:::
+::::
+
+(def-symmetric-matrix)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-symmetric matrix
+```
+:::
+::::
+
+For example, $F^\top = \begin{bmatrix} 1 & 0 \\ 0.5 & 1 \end{bmatrix}$ and $H^\top = \begin{bmatrix} 1 \\ 0 \end{bmatrix}$. The matrix $F F^\top = \begin{bmatrix} 1.25 & 0.5 \\ 0.5 & 1 \end{bmatrix}$ is symmetric, and $F$ is not. So the robot's predicted covariance, with its initial covariance $P_0 = I_2$, is
+
+$$\tilde Q_1 = F P_0 F^\top + Q = \begin{bmatrix} 1.26 & 0.5 \\ 0.5 & 1.01 \end{bmatrix},$$
+
+as Chiani, Petris and Win compute [@chiani-simple-derivation, p. 10].
 
 (theorem-transpose-laws)=
 ::::{prf:theorem} Laws of the transpose
 :enumerated: false
-% lean: Matrix.transpose_transpose, Matrix.transpose_sub, Matrix.transpose_mul, Matrix.transpose_one, Matrix.dotProduct_transpose_mulVec
 
-For {term}`finite sets <Finite set>` $I$, $J$ and $K$, $I \times J$ {term}`matrices <Matrix>` $M$ and $M'$, a $J \times K$ matrix $N$, a {term}`vector` $u$ on $J$ and a vector $w$ on $I$ ({term}`matrix transpose`, {term}`matrix difference`, {term}`matrix multiplication`, {term}`identity matrix`, {term}`matrix-vector product`, {term}`dot product`):
+For matrices $A, A' \in \mathbb R^{m \times n}$ and $B \in \mathbb R^{n \times p}$ and a real number $c$ ({term}`matrix transpose`, {term}`matrix sum`, {term}`matrix difference`, {term}`scalar multiple of a matrix`, {term}`matrix multiplication`, {term}`identity matrix`):
 
-1. $(M^\top)^\top = M$ and $(M - M')^\top = M^\top - M'^\top$;
-2. $(MN)^\top = N^\top M^\top$ and $\mathbf 1_I^\top = \mathbf 1_I$;
-3. $u \cdot M^\top w = w \cdot Mu$.
+1. $(A^\top)^\top = A$, $(A + A')^\top = A^\top + A'^\top$, $(A - A')^\top = A^\top - A'^\top$ and $(cA)^\top = c A^\top$;
+2. $(AB)^\top = B^\top A^\top$ and $I_n^\top = I_n$;
+3. for symmetric matrices $S, S' \in \mathbb R^{n \times n}$ ({term}`symmetric matrix`), $S + S'$, $S - S'$, $cS$ and $B^\top S B$ are symmetric.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Each law compares entries, which suffices by [function extensionality](#interface-function-extensionality), and rewriting uses the [laws of equality](#interface-equality).
+Entries are compared, which suffices by [Function extensionality](#interface-function-extensionality).
 
-*Part 1* holds entry by entry by the definitions: $((M^\top)^\top)_{ij} = (M^\top)_{ji} = M_{ij}$, and $((M - M')^\top)_{ji} = M_{ij} - M'_{ij} = (M^\top)_{ji} - (M'^\top)_{ji}$.
+*Part 1* holds entry by entry: $((A^\top)^\top)_{ij} = (A^\top)_{ji} = A_{ij}$, and so on.
 
-*Part 2.* For $k \in K$ and $i \in I$,
+*Part 2.* $((AB)^\top)_{ki} = \sum_j A_{ij} B_{jk} = \sum_j (B^\top)_{kj} (A^\top)_{ji} = (B^\top A^\top)_{ki}$, by commutativity of multiplication in [ℝ as an ordered field](#interface-real-ordered-field) and part 5 of the [laws of finite sums](#interface-finite-sum-laws). And $(I_n^\top)_{ij} = \delta_{ji} = \delta_{ij}$ ({term}`Kronecker delta`).
 
-$$((MN)^\top)_{ki} = (MN)_{ik} = \sum_{j \in J} M_{ij} N_{jk} = \sum_{j \in J} (N^\top)_{kj} (M^\top)_{ji} = (N^\top M^\top)_{ki},$$
-
-by commutativity of multiplication in $\mathbb R$ ([ℝ is an ordered field](#interface-real-ordered-field)) and part 5 of the [laws of finite sums](#interface-finite-sum-laws). The entry of $\mathbf 1_I^\top$ at $(i, j)$ is $(\mathbf 1_I)_{ji}$, which is $1$ if $j = i$ and $0$ otherwise. By [Excluded middle](#interface-excluded-middle), either $i = j$, and then $j = i$ as well, and $(\mathbf 1_I)_{ji}$ and $(\mathbf 1_I)_{ij}$ are both $1$; or $i \neq j$, and then $j \neq i$, since $j = i$ would give $i = j$, and both are $0$. Both cases use [Definition by cases](#interface-definition-by-cases).
-
-*Part 3.* $u \cdot M^\top w = \sum_{j \in J} u_j \sum_{i \in I} M_{ij} w_i$. Part 2 of the laws of finite sums moves $u_j$ into the inner sum, part 4 exchanges the two sums, and part 2 again takes $w_i$ out, with the laws of $\mathbb R$ as a {term}`commutative ring` to reorder each product:
-
-$$\sum_{j \in J} \sum_{i \in I} u_j M_{ij} w_i = \sum_{i \in I} \sum_{j \in J} w_i M_{ij} u_j = \sum_{i \in I} w_i \sum_{j \in J} M_{ij} u_j = w \cdot Mu.$$
+*Part 3.* The first three follow from part 1. For the last, $(B^\top S B)^\top = B^\top S^\top (B^\top)^\top = B^\top S B$, by part 2 twice, part 1 and part 1 of [Laws of products](#theorem-matrix-multiplication-laws).
 :::
 ::::
 
-## Inverses
+## Dot products and outer products
 
-A square matrix may have an inverse, a matrix whose products with it on both sides are the identity matrix.
+The dot product of two vectors multiplies them coordinate by coordinate and adds. Writing it $x^\top y$ treats $x^\top$ as a row and $y$ as a column; the outer product $x y^\top$ goes the other way, a column times a row, and gives a matrix.
 
-(def-invertible-matrix)=
+(def-dot-product)=
 ::::{div}
-% lean: IsUnit, isUnit_iff_exists, Invertible
 :::{admonition}
 :class: dictionary
-```{embed} #term-invertible matrix
+```{embed} #term-dot product
 ```
 :::
 ::::
 
-(lemma-inverse-uniqueness)=
-::::{prf:lemma} Uniqueness of inverses
-:enumerated: false
-% lean: left_inv_eq_right_inv
-
-For a {term}`finite set` $I$ and $I \times I$ {term}`matrices <Matrix>` $A$, $B$ and $C$: if $AB = \mathbf 1_I$ and $CA = \mathbf 1_I$, then $C = B$ ({term}`matrix multiplication`, {term}`identity matrix`).
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-By the [laws of the identity matrix](#theorem-identity-matrix-laws) and part 1 of the [laws of products](#theorem-matrix-multiplication-laws), with the [laws of equality](#interface-equality),
-
-$$C = C \mathbf 1_I = C(AB) = (CA)B = \mathbf 1_I B = B.$$
-:::
-::::
-
-So an invertible $I \times I$ matrix $A$ has exactly one matrix $B$ with $AB = \mathbf 1_I$ and $BA = \mathbf 1_I$: if $B'$ is another, then $B'A = \mathbf 1_I$ and $AB = \mathbf 1_I$ give $B' = B$, by the [uniqueness of inverses](#lemma-inverse-uniqueness). The next definition names that matrix.
-
-(def-inverse-matrix)=
+(def-outer-product)=
 ::::{div}
-% lean: Matrix.inv, Matrix.inv_eq_right_inv, Invertible.invOf, Matrix.invOf_eq_nonsing_inv
 :::{admonition}
 :class: dictionary
-```{embed} #term-inverse matrix
+```{embed} #term-outer product
 ```
 :::
 ::::
 
-The laws of the inverse below say that $A^{-1}$ is the only matrix whose product with $A$, on the left of $A$, is $\mathbf 1_I$, and that the inverse of a matrix equal to its transpose equals its own transpose.
+(def-bilinear-form)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-bilinear form
+```
+:::
+::::
 
-(lemma-inverse-laws)=
-::::{prf:lemma} Laws of the inverse
+For example, $\hat x_0^\top \hat x_0 = 0^2 + 4^2 = 16$, and
+
+$$\hat x_0 \hat x_0^\top = \begin{bmatrix} 0 & 0 \\ 0 & 16 \end{bmatrix}, \qquad \hat x_0^\top F \hat x_0 = \hat x_0^\top \begin{bmatrix} 2 \\ 4 \end{bmatrix} = 16.$$
+
+When $x = y$ and $A$ is square, $x^\top A x$ is the *quadratic form* of $A$ at $x$. Covariance matrices are built from outer products, $E\big[(X - EX)(X - EX)^\top\big]$, and quadratic forms measure how far an estimate is from a prediction, as in the variational form of the Kalman filter.
+
+(theorem-dot-product-laws)=
+::::{prf:theorem} Laws of the dot product
 :enumerated: false
-% lean: Matrix.inv_eq_left_inv, Matrix.transpose_nonsing_inv, LeanProofs.SchurComplement.invOf_eq_of_mul_eq_one, LeanProofs.SchurComplement.transpose_invOf
 
-For a {term}`finite set` $I$ and an {term}`invertible <Invertible matrix>` $I \times I$ {term}`matrix <Matrix>` $A$ ({term}`inverse matrix`, {term}`matrix transpose`):
+For vectors $x, x', y \in \mathbb R^n$, $u \in \mathbb R^m$ and $z \in \mathbb R^p$, matrices $A \in \mathbb R^{m \times n}$ and $B \in \mathbb R^{p \times n}$, and a real number $c$ ({term}`dot product`, {term}`outer product`, {term}`bilinear form`, {term}`matrix transpose`):
 
-1. every $I \times I$ matrix $C$ with $CA = \mathbf 1_I$ is $A^{-1}$;
-2. if $A^\top = A$, then $(A^{-1})^\top = A^{-1}$.
+1. $x^\top y = y^\top x$, $(x + x')^\top y = x^\top y + x'^\top y$ and $(cx)^\top y = c \, x^\top y$;
+2. $x^\top x \ge 0$, and $x^\top x = 0$ exactly when $x = 0$;
+3. $e_i^\top x = x_i$ ({term}`standard basis vector`), and the $i$-th coordinate of $Ax$ is the dot product of the $i$-th row of $A$ with $x$;
+4. $u^\top A x = (A^\top u)^\top x = x^\top A^\top u$;
+5. $(u x^\top) y = u \, (x^\top y)$, $(u x^\top)^\top = x u^\top$, $A (x z^\top) = (Ax) z^\top$ and $(x z^\top) B^\top = x (B z)^\top$, so $A (x x^\top) A^\top = (Ax)(Ax)^\top$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-*Part 1* is the [uniqueness of inverses](#lemma-inverse-uniqueness) with $B := A^{-1}$, since $A A^{-1} = \mathbf 1_I$ by the definition of $A^{-1}$.
+Each side is a {term}`finite sum`, or a matrix of them, and the [laws of finite sums](#interface-finite-sum-laws) and of [ℝ as an ordered field](#interface-real-ordered-field) give each part, entry by entry, with [Function extensionality](#interface-function-extensionality).
 
-*Part 2.* By part 1, it suffices that $(A^{-1})^\top A = \mathbf 1_I$. Since $A = A^\top$, the left side is $(A^{-1})^\top A^\top = (A A^{-1})^\top = \mathbf 1_I^\top = \mathbf 1_I$, by part 2 of the [laws of the transpose](#theorem-transpose-laws). Rewriting uses the [laws of equality](#interface-equality).
+*Part 1* is commutativity and distributivity term by term, with parts 1 and 2 of the laws of finite sums.
+
+*Part 2.* Each $x_i^2 \ge 0$, so the sum is nonnegative, and it is $0$ only if each term is $0$, as in part 1 of [Distance and coordinates](#lemma-euclidean-distance).
+
+*Part 3.* $e_i^\top x = \sum_j \delta_{ij} x_j = x_i$ by [Picking one term](#interface-picking-one-term) ({term}`Kronecker delta`), and $(Ax)_i = \sum_j A_{ij} x_j$ is the dot product of $(A_{i1}, \ldots, A_{in})$ with $x$.
+
+*Part 4.* $u^\top (Ax) = \sum_i u_i \sum_j A_{ij} x_j = \sum_j \big(\sum_i A_{ij} u_i\big) x_j = (A^\top u)^\top x$, by parts 2 and 4 of the laws of finite sums, and part 1 gives the last form.
+
+*Part 5.* Entry by entry: $((u x^\top) y)_i = \sum_j u_i x_j y_j = u_i \, (x^\top y)$; $((u x^\top)^\top)_{ji} = u_i x_j$; $(A (x z^\top))_{ik} = \sum_j A_{ij} x_j z_k = (Ax)_i z_k$; and $((x z^\top) B^\top)_{il} = \sum_k x_i z_k B_{lk} = x_i (Bz)_l$. The last claim combines the third and fourth with $z := x$, $B := A$.
+:::
+::::
+
+## Length
+
+The length of a vector is its distance from $0$, in the sense of the [Euclidean distance](#def-euclidean-distance).
+
+(def-euclidean-norm)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-euclidean norm
+```
+:::
+::::
+
+For example, $\|\hat x_0\| = \sqrt{16} = 4$, the robot's estimated speed, since its estimated position is $0$.
+
+(theorem-cauchy-schwarz)=
+::::{prf:theorem} Cauchy–Schwarz and triangle inequalities
+:enumerated: false
+
+For vectors $x, y \in \mathbb R^n$ and a real number $c$ ({term}`Euclidean norm`, {term}`dot product`, {term}`Euclidean distance`):
+
+1. $\|x\| = d(x, 0)$, $\|x - y\| = d(x, y)$ and $\|c x\| = |c| \, \|x\|$;
+2. $|x^\top y| \le \|x\| \, \|y\|$;
+3. $\|x + y\| \le \|x\| + \|y\|$, and so $d(x, z) \le d(x, y) + d(y, z)$ for every $z \in \mathbb R^n$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+*Part 1* holds by the definitions, with $(cx)^\top(cx) = c^2 x^\top x$ by part 1 of [Laws of the dot product](#theorem-dot-product-laws) and $\sqrt{c^2 a} = |c| \sqrt a$ (the example after the definition of a {term}`square root`).
+
+*Part 2.* If $y = 0$, both sides are $0$. Otherwise $y^\top y > 0$ by part 2 of Laws of the dot product. For $t := x^\top y / y^\top y$, part 1 of those laws gives
+
+$$0 \le (x - t y)^\top (x - t y) = x^\top x - 2 t \, x^\top y + t^2 \, y^\top y = x^\top x - \frac{(x^\top y)^2}{y^\top y},$$
+
+so $(x^\top y)^2 \le (x^\top x)(y^\top y)$, and taking square roots gives part 2, by [Square roots exist](#theorem-square-roots).
+
+*Part 3.* $\|x + y\|^2 = x^\top x + 2 x^\top y + y^\top y \le \|x\|^2 + 2\|x\|\|y\| + \|y\|^2 = (\|x\| + \|y\|)^2$ by part 2, and square roots preserve $\le$ between nonnegative numbers. With $x - y$ and $y - z$ in place of $x$ and $y$ it gives the inequality for $d$, by part 1. The algebra uses the laws of [ℝ as an ordered field](#interface-real-ordered-field).
 :::
 ::::

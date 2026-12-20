@@ -14,7 +14,7 @@ Ordinary language does not fit together like a puzzle. Words are colloquially us
 
 The goal of this page is to preview some of the satisfaction that becomes possible when the language fits together just right. We will discuss definitions, how they work together, and how the coming chapters use them.
 
-[^english-disputes]: Dozens of examples can be found at https://en.wikipedia.org/wiki/List_of_English_words_with_disputed_usage and https://en.wikipedia.org/wiki/English_usage_controversies.
+[^english-disputes]: Dozens of examples can be found in Wikipedia's [List of English words with disputed usage](https://en.wikipedia.org/wiki/List_of_English_words_with_disputed_usage) and its article [English usage controversies](https://en.wikipedia.org/wiki/English_usage_controversies).
 
 :::{admonition}
 :class: primitive
@@ -197,7 +197,7 @@ Not every relationship belongs in this graph. The number $\sqrt 2$ is famous fro
 ```
 :::
 
-A conceptual link can run against the edges. The [Linear algebra](#page-linear-algebra) chapter chooses its goal, the Schur complement theorem, with the [Kalman filter](#page-kalman-filter) in mind, but nothing in the theorem's proof relies on filtering. It is the Kalman filter which depends on the linear algebra. If conceptual links were edges, these two relationships would form a loop.
+A conceptual link can run against the edges. The [Linear algebra](#page-linear-algebra) chapter proves the [Schur complement theorem](#theorem-schur-complement-identity) with the [Kalman filter](#page-kalman-filter) in mind, but nothing in the theorem's proof relies on filtering. It is the Kalman filter which depends on the linear algebra. If conceptual links were edges, these two relationships would form a loop.
 
 ## Well-founded graphs
 
@@ -398,7 +398,7 @@ The interface treats numbers in the same spirit. It says that $\mathbb R$ is a {
 
 ## How the book is built
 
-- **The chapters**, on [Linear algebra](#page-linear-algebra), [Calculus](#page-calculus), [Probabilities](#page-probabilities) and the [Kalman filter](#page-kalman-filter), make stipulative, intensional definitions, each shown in a box with the dictionary icon. They prove their theorems from these definitions and the interface. Calculus is not written yet, so until it is, Probabilities states three facts without proof.
+- **The chapters**, on [Calculus](#page-calculus), [Linear algebra](#page-linear-algebra), [Measure and integration](#page-measure-and-integration), [Probabilities](#page-probabilities) and the [Kalman filter](#page-kalman-filter), make stipulative, intensional definitions, each shown in a box with the dictionary icon. They prove their theorems from these definitions and the interface. A few results about Lebesgue measure are cited from a textbook rather than proved here; the [Measure and integration](#page-measure-and-integration) chapter says which, and its diagram draws them as parallelograms.
 - **The [interface](#page-foundations)** lists the terms and assumptions which the chapters may use. A fact belongs there only when the two foundations prove it in different ways; one which follows from the others by the same proof over both is proved once, in a chapter.
 - **The two foundations** are optional. Each constructs the interface's objects and proves each of its assumptions.
 

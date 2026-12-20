@@ -167,19 +167,16 @@ A small diagram can stay a plain ```` ```mermaid ```` block in the page.
 
 A definition is a glossary term shown in a box with a dictionary icon. Leave out the admonition's title, because the icon stands in for it:
 
-```markdown
+````markdown
 :::{admonition}
 :class: dictionary
-![](#term-matrix)
-:::
+```{embed} #term-matrix
 ```
+:::
+````
 
-- **Embed a term whose name has a space with the `embed` directive,** naming the term as it is spelled, in lowercase. MyST keeps the space in the term's identifier, so `![](#term-natural-number)` finds nothing, shows an empty box, and gives no warning:
-
-  ````markdown
-  ```{embed} #term-natural number
-  ```
-  ````
+- **Embed every term with the `embed` directive,** naming the term as it is spelled, in lowercase, spaces included: ```` ```{embed} #term-natural number ```` . Don't use the image form `![](#term-matrix)`: MyST keeps the space in a term's identifier, so `![](#term-natural-number)` finds nothing, shows an empty box, and gives no warning. `make check` fails the image form anywhere in the math book.
+- **Introduce each term before its box, and give an example after it,** as `math/index.md` does: say in plain words what the notion is for, show the box, then start a paragraph "For example, …" with a concrete instance.
 - **To link to a definition box, wrap it in a `div` with a label above:** `(def-matrix)=`, then `::::{div}` around the admonition. A label on the admonition itself doesn't become an HTML id. Link to it with text, as in `[matrices](#def-matrix)`, since an empty link shows nothing useful.
 - **Each box shows one term,** and the term defines one notion (see "Glossary terms").
 
@@ -242,7 +239,7 @@ The math book has two foundations under `sites/math/foundations/`, set theory an
 
 - **Interface items** are `prf:assumption` directives in `foundations.md`, labeled `interface-…`, and its definitions are boxes labeled `interface-def-…`. Each item ends with a line that links, for each foundation, to the results that prove it there.
 - **The chapters after the foundations link only to `interface-` labels** for foundational facts, never to a label defined under `foundations/`, and use only glossary terms without the tags `set theory` or `type theory`. `make check` enforces both.
-- **Above the foundations, write ordinary mathematics in the language of sets,** so the text reads the same whichever foundation is underneath it. "Above" means `foundations.md`, every chapter after it, the glossary terms they use and their diagrams. There, write $\mathbb R^{m\times n}$, $M_{ij}$, $Mx$, $x^\top M$, $u\cdot v$, $A^{-1}$, block matrices, $A \sqcup B$ with $\iota_1, \iota_2$, definitions by cases, $[0,\infty]$ and $\operatorname{Var}_\mu(X)$. Never use:
+- **Above the foundations, write ordinary mathematics in the language of sets,** so the text reads the same whichever foundation is underneath it. "Above" means `foundations.md`, every chapter after it, the glossary terms they use and their diagrams. There, write $\mathbb R^{m\times n}$, $M_{ij}$, $Mx$, $x^\top M$, $x^\top y$, $A^{-1}$, block matrices, $A \sqcup B$ with $\iota_1, \iota_2$, definitions by cases, $[0,\infty]$ and $\operatorname{Var}_\mu(X)$. Never use:
   - Lean code: inline code, Lean syntax (`Matrix m n α`, `Sum.elim`, `inl`, `if p then a else b`, `.toReal`), Lean-only notation (`⬝ᵥ`, `*ᵥ`, `⅟`, `‖·‖ₑ`) or tactics;
   - Mathlib's names, in titles or in prose;
   - the vocabulary of type theory: types, "taken as a type", instances, classes, decidability, "given as data".
@@ -276,7 +273,7 @@ Qubit {tags}`math`
 - **One term, one definition.** An entry is a necessary-and-sufficient definition of its one term, and nothing else: no second notion, no facts, theorems or axioms, no examples, and no commentary or comparison with Mathlib. Facts go on a page as results, and examples in a page's prose. Split a bundle of notions into one term each, each shown in its own labeled box. `make check` catches an entry with two defining `:=` or `:⇔` (except a definition by recursion or by cases) or with an example.
 - **Names are unique and use only letters, digits, spaces and hyphens.** Qualify a name that would clash, as in "Integer addition" and "Rational addition". Put symbols and Lean names in the definition, not the name.
 - **An entry links only to other terms,** with `{term}`. Every book includes the glossary, so a link to a label on one book's page breaks in the others. A sentence that needs such a link goes on the page, next to where the term is shown (see "Definitions, theorems and proofs").
-- **Give every term at least one tag,** from this list: `math`, `kinesiology`, `snowboarding`, `lean-lang`, `logic`, `set theory`, `type theory`, `number systems`, `measure theory`, `probability theory`, `kalman filtering`, `linear algebra`. Separate tags with commas. A book's tag goes on every term its pages use. `lean-lang` is for Lean's own constructs (propositions, decidability, `Option`, quotients, …), not for every Lean definition. `type theory` and `set theory` mark the terms that the math book's two foundations define (see "Foundations and the interface"). To add a tag, add it to this list and to `GLOSSARY_TAGS` in `tests/check.mjs`; `make check` rejects a term with no tags or a tag not on the list.
+- **Give every term at least one tag,** from this list: `math`, `kinesiology`, `snowboarding`, `lean-lang`, `logic`, `set theory`, `type theory`, `number systems`, `calculus`, `measure theory`, `probability theory`, `kalman filtering`, `linear algebra`. Separate tags with commas. A book's tag goes on every term its pages use. `lean-lang` is for Lean's own constructs (propositions, decidability, `Option`, quotients, …), not for every Lean definition. `type theory` and `set theory` mark the terms that the math book's two foundations define (see "Foundations and the interface"). To add a tag, add it to this list and to `GLOSSARY_TAGS` in `tests/check.mjs`; `make check` rejects a term with no tags or a tag not on the list.
 - Don't define a term inside a page with its own `{glossary}` block. That page's book already has the term from the shared glossary, so the term would be defined twice.
 
 To list every term with some tag on a page, use the `tagged-glossary` directive. It lists each term with at least one of the tags named, alphabetically, with its definition. The list's terms link to the glossary page, like `{term}` links:

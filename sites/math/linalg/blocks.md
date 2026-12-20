@@ -1,18 +1,85 @@
 ---
 title: "Block matrices"
-subtitle: Matrices assembled from four blocks
+subtitle: Stacked vectors, matrices built from blocks, and computing with them block by block
 label: page-block-matrices
 # subject: Linear algebra
-description: "Block matrices, whose rows and columns are indexed by disjoint unions: their products with vectors, the quadratic form of a square block matrix, their transposes, and when two of them are equal."
+description: "Stacked vectors and block matrices: how sums over 1, …, m + n split in two, the 2 × 2 block matrix [A B; C D], its products with vectors and with other block matrices, its transpose, and matrices built from p × q blocks of equal size, among them block-diagonal and block-tridiagonal matrices."
 ---
 
-A block matrix $\begin{pmatrix} A & B \\ C & D \end{pmatrix}$ is assembled from four smaller {term}`matrices <Matrix>`. Its rows are indexed by a {term}`disjoint union` $I_1 \sqcup I_2$: the rows of $A$ and $B$ through $\iota_1$, and those of $C$ and $D$ through $\iota_2$. Its columns are indexed likewise by $J_1 \sqcup J_2$. A {term}`vector` on $J_1 \sqcup J_2$ splits into two halves, a vector on $J_1$ and a vector on $J_2$. Conversely, for a vector $x$ on $J_1$ and a vector $y$ on $J_2$, the item [Disjoint unions](#interface-disjoint-unions) provides the vector $[x, y]$ on $J_1 \sqcup J_2$, with $[x, y]_{\iota_1(j)} = x_j$ and $[x, y]_{\iota_2(j)} = y_j$. This page computes products of block matrices with vectors and transposes of block matrices, which the [Schur complement](#page-schur-complement) needs. [Sums over a disjoint union](#interface-sums-over-disjoint-unions) do the work: a sum over $J_1 \sqcup J_2$ is a sum over $J_1$ plus a sum over $J_2$.
+A Kalman filter often has two kinds of information about the same state: a prediction from the past and a fresh measurement. The derivation of Chiani, Petris and Win stacks them into one vector and one matrix [@chiani-simple-derivation, eq. 11],
+
+$$\begin{bmatrix} F \hat x + B u \\ z \end{bmatrix} = \begin{bmatrix} I \\ H \end{bmatrix} x' + \begin{bmatrix} F e - w \\ v \end{bmatrix},$$
+
+and then computes with the pieces. A matrix assembled from smaller matrices is a *block matrix*, and its products can be computed block by block, as if the blocks were numbers, provided the order of the factors is kept. This page proves that, first for $2 \times 2$ blocks and then for many blocks of equal size, which the [batch least-squares](#page-batch-and-smoothing) derivation of the Kalman smoother needs.
+
+## Splitting a sum
+
+The coordinates of a stacked vector are numbered $1, \ldots, m$ for its top part and $m + 1, \ldots, m + n$ for its bottom part, so every sum over the coordinates splits in two.
+
+(lemma-splitting-sums)=
+::::{prf:lemma} Splitting a sum
+:enumerated: false
+
+For all {term}`natural numbers <Natural number>` $m$, $n$, $q$ and $t$, and every function $f$ from $\{1, \ldots, m + n\}$, or from $\{1, \ldots, qt\}$, to a {term}`commutative ring`:
+
+1. $\sum_{k = 1}^{m + n} f(k) = \sum_{i = 1}^m f(i) + \sum_{j = 1}^n f(m + j)$;
+2. $\sum_{k = 1}^{qt} f(k) = \sum_{l = 1}^q \sum_{j = 1}^t f((l - 1) t + j)$.
+
+Every $k \in \{1, \ldots, m + n\}$ is either some $i \le m$ or $m + j$ for exactly one $j \in \{1, \ldots, n\}$, and every $k \in \{1, \ldots, qt\}$ is $(l - 1)t + j$ for exactly one pair with $l \in \{1, \ldots, q\}$ and $j \in \{1, \ldots, t\}$ ({term}`finite sum`).
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+*Part 1*, by induction on $n$, which the definition of a {term}`natural number` provides. For $n = 0$ the last sum is over no elements, so it is $0$. If part 1 holds for $n$, then by [Sums from 1 to n](#lemma-sums-from-one) twice,
+
+$$\sum_{k = 1}^{m + n + 1} f(k) = \sum_{i = 1}^m f(i) + \sum_{j = 1}^n f(m + j) + f(m + n + 1) = \sum_{i = 1}^m f(i) + \sum_{j = 1}^{n + 1} f(m + j).$$
+
+*Part 2*, by induction on $q$: for $q = 0$ both sides are $0$, and the step from $q$ to $q + 1$ is part 1 with $m := qt$ and $n := t$, followed by Sums from 1 to n.
+
+The claims about the indices follow from [Order of the natural numbers](#lemma-order-of-natural-numbers): $k \le m + n$ and $k > m$ give $k = m + j$ with $1 \le j \le n$, and $j$ is unique because $m + j = m + j'$ implies $j = j'$. The second claim follows from the first by induction on $q$, in the same way as part 2.
+:::
+::::
+
+## Stacked vectors
+
+(def-stacked-vector)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-stacked vector
+```
+:::
+::::
+
+For example, $\begin{bmatrix} x \\ y \end{bmatrix}$ with $x = \begin{bmatrix} 2 \\ 4 \end{bmatrix}$ and $y = \begin{bmatrix} 1.8 \end{bmatrix}$ is $\begin{bmatrix} 2 \\ 4 \\ 1.8 \end{bmatrix}$: the robot's predicted state on top of its first position reading.
+
+(lemma-stacked-vectors)=
+::::{prf:lemma} Stacked vectors
+:enumerated: false
+
+For vectors $x, x' \in \mathbb R^m$ and $y, y' \in \mathbb R^n$ and a real number $c$ ({term}`stacked vector`, {term}`vector sum`, {term}`scalar multiple of a vector`, {term}`dot product`):
+
+1. every $z \in \mathbb R^{m + n}$ is $\begin{bmatrix} x \\ y \end{bmatrix}$ for exactly one pair of $x \in \mathbb R^m$ and $y \in \mathbb R^n$;
+2. $\begin{bmatrix} x \\ y \end{bmatrix} + \begin{bmatrix} x' \\ y' \end{bmatrix} = \begin{bmatrix} x + x' \\ y + y' \end{bmatrix}$ and $c \begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} c x \\ c y \end{bmatrix}$;
+3. $\begin{bmatrix} x \\ y \end{bmatrix}^\top \begin{bmatrix} x' \\ y' \end{bmatrix} = x^\top x' + y^\top y'$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+*Part 1.* Take $x_i := z_i$ and $y_j := z_{m + j}$. Then $z$ and $\begin{bmatrix} x \\ y \end{bmatrix}$ have the same coordinates, by [Splitting a sum](#lemma-splitting-sums), so they are equal by [Function extensionality](#interface-function-extensionality); and these $x$ and $y$ are the only ones, since the coordinates of the stacked vector determine them.
+
+*Part 2* compares coordinates in the two cases $i \le m$ and $i = m + j$.
+
+*Part 3* is part 1 of Splitting a sum applied to the sum that defines the {term}`dot product`.
+:::
+::::
 
 ## Block matrices
 
 (def-block-matrix)=
 ::::{div}
-% lean: Matrix.fromBlocks
 :::{admonition}
 :class: dictionary
 ```{embed} #term-block matrix
@@ -20,76 +87,118 @@ A block matrix $\begin{pmatrix} A & B \\ C & D \end{pmatrix}$ is assembled from 
 :::
 ::::
 
-A function on a disjoint union is determined by its two halves.
+A block may have no rows or no columns: with $n_2 = 0$, the blocks $B$ and $D$ have no entries, and we write $\begin{bmatrix} A \\ C \end{bmatrix}$ for the block matrix, a matrix with $A$ on top of $C$. In the same way $\begin{bmatrix} A & B \end{bmatrix}$ has $A$ to the left of $B$. For example, with the robot's measurement matrix $H = \begin{bmatrix} 1 & 0 \end{bmatrix}$,
 
-(lemma-functions-on-disjoint-unions)=
-::::{prf:lemma} Functions on a disjoint union
-:enumerated: false
-% lean: Sum.elim_comp_inl_inr
-
-For {term}`sets <Set>` $K$, $L$ and $Y$, every function $z : K \sqcup L \to Y$ is $[z \circ \iota_1, z \circ \iota_2]$ ({term}`disjoint union`). So every {term}`vector` on $K \sqcup L$ is $[x, y]$ for a vector $x$ on $K$ and a vector $y$ on $L$.
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-By [function extensionality](#interface-function-extensionality), it suffices to compare values. Every element of $K \sqcup L$ is $\iota_1(a)$ for some $a \in K$ or $\iota_2(b)$ for some $b \in L$, by the definition of a {term}`disjoint union`. By [Disjoint unions](#interface-disjoint-unions), $[z \circ \iota_1, z \circ \iota_2](\iota_1(a)) = (z \circ \iota_1)(a) = z(\iota_1(a))$, and likewise $[z \circ \iota_1, z \circ \iota_2](\iota_2(b)) = z(\iota_2(b))$. The [laws of equality](#interface-equality) chain these equalities together. For a vector $z$, the halves $x := z \circ \iota_1$ and $y := z \circ \iota_2$ are vectors on $K$ and on $L$.
-:::
-::::
-
-## Products and transposes
-
-A block matrix times a vector, and the dot product of two vectors on a disjoint union, split into their two halves.
+$$\begin{bmatrix} I_2 \\ H \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 0 \end{bmatrix}, \qquad \begin{bmatrix} I_2 & 0 \\ 0 & 0.04 \end{bmatrix} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 0.04 \end{bmatrix}.$$
 
 (lemma-block-vector-products)=
 ::::{prf:lemma} Products with block matrices
 :enumerated: false
-% lean: Matrix.fromBlocks_mulVec, sumElim_dotProduct_sumElim
 
-For {term}`finite sets <Finite set>` $I_1$, $I_2$, $J_1$ and $J_2$, {term}`matrices <Matrix>` $A$, $B$, $C$ and $D$ as in the {term}`block matrix` $M := \begin{pmatrix} A & B \\ C & D \end{pmatrix}$, and {term}`vectors <Vector>` $x$ on $J_1$ and $y$ on $J_2$ ({term}`matrix-vector product`, {term}`vector sum`, {term}`dot product`):
+Let $M := \begin{bmatrix} A & B \\ C & D \end{bmatrix}$ with $A \in \mathbb R^{m_1 \times n_1}$, $B \in \mathbb R^{m_1 \times n_2}$, $C \in \mathbb R^{m_2 \times n_1}$ and $D \in \mathbb R^{m_2 \times n_2}$ ({term}`block matrix`), and let $x \in \mathbb R^{n_1}$ and $y \in \mathbb R^{n_2}$. Then ({term}`matrix-vector product`, {term}`matrix multiplication`, {term}`stacked vector`):
 
-1. $M[x, y] = [Ax + By, Cx + Dy]$;
-2. for finite sets $K$ and $L$, vectors $u$ and $u'$ on $K$, and vectors $w$ and $w'$ on $L$: $[u, w] \cdot [u', w'] = u \cdot u' + w \cdot w'$;
-3. if $J_1 = I_1$ and $J_2 = I_2$, then $[x, y] \cdot M[x, y] = x \cdot Ax + x \cdot By + y \cdot Cx + y \cdot Dy$.
+1. $M \begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} A x + B y \\ C x + D y \end{bmatrix}$;
+2. for a block matrix $N := \begin{bmatrix} E & F \\ G & K \end{bmatrix}$ with $E \in \mathbb R^{n_1 \times p_1}$, $F \in \mathbb R^{n_1 \times p_2}$, $G \in \mathbb R^{n_2 \times p_1}$ and $K \in \mathbb R^{n_2 \times p_2}$,
+
+   $$M N = \begin{bmatrix} AE + BG & AF + BK \\ CE + DG & CF + DK \end{bmatrix};$$
+
+3. sums, differences and scalar multiples of block matrices with blocks of the same sizes are computed block by block;
+4. if $m_1 = n_1$ and $m_2 = n_2$, then $\begin{bmatrix} x \\ y \end{bmatrix}^\top M \begin{bmatrix} x \\ y \end{bmatrix} = x^\top A x + x^\top B y + y^\top C x + y^\top D y$ ({term}`bilinear form`).
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-The sets $J_1 \sqcup J_2$ and $K \sqcup L$ are finite by [Finite disjoint unions](#interface-finite-disjoint-unions), so the sums over them are defined, and [Sums over a disjoint union](#interface-sums-over-disjoint-unions) splits each of them into a sum over each side. Rewriting uses the [laws of equality](#interface-equality).
+Entries are compared, by [Function extensionality](#interface-function-extensionality), separately for row indices $i \le m_1$ and $m_1 + i$, and for column indices likewise, by [Splitting a sum](#lemma-splitting-sums).
 
-*Part 1.* By [function extensionality](#interface-function-extensionality), we compare entries: at $\iota_1(i)$ for $i \in I_1$ and at $\iota_2(i)$ for $i \in I_2$, which are all the elements of $I_1 \sqcup I_2$ by the definition of a {term}`disjoint union`. Row $\iota_1(i)$ of $M$ is $[A_i, B_i]$, so its entries at $\iota_1(j)$ and $\iota_2(j)$ are $A_{ij}$ and $B_{ij}$, by [Disjoint unions](#interface-disjoint-unions), and the entries of $[x, y]$ there are $x_j$ and $y_j$. So
+*Part 1.* For $i \le m_1$, the $i$-th row of $M$ is $A$'s row followed by $B$'s, so part 1 of Splitting a sum gives $\sum_{j \le n_1} A_{ij} x_j + \sum_{j \le n_2} B_{ij} y_j = (Ax + By)_i$. Row $m_1 + i$ is the same with $C$ and $D$.
 
-$$(M[x, y])_{\iota_1(i)} = \sum_{j \in J_1} A_{ij}\, x_j + \sum_{j \in J_2} B_{ij}\, y_j = (Ax)_i + (By)_i = (Ax + By)_i,$$
+*Part 2.* The entry in row $i \le m_1$ and column $k \le p_1$ is $\sum_{j \le n_1} A_{ij} E_{jk} + \sum_{j \le n_2} B_{ij} G_{jk} = (AE + BG)_{ik}$, by part 1 of Splitting a sum, and the other three cases are the same.
 
-which is the entry of $[Ax + By, Cx + Dy]$ at $\iota_1(i)$, by Disjoint unions again. The entry at $\iota_2(i)$ is the same with $C$ and $D$.
+*Part 3* holds entry by entry, in each of the four cases.
 
-*Part 2.* $[u, w] \cdot [u', w'] = \sum_{i \in K} u_i u'_i + \sum_{j \in L} w_j w'_j$, since the values of $[u, w]$ and $[u', w']$ at $\iota_1(i)$ are $u_i$ and $u'_i$, and at $\iota_2(j)$ they are $w_j$ and $w'_j$, by Disjoint unions.
-
-*Part 3.* By parts 1 and 2, the left side is $x \cdot (Ax + By) + y \cdot (Cx + Dy)$, and part 2 of the [laws of the dot product](#theorem-dot-product-laws) expands each of the two terms.
+*Part 4* combines part 1 with part 3 of [Stacked vectors](#lemma-stacked-vectors) and part 1 of [Laws of the dot product](#theorem-dot-product-laws).
 :::
 ::::
 
 The transpose of a block matrix transposes each block and exchanges the two blocks off the diagonal. Two block matrices are equal exactly when their blocks are.
 
 (lemma-block-transpose)=
-::::{prf:lemma} Transposes of block matrices
+::::{prf:lemma} Transposes and equality of block matrices
 :enumerated: false
-% lean: Matrix.fromBlocks_transpose, Matrix.fromBlocks_inj
 
-For {term}`sets <Set>` $I_1$, $I_2$, $J_1$ and $J_2$, $I_1 \times J_1$ {term}`matrices <Matrix>` $A$ and $A'$, $I_1 \times J_2$ matrices $B$ and $B'$, $I_2 \times J_1$ matrices $C$ and $C'$, and $I_2 \times J_2$ matrices $D$ and $D'$ ({term}`block matrix`, {term}`matrix transpose`):
+For blocks as in [Products with block matrices](#lemma-block-vector-products) and blocks $A', B', C', D'$ of the same sizes ({term}`block matrix`, {term}`matrix transpose`, {term}`identity matrix`, {term}`zero matrix`):
 
-1. $\begin{pmatrix} A & B \\ C & D \end{pmatrix}^\top = \begin{pmatrix} A^\top & C^\top \\ B^\top & D^\top \end{pmatrix}$;
-2. $\begin{pmatrix} A & B \\ C & D \end{pmatrix} = \begin{pmatrix} A' & B' \\ C' & D' \end{pmatrix}$ if and only if $A = A'$, $B = B'$, $C = C'$ and $D = D'$.
+1. $\begin{bmatrix} A & B \\ C & D \end{bmatrix}^\top = \begin{bmatrix} A^\top & C^\top \\ B^\top & D^\top \end{bmatrix}$;
+2. $\begin{bmatrix} A & B \\ C & D \end{bmatrix} = \begin{bmatrix} A' & B' \\ C' & D' \end{bmatrix}$ exactly when $A = A'$, $B = B'$, $C = C'$ and $D = D'$;
+3. every $(m_1 + m_2) \times (n_1 + n_2)$ matrix is a block matrix, of exactly one quadruple of blocks;
+4. $I_{m + n} = \begin{bmatrix} I_m & 0 \\ 0 & I_n \end{bmatrix}$, and a block matrix whose four blocks are zero matrices is the zero matrix.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Two matrices are equal when their entries are, by [function extensionality](#interface-function-extensionality) applied to each row and then to the family of rows. Each index of a block matrix is $\iota_1$ or $\iota_2$ of an element, by the definition of a {term}`disjoint union`, and [Disjoint unions](#interface-disjoint-unions) gives the entries in each of the four cases: the entry of $\begin{pmatrix} A & B \\ C & D \end{pmatrix}$ at $(\iota_1(i), \iota_1(j))$ is $A_{ij}$, at $(\iota_1(i), \iota_2(j))$ it is $B_{ij}$, at $(\iota_2(i), \iota_1(j))$ it is $C_{ij}$, and at $(\iota_2(i), \iota_2(j))$ it is $D_{ij}$. Rewriting uses the [laws of equality](#interface-equality).
+Each part compares entries, by [Function extensionality](#interface-function-extensionality), in the four cases of row and column indices that [Splitting a sum](#lemma-splitting-sums) provides. For part 1, the entry of the left side in row $n_1 + j$ and column $i \le m_1$ is the entry of the block matrix in row $i$ and column $n_1 + j$, which is $B_{ij} = (B^\top)_{ji}$. For part 3, the four blocks are read off from the entries, as in part 1 of [Stacked vectors](#lemma-stacked-vectors). For part 4, $\delta_{ij}$ is $0$ when $i \le m$ and $j = m + j'$, since then $i < j$ ({term}`Kronecker delta`).
+:::
+::::
 
-*Part 1.* In each of the four cases both sides have the same entry. At $(\iota_1(j), \iota_2(i))$, for $j \in J_1$ and $i \in I_2$, the left side has the entry of $\begin{pmatrix} A & B \\ C & D \end{pmatrix}$ at $(\iota_2(i), \iota_1(j))$, which is $C_{ij} = (C^\top)_{ji}$, the entry of the right side. The other three cases are the same, with $A$, $B$ and $D$ in place of $C$.
+## Many blocks of equal size
 
-*Part 2.* If the blocks are equal, so are the block matrices, by the laws of equality. Conversely, if the block matrices are equal, so are their entries at $(\iota_1(i), \iota_1(j))$, which are $A_{ij}$ and $A'_{ij}$, so $A = A'$; likewise $B = B'$, $C = C'$ and $D = D'$.
+The batch form of the Kalman filter stacks one block for each time step, so it needs matrices with more than two block rows. When all blocks have the same size, numbering them is simple: the block in block row $k$ and block column $l$ starts after $k - 1$ block rows and $l - 1$ block columns.
+
+(def-block-of-a-matrix)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-block of a matrix
+```
+:::
+::::
+
+By the last claim of [Splitting a sum](#lemma-splitting-sums), every entry of $M$ lies in exactly one block, so a family of $pq$ matrices $(M_{[k, l]})$ of size $s \times t$ determines exactly one $ps \times qt$ matrix with those blocks. We write that matrix as the array of its blocks. The same numbering splits a vector $x \in \mathbb R^{qt}$ into $q$ pieces $x_{[l]} \in \mathbb R^t$, with $(x_{[l]})_j := x_{(l - 1)t + j}$, and we write $x = \begin{bmatrix} x_{[1]} \\ \vdots \\ x_{[q]} \end{bmatrix}$.
+
+(def-block-diagonal-matrix)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-block diagonal matrix
+```
+:::
+::::
+
+(def-block-tridiagonal-matrix)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-block tridiagonal matrix
+```
+:::
+::::
+
+For example, with blocks of size $2 \times 2$, the matrix
+
+$$\begin{bmatrix} D_1 & E_2^\top & 0 \\ E_2 & D_2 & E_3^\top \\ 0 & E_3 & D_3 \end{bmatrix}$$
+
+is block tridiagonal, and it is block diagonal exactly when $E_2 = 0$ and $E_3 = 0$. This is the shape of the matrix of the normal equations for three time steps in the batch derivation [@chiani-simple-derivation, eq. 28].
+
+(lemma-many-blocks)=
+::::{prf:lemma} Computing with many blocks
+:enumerated: false
+
+Let $M \in \mathbb R^{ps \times qt}$ and $N \in \mathbb R^{qt \times ru}$, and $x \in \mathbb R^{qt}$ ({term}`block of a matrix`). Then, for every $k \le p$ and $l \le r$ ({term}`matrix multiplication`, {term}`matrix-vector product`, {term}`matrix transpose`):
+
+1. $(MN)_{[k, l]} = \sum_{j = 1}^q M_{[k, j]} N_{[j, l]}$ and $(Mx)_{[k]} = \sum_{j = 1}^q M_{[k, j]} x_{[j]}$;
+2. $(M^\top)_{[l, k]} = (M_{[k, l]})^\top$, for blocks of $M^\top \in \mathbb R^{qt \times ps}$ of size $t \times s$;
+3. if $p, q \ge 1$, then $M = \begin{bmatrix} A & B \\ C & D \end{bmatrix}$, where $A = M_{[1, 1]}$, $B \in \mathbb R^{s \times (q - 1)t}$ has blocks $B_{[1, l]} = M_{[1, l + 1]}$, $C \in \mathbb R^{(p - 1)s \times t}$ has blocks $C_{[k, 1]} = M_{[k + 1, 1]}$, and $D \in \mathbb R^{(p - 1)s \times (q - 1)t}$ has blocks $D_{[k, l]} = M_{[k + 1, l + 1]}$ ({term}`block matrix`).
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+*Part 1.* The entry of $MN$ in row $(k - 1)s + i$ and column $(l - 1)u + v$ is a sum over $\{1, \ldots, qt\}$, which part 2 of [Splitting a sum](#lemma-splitting-sums) splits into $q$ sums over $\{1, \ldots, t\}$; the $j$-th of them is the entry of $M_{[k, j]} N_{[j, l]}$ in row $i$ and column $v$. The [laws of finite sums](#interface-finite-sum-laws) and [Function extensionality](#interface-function-extensionality) finish the proof. The product with $x$ is the same computation.
+
+*Part 2* compares entries: both are $M_{(k - 1)s + i, (l - 1)t + j}$ in the appropriate places.
+
+*Part 3.* Both sides have the same entries, by part 1 of Splitting a sum with $m := s$ and $n := (p - 1)s$ for the rows and likewise for the columns, since $(k + 1 - 1)s + i = s + ((k - 1)s + i)$.
 :::
 ::::

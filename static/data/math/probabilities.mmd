@@ -1,323 +1,278 @@
-%% The variance of a combination of independent random variables, from the interface:
-%% Var(aX + bY) = a² Var(X) + b² Var(Y) for independent square-integrable X and Y on a
-%% probability space, by the textbook route: σ-algebras, measures, simple functions, the
-%% integral of a nonnegative function as a least upper bound, the mean ∫ X⁺ − ∫ X⁻, the
-%% variance, the covariance and independence, with the extended nonnegative reals [0, ∞]
-%% built from ℝ. Below the interface (interface.mmd, whole here), either foundation proves
-%% its items: set-theory.mmd and type-theory.mmd.
-%% contains: interface.mmd
+%% The Probabilities chapter, from the interface and the Measure and integration, Linear
+%% algebra and Calculus chapters: means, variances and independence, with the goal
+%% Var(aX + bY) = a² Var(X) + b² Var(Y) for independent X and Y; random vectors with their
+%% mean vectors and covariance matrices; square-integrable random variables as vectors;
+%% densities; and Gaussian random vectors.
 %% assumes: interface.mmd
 %% Drawn by the zoomable Mermaid widget (static/widgets/mermaid/) on sites/math/probabilities.md.
 %% Each node points to what it depends on: --> to the definitions its statement, definiens or
-%% proof uses, and to the interface items that provide the objects it uses (ℝ, a disjoint
-%% union, recursion on ℕ); -.-> to the lemmas, theorems and items its proof uses. A
-%% definition's -.-> arrows go to the results that make it well defined.
-%% A node marked "(not expanded)" is a boundary that the Calculus chapter will prove: its
-%% arrows go only to the definitions its statement uses. The three boundaries are the
-%% measurability of sums, products and maxima, the linearity of the integral of nonnegative
-%% functions, and the mean of a product of independent functions.
+%% proof uses; -.-> to the lemmas, theorems and items its proof uses. Nodes of the earlier
+%% chapters' diagrams are drawn in their own boxes, and the interface nodes used at the bottom.
+%% The laws of logic and equality are left out.
 flowchart TB
 
-  %% ───────── Goal ─────────
-  subgraph GOAL["Goal"]
-    G{{"Var(aX + bY) = a² Var(X) + b² Var(Y) for independent X, Y ∈ L²(μ),<br/>a probability measure μ and real numbers a and b"}}
+  subgraph PR_S_GOAL["Goal of the Means and variances page"]
+    PR_GOAL{{"Var(aX + bY) = a² Var(X) + b² Var(Y) for independent X, Y ∈ L²(μ),<br/>a probability measure μ and real numbers a and b"}}
   end
 
-  %% ───────── Variance and covariance ─────────
-  subgraph PRS_VAR["Variance and covariance"]
-    PR_VARSUM(["Variance of a linear combination: for X, Y ∈ L²(μ) and real a, b,<br/>Var(aX + bY) = a² Var(X) + 2ab Cov(X, Y) + b² Var(Y)"])
-    PR_COVZERO(["Independent functions are uncorrelated:<br/>for independent X, Y ∈ L²(μ), Cov(X, Y) = 0"])
-    PR_COVDIFF(["Covariance as a difference of means:<br/>for X, Y ∈ L²(μ), Cov(X, Y) = E(XY) − E(X) · E(Y)"])
-    PR_VARMEAN(["Variance as a mean: for X ∈ L²(μ), (X − E(X))² is integrable,<br/>and Var(X) = E((X − E(X))²) is a real number"])
-    PR_COV["covariance: Cov(X, Y) := E((X − E(X)) · (Y − E(Y)))<br/>for X, Y ∈ L²(μ)"]
-    PR_VAR["variance: Var(X) := ∫ (X − E(X))² dμ for X ∈ L²(μ)"]
+  subgraph PR_S_GAUSS["Gaussian random vectors"]
+    PR_GPROD(["Products of Gaussian densities: G(z; Hx, R) G(x; m, P) = G(z; Hm, S) G(x; x̂(z), P⁺),<br/>with S = HPHᵀ + R, K = PHᵀS⁻¹, x̂(z) = m + K(z − Hm) and P⁺ = P − KHP"])
+    PR_GMEANCOV(["Mean and covariance of a Gaussian random vector: E X = m and Cov X = P"])
+    PR_GMOM(["Moments of the bell curve: ∫ t e^(−t²/2) dt = 0 and ∫ t² e^(−t²/2) dt = √(2π)"])
+    PR_GDENSLEM(["Gaussian densities are probability densities, and positive"])
+    PR_GVEC["Gaussian random vector: X ∼ N(m, P) when X has the density G(· ; m, P)"]
+    PR_GDENS["Gaussian density: G(x; m, P) := exp(−½ (x − m)ᵀP⁻¹(x − m)) / √det(2πP)"]
   end
 
-  %% ───────── Independence ─────────
-  subgraph PRS_IND["Independence"]
-    PR_INDEPMEAN(["Mean of a product of independent functions: for independent integrable X and Y,<br/>XY is integrable and E(XY) = E(X) · E(Y)  (not expanded)"])
-    PR_INDEP["independent functions X, Y : Ω → ℝ: μ(X⁻¹[A] ∩ Y⁻¹[B]) = μ(X⁻¹[A]) · μ(Y⁻¹[B])<br/>for all Borel sets A and B"]
+  subgraph PR_S_DENS["Densities"]
+    PR_MMSE(["The conditional mean minimizes the mean squared error E‖X − ĝ(Z)‖²"])
+    PR_MAP["MAP estimate: a maximizer of the conditional density of X given Z = z"]
+    PR_CONDMEAN["conditional mean: E[X | Z = z] := the integral of x times the conditional density"]
+    PR_BAYES(["Bayes' rule for densities: the posterior is the likelihood times the prior,<br/>divided by its integral"])
+    PR_CONDDENS["conditional density: the joint density at (x, z) divided by the density of Z at z"]
+    PR_MARG(["Marginal densities: Z has the density z ↦ ∫ f(x, z) dx"])
+    PR_DENSINT(["Means as integrals against a density: E[g(X)] = ∫ g(x) f(x) dx"])
+    PR_DENSRV["density of a random vector X: μ(X ∈ A) is the integral of f over A, for Borel A"]
+    PR_DENS["probability density on ℝⁿ: a measurable f ≥ 0 with ∫ f dλₙ = 1"]
   end
 
-  %% ───────── The mean ─────────
-  subgraph PRS_MEAN["The mean"]
-    PR_L2LIN(["Linear combinations of square-integrable functions:<br/>for X, Y ∈ L²(μ) and real a, b, c, aX + bY + c ∈ L²(μ)"])
-    PR_L2INT(["Square-integrable functions are integrable:<br/>for X, Y ∈ L²(μ), X and XY are integrable"])
-    PR_L2["square-integrable function: X ∈ L²(μ) when X : Ω → ℝ<br/>is measurable and ∫ X² dμ #lt; ∞"]
-    PR_MEANLIN(["Linearity of the mean: for integrable X, Y and real c, X + Y, cX and c are integrable,<br/>E(X + Y) = E(X) + E(Y), E(cX) = c E(X) and E(c) = c"])
-    PR_MEAN["mean: E(X) := ∫ X⁺ dμ − ∫ X⁻ dμ for integrable X"]
-    PR_PARTS(["Positive and negative parts: X⁺ and X⁻ are measurable, X = X⁺ − X⁻,<br/>0 ≤ X⁺ ≤ |X| and 0 ≤ X⁻ ≤ |X|; ∫ X⁺ dμ and ∫ X⁻ dμ are real for integrable X"])
-    PR_INTEGRABLE["integrable function: a measurable X : Ω → ℝ<br/>with ∫ |X| dμ #lt; ∞"]
-    PR_NEG["negative part: X⁻(ω) := max(−X(ω), 0)"]
-    PR_POS["positive part: X⁺(ω) := max(X(ω), 0)"]
+  subgraph PR_S_L2["Random variables as vectors"]
+    PR_L2SIP(["Square-integrable random variables: L²(μ) is a vector space with the semi-inner product E[XY];<br/>Gram matrices are E[yyᵀ]; Cauchy–Schwarz; E[xᵀy] = tr E[xyᵀ]"])
   end
 
-  %% ───────── The integral ─────────
-  subgraph PRS_INT["The integral"]
-    PR_LINLINT(["Linearity of the integral: for measurable f, g ≥ 0 with finite integrals and real a, b ≥ 0,<br/>∫ (af + bg) dμ = a ∫ f dμ + b ∫ g dμ, and ∫ c dμ = c for real c ≥ 0  (not expanded)"])
-    PR_MONO(["Monotonicity of the integral: 0 ≤ f ≤ g → ∫ f dμ ≤ ∫ g dμ"])
-    PR_LINT["integral of f : Ω → ℝ with f ≥ 0: ∫ f dμ := the least upper bound in [0, ∞]<br/>of the integrals ∫ s dμ of the simple functions s with 0 ≤ s ≤ f"]
-    PR_SINT["integral of a simple function, for a probability measure μ:<br/>∫ s dμ := Σ_(a ∈ ran s) a · μ(s⁻¹[{a}])"]
-    PR_SIMPLE["simple function s : Ω → ℝ: ran s is finite,<br/>and s⁻¹[{a}] ∈ 𝓕 for each a ∈ ran s"]
+  subgraph PR_S_RVEC["Random vectors"]
+    PR_WHITE["white noise: E wₖ = 0, with wₖ and wₗ uncorrelated for k ≠ l"]
+    PR_INDUNC(["Independent random vectors are uncorrelated"])
+    PR_UNCORR["uncorrelated random vectors: Cov(X, Y) = 0"]
+    PR_INDEPVEC["independent random vectors: μ(X⁻¹[A] ∩ Y⁻¹[B]) = μ(X⁻¹[A]) μ(Y⁻¹[B]) for Borel A, B"]
+    PR_COVLAWS(["Laws of the covariance matrix: Cov(AX + a, BY + b) = A Cov(X, Y) Bᵀ; Cov(X) ⪰ 0;<br/>stacked vectors; E[(X − c)(X − c)ᵀ] = Cov X + (E X − c)(E X − c)ᵀ"])
+    PR_MEANLAWS(["Laws of the mean vector: E(AX + b) = A E X + b, E(AMB) = A (E M) B and E tr M = tr E M"])
+    PR_XCOV["cross-covariance matrix: Cov(X, Y) := E[(X − E X)(Y − E Y)ᵀ]"]
+    PR_COVMAT["covariance matrix: Cov(X) := E[(X − E X)(X − E X)ᵀ]"]
+    PR_MEANMAT["mean matrix: (E M)ᵢⱼ := E Mᵢⱼ"]
+    PR_MEANVEC["mean vector: (E X)ᵢ := E Xᵢ"]
+    PR_TRANSFER(["Transfer to the distribution: ∫ g ∘ X dμ = ∫ g dμ_X"])
+    PR_CDF["distribution function of X: t ↦ μ({X ≤ t})"]
+    PR_DIST["distribution of X: A ↦ μ(X⁻¹[A]) on the Borel sets of ℝⁿ"]
+    PR_RMAT["random matrix: M : Ω → ℝ^(m×n) whose entries are random variables"]
+    PR_RVEC["random vector: a measurable X : Ω → ℝⁿ, with coordinates Xᵢ"]
+    PR_RV["random variable: a measurable X : Ω → ℝ on a probability space"]
   end
 
-  %% ───────── Measurable functions ─────────
-  subgraph PRS_FN["Measurable functions"]
-    PR_MEASARITH(["Sums, products and maxima of measurable functions: X + Y, X · Y,<br/>max(X, Y) and constant functions are measurable  (not expanded)"])
-    PR_MEASFN["measurable function X : Ω → ℝ: X⁻¹[A] ∈ 𝓕 for every Borel set A"]
-    PR_BOREL["Borel set: A ⊆ ℝ with A ∈ 𝒜 for every σ-algebra 𝒜 on ℝ<br/>that contains {x ∈ ℝ : x ≤ t} for every t ∈ ℝ"]
+  subgraph PR_S_VAR["Means and variances"]
+    PR_VARSUM(["Variance of a linear combination: Var(aX + bY) = a² Var X + 2ab Cov(X, Y) + b² Var Y"])
+    PR_COVZERO(["Independent functions are uncorrelated: Cov(X, Y) = 0"])
+    PR_COVDIFF(["Covariance as a difference of means: Cov(X, Y) = E(XY) − E X · E Y"])
+    PR_VARMEAN(["Variance as a mean: Var(X) = E((X − E X)²), a real number"])
+    PR_COV["covariance: Cov(X, Y) := E((X − E X)(Y − E Y))"]
+    PR_VAR["variance: Var(X) := ∫ (X − E X)² dμ"]
+    PR_INDEPMEAN(["Mean of a product of independent functions: E(XY) = E X · E Y"])
+    PR_FUNINDEP(["Functions of independent random variables: g(X) and h(Y) are independent"])
+    PR_INDEP["independent functions X, Y: μ(X⁻¹[A] ∩ Y⁻¹[B]) = μ(X⁻¹[A]) μ(Y⁻¹[B]) for Borel A, B"]
+    PR_L2LIN(["Linear combinations of square-integrable functions: aX + bY + c ∈ L²(μ)"])
+    PR_L2INT(["Square-integrable functions are integrable, and so is XY for X, Y ∈ L²(μ)"])
+    PR_L2["square-integrable function: X ∈ L²(μ) when ∫ X² dμ #lt; ∞"]
+    PR_MEANLIN(["Linearity of the mean: E(X + Y) = E X + E Y, E(cX) = c E X and E c = c"])
+    PR_MEAN["mean: E X := ∫ X dμ for integrable X"]
+    PR_PROBLE1(["Probabilities are at most one: μ(A) is a real number with 0 ≤ μ(A) ≤ 1"])
   end
 
-  %% ───────── Measures ─────────
-  subgraph PRS_MEAS["Measures"]
-    PR_PROBLE1(["Probabilities are at most one: μ(A) ≤ 1 for A ∈ 𝓕,<br/>so μ(A) is a real number with 0 ≤ μ(A) ≤ 1"])
-    PR_PROB["probability measure: a measure μ with μ(Ω) = 1"]
-    PR_MEASURE["measure μ : 𝓕 → [0, ∞]: μ(∅) = 0, and μ(⋃ₙ Aₙ) = Σₙ μ(Aₙ)<br/>for every pairwise disjoint family (Aₙ)_(n ∈ ℕ) of elements of 𝓕"]
-    PR_MSPACE["measurable space (Ω, 𝓕): a set Ω with a σ-algebra 𝓕 on Ω"]
-    PR_SIGMAINT(["Intersections in a σ-algebra: A, B ∈ 𝓕 → A ∩ B ∈ 𝓕"])
-    PR_SIGMA["σ-algebra 𝓕 on Ω: a set of subsets of Ω with Ω ∈ 𝓕, Ω ∖ A ∈ 𝓕 for A ∈ 𝓕,<br/>and ⋃ₙ Aₙ ∈ 𝓕 for every family (Aₙ)_(n ∈ ℕ) of elements of 𝓕"]
+  PR_GOAL --> PR_VAR & PR_INDEP & PR_L2 & MI_PROB
+  PR_GOAL -.-> PR_VARSUM & PR_COVZERO & IF_RFIELD
+
+  PR_GPROD --> LA_PD & PR_GDENS & LA_INV & PR_MAP & PR_CONDMEAN
+  PR_GPROD -.-> LA_CONGR & LA_PDINV & LA_WOODBURY & LA_PUSH & LA_DOTLAWS & LA_BLOCKPROD & LA_SQUARE & CA_EXPLAWS & LA_DETLEMMA & LA_DETPROD & MI_LINLINT & PR_GDENSLEM & PR_BAYES & PR_GMEANCOV & LA_QUADMIN
+  PR_GMEANCOV --> PR_GVEC & PR_L2 & PR_MEANVEC & PR_COVMAT
+  PR_GMEANCOV -.-> PR_DENSINT & LA_CHOL & MI_GAUSSINT & MI_TRISUB & CA_EXPLAWS & MI_TONELLI & PR_GMOM & LA_DOTLAWS & MI_INTLAWS & PR_MEANLAWS
+  PR_GMOM --> CA_EXP & MI_INTEGRABLE & MI_INTX
+  PR_GMOM -.-> CA_EXPDER & CA_DIFFRULES & MI_FTC & MI_MCT & CA_EXPLIM & MI_GAUSSINT & CA_EXPLAWS & CA_STDLIM & MI_ENNARITH
+  PR_GDENSLEM --> PR_GDENS & PR_DENS & LA_PD
+  PR_GDENSLEM -.-> LA_DETPROD & LA_PDINV & CA_EXPLAWS & MI_MEASTESTS & MI_GAUSSINT & MI_LINLINT
+  PR_GVEC --> PR_RVEC & PR_DENSRV & PR_GDENS & LA_PD
+  PR_GDENS --> LA_PD & CA_EXP & LA_DET & MI_PIDEF & CA_SQRT & LA_BIL & LA_INV
+
+  PR_MMSE --> PR_DENSRV & PR_CONDMEAN & LA_NORM & PR_DENS & PR_CONDDENS
+  PR_MMSE -.-> PR_DENSINT & MI_TONELLI & MI_MONO & PR_MARG & MI_MCT & LA_CS & LA_DOTLAWS & MI_INTLAWS & MI_MEASARITH
+  PR_MAP --> PR_CONDDENS
+  PR_CONDMEAN --> PR_CONDDENS & MI_INTEGRABLE & MI_LEB & MI_INTX
+  PR_BAYES --> PR_DENSRV & PR_DENS & PR_CONDDENS
+  PR_BAYES -.-> PR_MARG & MI_LINLINT
+  PR_CONDDENS --> PR_RVEC & LA_STACK & PR_DENSRV & MI_LINT
+  PR_MARG --> PR_DENSRV & LA_STACK
+  PR_MARG -.-> MI_MEASTESTS & MI_TONELLI
+  PR_DENSINT --> PR_DENSRV & MI_INTEGRABLE & PR_MEAN
+  PR_DENSINT -.-> PR_TRANSFER & MI_SINTLEM & MI_LINLINT & MI_APPROX & MI_MCT
+  PR_DENSRV --> PR_RVEC & PR_DENS & MI_PROB & MI_BORELN & MI_INTSET & MI_LEB
+  PR_DENS --> MI_MEASFNE & MI_BORELN & MI_LEB & MI_LINT
+
+  PR_L2SIP --> PR_L2 & LA_VS & LA_SIP & LA_SNORM & LA_GRAMM & PR_MEANMAT & LA_OUTER & PR_RVEC & LA_DOT & LA_TRACE
+  PR_L2SIP -.-> PR_L2LIN & IF_RFIELD & IF_FUNEXT & PR_L2INT & PR_MEANLIN & MI_INTLAWS & LA_CSSIP & LA_LOEWNERLAWS & PR_MEANLAWS
+
+  PR_WHITE --> PR_RVEC & PR_L2 & PR_UNCORR & PR_MEANVEC
+  PR_INDUNC --> PR_INDEPVEC & PR_UNCORR & PR_L2 & PR_INDEP & PR_XCOV & PR_COV
+  PR_INDUNC -.-> PR_FUNINDEP & MI_MEASTESTS & PR_COVZERO
+  PR_UNCORR --> PR_RVEC & PR_XCOV & PR_L2 & LA_ZERO
+  PR_INDEPVEC --> PR_RVEC & MI_PROB & MI_BORELN & IF_PREIMAGE & IF_INTER
+  PR_COVLAWS --> PR_COVMAT & PR_XCOV & PR_MEANVEC & PR_MEANMAT & LA_PSD & LA_STACK & LA_BLOCK & LA_NORM & LA_TRACE
+  PR_COVLAWS -.-> PR_MEANLAWS & LA_DOTLAWS & MI_INTLAWS & IF_FUNEXT & LA_BLOCKPROD & LA_LSTACK & LA_LOEWNERLAWS
+  PR_MEANLAWS --> PR_MEANVEC & PR_MEANMAT & PR_RMAT & LA_TRACE & LA_OUTER & PR_L2 & LA_LINCOMB
+  PR_MEANLAWS -.-> PR_MEANLIN & PR_L2INT
+  PR_XCOV --> PR_RVEC & PR_L2 & PR_MEANMAT & PR_MEANVEC & LA_OUTER
+  PR_COVMAT --> PR_RVEC & PR_L2 & PR_MEANMAT & PR_MEANVEC & LA_OUTER & LA_VDIFF
+  PR_MEANMAT --> PR_RMAT & MI_INTEGRABLE & PR_MEAN
+  PR_MEANVEC --> PR_RVEC & MI_INTEGRABLE & PR_MEAN
+  PR_TRANSFER --> PR_RVEC & PR_DIST & MI_PROB & MI_LINT & MI_INTEGRABLE
+  PR_TRANSFER -.-> MI_SINTLEM & MI_APPROX & MI_MCT & MI_SCALESUB
+  PR_CDF --> PR_RV & MI_PROB
+  PR_DIST --> PR_RVEC & MI_BORELN & IF_PREIMAGE
+  PR_RMAT --> MI_PROB & LA_MAT & PR_RV
+  PR_RVEC --> MI_PROB & MI_MEASFNN & PR_RV
+  PR_RV --> MI_PROB & MI_MEASFN
+
+  PR_VARSUM --> PR_VAR & PR_COV & PR_L2
+  PR_VARSUM -.-> PR_L2LIN & PR_L2INT & PR_MEANLIN & IF_RFIELD & IF_FUNEXT & PR_VARMEAN
+  PR_COVZERO --> PR_COV & PR_INDEP & PR_L2
+  PR_COVZERO -.-> PR_L2INT & PR_INDEPMEAN & PR_COVDIFF & IF_RFIELD
+  PR_COVDIFF --> PR_COV & PR_MEAN & PR_L2
+  PR_COVDIFF -.-> PR_L2INT & IF_RFIELD & IF_FUNEXT & PR_MEANLIN
+  PR_VARMEAN --> PR_VAR & PR_L2 & PR_MEAN & MI_INTEGRABLE
+  PR_VARMEAN -.-> PR_L2INT & PR_L2LIN & MI_MEASARITH & MI_LINLINT
+  PR_COV --> PR_L2 & PR_MEAN
+  PR_COV -.-> PR_L2LIN & PR_L2INT
+  PR_VAR --> PR_L2 & PR_MEAN & MI_LINT & IF_POWER
+  PR_VAR -.-> PR_L2INT
+  PR_INDEPMEAN --> PR_INDEP & MI_INTEGRABLE & PR_MEAN & MI_SIMPLE & CA_FLOOR & IF_MIN & MI_POS & MI_NEG
+  PR_INDEPMEAN -.-> MI_SINTLEM & IF_FSUM & MI_MEASTESTS & MI_APPROX & PR_FUNINDEP & MI_MCT & CA_MONO & CA_LIMLAWS & MI_ENNARITH & MI_PARTS & PR_MEANLIN
+  PR_FUNINDEP --> PR_INDEP
+  PR_FUNINDEP -.-> MI_MEASTESTS
+  PR_INDEP --> MI_PROB & MI_MEASFN & MI_BOREL & IF_PREIMAGE & IF_INTER
+  PR_INDEP -.-> MI_SIGMAOPS & PR_PROBLE1
+  PR_L2LIN --> PR_L2
+  PR_L2LIN -.-> MI_MEASARITH & IF_RFIELD & MI_MONO & MI_LINLINT
+  PR_L2INT --> PR_L2 & MI_INTEGRABLE
+  PR_L2INT -.-> MI_MEASARITH & IF_RFIELD & MI_MONO & MI_LINLINT
+  PR_L2 --> MI_PROB & MI_MEASFN & MI_LINT & IF_POWER & MI_ENNORD
+  PR_MEANLIN --> PR_MEAN & MI_INTEGRABLE
+  PR_MEANLIN -.-> MI_INTLAWS
+  PR_MEAN --> MI_PROB & MI_INTEGRABLE & MI_INTX
+  PR_PROBLE1 --> MI_PROB & MI_MSPACE & MI_ENNADD & MI_ENNSUM & IF_PAIRWISE
+  PR_PROBLE1 -.-> IF_CASES & IF_EM & IF_SETS & MI_ENNLUB
+
+  subgraph X_CALCULUS["From the Calculus chapter"]
+    CA_EXPLIM(["Limits of the exponential: exp(−N) → 0 and (N + 1) exp(−N) → 0;<br/>(exp(sₖ) − 1)/sₖ → 1 when sₖ → 0 with sₖ ≠ 0"])
+    CA_EXPLAWS(["Laws of the exponential function: exp(0) = 1, exp(x + y) = exp(x) exp(y),<br/>0 #lt; exp(x), exp(−x) = 1/exp(x), x #lt; y → exp(x) #lt; exp(y),<br/>exp(x) ≥ 1 + x + x²/2 for x ≥ 0"])
+    CA_EXPDER(["exp is its own derivative: exp′ = exp"])
+    CA_EXP["exponential function: exp(x) := Σ xⁿ/n!, also written eˣ"]
+    CA_DIFFRULES(["Rules of differentiation: constants and t ↦ t; sums, multiples and products;<br/>the chain rule; differentiable → continuous; (tⁿ)′ = n tⁿ⁻¹;<br/>difference quotients along hₖ → 0"])
+    CA_STDLIM(["Standard limits: 1/(n + 1) → 0, and rⁿ → 0 for 0 ≤ r #lt; 1"])
+    CA_MONO(["Monotone convergence for sequences: an increasing sequence bounded above converges<br/>to its supremum, and a decreasing one bounded below to its infimum"])
+    CA_LIMLAWS(["The limit laws: constants and shifts converge; convergent sequences are bounded;<br/>sums, multiples, products and absolute values of limits; ≤ passes to limits; squeeze"])
+    CA_SQRT["square root: √a := the b with 0 ≤ b and b² = a"]
+    CA_FLOOR["floor: ⌊x⌋ := the integer k with k ≤ x #lt; k + 1"]
   end
 
-  %% ───────── The extended nonnegative reals ─────────
-  subgraph PRS_EXT["The extended nonnegative reals"]
-    PR_ENNSUM["infinite sum: Σₙ xₙ := the least upper bound of the partial sums,<br/>s₀ := 0 and sₙ₊₁ := sₙ + xₙ, for xₙ ∈ [0, ∞]"]
-    PR_ENNLUB(["Order and least upper bounds of [0, ∞]: ≤ is a linear order,<br/>and every subset of [0, ∞] has a least upper bound"])
-    PR_ENNADD["addition on [0, ∞]: x + y := r + s when x = r and y = s are real,<br/>and ∞ otherwise"]
-    PR_ENNORD["order on [0, ∞]: x ≤ y when y = ∞,<br/>or when x and y are real with x ≤ y"]
-    PR_ENNREAL["extended nonnegative real numbers: [0, ∞] := [0, ∞) ⊔ {∞}"]
-    PR_NNREAL["nonnegative real numbers: [0, ∞) := {r ∈ ℝ : 0 ≤ r}"]
+  subgraph X_LINALG["From the Linear algebra chapter"]
+    LA_GRAMM["Gram matrix: Gᵢⱼ := ⟨vᵢ, vⱼ⟩"]
+    LA_CSSIP(["Cauchy–Schwarz inequality: ⟨u, v⟩² ≤ ⟨u, u⟩ ⟨v, v⟩"])
+    LA_SNORM["seminorm: ‖v‖ := √⟨v, v⟩"]
+    LA_SIP["semi-inner product: symmetric, linear in each argument, with 0 ≤ ⟨v, v⟩"]
+    LA_VS["real vector space: a set V with 0, u + v and cv obeying the laws of vectors"]
+    LA_QUADMIN(["Minimizing a quadratic function: ξᵀMξ − 2bᵀξ + c, for M ≻ 0, has the only minimizer M⁻¹b,<br/>where its gradient 2(Mξ − b) vanishes"])
+    LA_PDINV(["Positive definite matrices are invertible: P⁻¹ ≻ 0 and det P is positive;<br/>a symmetric 2 × 2 matrix with a positive corner and determinant is positive definite"])
+    LA_CHOL(["Cholesky factorization: P = LLᵀ with L lower triangular with positive diagonal"])
+    LA_SQUARE(["Completing the square: [x; y]ᵀM[x; y] = (x + A⁻¹By)ᵀA(x + A⁻¹By) + yᵀ(M/A)y,<br/>and likewise with D"])
+    LA_CONGR(["Congruence: BᵀMB ⪰ 0 for M ⪰ 0, and BᵀMB ≻ 0 for M ≻ 0 and B of full column rank;<br/>sums and positive multiples; diagonal blocks"])
+    LA_LOEWNERLAWS(["Laws of the trace and the Loewner order: tr is linear, tr(KG) = tr(GK), tr(xyᵀ) = xᵀy;<br/>⪯ is a partial order, kept by A ↦ KAKᵀ, and A ⪯ B → tr A ≤ tr B"])
+    LA_TRACE["trace: tr A := Σᵢ Aᵢᵢ"]
+    LA_PD["positive definite matrix: symmetric, with 0 #lt; xᵀMx for every x ≠ 0"]
+    LA_PSD["positive semidefinite matrix: symmetric, with 0 ≤ xᵀMx for every x"]
+    LA_DETLEMMA(["Matrix determinant lemma: det(R + HPHᵀ) = det R det P det(P⁻¹ + HᵀR⁻¹H)"])
+    LA_PUSH(["Push-through identity: CUᵀ(A + UCUᵀ)⁻¹ = (C⁻¹ + UᵀA⁻¹U)⁻¹UᵀA⁻¹"])
+    LA_WOODBURY(["Woodbury matrix identity: (A + UCV)⁻¹ = A⁻¹ − A⁻¹U(C⁻¹ + VA⁻¹U)⁻¹VA⁻¹"])
+    LA_DETPROD(["Determinants of products: det(AB) = det A det B, det(cA) = cⁿ det A,<br/>and det(A⁻¹) = 1/det A"])
+    LA_DET["determinant: det [a] := a, and det A := Σⱼ (−1)^(1+j) A₁ⱼ det A^(1,j)"]
+    LA_LINCOMB["linear combination: (Σⱼ cⱼ vⱼ)ᵢ := Σⱼ cⱼ (vⱼ)ᵢ"]
+    LA_INV["inverse matrix: A⁻¹, the B with AB = I and BA = I"]
+    LA_BLOCKPROD(["Products with block matrices: [A B; C D][x; y] = [Ax + By; Cx + Dy];<br/>products, sums and quadratic forms block by block"])
+    LA_BLOCK["block matrix [A B; C D]: the entries of A, B, C and D in the four corners"]
+    LA_LSTACK(["Stacked vectors: every z is [x; y] for exactly one pair;<br/>sums, multiples and dot products split"])
+    LA_STACK["stacked vector [x; y]: coordinates xᵢ for i ≤ m and yⱼ at m + j"]
+    LA_CS(["Cauchy–Schwarz and triangle inequalities: |xᵀy| ≤ ‖x‖ ‖y‖ and ‖x + y‖ ≤ ‖x‖ + ‖y‖"])
+    LA_NORM["Euclidean norm: ‖x‖ := √(xᵀx)"]
+    LA_DOTLAWS(["Laws of the dot product: symmetric and bilinear; xᵀx ≥ 0, and 0 only for x = 0;<br/>eᵢᵀx = xᵢ; uᵀAx = (Aᵀu)ᵀx; A(xxᵀ)Aᵀ = (Ax)(Ax)ᵀ"])
+    LA_BIL["bilinear form: xᵀAy := xᵀ(Ay)"]
+    LA_OUTER["outer product: (xyᵀ)ᵢⱼ := xᵢ yⱼ"]
+    LA_DOT["dot product: xᵀy := Σᵢ xᵢ yᵢ"]
+    LA_ZERO["zero matrix: every entry 0"]
+    LA_MAT["matrix A ∈ ℝ^(m×n): rows A(i) ∈ ℝⁿ, with entries Aᵢⱼ"]
+    LA_VDIFF["vector difference: (x − y)ᵢ := xᵢ − yᵢ"]
   end
 
-  subgraph INUM["Interface: Natural and real numbers"]
-    IF_RCOMPLETE(["ℝ is complete: every nonempty subset of ℝ that is bounded above<br/>has a least upper bound, so ℝ is a complete ordered field"])
+  subgraph X_MEASURE["From the Measure and integration chapter"]
+    MI_GAUSSINT(["The Gaussian integral: ∫ e^(−t²/2) dt = √(2π); ∫ e^(−uᵀu/2) du = (√(2π))ⁿ;<br/>∫ exp(−½ (x − m)ᵀP⁻¹(x − m)) dx = √det(2πP)"])
+    MI_PIDEF["π := λ₂({x ∈ ℝ² : x₁² + x₂² #lt; 1}), the area of the unit disk"]
+    MI_FTC(["Fundamental theorem of calculus: the integral of f from a to b is F(b) − F(a)<br/>when F′ = f is continuous"])
+    MI_TRISUB(["Triangular substitution: ∫ f(Lu + b) du = (1/∏ Lᵢᵢ) ∫ f(x) dx<br/>for L lower triangular with positive diagonal"])
+    MI_SCALESUB(["Substitutions that scale measure: λ(T⁻¹[E]) = c λ(E) for every E gives ∫ f ∘ T = c ∫ f"])
+    MI_TONELLI[/"Tonelli's theorem: ∫ f dλₘ₊ₙ = ∫∫ f(x, y) dy dx = ∫∫ f(x, y) dx dy<br/>for measurable f ≥ 0  (Axler 5.28, 5.39, 5.40)"/]
+    MI_LEB["Lebesgue measure: λ₁(E) := the greatest lower bound of the total lengths of covers of E by open intervals;<br/>λₙ(E) := ∫ λ₁({t : (x, t) ∈ E}) dλₙ₋₁(x), by recursion on n"]
+    MI_INTLAWS(["Laws of the integral: linearity, monotonicity and |∫ X| ≤ ∫ |X|;<br/>domination gives integrability; bounded functions when μ(Ω) is finite"])
+    MI_INTX["integral of an integrable function: ∫ X dμ := ∫ X⁺ dμ − ∫ X⁻ dμ"]
+    MI_PARTS(["Positive and negative parts: X = X⁺ − X⁻ and |X| = X⁺ + X⁻;<br/>for integrable X, ∫ X⁺ and ∫ X⁻ are real"])
+    MI_INTEGRABLE["integrable function: a measurable X with ∫ |X| dμ #lt; ∞"]
+    MI_NEG["negative part: X⁻(ω) := max(−X(ω), 0)"]
+    MI_POS["positive part: X⁺(ω) := max(X(ω), 0)"]
+    MI_INTSET["integral over a set A: the integral of f · 1ᴬ"]
+    MI_LINLINT(["Linearity of the integral: ∫ (af + bg) = a ∫ f + b ∫ g for 0 ≤ a, b; ∫ c dμ = c μ(Ω)"])
+    MI_MCT(["Monotone convergence theorem: if fₙ increase to f, then ∫ f dμ = sup ∫ fₙ dμ"])
+    MI_APPROX(["Approximation by simple functions: sₙ := min(n, ⌊2ⁿ f⌋/2ⁿ) increases to f"])
+    MI_MONO(["Monotonicity of the integral: f ≤ g → ∫ f ≤ ∫ g; the two integrals of a simple function agree"])
+    MI_LINT["integral of f : Ω → [0, ∞]: the least upper bound of ∫ s dμ<br/>over the simple functions s with 0 ≤ s ≤ f"]
+    MI_SINTLEM(["Integrals of simple functions: any partition; sums and multiples;<br/>monotonicity; ∫ 1ᴱ dμ = μ(E)"])
+    MI_SIMPLE["simple function s : Ω → ℝ: finite range, with s⁻¹[{a}] ∈ 𝓕 for each value a"]
+    MI_MEASARITH(["Sums, products and maxima of measurable functions are measurable, and so are constants"])
+    MI_MEASTESTS(["Tests for measurability: half-lines suffice; coordinates for ℝⁿ;<br/>compositions with Borel functions; continuous and increasing functions are Borel"])
+    MI_MEASFNE["measurable function f : Ω → [0, ∞]: {f ≤ t} ∈ 𝓕 for every real t ≥ 0"]
+    MI_MEASFNN["measurable function X : Ω → ℝⁿ: X⁻¹[A] ∈ 𝓕 for every Borel set A of ℝⁿ"]
+    MI_MEASFN["measurable function X : Ω → ℝ: X⁻¹[A] ∈ 𝓕 for every Borel set A"]
+    MI_BORELN["Borel set of ℝⁿ: in every σ-algebra on ℝⁿ that contains the sets {x : xᵢ ≤ t}"]
+    MI_BOREL["Borel set of ℝ: in every σ-algebra on ℝ that contains the half-lines {x ≤ t}"]
+    MI_PROB["probability measure: a measure with μ(Ω) = 1"]
+    MI_MSPACE["measurable space (Ω, 𝓕): a set with a σ-algebra on it"]
+    MI_SIGMAOPS(["Operations in a σ-algebra: intersections, unions and differences of two sets,<br/>countable intersections, unions over countable sets; intersections of σ-algebras"])
+    MI_ENNSUM["infinite sum: Σₙ xₙ := the least upper bound of the partial sums"]
+    MI_ENNARITH(["Arithmetic of [0, ∞]: the laws of + and ·, monotonicity,<br/>and suprema of increasing sums and multiples"])
+    MI_ENNLUB(["Order and least upper bounds of [0, ∞]: a linear order in which every subset has a least upper bound"])
+    MI_ENNADD["addition on [0, ∞]: r + s for reals, and ∞ otherwise"]
+    MI_ENNORD["order of [0, ∞]: x ≤ y when y = ∞, or when x ≤ y in ℝ"]
+  end
+
+  subgraph IFACE["The interface: the items and definitions used here"]
     IF_RFIELD(["ℝ is an ordered field"])
-    IF_NAT(["The natural numbers: a set ℕ of natural numbers; definition by recursion;<br/>m + 0 = m, m + (n + 1) = (m + n) + 1, m · 0 = 0, m · (n + 1) = m · n + m;<br/>+ and · associative and commutative, · distributive over +;<br/>≤ a linear order with 0 ≤ n, compatible with + and ·"])
-    IF_REALDEF["real numbers: the elements of ℝ, a complete ordered field"]
-    IF_NATDEF["natural numbers: a set ℕ with 0 and a successor n + 1 of each n,<br/>0 ≠ n + 1, m + 1 = n + 1 → m = n, and induction"]
-  end
-
-  subgraph IS["Interface: Finite sets and finite sums"]
-    IF_SUMPICK(["Picking one term: Σ_(j ∈ I) (f(j) if j = i, and 0 otherwise) = f(i)"])
-    IF_SUMDISJ(["Sums over a disjoint union: for finite sets A and B and f : A ⊔ B → R,<br/>Σ_(x ∈ A ⊔ B) f(x) = Σ_(a ∈ A) f(ι₁(a)) + Σ_(b ∈ B) f(ι₂(b))"])
     IF_FSUM(["Laws of finite sums: Σ (f + g) = Σ f + Σ g, Σ −f = −Σ f, Σ (f − g) = Σ f − Σ g,<br/>a · Σ f = Σ a · f, (Σ f) · a = Σ f · a, Σ 0 = 0, Σᵢ Σⱼ hᵢ(j) = Σⱼ Σᵢ hᵢ(j),<br/>and Σ f = Σ g when f(i) = g(i) for every i in the set summed over"])
-    IF_FINSET(["Finite disjoint unions: A ⊔ B is finite when A and B are"])
-    IF_FSUMWD(["Finite sums are well defined: every two listings e and e′<br/>of a finite set S have the same length n and give the same sum"])
-    IF_FSUMDEF["finite sum: Σ_(i ∈ S) f(i) := sₙ, where s₀ := 0 and sₖ₊₁ := sₖ + f(e(k)),<br/>for f : S → R, R a commutative ring, and e as for a finite set"]
-    IF_FINITE["finite set: S with some e : {k ∈ ℕ : k #lt; n} → S, for some n ∈ ℕ,<br/>that takes every element of S as its value at exactly one k"]
-  end
-
-  subgraph IV["Interface: Vocabulary of algebra"]
-    IF_CPLFIELD["complete ordered field: every nonempty subset<br/>that is bounded above has a least upper bound"]
-    IF_ABS["absolute value: |a| := max(a, −a)"]
-    IF_OFIELD["ordered field: a field with a linear order such that a ≤ b → a + c ≤ b + c<br/>and 0 #lt; a → 0 #lt; b → 0 #lt; a · b"]
-    IF_DIV["division: a / b := a · b⁻¹ for b ≠ 0"]
-    IF_FIELD["field: a commutative ring with 0 ≠ 1 and an inverse a⁻¹<br/>with a · a⁻¹ = 1 for every a ≠ 0"]
     IF_POWER["power: a⁰ := 1 and aⁿ⁺¹ := aⁿ · a"]
-    IF_MINUS["subtraction: a − b := a + (−b)"]
-    IF_CRING["commutative ring: 0, 1, +, · and − with + and · associative and commutative,<br/>0 + a = a, 1 · a = a, −a + a = 0, and · distributive over +"]
-  end
-
-  subgraph IO["Interface: Vocabulary of order"]
-    IF_GLB["greatest lower bound of S: a lower bound u of S<br/>with v ≤ u for every lower bound v of S"]
-    IF_LUB["least upper bound of S: an upper bound u of S<br/>with u ≤ v for every upper bound v of S"]
-    IF_BDDBELOW["bounded below: S has a lower bound"]
-    IF_BDDABOVE["bounded above: S has an upper bound"]
-    IF_LOWER["lower bound of S ⊆ A: u ∈ A with u ≤ s for every s ∈ S"]
-    IF_UPPER["upper bound of S ⊆ A: u ∈ A with s ≤ u for every s ∈ S"]
     IF_MIN["minimum: min(a, b) := a if a ≤ b, and b otherwise"]
-    IF_MAX["maximum: max(a, b) := b if a ≤ b, and a otherwise"]
-    IF_LINORD["linear order: a partial order with a ≤ b or b ≤ a"]
-    IF_LT["strict order: a #lt; b :⇔ a ≤ b and a ≠ b"]
-    IF_PORD["partial order ≤ on A: reflexive, transitive and antisymmetric"]
-  end
-
-  subgraph IL["Interface: Logic, sets and functions"]
-    IF_FUNRULE(["Functions from rules: if every a ∈ A has exactly one b ∈ B with R(a, b),<br/>some f : A → B has R(a, f(a)) for every a ∈ A"])
-    IF_POWSET(["Power sets: for every set A, a power set 𝒫(A) of A"])
-    IF_FUNSET(["Function sets: for all sets A and B, a function set Bᴬ"])
-    IF_ONE(["A one-element set: some set has exactly one element"])
-    IF_DISJ(["Disjoint unions: a disjoint union A ⊔ B with ι₁ : A → A ⊔ B and ι₂ : B → A ⊔ B;<br/>for f : A → C and g : B → C, some [f, g] : A ⊔ B → C with [f, g](ι₁(a)) = f(a)<br/>and [f, g](ι₂(b)) = g(b)"])
-    IF_SUBSET(["Subsets are sets: every subset S of A is a set,<br/>and every f : A → B restricts to f|S : S → B"])
     IF_FUNEXT(["Function extensionality: for f, g : A → B,<br/>if f(x) = g(x) for every x ∈ A, then f = g"])
     IF_SETS(["Sets: for every set A and property p of its elements, the subset {x ∈ A : p(x)},<br/>with a ∈ {x ∈ A : p(x)} ↔ p(a) for a ∈ A; subsets of A with the same elements are equal"])
     IF_CASES(["Definition by cases: for every statement p and a, b ∈ A,<br/>an element of A that is a if p holds and b otherwise"])
     IF_EM(["Excluded middle: p ∨ ¬p for every statement p"])
-    IF_EQ(["Equality: a = a, a = b → b = a, a = b → b = c → a = c,<br/>and a = b → (P(a) → P(b)) for every property P"])
-    IF_LOGIC(["Classical logic: ¬, ∧, ∨, →, ↔, ∀, ∃ and =<br/>with the rules of first-order logic"])
-  end
-
-  subgraph ISV["Interface: Vocabulary of sets, functions and relations"]
-    IF_DISJDEF["disjoint union A ⊔ B: a set with ι₁ : A → A ⊔ B and ι₂ : B → A ⊔ B, both one-to-one,<br/>ι₁(a) ≠ ι₂(b), and every element some ι₁(a) or some ι₂(b)"]
-    IF_CASESDEF["definition by cases: (a if p, and b otherwise)<br/>is a when p holds and b when it does not"]
     IF_PAIRWISE["pairwise disjoint family: Aᵢ and Aⱼ disjoint<br/>for every two distinct i, j ∈ I"]
-    IF_DISJOINT["disjoint sets: no element of A is an element of B"]
-    IF_IUNION["indexed union: ⋃ᵢ Aᵢ := {x ∈ X : x ∈ Aᵢ for some i ∈ I}<br/>for subsets Aᵢ of X, i ∈ I"]
-    IF_RANGE["range: ran f := {b ∈ B : b = f(a) for some a ∈ A}<br/>for f : A → B"]
     IF_PREIMAGE["preimage: f⁻¹[T] := {a ∈ A : f(a) ∈ T}<br/>for f : A → B and T ⊆ B"]
-    IF_IMAGE["image: f[S] := {b ∈ B : b = f(a) for some a ∈ S}<br/>for f : A → B and S ⊆ A"]
-    IF_SINGLETON["singleton: {a} := {x ∈ A : x = a} for a ∈ A"]
-    IF_DIFF["difference: A ∖ B := {x ∈ A : x ∉ B}"]
     IF_INTER["intersection: A ∩ B := {x ∈ X : x ∈ A and x ∈ B} for A, B ⊆ X"]
-    IF_UNION["union: A ∪ B := {x ∈ X : x ∈ A or x ∈ B} for A, B ⊆ X"]
-    IF_NONEMPTY["nonempty set: a set with at least one element"]
-    IF_FUNSETDEF["function set Bᴬ: a set whose elements are exactly the functions A → B"]
-    IF_POWDEF["power set 𝒫(A): a set whose elements are exactly the subsets of A"]
-    IF_ONEDEF["one-element set A: some a ∈ A with x = a for every x ∈ A"]
-    IF_REL["relation R on A: a property R of two elements a, b of A, written a R b"]
-    IF_FAMILY["family (xᵢ)_(i ∈ I): a function on I, with value xᵢ at i"]
-    IF_FUNC["function f : A → B: exactly one value f(a) ∈ B for each a ∈ A"]
-    IF_SUBSETOF["subset: S ⊆ A when every element of S is an element of A"]
-    IF_SET["set: a collection of objects, its elements; a ∈ A"]
   end
 
-  %% ═════════ Edges: --> definitional, -.-> justificational ═════════
-
-  %% Goal
-  G --> PR_VAR & PR_INDEP & PR_L2 & PR_PROB & IF_RFIELD
-  G -.-> PR_VARSUM & PR_COVZERO & IF_RFIELD
-
-  %% Variance and covariance
-  PR_VARSUM --> PR_VAR & PR_COV & PR_L2 & PR_MEAN & PR_PROB & IF_RFIELD & IF_POWER
-  PR_VARSUM -.-> PR_L2LIN & PR_L2INT & PR_MEANLIN & PR_VARMEAN & IF_RFIELD & IF_FUNEXT
-  PR_COVZERO --> PR_COV & PR_INDEP & PR_L2
-  PR_COVZERO -.-> PR_L2INT & PR_INDEPMEAN & PR_COVDIFF & IF_RFIELD
-  PR_COVDIFF --> PR_COV & PR_MEAN & PR_L2 & IF_RFIELD
-  PR_COVDIFF -.-> PR_L2INT & PR_MEANLIN & IF_RFIELD & IF_FUNEXT
-  PR_VARMEAN --> PR_VAR & PR_MEAN & PR_INTEGRABLE & PR_L2 & PR_POS & PR_NEG & IF_POWER
-  PR_VARMEAN -.-> PR_L2INT & PR_L2LIN & PR_MEASARITH & PR_LINLINT
-  PR_COV --> PR_MEAN & PR_L2 & IF_RFIELD
-  PR_COV -.-> PR_L2LIN & PR_L2INT
-  PR_VAR --> PR_LINT & PR_MEAN & PR_L2 & IF_POWER
-  PR_VAR -.-> PR_L2INT
-
-  %% Independence
-  PR_INDEPMEAN --> PR_INDEP & PR_INTEGRABLE & PR_MEAN & PR_PROB
-  PR_INDEP --> PR_MEASFN & PR_PROB & PR_BOREL & IF_PREIMAGE & IF_INTER & IF_RFIELD
-  PR_INDEP -.-> PR_SIGMAINT & PR_PROBLE1
-
-  %% The mean
-  PR_L2LIN --> PR_L2 & IF_RFIELD & IF_POWER
-  PR_L2LIN -.-> PR_MEASARITH & PR_MONO & PR_LINLINT & IF_RFIELD
-  PR_L2INT --> PR_L2 & PR_INTEGRABLE & IF_ABS & IF_POWER
-  PR_L2INT -.-> PR_MEASARITH & PR_MONO & PR_LINLINT & IF_RFIELD
-  PR_L2 --> PR_MEASFN & PR_PROB & PR_LINT & PR_ENNORD & IF_POWER & IF_LT
-  PR_MEANLIN --> PR_MEAN & PR_INTEGRABLE & PR_POS & PR_NEG & IF_ABS & IF_RFIELD
-  PR_MEANLIN -.-> PR_MEASARITH & PR_MONO & PR_LINLINT & PR_PARTS & IF_RFIELD & IF_FUNEXT & IF_EM
-  PR_MEAN --> PR_INTEGRABLE & PR_POS & PR_NEG & PR_LINT & IF_RFIELD
-  PR_MEAN -.-> PR_PARTS
-  PR_PARTS --> PR_POS & PR_NEG & PR_MEASFN & PR_INTEGRABLE & PR_LINT & IF_ABS
-  PR_PARTS -.-> PR_MEASARITH & PR_MONO & IF_EM & IF_RFIELD
-  PR_INTEGRABLE --> PR_MEASFN & PR_PROB & PR_LINT & PR_ENNORD & IF_ABS & IF_LT
-  PR_NEG --> IF_MAX & IF_RFIELD
-  PR_POS --> IF_MAX & IF_RFIELD
-
-  %% The integral
-  PR_LINLINT --> PR_LINT & PR_MEASFN & PR_PROB & PR_ENNORD & IF_RFIELD
-  PR_MONO --> PR_LINT & PR_SIMPLE & PR_ENNORD
-  PR_MONO -.-> PR_ENNLUB & IF_RFIELD
-  PR_LINT --> PR_SINT & PR_SIMPLE & PR_PROB & PR_ENNREAL & PR_ENNORD & IF_LUB & IF_SETS
-  PR_LINT -.-> PR_ENNLUB
-  PR_SINT --> PR_SIMPLE & PR_PROB & IF_FSUMDEF & IF_RANGE & IF_PREIMAGE & IF_SINGLETON & IF_RFIELD
-  PR_SINT -.-> PR_PROBLE1
-  PR_SIMPLE --> PR_MSPACE & IF_RANGE & IF_FINITE & IF_PREIMAGE & IF_SINGLETON
-
-  %% Measurable functions
-  PR_MEASARITH --> PR_MEASFN & IF_MAX & IF_RFIELD
-  PR_MEASFN --> PR_MSPACE & PR_BOREL & IF_PREIMAGE
-  PR_BOREL --> PR_SIGMA & IF_SUBSETOF & IF_SETS & IF_RFIELD
-
-  %% Measures
-  PR_PROBLE1 --> PR_PROB & PR_MEASURE & PR_SIGMA & PR_ENNSUM & PR_ENNADD & PR_ENNORD & IF_PAIRWISE & IF_RFIELD
-  PR_PROBLE1 -.-> PR_ENNLUB & IF_CASES & IF_EM & IF_SETS
-  PR_PROB --> PR_MEASURE
-  PR_MEASURE --> PR_MSPACE & PR_ENNREAL & PR_ENNSUM & IF_PAIRWISE & IF_IUNION & IF_DIFF
-  PR_MSPACE --> PR_SIGMA
-  PR_SIGMAINT --> PR_SIGMA & IF_INTER
-  PR_SIGMAINT -.-> IF_CASES & IF_EM & IF_SETS
-  PR_SIGMA --> IF_SET & IF_SUBSETOF & IF_DIFF & IF_IUNION & IF_NATDEF
-
-  %% The extended nonnegative reals
-  PR_ENNSUM --> PR_ENNREAL & PR_ENNORD & PR_ENNADD & IF_LUB & IF_RANGE & IF_NAT
-  PR_ENNSUM -.-> PR_ENNLUB
-  PR_ENNLUB --> PR_ENNORD & IF_LINORD & IF_LUB & IF_UPPER & IF_BDDABOVE & IF_DISJDEF
-  PR_ENNLUB -.-> IF_EM & IF_RFIELD & IF_RCOMPLETE
-  PR_ENNADD --> PR_ENNREAL & IF_CASESDEF & IF_RFIELD
-  PR_ENNORD --> PR_ENNREAL & IF_RFIELD
-  PR_ENNREAL --> PR_NNREAL & IF_DISJDEF & IF_DISJ
-  PR_NNREAL --> IF_SETS & IF_RFIELD
-
-  %% The interface
-  IF_RCOMPLETE --> IF_RFIELD & IF_NONEMPTY & IF_SUBSETOF & IF_BDDABOVE & IF_LUB & IF_CPLFIELD
-  IF_RFIELD --> IF_OFIELD
-  IF_NAT --> IF_NATDEF & IF_LINORD
-  IF_SUMPICK --> IF_FSUMDEF & IF_FINITE & IF_CASES
-  IF_SUMDISJ --> IF_FSUMDEF & IF_FINITE & IF_DISJDEF
-  IF_FSUM --> IF_FSUMDEF & IF_FINITE & IF_MINUS
-  IF_FINSET --> IF_FINITE & IF_DISJDEF
-  IF_FSUMWD --> IF_FSUMDEF & IF_FINITE
-  IF_DISJ --> IF_DISJDEF & IF_FUNC
-  IF_SUBSET --> IF_SUBSETOF & IF_FUNC
-  IF_FUNEXT --> IF_FUNC & IF_LOGIC
-  IF_SETS --> IF_SUBSETOF & IF_SET & IF_LOGIC
-  IF_CASES --> IF_CASESDEF & IF_SET & IF_LOGIC
-  IF_EM --> IF_LOGIC
-  IF_EQ --> IF_LOGIC
-  IF_REALDEF --> IF_CPLFIELD
-  IF_NATDEF --> IF_SET & IF_LOGIC
-  IF_FSUMDEF --> IF_FINITE & IF_CRING & IF_NAT
-  IF_FINITE --> IF_NAT & IF_SETS & IF_LT
-  IF_CPLFIELD --> IF_OFIELD & IF_NONEMPTY & IF_SUBSETOF & IF_BDDABOVE & IF_LUB
-  IF_ABS --> IF_OFIELD & IF_MAX
-  IF_OFIELD --> IF_FIELD & IF_LINORD & IF_LT
-  IF_DIV --> IF_FIELD
-  IF_FIELD --> IF_CRING
-  IF_POWER --> IF_CRING & IF_NAT
-  IF_MINUS --> IF_CRING
-  IF_CRING --> IF_SET & IF_LOGIC
-  IF_GLB --> IF_LOWER & IF_PORD
-  IF_LUB --> IF_UPPER & IF_PORD
-  IF_BDDBELOW --> IF_LOWER
-  IF_BDDABOVE --> IF_UPPER
-  IF_LOWER --> IF_SUBSETOF & IF_PORD
-  IF_UPPER --> IF_SUBSETOF & IF_PORD
-  IF_MIN --> IF_LINORD & IF_CASES
-  IF_MAX --> IF_LINORD & IF_CASES
-  IF_LINORD --> IF_PORD
-  IF_LT --> IF_PORD
-  IF_PORD --> IF_REL
-  IF_DISJDEF --> IF_FUNC & IF_LOGIC
-  IF_CASESDEF --> IF_SET & IF_LOGIC
-  IF_PAIRWISE --> IF_DISJOINT & IF_FAMILY
-  IF_DISJOINT --> IF_SET
-  IF_IUNION --> IF_SUBSETOF & IF_SETS & IF_FAMILY
-  IF_RANGE --> IF_FUNC & IF_SETS
-  IF_PREIMAGE --> IF_SUBSETOF & IF_SETS & IF_FUNC
-  IF_IMAGE --> IF_SUBSETOF & IF_SETS & IF_FUNC
-  IF_SINGLETON --> IF_SET & IF_SETS
-  IF_DIFF --> IF_SET & IF_SETS
-  IF_INTER --> IF_SUBSETOF & IF_SETS
-  IF_UNION --> IF_SUBSETOF & IF_SETS
-  IF_NONEMPTY --> IF_SET
-  IF_SUBSETOF --> IF_SET
-  IF_SET --> IF_LOGIC
-  IF_FUNRULE --> IF_FUNC & IF_SET & IF_LOGIC
-  IF_POWSET --> IF_POWDEF
-  IF_FUNSET --> IF_FUNSETDEF
-  IF_ONE --> IF_ONEDEF
-  IF_FUNSETDEF --> IF_FUNC & IF_SET
-  IF_POWDEF --> IF_SUBSETOF & IF_SET
-  IF_ONEDEF --> IF_SET & IF_LOGIC
-  IF_REL --> IF_SET & IF_LOGIC
-  IF_FAMILY --> IF_FUNC
-  IF_FUNC --> IF_SET
+  IF_MIN --> IF_CASES
+  IF_PREIMAGE --> IF_SETS
+  IF_INTER --> IF_SETS
 
   %% ───────── Styling ─────────
   classDef defn fill:#e8f0fe,stroke:#3b6db3,color:#111
   classDef thm fill:#e6f4ea,stroke:#2e7d32,color:#111
   classDef goal fill:#ffe082,stroke:#b26a00,stroke-width:3px,color:#111
   classDef iface fill:#f1e6fb,stroke:#6a3d9a,stroke-width:2px,color:#111
-  class PR_COV,PR_VAR,PR_INDEP,PR_L2,PR_MEAN,PR_INTEGRABLE,PR_NEG,PR_POS,PR_LINT,PR_SINT,PR_SIMPLE,PR_MEASFN,PR_BOREL,PR_PROB,PR_MEASURE,PR_MSPACE,PR_SIGMA,PR_ENNSUM,PR_ENNADD,PR_ENNORD,PR_ENNREAL,PR_NNREAL defn
-  class PR_VARSUM,PR_COVZERO,PR_COVDIFF,PR_VARMEAN,PR_INDEPMEAN,PR_L2LIN,PR_L2INT,PR_MEANLIN,PR_PARTS,PR_LINLINT,PR_MONO,PR_MEASARITH,PR_PROBLE1,PR_SIGMAINT,PR_ENNLUB thm
-  class G goal
-  class IF_REALDEF,IF_NATDEF,IF_FSUMDEF,IF_FINITE,IF_CPLFIELD,IF_ABS,IF_OFIELD,IF_DIV,IF_FIELD,IF_POWER,IF_MINUS,IF_CRING,IF_GLB,IF_LUB,IF_BDDBELOW,IF_BDDABOVE,IF_LOWER,IF_UPPER,IF_MIN,IF_MAX,IF_LINORD,IF_LT,IF_PORD,IF_DISJDEF,IF_CASESDEF,IF_PAIRWISE,IF_DISJOINT,IF_IUNION,IF_RANGE,IF_PREIMAGE,IF_IMAGE,IF_SINGLETON,IF_DIFF,IF_INTER,IF_UNION,IF_NONEMPTY,IF_SUBSETOF,IF_SET,IF_FUNSETDEF,IF_POWDEF,IF_ONEDEF,IF_REL,IF_FAMILY,IF_FUNC defn
-  class IF_RCOMPLETE,IF_RFIELD,IF_NAT,IF_SUMPICK,IF_SUMDISJ,IF_FSUM,IF_FINSET,IF_FSUMWD,IF_DISJ,IF_SUBSET,IF_FUNEXT,IF_SETS,IF_CASES,IF_EM,IF_EQ,IF_LOGIC,IF_FUNRULE,IF_POWSET,IF_FUNSET,IF_ONE iface
+  classDef ext fill:#fff3e0,stroke:#b26a00,stroke-dasharray:4 3,color:#111
+  class PR_GOAL goal
+  class PR_GPROD,PR_GMEANCOV,PR_GMOM,PR_GDENSLEM,PR_MMSE,PR_BAYES,PR_MARG,PR_DENSINT,PR_L2SIP,PR_INDUNC,PR_COVLAWS,PR_MEANLAWS,PR_TRANSFER,PR_VARSUM,PR_COVZERO,PR_COVDIFF,PR_VARMEAN,PR_INDEPMEAN,PR_FUNINDEP,PR_L2LIN,PR_L2INT,PR_MEANLIN,PR_PROBLE1,CA_EXPLIM,CA_EXPLAWS,CA_EXPDER,CA_DIFFRULES,CA_STDLIM,CA_MONO,CA_LIMLAWS,LA_CSSIP,LA_QUADMIN,LA_PDINV,LA_CHOL,LA_SQUARE,LA_CONGR,LA_LOEWNERLAWS,LA_DETLEMMA,LA_PUSH,LA_WOODBURY,LA_DETPROD,LA_BLOCKPROD,LA_LSTACK,LA_CS,LA_DOTLAWS,MI_GAUSSINT,MI_FTC,MI_TRISUB,MI_SCALESUB,MI_INTLAWS,MI_PARTS,MI_LINLINT,MI_MCT,MI_APPROX,MI_MONO,MI_SINTLEM,MI_MEASARITH,MI_MEASTESTS,MI_SIGMAOPS,MI_ENNARITH,MI_ENNLUB thm
+  class PR_GVEC,PR_GDENS,PR_MAP,PR_CONDMEAN,PR_CONDDENS,PR_DENSRV,PR_DENS,PR_WHITE,PR_UNCORR,PR_INDEPVEC,PR_XCOV,PR_COVMAT,PR_MEANMAT,PR_MEANVEC,PR_CDF,PR_DIST,PR_RMAT,PR_RVEC,PR_RV,PR_COV,PR_VAR,PR_INDEP,PR_L2,PR_MEAN,CA_EXP,CA_SQRT,CA_FLOOR,LA_GRAMM,LA_SNORM,LA_SIP,LA_VS,LA_TRACE,LA_PD,LA_PSD,LA_DET,LA_LINCOMB,LA_INV,LA_BLOCK,LA_STACK,LA_NORM,LA_BIL,LA_OUTER,LA_DOT,LA_ZERO,LA_MAT,LA_VDIFF,MI_PIDEF,MI_LEB,MI_INTX,MI_INTEGRABLE,MI_NEG,MI_POS,MI_INTSET,MI_LINT,MI_SIMPLE,MI_MEASFNE,MI_MEASFNN,MI_MEASFN,MI_BORELN,MI_BOREL,MI_PROB,MI_MSPACE,MI_ENNSUM,MI_ENNADD,MI_ENNORD,IF_POWER,IF_MIN,IF_PAIRWISE,IF_PREIMAGE,IF_INTER defn
+  class MI_TONELLI ext
+  class IF_RFIELD,IF_FSUM,IF_FUNEXT,IF_SETS,IF_CASES,IF_EM iface

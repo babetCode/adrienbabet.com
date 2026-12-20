@@ -34,16 +34,51 @@ project:
             - file: foundations/type-theory/reals.md
             - file: foundations/type-theory/lists.md
             - file: foundations/type-theory/finsets.md
+    - file: calculus.md
+      children:
+        - file: calculus/numbers.md
+        - file: calculus/sequences.md
+        - file: calculus/countable.md
+        - file: calculus/continuity.md
+        - file: calculus/derivatives.md
+        - file: calculus/exponential.md
     - file: linalg.md
       children:
         - file: linalg/matrices.md
         - file: linalg/blocks.md
+        - file: linalg/inverses.md
+        - file: linalg/subspaces.md
+        - file: linalg/determinants.md
         - file: linalg/schur.md
-    - file: calculus.md
+        - file: linalg/definite.md
+        - file: linalg/spectral.md
+        - file: linalg/projections.md
+    - file: measure.md
+      children:
+        - file: measure/measures.md
+        - file: measure/measurable.md
+        - file: measure/integral.md
+        - file: measure/lebesgue.md
     - file: probabilities.md
+      children:
+        - file: probabilities/variance.md
+        - file: probabilities/random-vectors.md
+        - file: probabilities/square-integrable.md
+        - file: probabilities/densities.md
+        - file: probabilities/gaussian.md
     - file: kalman.md
       children:
         - file: kalman/optimal-gain.md
+        - file: kalman/linear-model.md
+        - file: kalman/state-space.md
+        - file: kalman/one-step.md
+        - file: kalman/correlated-noise.md
+        - file: kalman/sequential.md
+        - file: kalman/minimum-variance.md
+        - file: kalman/projection-derivation.md
+        - file: kalman/batch-and-smoothing.md
+        - file: kalman/bayesian.md
+        - file: kalman/examples.md
     - file: glossary.md
       hidden: true
 site:

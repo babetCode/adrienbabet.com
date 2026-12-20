@@ -1,0 +1,264 @@
+%% The Kalman filter chapter (all pages but Optimal gain, which has its own diagram), from the
+%% Probabilities, Measure and integration, Linear algebra and Calculus chapters: least squares
+%% and the Gauss–Markov theorem, the state-space model, the Kalman update and its forms,
+%% correlated noise, sequential updates, minimum-variance estimates, the projection
+%% derivation, batch least squares with the filter and the smoother, and the Bayesian filter.
+%% assumes: interface.mmd
+%% Drawn by the zoomable Mermaid widget (static/widgets/mermaid/) on sites/math/kalman.md.
+%% Each node points to what it depends on: --> to the definitions its statement, definiens or
+%% proof uses; -.-> to the lemmas, theorems and items its proof uses. Nodes of the earlier
+%% chapters' diagrams are drawn in their own boxes. The laws of logic and equality are left out.
+flowchart TB
+
+  subgraph KA_S_BAYES["The Bayesian filter"]
+    KA_GKF(["The Kalman filter as a Bayesian filter: the posteriors are Gaussian with the Kalman means<br/>and covariances, so the Kalman estimate is the conditional mean and the MAP estimate"])
+    KA_BAYESF(["The Bayesian filtering recursion: prediction by the Chapman–Kolmogorov integral,<br/>update by Bayes' rule"])
+    KA_SSDENS(["The density of states and measurements: a product of transition and likelihood densities"])
+  end
+
+  subgraph KA_S_BATCH["Batch least squares, filtering and smoothing"]
+    KA_RTS(["The Rauch–Tung–Striebel smoother: the smoothed estimates and covariances by a backward recursion,<br/>never more uncertain than the filtered ones"])
+    KA_FWD(["Forward elimination is the Kalman filter: the filter's estimate at time n is the<br/>best linear unbiased estimate from all measurements so far"])
+    KA_BATCH(["The batch model: the whole trajectory as one linear model, with block-tridiagonal normal equations"])
+  end
+
+  subgraph KA_S_PROJ["The filter by orthogonal projection"]
+    KA_PROJKFM(["The Kalman filter with known means: the same recursion for the best affine estimates"])
+    KA_PROJKF(["The Kalman filter by projection: the measurement update through the innovation,<br/>and the time update by the state matrix, with the covariance recursion"])
+  end
+
+  subgraph KA_S_MV["Minimum-variance estimates"]
+    KA_MVU(["Updating the estimate: add ℜWᵀ(WℜWᵀ + Q)⁻¹ times the innovation y − Wβ̂,<br/>with error matrix ℜ − ℜWᵀ(WℜWᵀ + Q)⁻¹Wℜ"])
+    KA_MVT(["Linear maps and weighted errors: Tβ̂ estimates Tβ, and β̂ minimizes E[(β − Ky)ᵀP(β − Ky)]"])
+    KA_MVLM(["Minimum-variance estimates in a linear model: β̂ = RWᵀ(WRWᵀ + Q)⁻¹y = (WᵀQ⁻¹W + R⁻¹)⁻¹WᵀQ⁻¹y"])
+    KA_MV(["The minimum-variance estimate: β̂ = E[βyᵀ] E[yyᵀ]⁻¹ y, the orthogonal projection,<br/>with the least error matrix of all linear estimates"])
+  end
+
+  subgraph KA_S_SEQ["Sequential updates"]
+    KA_SEQ(["Sequential updates: for a diagonal R, one scalar measurement at a time gives the joint update"])
+  end
+
+  subgraph KA_S_CORR["Correlated noise"]
+    KA_CORR(["The Kalman update with correlated noise: K = (Q̃Hᵀ + C)(R + HC + CᵀHᵀ + HQ̃Hᵀ)⁻¹<br/>and P′ = Q̃ − K(HQ̃ + Cᵀ)"])
+    KA_CSTACK(["The stacked model with correlated noise: G = [I 0; CᵀQ̃⁻¹ I] decorrelates the noise<br/>and keeps the best linear unbiased estimate"])
+  end
+
+  subgraph KA_S_UPDATE["The Kalman update by least squares"]
+    KA_VAR(["The variational form: x̂′ minimizes (ξ − x̂′₋)ᵀQ̃⁻¹(ξ − x̂′₋) + (z − Hξ)ᵀR⁻¹(z − Hξ),<br/>the only zero of its gradient"])
+    KA_FORMS(["The Kalman update: the first, second and standard forms, with K = Q̃Hᵀ(R + HQ̃Hᵀ)⁻¹;<br/>x̂′ = x̂′₋ + K(z − Hx̂′₋) and P′ = (I − KH)Q̃"])
+    KA_STACK(["Prediction and measurement as one linear model: [x̂′₋; z] = [I; H] x′ + [Fe − w; v]"])
+  end
+
+  subgraph KA_S_SSM["The state-space model"]
+    KA_NDERR(["The error of the no-data prediction: Fe − w, with covariance Q̃ = FPFᵀ + Q"])
+    KA_INNOV["innovation: z − H x̂′₋"]
+    KA_NODATA["no-data prediction: x̂′₋ := F x̂ + c"]
+    KA_SSUNC(["What the noise is uncorrelated with: wₖ with the past, and vₖ with the states and past measurements"])
+    KA_SSM["linear state-space model: xₖ = Fₖxₖ₋₁ + cₖ + wₖ and zₖ = Hₖxₖ + vₖ,<br/>with uncorrelated noises of mean 0 and covariances Qₖ and Rₖ"]
+  end
+
+  subgraph KA_S_LM["Least squares and the Gauss–Markov theorem"]
+    KA_CRB(["The Cramér–Rao bound: every unbiased estimator has error covariance ⪰ (AᵀR⁻¹A)⁻¹,<br/>and least squares attains it"])
+    KA_UNBEST["unbiased estimator: a measurable T with ∫ T(y) pₓ(y) dy = x for every x"]
+    KA_LSML(["Least squares is maximum likelihood under Gaussian noise"])
+    KA_MLE["maximum likelihood estimate: a θ* maximizing θ ↦ pθ(y)"]
+    KA_GLM(["Densities in a Gaussian linear model: y ∼ N(Ax, R)"])
+    KA_MSE(["Bias and variance of a linear estimate: E‖Ky − β‖² = ‖(KW − I)β‖² + tr(KQKᵀ),<br/>least under KW = I row by row"])
+    KA_WHITEN(["Whitening a linear model: R^(−1/2)y = R^(−1/2)Ax + R^(−1/2)n has noise covariance I"])
+    KA_GM(["The Gauss–Markov theorem: K* = (AᵀR⁻¹A)⁻¹AᵀR⁻¹ gives the best linear unbiased estimator,<br/>with error covariance (AᵀR⁻¹A)⁻¹, and the weighted least-squares estimate"])
+    KA_WLS["weighted least-squares estimate: the minimizer of (y − Aξ)ᵀR⁻¹(y − Aξ)"]
+    KA_BLUE["best linear unbiased estimator: the least error covariance among unbiased linear estimators"]
+    KA_UNBIASED["unbiased linear estimator: Ky with KA = I"]
+    KA_LINMODEL["linear model: y = Ax + n, with E n = 0 and R := Cov(n) positive definite"]
+  end
+
+  KA_GKF --> PR_GDENS & LA_PD & PR_CONDMEAN & PR_MAP & IF_NATDEF
+  KA_GKF -.-> PR_GPROD & LA_CONGR & PR_GDENSLEM & KA_BAYESF & PR_GMEANCOV & PR_L2LIN & PR_MMSE
+  KA_BAYESF --> PR_DENSRV & PR_CONDDENS & IF_NATDEF
+  KA_BAYESF -.-> KA_SSDENS & PR_MARG & MI_TONELLI & MI_LINLINT & PR_BAYES
+  KA_SSDENS --> KA_SSM & PR_DENS & PR_DENSRV & LA_FPROD & LA_LOWER
+  KA_SSDENS -.-> PR_DENSINT & MI_TRISUB
+
+  KA_RTS --> LA_LOEWNER & IF_NATDEF
+  KA_RTS -.-> KA_FWD & LA_PUSH & LA_WOODBURY & LA_BTRISYS & KA_FORMS & LA_CONGR & LA_LOEWNERLAWS
+  KA_FWD --> KA_BLUE & IF_NATDEF
+  KA_FWD -.-> LA_WOODBURY & LA_PUSH & LA_TLAWS & LA_INVLAWS & LA_CONGR & LA_PDINV & LA_BTRISYS & KA_BATCH & KA_FORMS
+  KA_BATCH --> KA_LINMODEL & LA_FCR & LA_BDIAG & LA_BTRI & KA_BLUE & LA_BLOCKOF
+  KA_BATCH -.-> PR_COVLAWS & LA_CONGR & LA_BTRIINV & LA_RANKTHM & LA_MANYBLOCKS & KA_GM
+
+  KA_PROJKFM --> KA_SSM & PR_MEANVEC
+  KA_PROJKFM -.-> PR_MEANLAWS & KA_PROJKF
+  KA_PROJKF --> KA_SSM & LA_INVBLE & LA_STACK & LA_PROJ & IF_NATDEF
+  KA_PROJKF -.-> KA_SSUNC & PR_COVLAWS & KA_MVLM & KA_MVU & LA_CONGR & KA_MVT & PR_MEANLAWS
+
+  KA_MVU --> LA_INVBLE & KA_INNOV & LA_STACK & LA_PROJ & LA_GRAMM
+  KA_MVU -.-> KA_MV & PR_MEANLAWS & KA_MVT & LA_PROJTHM & LA_UPDATE & LA_BLOCKINV
+  KA_MVT --> LA_PSD & LA_BIL & LA_MSQRT
+  KA_MVT -.-> PR_MEANLAWS & KA_MV
+  KA_MVLM --> LA_INVBLE & LA_PD
+  KA_MVLM -.-> PR_MEANLAWS & LA_DOTLAWS & KA_MV & LA_PUSH & LA_WOODBURY & LA_CONGR
+  KA_MV --> PR_MEANMAT & LA_OUTER & LA_INVBLE & LA_PROJ & LA_LOEWNER
+  KA_MV -.-> PR_L2SIP & LA_INVLAWS & LA_PROJTHM & PR_MEANLAWS & LA_GRAMLEM & LA_CONGR & LA_LOEWNERLAWS & PR_COVLAWS
+
+  KA_SEQ --> LA_DIAG & LA_OUTER & LA_BIL & LA_PD
+  KA_SEQ -.-> KA_FORMS & KA_STACK & LA_INVLAWS & LA_CONGR & LA_PDINV & LA_BTRIINV
+
+  KA_CORR --> KA_BLUE & KA_INNOV
+  KA_CORR -.-> KA_CSTACK & KA_STACK & KA_FORMS & LA_PRODLAWS & LA_TLAWS
+  KA_CSTACK --> LA_BLOCK & LA_INV & LA_INVBLE & KA_LINMODEL & KA_BLUE & LA_SCHUR
+  KA_CSTACK -.-> PR_COVLAWS & LA_CONGR & LA_BTRIINV & LA_BLOCKPROD & LA_BLOCKT & PR_MEANLAWS & LA_PRODLAWS & KA_GM
+
+  KA_VAR --> CA_GRAD & LA_MINZR
+  KA_VAR -.-> LA_DOTLAWS & LA_CONGR & LA_PDINV & LA_QUADMIN & KA_FORMS & KA_GM
+  KA_FORMS --> KA_BLUE & KA_INNOV
+  KA_FORMS -.-> KA_GM & KA_STACK & LA_BTRIINV & LA_BLOCKPROD & LA_BLOCKT & LA_WOODBURY & LA_CONGR & LA_PDINV & LA_PUSH & LA_PRODLAWS
+  KA_STACK --> KA_NODATA & KA_LINMODEL & LA_FCR & LA_STACK & LA_BLOCK
+  KA_STACK -.-> KA_NDERR & LA_BLOCKPROD & PR_MEANLAWS & PR_COVLAWS & LA_CONGR & LA_RANKTHM
+
+  KA_NDERR --> KA_NODATA & PR_COVMAT & PR_XCOV & PR_L2
+  KA_NDERR -.-> PR_MEANLAWS & PR_COVLAWS
+  KA_INNOV --> LA_VDIFF & LA_MV
+  KA_NODATA --> LA_MV & LA_VSUM
+  KA_SSUNC --> KA_SSM & PR_UNCORR & IF_NATDEF
+  KA_SSUNC -.-> PR_COVLAWS
+  KA_SSM --> LA_MAT & PR_RVEC & PR_L2 & PR_MEANVEC & PR_COVMAT & LA_PSD & LA_PD & PR_UNCORR & IF_NAT
+
+  KA_CRB --> KA_UNBEST & LA_FCR & LA_LOEWNER
+  KA_CRB -.-> KA_GLM & PR_GDENSLEM & PR_GPROD & LA_DOTLAWS & PR_L2SIP & CA_EXPLIM & CA_LIMLAWS & PR_GMEANCOV & PR_MEANLAWS & KA_GM
+  KA_UNBEST --> PR_DENS & MI_INTEGRABLE & MI_INTX & MI_LEB
+  KA_LSML --> KA_MLE & LA_FCR
+  KA_LSML -.-> CA_EXPLAWS & KA_GM & KA_GLM
+  KA_MLE --> PR_DENS & IF_FAMILY
+  KA_GLM --> PR_GVEC & PR_GDENS
+  KA_GLM -.-> MI_TRISUB
+  KA_MSE --> KA_LINMODEL & LA_NORM & LA_TRACE & LA_BIL & LA_FCR
+  KA_MSE -.-> PR_MEANLAWS & PR_COVLAWS & LA_TLAWS & LA_MINNORM & LA_INVLAWS
+  KA_WHITEN --> KA_LINMODEL & LA_INVSQRT & LA_FCR
+  KA_WHITEN -.-> LA_WHITEN & PR_COVLAWS & PR_MEANLAWS & LA_RANKTHM & LA_TLAWS
+  KA_GM --> KA_LINMODEL & LA_FCR & KA_UNBIASED & KA_BLUE & KA_WLS & LA_LOEWNER & LA_INV & LA_T
+  KA_GM -.-> LA_GRAM & LA_PDINV & LA_PRODLAWS & LA_TLAWS & LA_INVLAWS & PR_MEANLAWS & PR_COVLAWS & LA_CONGR & LA_LOEWNERLAWS & LA_DOTLAWS & LA_QUADMIN & LA_IDLAWS
+  KA_WLS --> LA_MINZR & LA_BIL & LA_INV & LA_PD
+  KA_BLUE --> KA_UNBIASED & PR_COVMAT & LA_LOEWNER
+  KA_UNBIASED --> KA_LINMODEL & LA_ID & LA_MM
+  KA_LINMODEL --> PR_RVEC & PR_L2 & PR_MEANVEC & PR_COVMAT & LA_PD & LA_MV
+
+  subgraph X_CALCULUS["From the Calculus chapter"]
+    CA_EXPLIM(["Limits of the exponential: exp(−N) → 0 and (N + 1) exp(−N) → 0;<br/>(exp(sₖ) − 1)/sₖ → 1 when sₖ → 0 with sₖ ≠ 0"])
+    CA_EXPLAWS(["Laws of the exponential function: exp(0) = 1, exp(x + y) = exp(x) exp(y),<br/>0 #lt; exp(x), exp(−x) = 1/exp(x), x #lt; y → exp(x) #lt; exp(y),<br/>exp(x) ≥ 1 + x + x²/2 for x ≥ 0"])
+    CA_GRAD["gradient: ∇f(x) := (∂f/∂x₁(x), …, ∂f/∂xₙ(x))"]
+    CA_LIMLAWS(["The limit laws: constants and shifts converge; convergent sequences are bounded;<br/>sums, multiples, products and absolute values of limits; ≤ passes to limits; squeeze"])
+  end
+
+  subgraph X_LINALG["From the Linear algebra chapter"]
+    LA_MINNORM(["Minimum-norm solutions: k* = Q⁻¹W(WᵀQ⁻¹W)⁻¹e is the solution of Wᵀk = e<br/>with the least kᵀQk"])
+    LA_UPDATE(["Updating a projection: the projection onto v₁, …, vₖ, w₁, …, wₗ is the projection onto the vᵢ<br/>plus the projection onto the innovations w̃ⱼ, each wⱼ minus its projection onto the vᵢ"])
+    LA_PROJTHM(["The orthogonal projection: u − p is orthogonal to every vⱼ; ‖u − w‖² = ‖u − p‖² + ‖p − w‖²;<br/>p is the only combination with that orthogonality; ‖u − p‖² = ‖u‖² − bᵀG⁻¹b"])
+    LA_PROJ["orthogonal projection: p := Σⱼ cⱼ vⱼ with c = G⁻¹b and bⱼ = ⟨u, vⱼ⟩"]
+    LA_GRAMLEM(["Gram matrices: ⟨Σ aᵢvᵢ, Σ bⱼvⱼ⟩ = aᵀGb; G ⪰ 0; if G is invertible, G ≻ 0<br/>and the inner products with the vᵢ determine the coefficients"])
+    LA_GRAMM["Gram matrix: Gᵢⱼ := ⟨vᵢ, vⱼ⟩"]
+    LA_WHITEN(["Whitening: R^(−1/2) ≻ 0, R^(−1/2) R^(−1/2) = R⁻¹ and R^(−1/2) R R^(−1/2) = I"])
+    LA_INVSQRT["inverse square root: R^(−1/2) := (R^(1/2))⁻¹"]
+    LA_MSQRT["matrix square root: M^(1/2) := the S ⪰ 0 with SS = M"]
+    LA_DIAG["diagonal matrix: Λᵢⱼ = 0 for i ≠ j"]
+    LA_QUADMIN(["Minimizing a quadratic function: ξᵀMξ − 2bᵀξ + c, for M ≻ 0, has the only minimizer M⁻¹b,<br/>where its gradient 2(Mξ − b) vanishes"])
+    LA_MINZR["minimizer: s* with f(s*) ≤ f(s) for every s; argmin f when it is the only one"]
+    LA_GRAM(["Weighted Gram matrices: AᵀR⁻¹A ≻ 0 for A of full column rank and R ≻ 0"])
+    LA_PDINV(["Positive definite matrices are invertible: P⁻¹ ≻ 0 and det P is positive;<br/>a symmetric 2 × 2 matrix with a positive corner and determinant is positive definite"])
+    LA_CONGR(["Congruence: BᵀMB ⪰ 0 for M ⪰ 0, and BᵀMB ≻ 0 for M ≻ 0 and B of full column rank;<br/>sums and positive multiples; diagonal blocks"])
+    LA_LOEWNERLAWS(["Laws of the trace and the Loewner order: tr is linear, tr(KG) = tr(GK), tr(xyᵀ) = xᵀy;<br/>⪯ is a partial order, kept by A ↦ KAKᵀ, and A ⪯ B → tr A ≤ tr B"])
+    LA_TRACE["trace: tr A := Σᵢ Aᵢᵢ"]
+    LA_LOEWNER["Loewner order: A ⪯ B when B − A is positive semidefinite"]
+    LA_PD["positive definite matrix: symmetric, with 0 #lt; xᵀMx for every x ≠ 0"]
+    LA_PSD["positive semidefinite matrix: symmetric, with 0 ≤ xᵀMx for every x"]
+    LA_BTRISYS(["Block-tridiagonal systems: with D̄₁ := D₁ and D̄ₖ := Dₖ − EₖD̄ₖ₋₁⁻¹Eₖᵀ invertible, M is invertible;<br/>forward elimination and back substitution solve Mx = b; the diagonal blocks of M⁻¹ by a backward recursion"])
+    LA_PUSH(["Push-through identity: CUᵀ(A + UCUᵀ)⁻¹ = (C⁻¹ + UᵀA⁻¹U)⁻¹UᵀA⁻¹"])
+    LA_WOODBURY(["Woodbury matrix identity: (A + UCV)⁻¹ = A⁻¹ − A⁻¹U(C⁻¹ + VA⁻¹U)⁻¹VA⁻¹"])
+    LA_BLOCKINV(["Inverse and determinant of a block matrix: M is invertible exactly when M/A is,<br/>with M⁻¹ in blocks; det M = det A det(M/A); likewise with D"])
+    LA_SCHUR["Schur complement: M/D := A − BD⁻¹C, and M/A := D − CA⁻¹B"]
+    LA_FPROD["finite product: ∏ of no numbers := 1, and ∏ of a₁, …, aₙ₊₁ := (∏ of a₁, …, aₙ) aₙ₊₁"]
+    LA_RANKTHM(["Rank: rank A ≤ m and ≤ n; full column rank ↔ independent columns ↔ (Ax = 0 → x = 0);<br/>rank Aᵀ = rank A"])
+    LA_FCR["full column rank: rank A = n"]
+    LA_LOWER["lower triangular matrix: Lᵢⱼ = 0 for i #lt; j"]
+    LA_BTRIINV(["Inverses of block-triangular matrices: [A 0; C D]⁻¹ = [A⁻¹ 0; −D⁻¹CA⁻¹ D⁻¹],<br/>and likewise for upper and block-diagonal matrices"])
+    LA_INVLAWS(["Laws of the inverse: one-sided inverses; (A⁻¹)⁻¹ = A; (AB)⁻¹ = B⁻¹A⁻¹;<br/>(Aᵀ)⁻¹ = (A⁻¹)ᵀ; (cA)⁻¹ = c⁻¹A⁻¹; Ax = 0 → x = 0; [a]⁻¹ = [1/a]"])
+    LA_INV["inverse matrix: A⁻¹, the B with AB = I and BA = I"]
+    LA_INVBLE["invertible matrix: AB = Iₙ and BA = Iₙ for some B"]
+    LA_MANYBLOCKS(["Computing with many blocks: (MN)_[k,l] = Σⱼ M_[k,j] N_[j,l] and (Mᵀ)_[l,k] = (M_[k,l])ᵀ;<br/>the 2 × 2 partition into the first block and the rest"])
+    LA_BTRI["block tridiagonal matrix: M_[k,l] = 0 for k + 1 #lt; l or l + 1 #lt; k"]
+    LA_BDIAG["block diagonal matrix: M_[k,l] = 0 for k ≠ l"]
+    LA_BLOCKOF["block of a matrix: (M_[k,l])ᵢⱼ := M at row (k − 1)s + i and column (l − 1)t + j"]
+    LA_BLOCKT(["Transposes and equality of block matrices: [A B; C D]ᵀ = [Aᵀ Cᵀ; Bᵀ Dᵀ];<br/>equal exactly when the blocks are; every matrix is one; I = [I 0; 0 I]"])
+    LA_BLOCKPROD(["Products with block matrices: [A B; C D][x; y] = [Ax + By; Cx + Dy];<br/>products, sums and quadratic forms block by block"])
+    LA_BLOCK["block matrix [A B; C D]: the entries of A, B, C and D in the four corners"]
+    LA_STACK["stacked vector [x; y]: coordinates xᵢ for i ≤ m and yⱼ at m + j"]
+    LA_NORM["Euclidean norm: ‖x‖ := √(xᵀx)"]
+    LA_DOTLAWS(["Laws of the dot product: symmetric and bilinear; xᵀx ≥ 0, and 0 only for x = 0;<br/>eᵢᵀx = xᵢ; uᵀAx = (Aᵀu)ᵀx; A(xxᵀ)Aᵀ = (Ax)(Ax)ᵀ"])
+    LA_BIL["bilinear form: xᵀAy := xᵀ(Ay)"]
+    LA_OUTER["outer product: (xyᵀ)ᵢⱼ := xᵢ yⱼ"]
+    LA_TLAWS(["Laws of the transpose: (Aᵀ)ᵀ = A, (A + B)ᵀ = Aᵀ + Bᵀ, (cA)ᵀ = cAᵀ, (AB)ᵀ = BᵀAᵀ, Iᵀ = I;<br/>BᵀSB is symmetric for symmetric S"])
+    LA_T["transpose: (Aᵀ)ⱼᵢ := Aᵢⱼ"]
+    LA_IDLAWS(["Laws of the identity matrix: IA = A = AI and Ix = x;<br/>Aeⱼ is column j, and x = Σⱼ xⱼ eⱼ"])
+    LA_ID["identity matrix: (Iₙ)ᵢⱼ := δᵢⱼ"]
+    LA_PRODLAWS(["Laws of products: (AB)C = A(BC), distributivity, scalars,<br/>products with 0, and the columns of AB"])
+    LA_MM["matrix multiplication: (AB)ᵢₖ := Σⱼ Aᵢⱼ Bⱼₖ"]
+    LA_MV["matrix-vector product: (Ax)ᵢ := Σⱼ Aᵢⱼ xⱼ"]
+    LA_MAT["matrix A ∈ ℝ^(m×n): rows A(i) ∈ ℝⁿ, with entries Aᵢⱼ"]
+    LA_VDIFF["vector difference: (x − y)ᵢ := xᵢ − yᵢ"]
+    LA_VSUM["vector sum: (x + y)ᵢ := xᵢ + yᵢ"]
+  end
+
+  subgraph X_MEASURE["From the Measure and integration chapter"]
+    MI_TRISUB(["Triangular substitution: ∫ f(Lu + b) du = (1/∏ Lᵢᵢ) ∫ f(x) dx<br/>for L lower triangular with positive diagonal"])
+    MI_TONELLI[/"Tonelli's theorem: ∫ f dλₘ₊ₙ = ∫∫ f(x, y) dy dx = ∫∫ f(x, y) dx dy<br/>for measurable f ≥ 0  (Axler 5.28, 5.39, 5.40)"/]
+    MI_LEB["Lebesgue measure: λ₁(E) := the greatest lower bound of the total lengths of covers of E by open intervals;<br/>λₙ(E) := ∫ λ₁({t : (x, t) ∈ E}) dλₙ₋₁(x), by recursion on n"]
+    MI_INTX["integral of an integrable function: ∫ X dμ := ∫ X⁺ dμ − ∫ X⁻ dμ"]
+    MI_INTEGRABLE["integrable function: a measurable X with ∫ |X| dμ #lt; ∞"]
+    MI_LINLINT(["Linearity of the integral: ∫ (af + bg) = a ∫ f + b ∫ g for 0 ≤ a, b; ∫ c dμ = c μ(Ω)"])
+  end
+
+  subgraph X_PROBABILITIES["From the Probabilities chapter"]
+    PR_GPROD(["Products of Gaussian densities: G(z; Hx, R) G(x; m, P) = G(z; Hm, S) G(x; x̂(z), P⁺),<br/>with S = HPHᵀ + R, K = PHᵀS⁻¹, x̂(z) = m + K(z − Hm) and P⁺ = P − KHP"])
+    PR_GMEANCOV(["Mean and covariance of a Gaussian random vector: E X = m and Cov X = P"])
+    PR_GDENSLEM(["Gaussian densities are probability densities, and positive"])
+    PR_GVEC["Gaussian random vector: X ∼ N(m, P) when X has the density G(· ; m, P)"]
+    PR_GDENS["Gaussian density: G(x; m, P) := exp(−½ (x − m)ᵀP⁻¹(x − m)) / √det(2πP)"]
+    PR_MMSE(["The conditional mean minimizes the mean squared error E‖X − ĝ(Z)‖²"])
+    PR_MAP["MAP estimate: a maximizer of the conditional density of X given Z = z"]
+    PR_CONDMEAN["conditional mean: E[X | Z = z] := the integral of x times the conditional density"]
+    PR_BAYES(["Bayes' rule for densities: the posterior is the likelihood times the prior,<br/>divided by its integral"])
+    PR_CONDDENS["conditional density: the joint density at (x, z) divided by the density of Z at z"]
+    PR_MARG(["Marginal densities: Z has the density z ↦ ∫ f(x, z) dx"])
+    PR_DENSINT(["Means as integrals against a density: E[g(X)] = ∫ g(x) f(x) dx"])
+    PR_DENSRV["density of a random vector X: μ(X ∈ A) is the integral of f over A, for Borel A"]
+    PR_DENS["probability density on ℝⁿ: a measurable f ≥ 0 with ∫ f dλₙ = 1"]
+    PR_L2SIP(["Square-integrable random variables: L²(μ) is a vector space with the semi-inner product E[XY];<br/>Gram matrices are E[yyᵀ]; Cauchy–Schwarz; E[xᵀy] = tr E[xyᵀ]"])
+    PR_UNCORR["uncorrelated random vectors: Cov(X, Y) = 0"]
+    PR_COVLAWS(["Laws of the covariance matrix: Cov(AX + a, BY + b) = A Cov(X, Y) Bᵀ; Cov(X) ⪰ 0;<br/>stacked vectors; E[(X − c)(X − c)ᵀ] = Cov X + (E X − c)(E X − c)ᵀ"])
+    PR_MEANLAWS(["Laws of the mean vector: E(AX + b) = A E X + b, E(AMB) = A (E M) B and E tr M = tr E M"])
+    PR_XCOV["cross-covariance matrix: Cov(X, Y) := E[(X − E X)(Y − E Y)ᵀ]"]
+    PR_COVMAT["covariance matrix: Cov(X) := E[(X − E X)(X − E X)ᵀ]"]
+    PR_MEANMAT["mean matrix: (E M)ᵢⱼ := E Mᵢⱼ"]
+    PR_MEANVEC["mean vector: (E X)ᵢ := E Xᵢ"]
+    PR_RVEC["random vector: a measurable X : Ω → ℝⁿ, with coordinates Xᵢ"]
+    PR_L2LIN(["Linear combinations of square-integrable functions: aX + bY + c ∈ L²(μ)"])
+    PR_L2["square-integrable function: X ∈ L²(μ) when ∫ X² dμ #lt; ∞"]
+  end
+
+  subgraph IFACE["The interface: the items and definitions used here"]
+    IF_NAT(["The natural numbers: a set ℕ of natural numbers; definition by recursion;<br/>m + 0 = m, m + (n + 1) = (m + n) + 1, m · 0 = 0, m · (n + 1) = m · n + m;<br/>+ and · associative and commutative, · distributive over +;<br/>≤ a linear order with 0 ≤ n, compatible with + and ·"])
+    IF_NATDEF["natural numbers: a set ℕ with 0 and a successor n + 1 of each n,<br/>0 ≠ n + 1, m + 1 = n + 1 → m = n, and induction"]
+    IF_FAMILY["family (xᵢ)_(i ∈ I): a function on I, with value xᵢ at i"]
+  end
+
+  IF_NAT --> IF_NATDEF
+
+  %% ───────── Styling ─────────
+  classDef defn fill:#e8f0fe,stroke:#3b6db3,color:#111
+  classDef thm fill:#e6f4ea,stroke:#2e7d32,color:#111
+  classDef goal fill:#ffe082,stroke:#b26a00,stroke-width:3px,color:#111
+  classDef iface fill:#f1e6fb,stroke:#6a3d9a,stroke-width:2px,color:#111
+  classDef ext fill:#fff3e0,stroke:#b26a00,stroke-dasharray:4 3,color:#111
+  class KA_GKF,KA_BAYESF,KA_SSDENS,KA_RTS,KA_FWD,KA_BATCH,KA_PROJKFM,KA_PROJKF,KA_MVU,KA_MVT,KA_MVLM,KA_MV,KA_SEQ,KA_CORR,KA_CSTACK,KA_VAR,KA_FORMS,KA_STACK,KA_NDERR,KA_SSUNC,KA_CRB,KA_LSML,KA_GLM,KA_MSE,KA_WHITEN,KA_GM,CA_EXPLIM,CA_EXPLAWS,CA_LIMLAWS,LA_MINNORM,LA_UPDATE,LA_PROJTHM,LA_GRAMLEM,LA_WHITEN,LA_QUADMIN,LA_GRAM,LA_PDINV,LA_CONGR,LA_LOEWNERLAWS,LA_BTRISYS,LA_PUSH,LA_WOODBURY,LA_BLOCKINV,LA_RANKTHM,LA_BTRIINV,LA_INVLAWS,LA_MANYBLOCKS,LA_BLOCKT,LA_BLOCKPROD,LA_DOTLAWS,LA_TLAWS,LA_IDLAWS,LA_PRODLAWS,MI_TRISUB,MI_LINLINT,PR_GPROD,PR_GMEANCOV,PR_GDENSLEM,PR_MMSE,PR_BAYES,PR_MARG,PR_DENSINT,PR_L2SIP,PR_COVLAWS,PR_MEANLAWS,PR_L2LIN thm
+  class KA_INNOV,KA_NODATA,KA_SSM,KA_UNBEST,KA_MLE,KA_WLS,KA_BLUE,KA_UNBIASED,KA_LINMODEL,CA_GRAD,LA_PROJ,LA_GRAMM,LA_INVSQRT,LA_MSQRT,LA_DIAG,LA_MINZR,LA_TRACE,LA_LOEWNER,LA_PD,LA_PSD,LA_SCHUR,LA_FPROD,LA_FCR,LA_LOWER,LA_INV,LA_INVBLE,LA_BTRI,LA_BDIAG,LA_BLOCKOF,LA_BLOCK,LA_STACK,LA_NORM,LA_BIL,LA_OUTER,LA_T,LA_ID,LA_MM,LA_MV,LA_MAT,LA_VDIFF,LA_VSUM,MI_LEB,MI_INTX,MI_INTEGRABLE,PR_GVEC,PR_GDENS,PR_MAP,PR_CONDMEAN,PR_CONDDENS,PR_DENSRV,PR_DENS,PR_UNCORR,PR_XCOV,PR_COVMAT,PR_MEANMAT,PR_MEANVEC,PR_RVEC,PR_L2,IF_NATDEF,IF_FAMILY defn
+  class MI_TONELLI ext
+  class IF_NAT iface

@@ -260,6 +260,13 @@
       "file": "List_of_English_words_with_disputed_usage.md"
     },
     {
+      "title": "English usage controversies",
+      "name": "English_usage_controversies",
+      "url": "https://en.wikipedia.org/wiki/English_usage_controversies",
+      "revision": "1388631011",
+      "file": "English_usage_controversies.md"
+    },
+    {
       "title": "Extensional and intensional definitions",
       "name": "Extensional_and_intensional_definitions",
       "url": "https://en.wikipedia.org/wiki/Extensional_and_intensional_definitions",
@@ -268,5 +275,5 @@
     }
   ],
   "failed": [],
-  "total": 38
+  "total": 39
 }

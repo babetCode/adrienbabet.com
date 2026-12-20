@@ -1,0 +1,293 @@
+%% The Measure and integration chapter, from the interface and the Calculus and Linear algebra
+%% chapters: [0, ∞], σ-algebras and measures, Borel sets and measurable functions, the
+%% integral with the monotone and dominated convergence theorems, and Lebesgue measure with
+%% Tonelli's theorem, substitutions, the fundamental theorem of calculus, π and the Gaussian
+%% integral.
+%% assumes: interface.mmd
+%% Drawn by the zoomable Mermaid widget (static/widgets/mermaid/) on sites/math/measure.md.
+%% Each node points to what it depends on: --> to the definitions its statement, definiens or
+%% proof uses, and to the interface items that provide the objects it uses; -.-> to the lemmas,
+%% theorems and items its proof uses. Nodes in class ext (parallelograms) are results proved
+%% in Axler's Measure, Integration & Real Analysis and cited; their arrows go to what their
+%% statements use. Nodes of the earlier chapters' diagrams are drawn in their own boxes, and
+%% the interface nodes used at the bottom. The laws of logic and equality are left out.
+flowchart TB
+
+  subgraph MI_S_LEB["Lebesgue measure"]
+    MI_GAUSSINT(["The Gaussian integral: ∫ e^(−t²/2) dt = √(2π); ∫ e^(−uᵀu/2) du = (√(2π))ⁿ;<br/>∫ exp(−½ (x − m)ᵀP⁻¹(x − m)) dx = √det(2πP)"])
+    MI_PI(["The area of a disk: 1 ≤ π ≤ 4, and the disk of radius r has area r²π"])
+    MI_PIDEF["π := λ₂({x ∈ ℝ² : x₁² + x₂² #lt; 1}), the area of the unit disk"]
+    MI_EXPINT(["Integrals of the exponential: the integral of e⁻ᵘ from c to ∞ is e⁻ᶜ,<br/>that of eᵘ from −∞ to 0 is 1, and that of u e⁻ᵘ from 0 to ∞ is 1"])
+    MI_FTC(["Fundamental theorem of calculus: the integral of f from a to b is F(b) − F(a)<br/>when F′ = f is continuous"])
+    MI_TRISUB(["Triangular substitution: ∫ f(Lu + b) du = (1/∏ Lᵢᵢ) ∫ f(x) dx<br/>for L lower triangular with positive diagonal"])
+    MI_AFFINE(["Affine substitution on the line: ∫ f(at + b) dt = (1/a) ∫ f(t) dt for 0 #lt; a"])
+    MI_SCALESUB(["Substitutions that scale measure: λ(T⁻¹[E]) = c λ(E) for every E gives ∫ f ∘ T = c ∫ f"])
+    MI_TONELLI[/"Tonelli's theorem: ∫ f dλₘ₊ₙ = ∫∫ f(x, y) dy dx = ∫∫ f(x, y) dx dy<br/>for measurable f ≥ 0  (Axler 5.28, 5.39, 5.40)"/]
+    MI_LEBTHM[/"Lebesgue measure is a measure: λₙ is a measure on the Borel sets of ℝⁿ; intervals have their lengths;<br/>λ₁(E + c) = λ₁(E) and λₙ(tE) = tⁿ λₙ(E)  (Axler 2.7, 2.14, 2.68, 5.27, 5.39, 5.41)"/]
+    MI_LEB["Lebesgue measure: λ₁(E) := the greatest lower bound of the total lengths of covers of E by open intervals;<br/>λₙ(E) := ∫ λ₁({t : (x, t) ∈ E}) dλₙ₋₁(x), by recursion on n"]
+    MI_INTERVAL["interval: [a, b] := {t : a ≤ t ≤ b}, and likewise (a, b), [a, ∞) and the others"]
+  end
+
+  subgraph MI_S_INT["The integral"]
+    MI_DCT(["Dominated convergence theorem: Xₙ → X with |Xₙ| ≤ g integrable gives ∫ Xₙ → ∫ X"])
+    MI_INTLAWS(["Laws of the integral: linearity, monotonicity and |∫ X| ≤ ∫ |X|;<br/>domination gives integrability; bounded functions when μ(Ω) is finite"])
+    MI_INTX["integral of an integrable function: ∫ X dμ := ∫ X⁺ dμ − ∫ X⁻ dμ"]
+    MI_PARTS(["Positive and negative parts: X = X⁺ − X⁻ and |X| = X⁺ + X⁻;<br/>for integrable X, ∫ X⁺ and ∫ X⁻ are real"])
+    MI_INTEGRABLE["integrable function: a measurable X with ∫ |X| dμ #lt; ∞"]
+    MI_NEG["negative part: X⁻(ω) := max(−X(ω), 0)"]
+    MI_POS["positive part: X⁺(ω) := max(X(ω), 0)"]
+    MI_INTSET["integral over a set A: the integral of f · 1ᴬ"]
+    MI_LINLINT(["Linearity of the integral: ∫ (af + bg) = a ∫ f + b ∫ g for 0 ≤ a, b; ∫ c dμ = c μ(Ω)"])
+    MI_MCT(["Monotone convergence theorem: if fₙ increase to f, then ∫ f dμ = sup ∫ fₙ dμ"])
+    MI_APPROX(["Approximation by simple functions: sₙ := min(n, ⌊2ⁿ f⌋/2ⁿ) increases to f"])
+    MI_MONO(["Monotonicity of the integral: f ≤ g → ∫ f ≤ ∫ g; the two integrals of a simple function agree"])
+    MI_LINT["integral of f : Ω → [0, ∞]: the least upper bound of ∫ s dμ<br/>over the simple functions s with 0 ≤ s ≤ f"]
+    MI_SINTLEM(["Integrals of simple functions: any partition; sums and multiples;<br/>monotonicity; ∫ 1ᴱ dμ = μ(E)"])
+    MI_SINT["integral of a simple function s ≥ 0: ∞ if μ(s⁻¹[{a}]) = ∞ for a positive value a,<br/>and the sum of a · μ(s⁻¹[{a}]) over the positive values a otherwise"]
+    MI_SIMPLE["simple function s : Ω → ℝ: finite range, with s⁻¹[{a}] ∈ 𝓕 for each value a"]
+  end
+
+  subgraph MI_S_MEAS["Measurable functions"]
+    MI_EXTMEAS(["Measurable functions with values in [0, ∞]: nonnegative measurable real functions,<br/>suprema of sequences, {f = ∞}, {s ≤ f} and af"])
+    MI_MEASARITH(["Sums, products and maxima of measurable functions are measurable, and so are constants"])
+    MI_MEASTESTS(["Tests for measurability: half-lines suffice; coordinates for ℝⁿ;<br/>compositions with Borel functions; continuous and increasing functions are Borel"])
+    MI_INDIC["indicator function: 1ᴬ(ω) := 1 if ω ∈ A, and 0 otherwise"]
+    MI_MEASFNE["measurable function f : Ω → [0, ∞]: {f ≤ t} ∈ 𝓕 for every real t ≥ 0"]
+    MI_MEASFNN["measurable function X : Ω → ℝⁿ: X⁻¹[A] ∈ 𝓕 for every Borel set A of ℝⁿ"]
+    MI_MEASFN["measurable function X : Ω → ℝ: X⁻¹[A] ∈ 𝓕 for every Borel set A"]
+    MI_BORELLEM(["Borel sets: they form σ-algebras; open and closed sets of ℝⁿ are Borel;<br/>every σ-algebra that contains the open sets contains them"])
+    MI_BORELN["Borel set of ℝⁿ: in every σ-algebra on ℝⁿ that contains the sets {x : xᵢ ≤ t}"]
+    MI_BOREL["Borel set of ℝ: in every σ-algebra on ℝ that contains the half-lines {x ≤ t}"]
+  end
+
+  subgraph MI_S_MEASURES["Measures"]
+    MI_MEASPROPS(["Properties of measures: finite additivity, monotonicity, continuity from below"])
+    MI_PROB["probability measure: a measure with μ(Ω) = 1"]
+    MI_MEASURE["measure: μ : 𝓕 → [0, ∞] with μ(∅) = 0, countably additive"]
+    MI_MSPACE["measurable space (Ω, 𝓕): a set with a σ-algebra on it"]
+    MI_SIGMAOPS(["Operations in a σ-algebra: intersections, unions and differences of two sets,<br/>countable intersections, unions over countable sets; intersections of σ-algebras"])
+    MI_SIGMA["σ-algebra on Ω: contains Ω, closed under complements and countable unions"]
+    MI_ENNSUM["infinite sum: Σₙ xₙ := the least upper bound of the partial sums"]
+    MI_ENNARITH(["Arithmetic of [0, ∞]: the laws of + and ·, monotonicity,<br/>and suprema of increasing sums and multiples"])
+    MI_ENNLUB(["Order and least upper bounds of [0, ∞]: a linear order in which every subset has a least upper bound"])
+    MI_ENNMUL["multiplication on [0, ∞]: rs for reals, 0 if a factor is 0, and ∞ otherwise"]
+    MI_ENNADD["addition on [0, ∞]: r + s for reals, and ∞ otherwise"]
+    MI_ENNORD["order of [0, ∞]: x ≤ y when y = ∞, or when x ≤ y in ℝ"]
+    MI_ENNREAL["extended nonnegative real numbers: [0, ∞] := [0, ∞) ⊔ {∞}"]
+    MI_NNREAL["nonnegative real numbers: [0, ∞) := {r ∈ ℝ : 0 ≤ r}"]
+  end
+
+  MI_GAUSSINT --> CA_EXP & MI_PIDEF & CA_SQRT & LA_DOT & LA_PD & LA_BIL & LA_INV & LA_DET
+  MI_GAUSSINT -.-> MI_MEASTESTS & CA_EXPLAWS & MI_EXPINT & MI_TONELLI & MI_PI & MI_LINLINT & CA_SQRTTHM & LA_LSTACK & LA_CHOL & LA_INVLAWS & LA_DOTLAWS & MI_TRISUB & LA_DETPROD & LA_DETTRI
+  MI_PI --> MI_PIDEF & MI_LEB
+  MI_PI -.-> CA_OPENCLOSED & MI_BORELLEM & MI_LEBTHM & MI_TONELLI & MI_MEASPROPS
+  MI_PIDEF --> MI_LEB & IF_POWER
+  MI_EXPINT --> CA_EXP & MI_INTSET
+  MI_EXPINT -.-> CA_EXPDER & CA_DIFFRULES & MI_FTC & MI_MCT & CA_EXPLIM & MI_ENNARITH
+  MI_FTC --> CA_CONT & CA_DIFF & CA_DER & MI_INTEGRABLE & MI_INTERVAL & MI_INTSET & MI_INTX
+  MI_FTC -.-> MI_MEASTESTS & CA_EVT & MI_INTLAWS & MI_LEBTHM & CA_DIFFRULES & CA_MVTCONS
+  MI_TRISUB --> LA_LOWER & LA_FPROD & LA_MV & MI_LEB & MI_MEASFNE & IF_NATDEF
+  MI_TRISUB -.-> MI_AFFINE & LA_BLOCKT & LA_BLOCKPROD & MI_MEASTESTS & MI_TONELLI & MI_LINLINT
+  MI_AFFINE --> MI_LEB & MI_INTEGRABLE
+  MI_AFFINE -.-> MI_MEASTESTS & MI_LEBTHM & MI_SCALESUB
+  MI_SCALESUB --> MI_LEB & IF_PREIMAGE & MI_MEASFNE & MI_INTEGRABLE & MI_INTX
+  MI_SCALESUB -.-> MI_SINTLEM & MI_APPROX & MI_MCT & MI_ENNARITH
+  MI_TONELLI --> MI_LEB & MI_MEASFNE & MI_BORELN & MI_LINT & LA_STACK
+  MI_TONELLI -.-> MI_LEBTHM & MI_BORELLEM
+  MI_LEBTHM --> MI_LEB & MI_MEASURE & MI_BORELN & MI_INTERVAL & MI_MEASFNE & LA_VSCAL
+  MI_LEBTHM -.-> MI_BORELLEM & MI_SINTLEM & MI_MEASPROPS
+  MI_LEB --> MI_BORELN & MI_BOREL & MI_INTERVAL & MI_ENNSUM & IF_GLB & IF_IUNION & MI_LINT & LA_STACK & IF_NAT
+  MI_INTERVAL --> IF_REALDEF
+
+  MI_DCT --> MI_MEASFN & MI_INTEGRABLE & MI_INTX & CA_CONV
+  MI_DCT -.-> CA_LIMLAWS & MI_INTLAWS & CA_TAILS & MI_SIGMAOPS & MI_MEASTESTS & MI_MCT & MI_ENNARITH
+  MI_INTLAWS --> MI_INTEGRABLE & MI_INTX & MI_PROB
+  MI_INTLAWS -.-> MI_MEASARITH & IF_FUNEXT & MI_LINLINT & MI_MONO & MI_PARTS
+  MI_INTX --> MI_INTEGRABLE & MI_POS & MI_NEG & MI_LINT
+  MI_INTX -.-> MI_PARTS
+  MI_PARTS --> MI_MEASFN & MI_POS & MI_NEG & MI_INTEGRABLE
+  MI_PARTS -.-> MI_MEASARITH & IF_EM & IF_RFIELD & MI_MONO
+  MI_INTEGRABLE --> MI_MEASURE & MI_MEASFN & IF_ABS & MI_LINT & MI_ENNORD
+  MI_NEG --> IF_MAX
+  MI_POS --> IF_MAX
+  MI_INTSET --> MI_MEASURE & MI_INDIC & MI_LINT & MI_INTX & MI_INTEGRABLE & MI_INTERVAL
+  MI_LINLINT --> MI_MEASFNE & MI_LINT & MI_ENNADD & MI_ENNMUL & MI_PROB
+  MI_LINLINT -.-> MI_APPROX & MI_EXTMEAS & MI_MCT & MI_SINTLEM & MI_ENNARITH
+  MI_MCT --> MI_MEASFNE & MI_LINT
+  MI_MCT -.-> MI_EXTMEAS & MI_MONO & MI_SINTLEM & MI_MEASPROPS & MI_ENNARITH & CA_LIMLAWS
+  MI_APPROX --> MI_MEASFNE & MI_SIMPLE & CA_FLOOR & IF_POWER & MI_ENNORD
+  MI_APPROX -.-> MI_EXTMEAS & MI_SIGMAOPS & CA_FLOORTHM & CA_STDLIM & MI_ENNARITH & CA_ARCH
+  MI_MONO --> MI_LINT & MI_SINT
+  MI_MONO -.-> MI_ENNLUB & MI_SINTLEM
+  MI_LINT --> MI_MEASURE & MI_SINT & MI_SIMPLE & IF_LUB & MI_ENNORD
+  MI_LINT -.-> MI_ENNLUB
+  MI_SINTLEM --> MI_SINT & MI_SIMPLE & MI_INDIC & MI_ENNADD & MI_ENNMUL & IF_FINITE
+  MI_SINTLEM -.-> MI_MEASPROPS & IF_FSUM & IF_SUMPICK & MI_SIGMAOPS & LA_SPLIT
+  MI_SINT --> MI_MEASURE & MI_SIMPLE & IF_FSUMDEF & IF_CASESDEF & IF_RANGE & IF_PREIMAGE
+  MI_SIMPLE --> MI_MSPACE & IF_RANGE & IF_FINITE & IF_PREIMAGE & IF_SINGLETON
+
+  MI_EXTMEAS --> MI_MEASFNE & MI_MEASFN & MI_ENNORD
+  MI_EXTMEAS -.-> MI_MEASTESTS & MI_SIGMAOPS
+  MI_MEASARITH --> MI_MEASFN & MI_MSPACE & IF_MAX
+  MI_MEASARITH -.-> MI_MEASTESTS & CA_CONTLAWS & IF_RFIELD
+  MI_MEASTESTS --> MI_MEASFN & MI_MEASFNN & MI_BOREL & MI_BORELN & CA_CONT & IF_PREIMAGE & CA_SUP
+  MI_MEASTESTS -.-> IF_SETS & MI_BORELLEM & MI_SIGMAOPS & CA_OPENCLOSED
+  MI_INDIC --> IF_CASESDEF & IF_SUBSETOF
+  MI_MEASFNE --> MI_MSPACE & MI_ENNREAL & MI_ENNORD
+  MI_MEASFNN --> MI_MSPACE & MI_BORELN & IF_PREIMAGE
+  MI_MEASFN --> MI_MSPACE & MI_BOREL & IF_PREIMAGE
+  MI_BORELLEM --> MI_BOREL & MI_BORELN & MI_SIGMA & CA_OPEN & CA_CLOSED
+  MI_BORELLEM -.-> MI_SIGMAOPS & IF_SETS & IF_POWSET & CA_DENSE & CA_LDIST & CA_QCOUNT & CA_LCOUNT & CA_OPENCLOSED
+  MI_BORELN --> CA_RN & MI_SIGMA & IF_SUBSETOF
+  MI_BOREL --> IF_SUBSETOF & MI_SIGMA & IF_REALDEF
+
+  MI_MEASPROPS --> MI_MEASURE & MI_ENNADD & MI_ENNORD
+  MI_MEASPROPS -.-> IF_CASES & MI_SIGMAOPS & MI_ENNARITH
+  MI_PROB --> MI_MEASURE
+  MI_MEASURE --> MI_MSPACE & MI_ENNREAL & MI_ENNSUM & IF_PAIRWISE & IF_IUNION & IF_DIFF
+  MI_MSPACE --> MI_SIGMA & IF_SET
+  MI_SIGMAOPS --> MI_SIGMA & IF_INTER & IF_UNION & IF_DIFF & IF_IUNION & CA_COUNT
+  MI_SIGMAOPS -.-> IF_SETS & IF_EM & IF_CASES
+  MI_SIGMA --> IF_SUBSETOF & IF_DIFF & IF_IUNION & IF_NATDEF & IF_SET
+  MI_ENNSUM --> MI_ENNREAL & MI_ENNADD & MI_ENNORD & IF_LUB & IF_RANGE & IF_FAMILY & IF_NAT
+  MI_ENNSUM -.-> MI_ENNLUB
+  MI_ENNARITH --> MI_ENNADD & MI_ENNMUL & MI_ENNORD & CA_INCR & CA_CONV
+  MI_ENNARITH -.-> IF_EM & IF_RFIELD & MI_ENNLUB & CA_MONO & CA_LLIMUNIQ & CA_LIMLAWS
+  MI_ENNLUB --> MI_ENNORD & IF_LINORD & IF_LUB & IF_SUBSETOF
+  MI_ENNLUB -.-> IF_EM & IF_RFIELD & IF_RCOMPLETE
+  MI_ENNMUL --> MI_ENNREAL & IF_CASESDEF
+  MI_ENNADD --> MI_ENNREAL & IF_CASESDEF
+  MI_ENNORD --> MI_ENNREAL
+  MI_ENNREAL --> MI_NNREAL & IF_DISJDEF & IF_DISJ & IF_ONE
+  MI_NNREAL --> IF_REALDEF
+
+  subgraph X_CALCULUS["From the Calculus chapter"]
+    CA_EXPLIM(["Limits of the exponential: exp(−N) → 0 and (N + 1) exp(−N) → 0;<br/>(exp(sₖ) − 1)/sₖ → 1 when sₖ → 0 with sₖ ≠ 0"])
+    CA_EXPLAWS(["Laws of the exponential function: exp(0) = 1, exp(x + y) = exp(x) exp(y),<br/>0 #lt; exp(x), exp(−x) = 1/exp(x), x #lt; y → exp(x) #lt; exp(y),<br/>exp(x) ≥ 1 + x + x²/2 for x ≥ 0"])
+    CA_EXPDER(["exp is its own derivative: exp′ = exp"])
+    CA_EXP["exponential function: exp(x) := Σ xⁿ/n!, also written eˣ"]
+    CA_MVTCONS(["Consequences of the mean value theorem: f′ = 0 → f constant;<br/>f′ ≥ 0 → f increasing; |f(x + h) − f(x) − h f′(x)| ≤ B h² when |f″| ≤ B"])
+    CA_DIFFRULES(["Rules of differentiation: constants and t ↦ t; sums, multiples and products;<br/>the chain rule; differentiable → continuous; (tⁿ)′ = n tⁿ⁻¹;<br/>difference quotients along hₖ → 0"])
+    CA_DER["derivative: f′(x) := the L such that f has derivative L at x"]
+    CA_DIFF["differentiable function: f has derivative L at x when for every 0 #lt; ε some 0 #lt; δ<br/>has |(f(x + h) − f(x))/h − L| #lt; ε for 0 #lt; |h| #lt; δ"]
+    CA_EVT(["Extreme value theorem: a continuous function on a nonempty closed bounded subset of ℝⁿ,<br/>or on {t : a ≤ t ≤ b}, attains a largest and a least value"])
+    CA_OPENCLOSED(["Sets given by inequalities: {f #lt; c} and {c #lt; f} are open; {f ≤ c}, {c ≤ f} and {f = c} are closed;<br/>a closed set contains the limit of each convergent sequence of its points"])
+    CA_CONTLAWS(["Laws of continuity: constants, coordinates, sums, products, finite sums<br/>and 1/f are continuous; f(xₖ) → f(x) when xₖ → x"])
+    CA_CONT["continuous function f : S → ℝ: for x ∈ S and 0 #lt; ε, some 0 #lt; δ has<br/>|f(y) − f(x)| #lt; ε for every y ∈ S with d(y, x) #lt; δ"]
+    CA_CLOSED["closed set C ⊆ ℝⁿ: ℝⁿ ∖ C is open"]
+    CA_OPEN["open set U ⊆ ℝⁿ: each x ∈ U has some 0 #lt; δ<br/>with y ∈ U for every y with d(y, x) #lt; δ"]
+    CA_LDIST(["Distance and coordinates: d(x, y) = d(y, x) ≥ 0, d(x, y) = 0 ↔ x = y,<br/>|xᵢ − yᵢ| ≤ d(x, y) ≤ Σᵢ |xᵢ − yᵢ|"])
+    CA_RN["Euclidean space: ℝⁿ, the functions x : {1, …, n} → ℝ, with coordinates xᵢ := x(i)"]
+    CA_QCOUNT(["The integers and the rationals are countable, and so is ℚⁿ"])
+    CA_LCOUNT(["Subsets and images of countable sets: every subset<br/>and every image f[A] of a countable set A is countable"])
+    CA_COUNT["countable set: a set with no elements, or the range of some s : ℕ → A"]
+    CA_TAILS(["Tails of a convergent sequence: if aₙ → a, the suprema and infima<br/>of the tails {aₖ : k ≥ n} converge to a"])
+    CA_STDLIM(["Standard limits: 1/(n + 1) → 0, and rⁿ → 0 for 0 ≤ r #lt; 1"])
+    CA_MONO(["Monotone convergence for sequences: an increasing sequence bounded above converges<br/>to its supremum, and a decreasing one bounded below to its infimum"])
+    CA_INCR["increasing sequence: aₙ ≤ aₙ₊₁ for every n"]
+    CA_LIMLAWS(["The limit laws: constants and shifts converge; convergent sequences are bounded;<br/>sums, multiples, products and absolute values of limits; ≤ passes to limits; squeeze"])
+    CA_LLIMUNIQ(["Limits are unique"])
+    CA_CONV["convergent sequence: aₙ → L when for every 0 #lt; ε some N<br/>has |aₙ − L| #lt; ε for every n ≥ N"]
+    CA_SUP["supremum: sup S := the least upper bound of S"]
+    CA_SQRT["square root: √a := the b with 0 ≤ b and b² = a"]
+    CA_SQRTTHM(["Square roots exist: for 0 ≤ a, exactly one b with 0 ≤ b has b² = a"])
+    CA_DENSE(["The rationals are dense: for x #lt; y, some q ∈ ℚ has x #lt; q #lt; y"])
+    CA_FLOOR["floor: ⌊x⌋ := the integer k with k ≤ x #lt; k + 1"]
+    CA_FLOORTHM(["Floors exist: exactly one integer k has k ≤ x #lt; k + 1"])
+    CA_ARCH(["The Archimedean property: every x ∈ ℝ has x #lt; n for some n ∈ ℕ"])
+  end
+
+  subgraph X_LINALG["From the Linear algebra chapter"]
+    LA_CHOL(["Cholesky factorization: P = LLᵀ with L lower triangular with positive diagonal"])
+    LA_PD["positive definite matrix: symmetric, with 0 #lt; xᵀMx for every x ≠ 0"]
+    LA_DETPROD(["Determinants of products: det(AB) = det A det B, det(cA) = cⁿ det A,<br/>and det(A⁻¹) = 1/det A"])
+    LA_DETTRI(["Determinants of triangular matrices: det I = 1 and det L = ∏ Lᵢᵢ;<br/>a zero first column gives 0"])
+    LA_DET["determinant: det [a] := a, and det A := Σⱼ (−1)^(1+j) A₁ⱼ det A^(1,j)"]
+    LA_FPROD["finite product: ∏ of no numbers := 1, and ∏ of a₁, …, aₙ₊₁ := (∏ of a₁, …, aₙ) aₙ₊₁"]
+    LA_LOWER["lower triangular matrix: Lᵢⱼ = 0 for i #lt; j"]
+    LA_INVLAWS(["Laws of the inverse: one-sided inverses; (A⁻¹)⁻¹ = A; (AB)⁻¹ = B⁻¹A⁻¹;<br/>(Aᵀ)⁻¹ = (A⁻¹)ᵀ; (cA)⁻¹ = c⁻¹A⁻¹; Ax = 0 → x = 0; [a]⁻¹ = [1/a]"])
+    LA_INV["inverse matrix: A⁻¹, the B with AB = I and BA = I"]
+    LA_BLOCKT(["Transposes and equality of block matrices: [A B; C D]ᵀ = [Aᵀ Cᵀ; Bᵀ Dᵀ];<br/>equal exactly when the blocks are; every matrix is one; I = [I 0; 0 I]"])
+    LA_BLOCKPROD(["Products with block matrices: [A B; C D][x; y] = [Ax + By; Cx + Dy];<br/>products, sums and quadratic forms block by block"])
+    LA_LSTACK(["Stacked vectors: every z is [x; y] for exactly one pair;<br/>sums, multiples and dot products split"])
+    LA_STACK["stacked vector [x; y]: coordinates xᵢ for i ≤ m and yⱼ at m + j"]
+    LA_SPLIT(["Splitting a sum: the sum over 1, …, m + n is the sum over 1, …, m<br/>plus the sum of f(m + j) over 1, …, n; and likewise for q blocks of t"])
+    LA_DOTLAWS(["Laws of the dot product: symmetric and bilinear; xᵀx ≥ 0, and 0 only for x = 0;<br/>eᵢᵀx = xᵢ; uᵀAx = (Aᵀu)ᵀx; A(xxᵀ)Aᵀ = (Ax)(Ax)ᵀ"])
+    LA_BIL["bilinear form: xᵀAy := xᵀ(Ay)"]
+    LA_DOT["dot product: xᵀy := Σᵢ xᵢ yᵢ"]
+    LA_MV["matrix-vector product: (Ax)ᵢ := Σⱼ Aᵢⱼ xⱼ"]
+    LA_VSCAL["scalar multiple of a vector: (cx)ᵢ := c xᵢ"]
+  end
+
+  subgraph IFACE["The interface: the items and definitions used here"]
+    IF_RCOMPLETE(["ℝ is complete: every nonempty subset of ℝ that is bounded above<br/>has a least upper bound, so ℝ is a complete ordered field"])
+    IF_RFIELD(["ℝ is an ordered field"])
+    IF_NAT(["The natural numbers: a set ℕ of natural numbers; definition by recursion;<br/>m + 0 = m, m + (n + 1) = (m + n) + 1, m · 0 = 0, m · (n + 1) = m · n + m;<br/>+ and · associative and commutative, · distributive over +;<br/>≤ a linear order with 0 ≤ n, compatible with + and ·"])
+    IF_REALDEF["real numbers: the elements of ℝ, a complete ordered field"]
+    IF_NATDEF["natural numbers: a set ℕ with 0 and a successor n + 1 of each n,<br/>0 ≠ n + 1, m + 1 = n + 1 → m = n, and induction"]
+    IF_SUMPICK(["Picking one term: Σ_(j ∈ I) (f(j) if j = i, and 0 otherwise) = f(i)"])
+    IF_FSUM(["Laws of finite sums: Σ (f + g) = Σ f + Σ g, Σ −f = −Σ f, Σ (f − g) = Σ f − Σ g,<br/>a · Σ f = Σ a · f, (Σ f) · a = Σ f · a, Σ 0 = 0, Σᵢ Σⱼ hᵢ(j) = Σⱼ Σᵢ hᵢ(j),<br/>and Σ f = Σ g when f(i) = g(i) for every i in the set summed over"])
+    IF_FSUMDEF["finite sum: Σ_(i ∈ S) f(i) := sₙ, where s₀ := 0 and sₖ₊₁ := sₖ + f(e(k)),<br/>for f : S → R, R a commutative ring, and e as for a finite set"]
+    IF_FINITE["finite set: S with some e : {k ∈ ℕ : k #lt; n} → S, for some n ∈ ℕ,<br/>that takes every element of S as its value at exactly one k"]
+    IF_ABS["absolute value: |a| := max(a, −a)"]
+    IF_POWER["power: a⁰ := 1 and aⁿ⁺¹ := aⁿ · a"]
+    IF_GLB["greatest lower bound of S: a lower bound u of S<br/>with v ≤ u for every lower bound v of S"]
+    IF_LUB["least upper bound of S: an upper bound u of S<br/>with u ≤ v for every upper bound v of S"]
+    IF_MAX["maximum: max(a, b) := b if a ≤ b, and a otherwise"]
+    IF_LINORD["linear order: a partial order with a ≤ b or b ≤ a"]
+    IF_POWSET(["Power sets: for every set A, a power set 𝒫(A) of A"])
+    IF_ONE(["A one-element set: some set has exactly one element"])
+    IF_DISJ(["Disjoint unions: a disjoint union A ⊔ B with ι₁ : A → A ⊔ B and ι₂ : B → A ⊔ B;<br/>for f : A → C and g : B → C, some [f, g] : A ⊔ B → C with [f, g](ι₁(a)) = f(a)<br/>and [f, g](ι₂(b)) = g(b)"])
+    IF_FUNEXT(["Function extensionality: for f, g : A → B,<br/>if f(x) = g(x) for every x ∈ A, then f = g"])
+    IF_SETS(["Sets: for every set A and property p of its elements, the subset {x ∈ A : p(x)},<br/>with a ∈ {x ∈ A : p(x)} ↔ p(a) for a ∈ A; subsets of A with the same elements are equal"])
+    IF_CASES(["Definition by cases: for every statement p and a, b ∈ A,<br/>an element of A that is a if p holds and b otherwise"])
+    IF_EM(["Excluded middle: p ∨ ¬p for every statement p"])
+    IF_DISJDEF["disjoint union A ⊔ B: a set with ι₁ : A → A ⊔ B and ι₂ : B → A ⊔ B, both one-to-one,<br/>ι₁(a) ≠ ι₂(b), and every element some ι₁(a) or some ι₂(b)"]
+    IF_CASESDEF["definition by cases: (a if p, and b otherwise)<br/>is a when p holds and b when it does not"]
+    IF_PAIRWISE["pairwise disjoint family: Aᵢ and Aⱼ disjoint<br/>for every two distinct i, j ∈ I"]
+    IF_IUNION["indexed union: ⋃ᵢ Aᵢ := {x ∈ X : x ∈ Aᵢ for some i ∈ I}<br/>for subsets Aᵢ of X, i ∈ I"]
+    IF_RANGE["range: ran f := {b ∈ B : b = f(a) for some a ∈ A}<br/>for f : A → B"]
+    IF_PREIMAGE["preimage: f⁻¹[T] := {a ∈ A : f(a) ∈ T}<br/>for f : A → B and T ⊆ B"]
+    IF_SINGLETON["singleton: {a} := {x ∈ A : x = a} for a ∈ A"]
+    IF_DIFF["difference: A ∖ B := {x ∈ A : x ∉ B}"]
+    IF_INTER["intersection: A ∩ B := {x ∈ X : x ∈ A and x ∈ B} for A, B ⊆ X"]
+    IF_UNION["union: A ∪ B := {x ∈ X : x ∈ A or x ∈ B} for A, B ⊆ X"]
+    IF_FAMILY["family (xᵢ)_(i ∈ I): a function on I, with value xᵢ at i"]
+    IF_SUBSETOF["subset: S ⊆ A when every element of S is an element of A"]
+    IF_SET["set: a collection of objects, its elements; a ∈ A"]
+  end
+
+  IF_RCOMPLETE --> IF_RFIELD & IF_SUBSETOF & IF_LUB
+  IF_NAT --> IF_NATDEF & IF_LINORD
+  IF_SUMPICK --> IF_FSUMDEF & IF_FINITE & IF_CASES
+  IF_FSUM --> IF_FSUMDEF & IF_FINITE
+  IF_DISJ --> IF_DISJDEF
+  IF_SETS --> IF_SUBSETOF & IF_SET
+  IF_CASES --> IF_CASESDEF & IF_SET
+  IF_NATDEF --> IF_SET
+  IF_FSUMDEF --> IF_FINITE & IF_NAT
+  IF_FINITE --> IF_NAT & IF_SETS
+  IF_ABS --> IF_MAX
+  IF_POWER --> IF_NAT
+  IF_MAX --> IF_LINORD & IF_CASES
+  IF_CASESDEF --> IF_SET
+  IF_PAIRWISE --> IF_FAMILY
+  IF_IUNION --> IF_SUBSETOF & IF_SETS & IF_FAMILY
+  IF_RANGE --> IF_SETS
+  IF_PREIMAGE --> IF_SUBSETOF & IF_SETS
+  IF_SINGLETON --> IF_SET & IF_SETS
+  IF_DIFF --> IF_SET & IF_SETS
+  IF_INTER --> IF_SUBSETOF & IF_SETS
+  IF_UNION --> IF_SUBSETOF & IF_SETS
+  IF_SUBSETOF --> IF_SET
+
+  %% ───────── Styling ─────────
+  classDef defn fill:#e8f0fe,stroke:#3b6db3,color:#111
+  classDef thm fill:#e6f4ea,stroke:#2e7d32,color:#111
+  classDef goal fill:#ffe082,stroke:#b26a00,stroke-width:3px,color:#111
+  classDef iface fill:#f1e6fb,stroke:#6a3d9a,stroke-width:2px,color:#111
+  classDef ext fill:#fff3e0,stroke:#b26a00,stroke-dasharray:4 3,color:#111
+  class MI_GAUSSINT,MI_PI,MI_EXPINT,MI_FTC,MI_TRISUB,MI_AFFINE,MI_SCALESUB,MI_DCT,MI_INTLAWS,MI_PARTS,MI_LINLINT,MI_MCT,MI_APPROX,MI_MONO,MI_SINTLEM,MI_EXTMEAS,MI_MEASARITH,MI_MEASTESTS,MI_BORELLEM,MI_MEASPROPS,MI_SIGMAOPS,MI_ENNARITH,MI_ENNLUB,CA_EXPLIM,CA_EXPLAWS,CA_EXPDER,CA_MVTCONS,CA_DIFFRULES,CA_EVT,CA_OPENCLOSED,CA_CONTLAWS,CA_LDIST,CA_QCOUNT,CA_LCOUNT,CA_TAILS,CA_STDLIM,CA_MONO,CA_LIMLAWS,CA_LLIMUNIQ,CA_SQRTTHM,CA_DENSE,CA_FLOORTHM,CA_ARCH,LA_CHOL,LA_DETPROD,LA_DETTRI,LA_INVLAWS,LA_BLOCKT,LA_BLOCKPROD,LA_LSTACK,LA_SPLIT,LA_DOTLAWS thm
+  class MI_PIDEF,MI_LEB,MI_INTERVAL,MI_INTX,MI_INTEGRABLE,MI_NEG,MI_POS,MI_INTSET,MI_LINT,MI_SINT,MI_SIMPLE,MI_INDIC,MI_MEASFNE,MI_MEASFNN,MI_MEASFN,MI_BORELN,MI_BOREL,MI_PROB,MI_MEASURE,MI_MSPACE,MI_SIGMA,MI_ENNSUM,MI_ENNMUL,MI_ENNADD,MI_ENNORD,MI_ENNREAL,MI_NNREAL,CA_EXP,CA_DER,CA_DIFF,CA_CONT,CA_CLOSED,CA_OPEN,CA_RN,CA_COUNT,CA_INCR,CA_CONV,CA_SUP,CA_SQRT,CA_FLOOR,LA_PD,LA_DET,LA_FPROD,LA_LOWER,LA_INV,LA_STACK,LA_BIL,LA_DOT,LA_MV,LA_VSCAL,IF_REALDEF,IF_NATDEF,IF_FSUMDEF,IF_FINITE,IF_ABS,IF_POWER,IF_GLB,IF_LUB,IF_MAX,IF_LINORD,IF_DISJDEF,IF_CASESDEF,IF_PAIRWISE,IF_IUNION,IF_RANGE,IF_PREIMAGE,IF_SINGLETON,IF_DIFF,IF_INTER,IF_UNION,IF_FAMILY,IF_SUBSETOF,IF_SET defn
+  class MI_TONELLI,MI_LEBTHM ext
+  class IF_RCOMPLETE,IF_RFIELD,IF_NAT,IF_SUMPICK,IF_FSUM,IF_POWSET,IF_ONE,IF_DISJ,IF_FUNEXT,IF_SETS,IF_CASES,IF_EM iface

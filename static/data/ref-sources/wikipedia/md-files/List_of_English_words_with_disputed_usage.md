@@ -9,7 +9,7 @@ license: CC BY-SA 4.0 (Wikipedia contributors)
 
 Some [English](https://en.wikipedia.org/wiki/English_language) words are often used in ways that are contentious among writers on [usage](https://en.wikipedia.org/wiki/Usage_(language)) and [prescriptive commentators](https://en.wikipedia.org/wiki/Linguistic_prescription). The contentious usages are especially [common](https://en.wikipedia.org/wiki/Usus) in spoken English, and academic [linguists](https://en.wikipedia.org/wiki/Linguistic_description) point out that they are accepted by many listeners. While in some circles the usages below may make the speaker sound uneducated or illiterate, in other circles the more [standard](https://en.wikipedia.org/wiki/Standard_language) or more traditional usage may make the speaker sound stilted or pretentious.
 
-For a list of disputes more complicated than the usage of a single word or phrase, see [English usage controversies](https://en.wikipedia.org/wiki/English_usage_controversies).
+For a list of disputes more complicated than the usage of a single word or phrase, see [English usage controversies](English_usage_controversies.md).
 
 |  |  |  |
 |----|----|----|

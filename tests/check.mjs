@@ -1059,7 +1059,6 @@ function checkNestedDiagrams() {
 // (`make lean-check` copies it).
 const LEAN_COPIES = [
   { copy: 'static/data/math/OptimalGain.lean', source: 'lean_proofs/LeanProofs/OptimalGain.lean', page: 'sites/math/kalman/optimal-gain.md' },
-  { copy: 'static/data/math/SchurComplement.lean', source: 'lean_proofs/LeanProofs/SchurComplement.lean', page: 'sites/math/linalg.md' },
 ];
 // A diagram that is cut at boundaries comes with the complete list of the Lean constants its
 // goal rests on, which `make lean-deps` generates. The page must link to the list, and every
@@ -1634,6 +1633,21 @@ function checkLeanMarkers() {
   record('every `% lean:` marker opens a labeled definition or result', !problems.length, cap(problems, 8) || `${markers.length} markers`);
 }
 
+// ------------------------------------------------- definition boxes (`{embed}`, not `![]()`)
+
+// Every definition box in the math book shows its glossary term with the `{embed}` directive,
+// as index.md does. The image form `![](#term-…)` shows an empty box, silently, when the term's
+// name has a space, so the book uses one form for every term.
+function checkDefinitionEmbeds() {
+  const problems = [];
+  for (const page of bookPages().filter((p) => bookOf_(p) === 'math')) {
+    readFileSync(join(ROOT, page), 'utf8').split('\n').forEach((text, i) => {
+      if (/!\[[^\]]*\]\(#term-/.test(text)) problems.push(`${page}:${i + 1}`);
+    });
+  }
+  record('math definition boxes embed their term with the {embed} directive', !problems.length, cap(problems, 8));
+}
+
 // URLs the math book published before a move. Each must still lead to a page of the built
 // site, directly or by a redirect in netlify.toml, which Netlify applies in production only.
 const PUBLISHED_URLS = [
@@ -1673,7 +1687,7 @@ function checkPublishedUrls() {
 // The tags a glossary term may carry, as STYLEGUIDE.md lists them.
 const GLOSSARY_TAGS = [
   'math', 'kinesiology', 'snowboarding', 'lean-lang', 'logic', 'set theory',
-  'number systems', 'measure theory', 'probability theory', 'kalman filtering', 'linear algebra',
+  'number systems', 'calculus', 'measure theory', 'probability theory', 'kalman filtering', 'linear algebra',
   'type theory',
 ];
 
@@ -1814,6 +1828,7 @@ async function main() {
   checkFrontmatter();
   checkLabelsAndLinks();
   checkLeanMarkers();
+  checkDefinitionEmbeds();
   checkGlossaryTags();
   checkSepArticles();
   checkWikipediaArticles();

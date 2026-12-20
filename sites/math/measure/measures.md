@@ -1,0 +1,215 @@
+---
+title: Measures
+subtitle: Sizes of sets, from the extended nonnegative real numbers to σ-algebras and countable additivity
+label: page-measures
+# subject: Measure theory
+description: "The extended nonnegative real numbers [0, ∞] with their order, sums and products and least upper bounds; infinite sums; σ-algebras; measurable spaces; measures and probability measures; and the basic properties of measures: finite additivity, monotonicity and continuity along increasing unions."
+---
+
+A measure gives each set in a certain collection a size: a length for sets of real numbers, an area for sets in the plane, a probability for sets of outcomes. Sizes add when sets are disjoint, even for a sequence of infinitely many disjoint sets, and some sizes, such as the length of the whole line, are infinite. This page builds the numbers that sizes are measured in, $[0, \infty]$, defines the collections of sets that can be measured, the σ-algebras, and proves the properties of measures that the [integral](#page-the-integral) rests on.
+
+As in the [Calculus](#page-calculus) chapter, a law of the ordered field $\mathbb R$ is cited as [ℝ is an ordered field](#interface-real-ordered-field).
+
+## The extended nonnegative real numbers
+
+Sizes can be infinite, so they take values in $[0, \infty]$: the nonnegative real numbers, with one more element $\infty$ above all of them. We build $[0, \infty]$ from $\mathbb R$ with a [disjoint union](#interface-disjoint-unions), whose item also provides a set with exactly one element.
+
+(def-nonnegative-real-number)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-nonnegative real number
+```
+:::
+::::
+
+(def-extended-nonnegative-real-number)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-extended nonnegative real number
+```
+:::
+::::
+
+(def-extended-nonnegative-real-order)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-extended nonnegative real order
+```
+:::
+::::
+
+(def-extended-nonnegative-real-addition)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-extended nonnegative real addition
+```
+:::
+::::
+
+(def-extended-nonnegative-real-multiplication)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-extended nonnegative real multiplication
+```
+:::
+::::
+
+For example, $2 + \infty = \infty$, $2 \cdot \infty = \infty$ and $0 \cdot \infty = 0$. The last rule is the convention of measure theory [@axler-mira, sec. 3A]: a function that is $0$ on a set of infinite length has integral $0$ there, since the area of a segment of the axis is $0$.
+
+(lemma-extended-nonnegative-real-least-upper-bounds)=
+::::{prf:lemma} Order and least upper bounds of [0, ∞]
+:enumerated: false
+
+The relation $\le$ of the {term}`extended nonnegative real order` is a {term}`linear order` on $[0, \infty]$. Every {term}`subset` $S$ of $[0, \infty]$ has a {term}`least upper bound` for this order, written $\sup S$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Every element of $[0, \infty]$ is a nonnegative real number or $\infty$, by the definition of a {term}`disjoint union`. So we argue by cases on which elements are $\infty$, with [Excluded middle](#interface-excluded-middle).
+
+*Linear order.* Let $x, y, z \in [0, \infty]$. When all three are real numbers, reflexivity, transitivity, antisymmetry and "$x \le y$ or $y \le x$" are those of the linear order of [ℝ is an ordered field](#interface-real-ordered-field). The other cases follow from two facts of the definition: $x \le \infty$ for every $x$, and $\infty \le y$ only for $y = \infty$. The first gives $\infty \le \infty$, gives $x \le z$ whenever $z = \infty$, and gives "$x \le y$ or $y \le x$" whenever $x$ or $y$ is $\infty$. If $x \le y$ and $y \le z$ with $z$ real, the second fact makes $y$ real, and then $x$ real, so transitivity holds in $\mathbb R$. If $x \le y$ and $y \le x$ with $x = \infty$ or $y = \infty$, the second fact makes both $\infty$, so antisymmetry holds.
+
+*Least upper bounds.* Let $T$ be the set of the real numbers $r \ge 0$ with $r \in S$. One of three cases holds:
+- $\infty \in S$, or $T$ is not {term}`bounded above` in $\mathbb R$. Then $\infty$ is the least upper bound of $S$. It is an {term}`upper bound`, since $x \le \infty$ for every $x$. And every upper bound $u$ of $S$ is $\infty$: if $\infty \in S$, then $\infty \le u$; and if $T$ is not bounded above, no real number is an upper bound of $T$, so none is one of $S$.
+- $S$ has no element. Then $0$ is its least upper bound: every element of $[0, \infty]$ is an upper bound of $S$, and $0 \le u$ for every $u \in [0, \infty]$.
+- Otherwise $\infty \notin S$, and $T$ is nonempty and bounded above in $\mathbb R$. By [ℝ is complete](#interface-real-completeness), $T$ has a least upper bound $t$ in $\mathbb R$, and $0 \le t$, because $T$ has an element $r$ with $0 \le r \le t$. Then $t$ is an upper bound of $S$. Every upper bound $u$ of $S$ is either $\infty$, so $t \le u$, or a real upper bound of $T$, so $t \le u$ again.
+
+Two least upper bounds of $S$ are each $\le$ the other, so they are equal by antisymmetry, and $\sup S$ is well defined.
+:::
+::::
+
+Sums and products in $[0, \infty]$ obey the usual laws, and they pass through least upper bounds of increasing sequences. The [monotone convergence theorem](#theorem-monotone-convergence) rests on the last part of the next lemma.
+
+(lemma-extended-arithmetic)=
+::::{prf:lemma} Arithmetic of [0, ∞]
+:enumerated: false
+
+For all $x, y, z \in [0, \infty]$ and real numbers $a, b \ge 0$ ({term}`extended nonnegative real addition`, {term}`extended nonnegative real multiplication`, {term}`extended nonnegative real order`):
+
+1. $x + y = y + x$, $(x + y) + z = x + (y + z)$, $x + 0 = x$, $a(x + y) = a x + a y$, $(a + b) x = a x + b x$, $a(bx) = (ab) x$ and $1 x = x$;
+2. if $x \le y$, then $x + z \le y + z$ and $a x \le a y$;
+3. for {term}`increasing sequences <Increasing sequence>` $(x_n)$ and $(y_n)$ in $[0, \infty]$, that is, with $x_n \le x_{n + 1}$ and $y_n \le y_{n + 1}$, $\sup_n (x_n + y_n) = \sup_n x_n + \sup_n y_n$ and $\sup_n (a x_n) = a \sup_n x_n$; and if $x_n \to x$ for real numbers $x_n$ and $x$ ({term}`convergent sequence`) with $(x_n)$ increasing, then $\sup_n x_n = x$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Each claim is checked by cases on which of the numbers are $\infty$, with [Excluded middle](#interface-excluded-middle); when all of them are real, it is a law of [ℝ as an ordered field](#interface-real-ordered-field), and otherwise both sides are $\infty$, or $0$ when a factor $a = 0$ multiplies $\infty$.
+
+*Part 3.* Let $s := \sup_n x_n$ and $t := \sup_n y_n$, which exist by [Order and least upper bounds of [0, ∞]](#lemma-extended-nonnegative-real-least-upper-bounds). By part 2, $x_n + y_n \le s + t$, so $\sup_n(x_n + y_n) \le s + t$. For the other inequality, suppose $u$ is an upper bound of all $x_n + y_n$. If $u = \infty$, there is nothing to show. Otherwise every $x_n$ and $y_n$ is real and at most $u$, so $s$ and $t$ are real. For $\varepsilon > 0$, some $x_N > s - \varepsilon/2$ and some $y_M > t - \varepsilon/2$, and for $n := \max(N, M)$ ({term}`maximum`), $x_n + y_n > s + t - \varepsilon$, since the sequences are increasing. So $u > s + t - \varepsilon$ for every $\varepsilon > 0$, and $u \ge s + t$. The claim for $a x_n$ is the same argument, with $a = 0$ treated separately. The last claim is [Monotone convergence for sequences](#theorem-monotone-convergence-for-sequences) with [Limits are unique](#lemma-limits-unique), when $(x_n)$ is bounded above in $\mathbb R$; and $(x_n)$ is bounded, by part 2 of [the limit laws](#theorem-limit-laws).
+:::
+::::
+
+A family of nonnegative numbers can now be summed, even an infinite one: its sum is the least upper bound of its partial sums.
+
+(def-infinite-sum-of-extended-nonnegative-reals)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-infinite sum of extended nonnegative reals
+```
+:::
+::::
+
+For example, $\sum_{n \in \mathbb N} 1/2^{n + 1} = 1$, the {term}`supremum` of the partial sums $1 - 1/2^N$, and $\sum_{n \in \mathbb N} 1 = \infty$. If $x_n = 0$ for every $n \ge N$, the partial sums stop growing after $N$ terms, so the infinite sum is the partial sum $s_N$.
+
+## σ-algebras
+
+A measure adds the sizes of countably many disjoint sets, so the sets it measures must be closed under complements and countable unions. A collection with these properties is a σ-algebra.
+
+(def-sigma-algebra)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-sigma-algebra
+```
+:::
+::::
+
+For example, the {term}`power set` of $\Omega$ is a σ-algebra on $\Omega$, and so is $\{\emptyset, \Omega\}$. A σ-algebra $\mathcal F$ on $\Omega$ also contains $\emptyset = \Omega \setminus \Omega$.
+
+(lemma-sigma-algebra-intersection)=
+::::{prf:lemma} Operations in a σ-algebra
+:enumerated: false
+
+Let $\mathcal F$ be a {term}`σ-algebra <Sigma-algebra>` on a set $\Omega$, and let $A, B \in \mathcal F$.
+
+1. $A \cap B$, $A \cup B$ and $A \setminus B$ are in $\mathcal F$ ({term}`intersection`, {term}`union`, {term}`difference`).
+2. For every family $(A_n)_{n \in \mathbb N}$ of elements of $\mathcal F$, $\bigcap_{n} A_n := \{\omega \in \Omega : \omega \in A_n \text{ for every } n\}$ is in $\mathcal F$.
+3. For every {term}`countable set` $I$ and every family $(A_i)_{i \in I}$ of elements of $\mathcal F$, $\bigcup_{i \in I} A_i \in \mathcal F$ ({term}`indexed union`).
+4. Every intersection of σ-algebras on $\Omega$ is a σ-algebra: if $\mathcal C$ is a set of σ-algebras on $\Omega$, the subsets of $\Omega$ that are in every member of $\mathcal C$ form a σ-algebra.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Two subsets of $\Omega$ with the same elements are equal, by [Sets](#interface-sets), and the cases below use [Excluded middle](#interface-excluded-middle) and [Definition by cases](#interface-definition-by-cases).
+
+*Part 2.* $\Omega \setminus \bigcap_n A_n = \bigcup_n (\Omega \setminus A_n)$, which is in $\mathcal F$, so its complement is too.
+
+*Part 1.* $A \cup B = \bigcup_n C_n$ with $C_0 := A$ and $C_n := B$ for $n \ge 1$; $A \cap B$ is the same with part 2; and $A \setminus B = A \cap (\Omega \setminus B)$.
+
+*Part 3.* If $I$ has no elements, the union is $\emptyset \in \mathcal F$. Otherwise some $s : \mathbb N \to I$ has {term}`range` $I$ ({term}`countable set`), and $\bigcup_{i \in I} A_i = \bigcup_{n \in \mathbb N} A_{s(n)}$.
+
+*Part 4.* $\Omega$ is in every member of $\mathcal C$, and complements and countable unions of sets in every member are in every member.
+:::
+::::
+
+(def-measurable-space)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-measurable space
+```
+:::
+::::
+
+## Measures
+
+(def-measure)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-measure
+```
+:::
+::::
+
+(def-probability-measure)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-probability measure
+```
+:::
+::::
+
+For example, on $\Omega = \{1, 2, \ldots, 6\}$ with its power set, $\mu(A) := (\text{number of elements of } A)/6$ is the probability measure of a fair die, and *counting measure* $\mu(A) :=$ the number of elements of $A$, or $\infty$ for an infinite $A$, is a measure on $\mathbb N$ that is not a probability measure. The most important example in this book is [Lebesgue measure](#def-lebesgue-measure), the length on $\mathbb R$ and the volume on $\mathbb R^n$. In probability, $\Omega$ is the set of outcomes, the elements of $\mathcal F$ are the events, and $\mu(A)$ is the probability of the event $A$.
+
+(lemma-measure-properties)=
+::::{prf:lemma} Properties of measures
+:enumerated: false
+
+Let $\mu$ be a {term}`measure` on a {term}`measurable space` $(\Omega, \mathcal F)$.
+
+1. *(finite additivity)* For pairwise disjoint $A_1, \ldots, A_k \in \mathcal F$, $\mu(A_1 \cup \cdots \cup A_k) = \mu(A_1) + \cdots + \mu(A_k)$ ({term}`extended nonnegative real addition`).
+2. *(monotonicity)* If $A \subseteq B$ are in $\mathcal F$, then $\mu(A) \le \mu(B)$, and $\mu(B \setminus A) = \mu(B) - \mu(A)$ when $\mu(B)$ is real.
+3. *(continuity from below)* If $A_0 \subseteq A_1 \subseteq \cdots$ are in $\mathcal F$, then $\mu\big(\bigcup_n A_n\big) = \sup_n \mu(A_n)$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+*Part 1.* Extend the sets by $A_n := \emptyset$ for $n > k$, using [Definition by cases](#interface-definition-by-cases), to a {term}`pairwise disjoint family` with the same union. The additivity of the measure, and $\mu(\emptyset) = 0$, give the infinite sum, whose partial sums stop growing after $k$ terms ({term}`infinite sum <Infinite sum of extended nonnegative reals>`).
+
+*Part 2.* $B$ is the disjoint union of $A$ and $B \setminus A$, which is in $\mathcal F$ by [Operations in a σ-algebra](#lemma-sigma-algebra-intersection), so $\mu(B) = \mu(A) + \mu(B \setminus A) \ge \mu(A)$ by part 1 and part 2 of [Arithmetic of [0, ∞]](#lemma-extended-arithmetic). If $\mu(B)$ is real, so are both terms, and the equation is one in $\mathbb R$.
+
+*Part 3.* Let $B_0 := A_0$ and $B_n := A_n \setminus A_{n - 1}$ for $n \ge 1$. They are pairwise disjoint, in $\mathcal F$, and $A_N = B_0 \cup \cdots \cup B_N$, so $\bigcup_n A_n = \bigcup_n B_n$. By additivity and part 1, $\mu\big(\bigcup_n A_n\big) = \sum_n \mu(B_n)$, the supremum of the partial sums $\mu(B_0) + \cdots + \mu(B_N) = \mu(A_N)$.
+:::
+::::

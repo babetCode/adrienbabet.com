@@ -1,276 +1,403 @@
-%% The Schur complement theorem for positive semidefinite block matrices, from the interface:
-%% the goal G, through block matrices, inverses, transposes, products of matrices and vectors,
-%% dot products and finite sums. Below the interface (interface.mmd, whole here), either
-%% foundation proves its items: set-theory.mmd and type-theory.mmd.
-%% contains: interface.mmd
+%% The Linear algebra chapter, from the interface and the Calculus chapter: vectors and
+%% matrices, block matrices, inverses, subspaces and rank, determinants, the Schur complement
+%% and the matrix identities of the Kalman filter, positive definite matrices, the spectral
+%% theorem and orthogonal projections.
 %% assumes: interface.mmd
 %% Drawn by the zoomable Mermaid widget (static/widgets/mermaid/) on sites/math/linalg.md.
 %% Each node points to what it depends on: --> to the definitions its statement, definiens or
-%% proof uses, -.-> to the lemmas, theorems and items its proof uses. An arrow --> to an item
-%% of the interface goes to the item that provides an object the node uses (ℝ, I ⊔ J with
-%% [f, g], an element defined by cases), and an arrow -.-> to one goes to the item whose facts
-%% its proof uses. The definition of the inverse points with -.-> to the uniqueness of
-%% inverses, which makes it well defined.
-%% In the labels, (A B; C D) is the block matrix with A and B over C and D, [x, y] is the
-%% vector on I ⊔ J that is x through ι₁ and y through ι₂, and 1 is the identity matrix.
-%% A law of ℝ that a proof uses (associativity, (a + b) − b = a, …) points to the item
-%% "ℝ is an ordered field", from whose laws it follows.
+%% proof uses, and to the interface items that provide the objects it uses; -.-> to the lemmas,
+%% theorems and items its proof uses. A definition's -.-> arrows go to the results that make it
+%% well defined. The nodes it uses from the Calculus chapter (calculus.mmd) are drawn in their
+%% own box, with the labels they have there, and the interface nodes it uses at the bottom.
+%% The laws of logic and equality, which every proof uses, are left out. A law of ℝ that a
+%% proof uses points to the item "ℝ is an ordered field". In the labels, [A B; C D] is the
+%% block matrix with A and B over C and D, [x; y] is x stacked over y, M ⪰ 0 says that M is
+%% positive semidefinite and M ≻ 0 that it is positive definite.
 flowchart TB
 
-  %% ───────── Goal ─────────
-  G{{"The Schur complement theorem: for a positive definite, invertible D,<br/>(A B; Bᵀ D) is positive semidefinite exactly when A − BD⁻¹Bᵀ is"}}
-
-  %% ───────── The Schur complement ─────────
-  subgraph LS["Positive semidefinite matrices and the Schur complement"]
-    SYMM["symmetric matrix: an I × I matrix M with Mᵀ = M"]
-    PSD["positive semidefinite matrix: a symmetric I × I matrix M, for I finite,<br/>with 0 ≤ x · Mx for every vector x on I"]
-    PD["positive definite matrix: a symmetric I × I matrix M, for I finite,<br/>with 0 #lt; x · Mx for every vector x on I with xᵢ ≠ 0 for some i ∈ I"]
-    LEM_PDPSD(["Positive definite matrices are positive semidefinite"])
-    LEM_SYMMBLOCK(["Symmetric block matrices: Pᵀ = P → (BᵀPB)ᵀ = BᵀPB;<br/>(A B; C D) is symmetric ↔ Aᵀ = A, Bᵀ = C, Cᵀ = B and Dᵀ = D;<br/>for a symmetric, invertible A, (A B; Bᵀ D) is symmetric ↔ D − BᵀA⁻¹B is"])
-    THM_SCHUREQ(["The Schur complement identity: for a symmetric, invertible A and v := A⁻¹(By),<br/>[x, y] · (A B; Bᵀ D)[x, y] = (x + v) · A(x + v) + y · (D − BᵀA⁻¹B)y"])
-    THM_FB11(["Schur complement of the upper left block: for a positive definite, invertible A,<br/>(A B; Bᵀ D) is positive semidefinite exactly when D − BᵀA⁻¹B is"])
-    LEM_PSDSWAP(["Swapping the blocks: (A B; C D) is positive semidefinite<br/>exactly when (D C; B A) is"])
+  subgraph LA_S_PROJ["Orthogonal projections"]
+    LA_MINNORM(["Minimum-norm solutions: k* = Q⁻¹W(WᵀQ⁻¹W)⁻¹e is the solution of Wᵀk = e<br/>with the least kᵀQk"])
+    LA_UPDATE(["Updating a projection: the projection onto v₁, …, vₖ, w₁, …, wₗ is the projection onto the vᵢ<br/>plus the projection onto the innovations w̃ⱼ, each wⱼ minus its projection onto the vᵢ"])
+    LA_PROJTHM(["The orthogonal projection: u − p is orthogonal to every vⱼ; ‖u − w‖² = ‖u − p‖² + ‖p − w‖²;<br/>p is the only combination with that orthogonality; ‖u − p‖² = ‖u‖² − bᵀG⁻¹b"])
+    LA_PROJ["orthogonal projection: p := Σⱼ cⱼ vⱼ with c = G⁻¹b and bⱼ = ⟨u, vⱼ⟩"]
+    LA_GRAMLEM(["Gram matrices: ⟨Σ aᵢvᵢ, Σ bⱼvⱼ⟩ = aᵀGb; G ⪰ 0; if G is invertible, G ≻ 0<br/>and the inner products with the vᵢ determine the coefficients"])
+    LA_GRAMM["Gram matrix: Gᵢⱼ := ⟨vᵢ, vⱼ⟩"]
+    LA_SPANV["span in a vector space: the linear combinations of v₁, …, vₖ"]
+    LA_LCV["linear combination in a vector space: Σⱼ cⱼ vⱼ, by recursion on k"]
+    LA_CSSIP(["Cauchy–Schwarz inequality: ⟨u, v⟩² ≤ ⟨u, u⟩ ⟨v, v⟩"])
+    LA_ORTHV["orthogonal vectors: ⟨u, v⟩ = 0"]
+    LA_SNORM["seminorm: ‖v‖ := √⟨v, v⟩"]
+    LA_SIP["semi-inner product: symmetric, linear in each argument, with 0 ≤ ⟨v, v⟩"]
+    LA_VS["real vector space: a set V with 0, u + v and cv obeying the laws of vectors"]
   end
 
-  %% ───────── Block matrices ─────────
-  subgraph BK["Block matrices"]
-    BLOCK["block matrix (A B; C D): the (I₁ ⊔ I₂) × (J₁ ⊔ J₂) matrix<br/>with row [Aᵢ, Bᵢ] at ι₁(i) and row [Cᵢ, Dᵢ] at ι₂(i)"]
-    LEM_DISJFUN(["Functions on a disjoint union: z = [z ∘ ι₁, z ∘ ι₂] for every z : K ⊔ L → Y"])
-    LEM_BLOCKVEC(["Products with block matrices: (A B; C D)[x, y] = [Ax + By, Cx + Dy],<br/>[u, w] · [u′, w′] = u · u′ + w · w′,<br/>[x, y] · (A B; C D)[x, y] = x · Ax + x · By + y · Cx + y · Dy"])
-    LEM_BLOCKT(["Transposes of block matrices: (A B; C D)ᵀ = (Aᵀ Cᵀ; Bᵀ Dᵀ),<br/>and (A B; C D) = (A′ B′; C′ D′) ↔ A = A′, B = B′, C = C′ and D = D′"])
+  subgraph LA_S_SPEC["The spectral theorem"]
+    LA_WHITEN(["Whitening: R^(−1/2) ≻ 0, R^(−1/2) R^(−1/2) = R⁻¹ and R^(−1/2) R R^(−1/2) = I"])
+    LA_INVSQRT["inverse square root: R^(−1/2) := (R^(1/2))⁻¹"]
+    LA_MSQRT["matrix square root: M^(1/2) := the S ⪰ 0 with SS = M"]
+    LA_PSDSQRT(["Square roots of positive semidefinite matrices: exactly one S ⪰ 0 has S² = M"])
+    LA_DEFEVAL(["Eigenvalues of positive semidefinite matrices: M ⪰ 0 ↔ every Λⱼⱼ ≥ 0,<br/>and M ≻ 0 ↔ every Λⱼⱼ is positive"])
+    LA_SPECTRAL(["The spectral theorem: M = QΛQᵀ for symmetric M,<br/>with Q orthogonal and Λ diagonal, of eigenvalues"])
+    LA_SYMEVEC(["Symmetric matrices have eigenvectors: a unit vector q maximizing xᵀMx<br/>over the unit vectors has Mq = (qᵀMq) q"])
+    LA_HOUSE(["Householder reflections: for ‖q‖ = 1, a symmetric orthogonal Q has Qe₁ = q"])
+    LA_ORTHLEM(["Orthogonal matrices: Qᵀ, QQ′ and [Q″ 0; 0 Q] are orthogonal; ‖Qx‖ = ‖x‖"])
+    LA_DIAG["diagonal matrix: Λᵢⱼ = 0 for i ≠ j"]
+    LA_ORTH["orthogonal matrix: QᵀQ = I and QQᵀ = I"]
+    LA_EVAL["eigenvalue: λ with Mv = λv for some eigenvector v"]
+    LA_EVEC["eigenvector: v ≠ 0 with Mv = λv for some λ"]
   end
 
-  %% ───────── Vectors and matrices ─────────
-  subgraph MX["Vectors and matrices"]
-    VECTOR["vector on I: a function x : I → ℝ, with entries xᵢ := x(i)"]
-    MATRIX["I × J matrix: a family (Mᵢ)_(i ∈ I) of vectors on J, its rows,<br/>with entries Mᵢⱼ := Mᵢ(j)"]
-    VECSUM["vector sum: (x + y)ᵢ := xᵢ + yᵢ"]
-    MATDIFF["matrix difference: (M − N)ᵢⱼ := Mᵢⱼ − Nᵢⱼ"]
-    TRANSPOSE["transpose: the J × I matrix Mᵀ with (Mᵀ)ⱼᵢ := Mᵢⱼ"]
-    DOT["dot product: u · v := Σ_(i ∈ I) uᵢvᵢ, for I finite"]
-    MATVEC["matrix-vector product: (Mx)ᵢ := Σ_(j ∈ J) Mᵢⱼxⱼ, for J finite"]
-    MATMUL["matrix product: (MN)ᵢₖ := Σ_(j ∈ J) MᵢⱼNⱼₖ, for J finite"]
-    IDENTITY["identity matrix 1 on I: 1ᵢⱼ := 1 if i = j, and 0 otherwise"]
-    INVERTIBLE["invertible matrix: an I × I matrix A, for I finite,<br/>with AB = 1 and BA = 1 for some I × I matrix B"]
-    INVERSE["inverse of an invertible A: the I × I matrix A⁻¹<br/>with AA⁻¹ = 1 and A⁻¹A = 1"]
-    THM_DOT(["Laws of the dot product: u · v = v · u, (u + v) · w = u · w + v · w,<br/>u · (v + w) = u · v + u · w, and u · v = 0 when uᵢ = 0 for every i"])
-    THM_MATMUL(["Laws of products: (MN)P = M(NP), (MN)z = M(Nz), M(x + y) = Mx + My,<br/>u · (M − M′)x = u · Mx − u · M′x"])
-    THM_MATONE(["Laws of the identity matrix: 1M = M, M1 = M and 1x = x"])
-    THM_TRANSPOSE(["Laws of the transpose: (Mᵀ)ᵀ = M, (M − M′)ᵀ = Mᵀ − M′ᵀ,<br/>(MN)ᵀ = NᵀMᵀ, 1ᵀ = 1 and u · Mᵀw = w · Mu"])
-    LEM_INVUNIQUE(["Uniqueness of inverses: AB = 1 and CA = 1 imply C = B"])
-    LEM_INVERSE(["Laws of the inverse: CA = 1 implies C = A⁻¹,<br/>and Aᵀ = A implies (A⁻¹)ᵀ = A⁻¹"])
+  subgraph LA_S_DEF["Positive definite matrices"]
+    LA_QUADMIN(["Minimizing a quadratic function: ξᵀMξ − 2bᵀξ + c, for M ≻ 0, has the only minimizer M⁻¹b,<br/>where its gradient 2(Mξ − b) vanishes"])
+    LA_MINZR["minimizer: s* with f(s*) ≤ f(s) for every s; argmin f when it is the only one"]
+    LA_GRAM(["Weighted Gram matrices: AᵀR⁻¹A ≻ 0 for A of full column rank and R ≻ 0"])
+    LA_PDINV(["Positive definite matrices are invertible: P⁻¹ ≻ 0 and det P is positive;<br/>a symmetric 2 × 2 matrix with a positive corner and determinant is positive definite"])
+    LA_CHOL(["Cholesky factorization: P = LLᵀ with L lower triangular with positive diagonal"])
+    LA_SCHURTHM(["The Schur complement theorem: for D ≻ 0 invertible, M ⪰ 0 ↔ M/D ⪰ 0<br/>and M ≻ 0 ↔ M/D ≻ 0; likewise with A"])
+    LA_SQUARE(["Completing the square: [x; y]ᵀM[x; y] = (x + A⁻¹By)ᵀA(x + A⁻¹By) + yᵀ(M/A)y,<br/>and likewise with D"])
+    LA_CONGR(["Congruence: BᵀMB ⪰ 0 for M ⪰ 0, and BᵀMB ≻ 0 for M ≻ 0 and B of full column rank;<br/>sums and positive multiples; diagonal blocks"])
+    LA_LOEWNERLAWS(["Laws of the trace and the Loewner order: tr is linear, tr(KG) = tr(GK), tr(xyᵀ) = xᵀy;<br/>⪯ is a partial order, kept by A ↦ KAKᵀ, and A ⪯ B → tr A ≤ tr B"])
+    LA_TRACE["trace: tr A := Σᵢ Aᵢᵢ"]
+    LA_LOEWNER["Loewner order: A ⪯ B when B − A is positive semidefinite"]
+    LA_PDPSD(["Positive definite matrices are positive semidefinite; for M ⪰ 0, xᵀMx = 0 → Mx = 0;<br/>diagonal entries are nonnegative, or positive"])
+    LA_PD["positive definite matrix: symmetric, with 0 #lt; xᵀMx for every x ≠ 0"]
+    LA_PSD["positive semidefinite matrix: symmetric, with 0 ≤ xᵀMx for every x"]
   end
 
-  subgraph INUM["Interface: Natural and real numbers"]
-    IF_RCOMPLETE(["ℝ is complete: every nonempty subset of ℝ that is bounded above<br/>has a least upper bound, so ℝ is a complete ordered field"])
+  subgraph LA_S_SCHUR["The Schur complement"]
+    LA_BTRISYS(["Block-tridiagonal systems: with D̄₁ := D₁ and D̄ₖ := Dₖ − EₖD̄ₖ₋₁⁻¹Eₖᵀ invertible, M is invertible;<br/>forward elimination and back substitution solve Mx = b; the diagonal blocks of M⁻¹ by a backward recursion"])
+    LA_DETLEMMA(["Matrix determinant lemma: det(R + HPHᵀ) = det R det P det(P⁻¹ + HᵀR⁻¹H)"])
+    LA_PUSH(["Push-through identity: CUᵀ(A + UCUᵀ)⁻¹ = (C⁻¹ + UᵀA⁻¹U)⁻¹UᵀA⁻¹"])
+    LA_WOODBURY(["Woodbury matrix identity: (A + UCV)⁻¹ = A⁻¹ − A⁻¹U(C⁻¹ + VA⁻¹U)⁻¹VA⁻¹"])
+    LA_SYMBLOCK(["Symmetric block matrices: [A B; C D] is symmetric ↔ Aᵀ = A, Dᵀ = D and C = Bᵀ;<br/>then M/D and M/A are symmetric"])
+    LA_BLOCKINV(["Inverse and determinant of a block matrix: M is invertible exactly when M/A is,<br/>with M⁻¹ in blocks; det M = det A det(M/A); likewise with D"])
+    LA_LDU(["Block LDU factorization: M = [I BD⁻¹; 0 I][M/D 0; 0 D][I 0; D⁻¹C I], and likewise with A"])
+    LA_SCHUR["Schur complement: M/D := A − BD⁻¹C, and M/A := D − CA⁻¹B"]
+  end
+
+  subgraph LA_S_DET["Determinants"]
+    LA_DETBLOCK(["Determinants of block-triangular matrices: det [A 0; C D] = det A det D = det [A B; 0 D]"])
+    LA_DETPROD(["Determinants of products: det(AB) = det A det B, det(cA) = cⁿ det A,<br/>and det(A⁻¹) = 1/det A"])
+    LA_DETUNIQ(["Determinants are determined by their rules: δ(A) = det(A) δ(I)"])
+    LA_DETTRI(["Determinants of triangular matrices: det I = 1 and det L = ∏ Lᵢᵢ;<br/>a zero first column gives 0"])
+    LA_DETROWS(["Rules for rows: det is linear in each row and 0 when two rows are equal;<br/>exchanging two rows changes its sign"])
+    LA_DET["determinant: det [a] := a, and det A := Σⱼ (−1)^(1+j) A₁ⱼ det A^(1,j)"]
+    LA_MINOR["minor matrix A^(i,j): A without row i and column j"]
+    LA_FPROD["finite product: ∏ of no numbers := 1, and ∏ of a₁, …, aₙ₊₁ := (∏ of a₁, …, aₙ) aₙ₊₁"]
+  end
+
+  subgraph LA_S_RANK["Subspaces and rank"]
+    LA_RANKTHM(["Rank: rank A ≤ m and ≤ n; full column rank ↔ independent columns ↔ (Ax = 0 → x = 0);<br/>rank Aᵀ = rank A"])
+    LA_FRR["full row rank: rank A = m"]
+    LA_FCR["full column rank: rank A = n"]
+    LA_RANK["rank: rank A := dim col A"]
+    LA_DIM["dimension: dim V := the number of vectors in a basis of V"]
+    LA_DIMTHM(["Dimension: every subspace of ℝⁿ has a basis, and its bases have the same size, at most n"])
+    LA_BASIS["basis of V: linearly independent vectors in V whose span is V"]
+    LA_STEINITZ(["Steinitz exchange lemma: k independent vectors in the span of l vectors have k ≤ l"])
+    LA_HOMOG(["More unknowns than equations: Bx = 0 has a solution x ≠ 0 when B has fewer rows than columns"])
+    LA_INDEP["linearly independent: Σⱼ cⱼ vⱼ = 0 only for c = 0"]
+    LA_COLSP["column space: col A := {Ax : x ∈ ℝⁿ}"]
+    LA_SPAN["span(v₁, …, vₖ): the linear combinations of v₁, …, vₖ"]
+    LA_SUBSP["subspace V ⊆ ℝⁿ: 0 ∈ V, and V is closed under sums and scalar multiples"]
+    LA_LINCOMB["linear combination: (Σⱼ cⱼ vⱼ)ᵢ := Σⱼ cⱼ (vⱼ)ᵢ"]
+    LA_COLS["matrix of columns [v₁ ⋯ vₖ]: the n × k matrix with columns v₁, …, vₖ"]
+  end
+
+  subgraph LA_S_INV["Inverses"]
+    LA_TRIINV(["Inverses of triangular matrices: a nonzero diagonal makes them invertible,<br/>with a triangular inverse"])
+    LA_UPPER["upper triangular matrix: Uᵢⱼ = 0 for j #lt; i"]
+    LA_LOWER["lower triangular matrix: Lᵢⱼ = 0 for i #lt; j"]
+    LA_BTRIINV(["Inverses of block-triangular matrices: [A 0; C D]⁻¹ = [A⁻¹ 0; −D⁻¹CA⁻¹ D⁻¹],<br/>and likewise for upper and block-diagonal matrices"])
+    LA_INVLAWS(["Laws of the inverse: one-sided inverses; (A⁻¹)⁻¹ = A; (AB)⁻¹ = B⁻¹A⁻¹;<br/>(Aᵀ)⁻¹ = (A⁻¹)ᵀ; (cA)⁻¹ = c⁻¹A⁻¹; Ax = 0 → x = 0; [a]⁻¹ = [1/a]"])
+    LA_INV["inverse matrix: A⁻¹, the B with AB = I and BA = I"]
+    LA_INVUNIQ(["Uniqueness of inverses: AB = I and CA = I imply C = B"])
+    LA_INVBLE["invertible matrix: AB = Iₙ and BA = Iₙ for some B"]
+  end
+
+  subgraph LA_S_BLOCK["Block matrices"]
+    LA_MANYBLOCKS(["Computing with many blocks: (MN)_[k,l] = Σⱼ M_[k,j] N_[j,l] and (Mᵀ)_[l,k] = (M_[k,l])ᵀ;<br/>the 2 × 2 partition into the first block and the rest"])
+    LA_BTRI["block tridiagonal matrix: M_[k,l] = 0 for k + 1 #lt; l or l + 1 #lt; k"]
+    LA_BDIAG["block diagonal matrix: M_[k,l] = 0 for k ≠ l"]
+    LA_BLOCKOF["block of a matrix: (M_[k,l])ᵢⱼ := M at row (k − 1)s + i and column (l − 1)t + j"]
+    LA_BLOCKT(["Transposes and equality of block matrices: [A B; C D]ᵀ = [Aᵀ Cᵀ; Bᵀ Dᵀ];<br/>equal exactly when the blocks are; every matrix is one; I = [I 0; 0 I]"])
+    LA_BLOCKPROD(["Products with block matrices: [A B; C D][x; y] = [Ax + By; Cx + Dy];<br/>products, sums and quadratic forms block by block"])
+    LA_BLOCK["block matrix [A B; C D]: the entries of A, B, C and D in the four corners"]
+    LA_LSTACK(["Stacked vectors: every z is [x; y] for exactly one pair;<br/>sums, multiples and dot products split"])
+    LA_STACK["stacked vector [x; y]: coordinates xᵢ for i ≤ m and yⱼ at m + j"]
+    LA_SPLIT(["Splitting a sum: the sum over 1, …, m + n is the sum over 1, …, m<br/>plus the sum of f(m + j) over 1, …, n; and likewise for q blocks of t"])
+  end
+
+  subgraph LA_S_MAT["Vectors and matrices"]
+    LA_CS(["Cauchy–Schwarz and triangle inequalities: |xᵀy| ≤ ‖x‖ ‖y‖ and ‖x + y‖ ≤ ‖x‖ + ‖y‖"])
+    LA_NORM["Euclidean norm: ‖x‖ := √(xᵀx)"]
+    LA_DOTLAWS(["Laws of the dot product: symmetric and bilinear; xᵀx ≥ 0, and 0 only for x = 0;<br/>eᵢᵀx = xᵢ; uᵀAx = (Aᵀu)ᵀx; A(xxᵀ)Aᵀ = (Ax)(Ax)ᵀ"])
+    LA_BIL["bilinear form: xᵀAy := xᵀ(Ay)"]
+    LA_OUTER["outer product: (xyᵀ)ᵢⱼ := xᵢ yⱼ"]
+    LA_DOT["dot product: xᵀy := Σᵢ xᵢ yᵢ"]
+    LA_TLAWS(["Laws of the transpose: (Aᵀ)ᵀ = A, (A + B)ᵀ = Aᵀ + Bᵀ, (cA)ᵀ = cAᵀ, (AB)ᵀ = BᵀAᵀ, Iᵀ = I;<br/>BᵀSB is symmetric for symmetric S"])
+    LA_SYM["symmetric matrix: Aᵀ = A"]
+    LA_T["transpose: (Aᵀ)ⱼᵢ := Aᵢⱼ"]
+    LA_IDLAWS(["Laws of the identity matrix: IA = A = AI and Ix = x;<br/>Aeⱼ is column j, and x = Σⱼ xⱼ eⱼ"])
+    LA_EI["standard basis vector: (eᵢ)ⱼ := δᵢⱼ"]
+    LA_ID["identity matrix: (Iₙ)ᵢⱼ := δᵢⱼ"]
+    LA_DELTA["Kronecker delta: δᵢⱼ := 1 if i = j, and 0 otherwise"]
+    LA_PRODLAWS(["Laws of products: (AB)C = A(BC), distributivity, scalars,<br/>products with 0, and the columns of AB"])
+    LA_MM["matrix multiplication: (AB)ᵢₖ := Σⱼ Aᵢⱼ Bⱼₖ"]
+    LA_MV["matrix-vector product: (Ax)ᵢ := Σⱼ Aᵢⱼ xⱼ"]
+    LA_ARITH(["Arithmetic of vectors and matrices: the laws of sums and scalar multiples"])
+    LA_ZERO["zero matrix: every entry 0"]
+    LA_MSCAL["scalar multiple of a matrix: (cA)ᵢⱼ := c Aᵢⱼ"]
+    LA_MDIFF["matrix difference: (A − B)ᵢⱼ := Aᵢⱼ − Bᵢⱼ"]
+    LA_MSUM["matrix sum: (A + B)ᵢⱼ := Aᵢⱼ + Bᵢⱼ"]
+    LA_COL["column j of A: the vector of A₁ⱼ, …, Aₘⱼ"]
+    LA_MAT["matrix A ∈ ℝ^(m×n): rows A(i) ∈ ℝⁿ, with entries Aᵢⱼ"]
+    LA_VSCAL["scalar multiple of a vector: (cx)ᵢ := c xᵢ"]
+    LA_VDIFF["vector difference: (x − y)ᵢ := xᵢ − yᵢ"]
+    LA_VSUM["vector sum: (x + y)ᵢ := xᵢ + yᵢ"]
+    LA_VEC["vector in ℝⁿ: an element of ℝⁿ, written as a column"]
+  end
+
+  LA_MINNORM --> LA_PD & LA_FCR & LA_INV & LA_BIL
+  LA_MINNORM -.-> LA_GRAM & LA_PRODLAWS & LA_DOTLAWS
+  LA_UPDATE --> LA_PROJ & LA_GRAMM & LA_INVBLE & LA_SPANV & LA_SCHUR
+  LA_UPDATE -.-> LA_GRAMLEM & LA_CONGR & LA_PDINV & LA_SCHURTHM & LA_PROJTHM
+  LA_PROJTHM --> LA_PROJ & LA_ORTHV & LA_SNORM & LA_SPANV
+  LA_PROJTHM -.-> LA_GRAMLEM & LA_INVLAWS
+  LA_PROJ --> LA_GRAMM & LA_INVBLE & LA_INV & LA_LCV & LA_SPANV & LA_MV
+  LA_GRAMLEM --> LA_GRAMM & LA_LCV & LA_BIL & LA_PSD & LA_PD & LA_INVBLE
+  LA_GRAMLEM -.-> IF_FSUM & LA_PDPSD & LA_INVLAWS
+  LA_GRAMM --> LA_SIP & LA_MAT
+  LA_SPANV --> LA_LCV
+  LA_LCV --> LA_VS & IF_NAT
+  LA_CSSIP --> LA_SIP & LA_SNORM & LA_VS
+  LA_CSSIP -.-> CA_SQRTTHM & IF_RFIELD
+  LA_ORTHV --> LA_SIP
+  LA_SNORM --> LA_SIP & CA_SQRT
+  LA_SIP --> LA_VS
+  LA_VS --> IF_SET & IF_REALDEF
+
+  LA_WHITEN --> LA_PD & LA_INVSQRT & LA_MSQRT & LA_INV
+  LA_WHITEN -.-> LA_PSDSQRT & LA_PDINV & LA_INVLAWS
+  LA_INVSQRT --> LA_PD & LA_INV & LA_MSQRT
+  LA_INVSQRT -.-> LA_PSDSQRT & LA_PDINV
+  LA_MSQRT --> LA_PSD & LA_MM
+  LA_MSQRT -.-> LA_PSDSQRT
+  LA_PSDSQRT --> LA_PSD & LA_PD & LA_MM & LA_DIAG & CA_SQRT
+  LA_PSDSQRT -.-> LA_SPECTRAL & LA_DEFEVAL & LA_DOTLAWS & LA_PDPSD
+  LA_DEFEVAL --> LA_PSD & LA_PD
+  LA_DEFEVAL -.-> LA_SPECTRAL & LA_DOTLAWS & LA_PRODLAWS
+  LA_SPECTRAL --> LA_SYM & LA_ORTH & LA_DIAG & LA_EVAL & LA_EVEC & IF_NATDEF
+  LA_SPECTRAL -.-> LA_SYMEVEC & LA_HOUSE & LA_TLAWS & LA_SYMBLOCK & LA_ORTHLEM & LA_BLOCKPROD & LA_PRODLAWS
+  LA_SYMEVEC --> LA_SYM & LA_EVEC & LA_EVAL & LA_NORM & LA_BIL & CA_CLOSED & CA_BDD & CA_CONT & CA_DIST
+  LA_SYMEVEC -.-> CA_OPENCLOSED & CA_CONTLAWS & CA_EVT & LA_DOTLAWS & IF_RFIELD
+  LA_HOUSE --> LA_SYM & LA_ORTH & LA_NORM & LA_EI & LA_OUTER
+  LA_HOUSE -.-> LA_DOTLAWS & LA_PRODLAWS & IF_RFIELD
+  LA_ORTHLEM --> LA_ORTH & LA_NORM & LA_BLOCK
+  LA_ORTHLEM -.-> LA_TLAWS & LA_PRODLAWS & LA_BLOCKT & LA_BLOCKPROD & LA_DOTLAWS
+  LA_DIAG --> LA_MAT
+  LA_ORTH --> LA_T & LA_ID & LA_MM
+  LA_EVAL --> LA_EVEC & LA_MV
+  LA_EVEC --> LA_MV & LA_VSCAL & LA_VEC
+
+  LA_QUADMIN --> LA_PD & LA_BIL & LA_DOT & LA_INV & LA_MINZR & CA_GRAD & CA_PARTIAL & LA_EI
+  LA_QUADMIN -.-> LA_PDINV & LA_DOTLAWS & CA_DIFFRULES & LA_INVLAWS
+  LA_MINZR --> IF_SET & IF_REALDEF
+  LA_GRAM --> LA_FCR & LA_PD & LA_INV & LA_T
+  LA_GRAM -.-> LA_PDINV & LA_CONGR
+  LA_PDINV --> LA_PD & LA_INVBLE & LA_INV & LA_DET & LA_FCR & LA_FPROD
+  LA_PDINV -.-> LA_CHOL & LA_TRIINV & LA_INVLAWS & LA_CONGR & LA_RANKTHM & LA_DETPROD & LA_DETTRI & LA_SCHURTHM
+  LA_CHOL --> LA_PD & LA_LOWER & LA_T & LA_SCHUR & CA_SQRT & IF_NATDEF
+  LA_CHOL -.-> LA_BLOCKT & LA_SYMBLOCK & LA_PDPSD & LA_INVLAWS & LA_SCHURTHM & LA_BLOCKPROD & LA_DOTLAWS
+  LA_SCHURTHM --> LA_SYM & LA_BLOCK & LA_SCHUR & LA_PD & LA_PSD & LA_INVBLE
+  LA_SCHURTHM -.-> LA_SYMBLOCK & LA_SQUARE & LA_PDPSD
+  LA_SQUARE --> LA_SYM & LA_BLOCK & LA_SCHUR & LA_BIL & LA_INVBLE & LA_INV & LA_STACK
+  LA_SQUARE -.-> LA_BLOCKPROD & LA_DOTLAWS & LA_PRODLAWS
+  LA_CONGR --> LA_PSD & LA_PD & LA_T & LA_FCR & LA_BLOCK
+  LA_CONGR -.-> LA_TLAWS & LA_BLOCKT & LA_DOTLAWS & LA_RANKTHM & LA_PRODLAWS & LA_BLOCKPROD & LA_LSTACK
+  LA_LOEWNERLAWS --> LA_TRACE & LA_LOEWNER & LA_OUTER & LA_DOT & LA_PSD & LA_MM & LA_T
+  LA_LOEWNERLAWS -.-> IF_FSUM & LA_DOTLAWS & LA_PRODLAWS & LA_PDPSD & LA_IDLAWS & LA_TLAWS
+  LA_TRACE --> LA_MAT & IF_FSUMDEF
+  LA_LOEWNER --> LA_SYM & LA_PSD & LA_MDIFF
+  LA_PDPSD --> LA_PD & LA_PSD & LA_EI
+  LA_PDPSD -.-> LA_PRODLAWS & LA_DOTLAWS & IF_RFIELD
+  LA_PD --> LA_SYM & LA_BIL & IF_LT
+  LA_PSD --> LA_SYM & LA_BIL
+
+  LA_BTRISYS --> LA_BTRI & LA_BLOCKOF & LA_INVBLE & LA_INV & LA_SCHUR & LA_MV & IF_NATDEF
+  LA_BTRISYS -.-> LA_MANYBLOCKS & LA_BLOCKINV & LA_PRODLAWS & LA_BLOCKPROD
+  LA_DETLEMMA --> LA_INVBLE & LA_DET & LA_INV & LA_T & LA_SCHUR
+  LA_DETLEMMA -.-> LA_BLOCKINV & LA_INVLAWS & LA_DETPROD
+  LA_PUSH --> LA_INVBLE & LA_INV & LA_T
+  LA_PUSH -.-> LA_PRODLAWS
+  LA_WOODBURY --> LA_INVBLE & LA_INV & LA_SCHUR
+  LA_WOODBURY -.-> LA_BLOCKINV & LA_INVLAWS & LA_BLOCKT
+  LA_SYMBLOCK --> LA_SYM & LA_BLOCK & LA_SCHUR & LA_T
+  LA_SYMBLOCK -.-> LA_BLOCKT & LA_TLAWS & LA_INVLAWS
+  LA_BLOCKINV --> LA_SCHUR & LA_INV & LA_INVBLE & LA_BLOCK & LA_DET
+  LA_BLOCKINV -.-> LA_LDU & LA_BTRIINV & LA_INVLAWS & LA_BLOCKT & LA_DETPROD & LA_DETBLOCK & LA_DETTRI
+  LA_LDU --> LA_SCHUR & LA_BLOCK & LA_ID & LA_ZERO & LA_INVBLE
+  LA_LDU -.-> LA_BLOCKPROD & LA_PRODLAWS
+  LA_SCHUR --> LA_BLOCK & LA_INV & LA_INVBLE & LA_MM & LA_MDIFF
+
+  LA_DETBLOCK --> LA_BLOCK & LA_DET & LA_ZERO & LA_MINOR
+  LA_DETBLOCK -.-> LA_BLOCKPROD & LA_IDLAWS & LA_DETPROD & LA_DETTRI
+  LA_DETPROD --> LA_DET & LA_MM & LA_MSCAL & IF_POWER & LA_INVBLE & LA_INV
+  LA_DETPROD -.-> LA_DETROWS & LA_DETUNIQ & LA_IDLAWS & LA_PRODLAWS & LA_DETTRI
+  LA_DETUNIQ --> LA_DET & LA_ID & LA_EI & LA_LINCOMB & LA_MINOR
+  LA_DETUNIQ -.-> LA_DETROWS & IF_FSUM
+  LA_DETTRI --> LA_DET & LA_ID & LA_LOWER & LA_UPPER & LA_FPROD & LA_MINOR
+  LA_DETROWS --> LA_DET & LA_MINOR & IF_CASESDEF & IF_NATDEF
+  LA_DETROWS -.-> IF_FSUM & IF_RFIELD & IF_CASES
+  LA_DET --> LA_MINOR & IF_POWER & IF_FSUMDEF & IF_NAT
+  LA_MINOR --> LA_MAT & IF_CASESDEF
+  LA_FPROD --> IF_REALDEF & IF_NAT
+
+  LA_RANKTHM --> LA_RANK & LA_FCR & LA_FRR & LA_INDEP & LA_T & LA_LINCOMB & LA_COLSP & LA_SPAN & LA_SUBSP & LA_BASIS & LA_COLS
+  LA_RANKTHM -.-> LA_STEINITZ & LA_DIMTHM & LA_PRODLAWS & LA_IDLAWS & LA_TLAWS
+  LA_FRR --> LA_RANK
+  LA_FCR --> LA_RANK
+  LA_RANK --> LA_DIM & LA_COLSP
+  LA_DIM --> LA_SUBSP & LA_BASIS
+  LA_DIM -.-> LA_DIMTHM
+  LA_DIMTHM --> LA_SUBSP & LA_BASIS & LA_INDEP & LA_SPAN
+  LA_DIMTHM -.-> LA_STEINITZ & CA_LLEAST
+  LA_BASIS --> LA_SUBSP & LA_INDEP & LA_SPAN
+  LA_STEINITZ --> LA_INDEP & LA_SPAN & LA_LINCOMB & LA_COLS
+  LA_STEINITZ -.-> LA_HOMOG & LA_PRODLAWS
+  LA_HOMOG --> LA_MV & LA_EI & IF_NATDEF
+  LA_HOMOG -.-> IF_RFIELD & LA_PRODLAWS
+  LA_INDEP --> LA_LINCOMB
+  LA_COLSP --> LA_MV
+  LA_SPAN --> LA_LINCOMB
+  LA_SUBSP --> LA_VSUM & LA_VSCAL & IF_SUBSETOF & CA_RN
+  LA_LINCOMB --> LA_VEC & IF_FSUMDEF
+  LA_COLS --> LA_VEC & LA_MAT & LA_COL
+
+  LA_TRIINV --> LA_LOWER & LA_UPPER & LA_INVBLE & LA_INV & IF_NATDEF
+  LA_TRIINV -.-> LA_INVLAWS & LA_BLOCKT & LA_BTRIINV
+  LA_UPPER --> LA_MAT
+  LA_LOWER --> LA_MAT
+  LA_BTRIINV --> LA_INVBLE & LA_INV & LA_BLOCK & LA_ZERO & LA_ID & LA_BDIAG & LA_BLOCKOF
+  LA_BTRIINV -.-> LA_BLOCKPROD & LA_PRODLAWS & LA_BLOCKT & LA_MANYBLOCKS
+  LA_INVLAWS --> LA_INV & LA_INVBLE & LA_T & LA_MM & LA_MSCAL & LA_MV & LA_SYM
+  LA_INVLAWS -.-> LA_INVUNIQ & LA_PRODLAWS & LA_IDLAWS & LA_TLAWS & IF_RFIELD
+  LA_INV --> LA_INVBLE & LA_MM & LA_ID
+  LA_INV -.-> LA_INVUNIQ
+  LA_INVUNIQ --> LA_MM & LA_ID
+  LA_INVUNIQ -.-> LA_IDLAWS & LA_PRODLAWS
+  LA_INVBLE --> LA_MAT & LA_MM & LA_ID
+
+  LA_MANYBLOCKS --> LA_BLOCKOF & LA_MM & LA_MV & LA_T & LA_BLOCK
+  LA_MANYBLOCKS -.-> LA_SPLIT & IF_FSUM & IF_FUNEXT
+  LA_BTRI --> LA_BLOCKOF & LA_ZERO
+  LA_BDIAG --> LA_BLOCKOF & LA_ZERO
+  LA_BLOCKOF --> LA_MAT
+  LA_BLOCKT --> LA_BLOCK & LA_T & LA_ID & LA_ZERO & LA_DELTA
+  LA_BLOCKT -.-> LA_SPLIT & IF_FUNEXT & LA_LSTACK
+  LA_BLOCKPROD --> LA_BLOCK & LA_MV & LA_MM & LA_STACK & LA_BIL & LA_MSUM
+  LA_BLOCKPROD -.-> LA_SPLIT & IF_FUNEXT & LA_LSTACK & LA_DOTLAWS
+  LA_BLOCK --> LA_MAT & IF_CASESDEF
+  LA_LSTACK --> LA_STACK & LA_VSUM & LA_VSCAL & LA_DOT
+  LA_LSTACK -.-> LA_SPLIT & IF_FUNEXT
+  LA_STACK --> LA_VEC & IF_CASESDEF
+  LA_SPLIT --> IF_FSUMDEF & IF_CRING & IF_NATDEF
+  LA_SPLIT -.-> CA_LSUMS & CA_LORDN
+
+  LA_CS --> LA_NORM & LA_DOT & CA_DIST
+  LA_CS -.-> LA_DOTLAWS & CA_SQRTTHM & IF_RFIELD
+  LA_NORM --> LA_DOT & CA_SQRT
+  LA_DOTLAWS --> LA_DOT & LA_OUTER & LA_BIL & LA_T & LA_EI & LA_MV
+  LA_DOTLAWS -.-> IF_FSUM & IF_RFIELD & IF_FUNEXT & IF_SUMPICK & CA_LDIST
+  LA_BIL --> LA_DOT & LA_MV
+  LA_OUTER --> LA_VEC & LA_MAT
+  LA_DOT --> LA_VEC & IF_FSUMDEF
+  LA_TLAWS --> LA_T & LA_MSUM & LA_MDIFF & LA_MSCAL & LA_MM & LA_ID & LA_SYM
+  LA_TLAWS -.-> IF_FUNEXT & IF_RFIELD & IF_FSUM & LA_PRODLAWS
+  LA_SYM --> LA_MAT & LA_T
+  LA_T --> LA_MAT
+  LA_IDLAWS --> LA_ID & LA_EI & LA_MM & LA_MV & LA_COL
+  LA_IDLAWS -.-> IF_CASES & IF_EM & IF_SUMPICK & IF_FUNEXT
+  LA_EI --> LA_VEC & LA_DELTA
+  LA_ID --> LA_MAT & LA_DELTA
+  LA_DELTA --> IF_CASESDEF & IF_NATDEF
+  LA_PRODLAWS --> LA_MM & LA_MV & LA_MSUM & LA_MSCAL & LA_VSUM & LA_VSCAL & LA_ZERO & LA_COL
+  LA_PRODLAWS -.-> IF_FUNEXT & IF_FSUM & IF_RFIELD
+  LA_MM --> LA_MAT & IF_FSUMDEF
+  LA_MV --> LA_MAT & LA_VEC & IF_FSUMDEF
+  LA_ARITH --> LA_VEC & LA_VSUM & LA_VDIFF & LA_VSCAL & LA_MAT & LA_MSUM & LA_MDIFF & LA_MSCAL & LA_ZERO
+  LA_ARITH -.-> IF_RFIELD & IF_FUNEXT
+  LA_ZERO --> LA_MAT
+  LA_MSCAL --> LA_MAT
+  LA_MDIFF --> LA_MAT & IF_MINUS
+  LA_MSUM --> LA_MAT
+  LA_COL --> LA_MAT & LA_VEC
+  LA_MAT --> CA_RN & IF_FUNSETDEF & IF_NATDEF
+  LA_VSCAL --> LA_VEC & IF_REALDEF
+  LA_VDIFF --> LA_VEC & IF_MINUS
+  LA_VSUM --> LA_VEC
+  LA_VEC --> CA_RN
+
+  subgraph X_CALCULUS["From the Calculus chapter"]
+    CA_GRAD["gradient: ∇f(x) := (∂f/∂x₁(x), …, ∂f/∂xₙ(x))"]
+    CA_PARTIAL["partial derivative: ∂f/∂xᵢ(x) := g′(0) for g(t) := f(x with xᵢ + t as its i-th coordinate)"]
+    CA_DIFFRULES(["Rules of differentiation: constants and t ↦ t; sums, multiples and products;<br/>the chain rule; differentiable → continuous; (tⁿ)′ = n tⁿ⁻¹;<br/>difference quotients along hₖ → 0"])
+    CA_EVT(["Extreme value theorem: a continuous function on a nonempty closed bounded subset of ℝⁿ,<br/>or on {t : a ≤ t ≤ b}, attains a largest and a least value"])
+    CA_OPENCLOSED(["Sets given by inequalities: {f #lt; c} and {c #lt; f} are open; {f ≤ c}, {c ≤ f} and {f = c} are closed;<br/>a closed set contains the limit of each convergent sequence of its points"])
+    CA_CONTLAWS(["Laws of continuity: constants, coordinates, sums, products, finite sums<br/>and 1/f are continuous; f(xₖ) → f(x) when xₖ → x"])
+    CA_CONT["continuous function f : S → ℝ: for x ∈ S and 0 #lt; ε, some 0 #lt; δ has<br/>|f(y) − f(x)| #lt; ε for every y ∈ S with d(y, x) #lt; δ"]
+    CA_BDD["bounded set S ⊆ ℝⁿ: d(x, 0) ≤ R for every x ∈ S, for some R"]
+    CA_CLOSED["closed set C ⊆ ℝⁿ: ℝⁿ ∖ C is open"]
+    CA_LDIST(["Distance and coordinates: d(x, y) = d(y, x) ≥ 0, d(x, y) = 0 ↔ x = y,<br/>|xᵢ − yᵢ| ≤ d(x, y) ≤ Σᵢ |xᵢ − yᵢ|"])
+    CA_DIST["Euclidean distance: d(x, y) := √(Σᵢ (xᵢ − yᵢ)²)"]
+    CA_LSUMS(["Sums from 1 to n: {1, …, n} is finite,<br/>and Σ_(i = 1)^(n + 1) f(i) = Σ_(i = 1)^n f(i) + f(n + 1)"])
+    CA_RN["Euclidean space: ℝⁿ, the functions x : {1, …, n} → ℝ, with coordinates xᵢ := x(i)"]
+    CA_SQRT["square root: √a := the b with 0 ≤ b and b² = a"]
+    CA_SQRTTHM(["Square roots exist: for 0 ≤ a, exactly one b with 0 ≤ b has b² = a"])
+    CA_LLEAST(["Least element principle: every nonempty subset of ℕ has a least element"])
+    CA_LORDN(["Order of the natural numbers: m ≤ n ↔ n = m + j for some j;<br/>k ≤ n + 1 ↔ k ≤ n or k = n + 1; m ≤ n ↔ c(m) ≤ c(n)"])
+  end
+
+  subgraph IFACE["The interface: the items and definitions used here"]
     IF_RFIELD(["ℝ is an ordered field"])
     IF_NAT(["The natural numbers: a set ℕ of natural numbers; definition by recursion;<br/>m + 0 = m, m + (n + 1) = (m + n) + 1, m · 0 = 0, m · (n + 1) = m · n + m;<br/>+ and · associative and commutative, · distributive over +;<br/>≤ a linear order with 0 ≤ n, compatible with + and ·"])
     IF_REALDEF["real numbers: the elements of ℝ, a complete ordered field"]
     IF_NATDEF["natural numbers: a set ℕ with 0 and a successor n + 1 of each n,<br/>0 ≠ n + 1, m + 1 = n + 1 → m = n, and induction"]
-  end
-
-  subgraph IS["Interface: Finite sets and finite sums"]
     IF_SUMPICK(["Picking one term: Σ_(j ∈ I) (f(j) if j = i, and 0 otherwise) = f(i)"])
-    IF_SUMDISJ(["Sums over a disjoint union: for finite sets A and B and f : A ⊔ B → R,<br/>Σ_(x ∈ A ⊔ B) f(x) = Σ_(a ∈ A) f(ι₁(a)) + Σ_(b ∈ B) f(ι₂(b))"])
     IF_FSUM(["Laws of finite sums: Σ (f + g) = Σ f + Σ g, Σ −f = −Σ f, Σ (f − g) = Σ f − Σ g,<br/>a · Σ f = Σ a · f, (Σ f) · a = Σ f · a, Σ 0 = 0, Σᵢ Σⱼ hᵢ(j) = Σⱼ Σᵢ hᵢ(j),<br/>and Σ f = Σ g when f(i) = g(i) for every i in the set summed over"])
-    IF_FINSET(["Finite disjoint unions: A ⊔ B is finite when A and B are"])
-    IF_FSUMWD(["Finite sums are well defined: every two listings e and e′<br/>of a finite set S have the same length n and give the same sum"])
     IF_FSUMDEF["finite sum: Σ_(i ∈ S) f(i) := sₙ, where s₀ := 0 and sₖ₊₁ := sₖ + f(e(k)),<br/>for f : S → R, R a commutative ring, and e as for a finite set"]
-    IF_FINITE["finite set: S with some e : {k ∈ ℕ : k #lt; n} → S, for some n ∈ ℕ,<br/>that takes every element of S as its value at exactly one k"]
-  end
-
-  subgraph IV["Interface: Vocabulary of algebra"]
-    IF_CPLFIELD["complete ordered field: every nonempty subset<br/>that is bounded above has a least upper bound"]
-    IF_ABS["absolute value: |a| := max(a, −a)"]
-    IF_OFIELD["ordered field: a field with a linear order such that a ≤ b → a + c ≤ b + c<br/>and 0 #lt; a → 0 #lt; b → 0 #lt; a · b"]
-    IF_DIV["division: a / b := a · b⁻¹ for b ≠ 0"]
-    IF_FIELD["field: a commutative ring with 0 ≠ 1 and an inverse a⁻¹<br/>with a · a⁻¹ = 1 for every a ≠ 0"]
     IF_POWER["power: a⁰ := 1 and aⁿ⁺¹ := aⁿ · a"]
     IF_MINUS["subtraction: a − b := a + (−b)"]
     IF_CRING["commutative ring: 0, 1, +, · and − with + and · associative and commutative,<br/>0 + a = a, 1 · a = a, −a + a = 0, and · distributive over +"]
-  end
-
-  subgraph IO["Interface: Vocabulary of order"]
-    IF_GLB["greatest lower bound of S: a lower bound u of S<br/>with v ≤ u for every lower bound v of S"]
-    IF_LUB["least upper bound of S: an upper bound u of S<br/>with u ≤ v for every upper bound v of S"]
-    IF_BDDBELOW["bounded below: S has a lower bound"]
-    IF_BDDABOVE["bounded above: S has an upper bound"]
-    IF_LOWER["lower bound of S ⊆ A: u ∈ A with u ≤ s for every s ∈ S"]
-    IF_UPPER["upper bound of S ⊆ A: u ∈ A with s ≤ u for every s ∈ S"]
-    IF_MIN["minimum: min(a, b) := a if a ≤ b, and b otherwise"]
-    IF_MAX["maximum: max(a, b) := b if a ≤ b, and a otherwise"]
-    IF_LINORD["linear order: a partial order with a ≤ b or b ≤ a"]
     IF_LT["strict order: a #lt; b :⇔ a ≤ b and a ≠ b"]
-    IF_PORD["partial order ≤ on A: reflexive, transitive and antisymmetric"]
-  end
-
-  subgraph IL["Interface: Logic, sets and functions"]
-    IF_FUNRULE(["Functions from rules: if every a ∈ A has exactly one b ∈ B with R(a, b),<br/>some f : A → B has R(a, f(a)) for every a ∈ A"])
-    IF_POWSET(["Power sets: for every set A, a power set 𝒫(A) of A"])
-    IF_FUNSET(["Function sets: for all sets A and B, a function set Bᴬ"])
-    IF_ONE(["A one-element set: some set has exactly one element"])
-    IF_DISJ(["Disjoint unions: a disjoint union A ⊔ B with ι₁ : A → A ⊔ B and ι₂ : B → A ⊔ B;<br/>for f : A → C and g : B → C, some [f, g] : A ⊔ B → C with [f, g](ι₁(a)) = f(a)<br/>and [f, g](ι₂(b)) = g(b)"])
-    IF_SUBSET(["Subsets are sets: every subset S of A is a set,<br/>and every f : A → B restricts to f|S : S → B"])
     IF_FUNEXT(["Function extensionality: for f, g : A → B,<br/>if f(x) = g(x) for every x ∈ A, then f = g"])
-    IF_SETS(["Sets: for every set A and property p of its elements, the subset {x ∈ A : p(x)},<br/>with a ∈ {x ∈ A : p(x)} ↔ p(a) for a ∈ A; subsets of A with the same elements are equal"])
     IF_CASES(["Definition by cases: for every statement p and a, b ∈ A,<br/>an element of A that is a if p holds and b otherwise"])
     IF_EM(["Excluded middle: p ∨ ¬p for every statement p"])
-    IF_EQ(["Equality: a = a, a = b → b = a, a = b → b = c → a = c,<br/>and a = b → (P(a) → P(b)) for every property P"])
-    IF_LOGIC(["Classical logic: ¬, ∧, ∨, →, ↔, ∀, ∃ and =<br/>with the rules of first-order logic"])
-  end
-
-  subgraph ISV["Interface: Vocabulary of sets, functions and relations"]
-    IF_DISJDEF["disjoint union A ⊔ B: a set with ι₁ : A → A ⊔ B and ι₂ : B → A ⊔ B, both one-to-one,<br/>ι₁(a) ≠ ι₂(b), and every element some ι₁(a) or some ι₂(b)"]
     IF_CASESDEF["definition by cases: (a if p, and b otherwise)<br/>is a when p holds and b when it does not"]
-    IF_PAIRWISE["pairwise disjoint family: Aᵢ and Aⱼ disjoint<br/>for every two distinct i, j ∈ I"]
-    IF_DISJOINT["disjoint sets: no element of A is an element of B"]
-    IF_IUNION["indexed union: ⋃ᵢ Aᵢ := {x ∈ X : x ∈ Aᵢ for some i ∈ I}<br/>for subsets Aᵢ of X, i ∈ I"]
-    IF_RANGE["range: ran f := {b ∈ B : b = f(a) for some a ∈ A}<br/>for f : A → B"]
-    IF_PREIMAGE["preimage: f⁻¹[T] := {a ∈ A : f(a) ∈ T}<br/>for f : A → B and T ⊆ B"]
-    IF_IMAGE["image: f[S] := {b ∈ B : b = f(a) for some a ∈ S}<br/>for f : A → B and S ⊆ A"]
-    IF_SINGLETON["singleton: {a} := {x ∈ A : x = a} for a ∈ A"]
-    IF_DIFF["difference: A ∖ B := {x ∈ A : x ∉ B}"]
-    IF_INTER["intersection: A ∩ B := {x ∈ X : x ∈ A and x ∈ B} for A, B ⊆ X"]
-    IF_UNION["union: A ∪ B := {x ∈ X : x ∈ A or x ∈ B} for A, B ⊆ X"]
-    IF_NONEMPTY["nonempty set: a set with at least one element"]
     IF_FUNSETDEF["function set Bᴬ: a set whose elements are exactly the functions A → B"]
-    IF_POWDEF["power set 𝒫(A): a set whose elements are exactly the subsets of A"]
-    IF_ONEDEF["one-element set A: some a ∈ A with x = a for every x ∈ A"]
-    IF_REL["relation R on A: a property R of two elements a, b of A, written a R b"]
-    IF_FAMILY["family (xᵢ)_(i ∈ I): a function on I, with value xᵢ at i"]
-    IF_FUNC["function f : A → B: exactly one value f(a) ∈ B for each a ∈ A"]
     IF_SUBSETOF["subset: S ⊆ A when every element of S is an element of A"]
     IF_SET["set: a collection of objects, its elements; a ∈ A"]
   end
 
-  %% ═════════ Edges: --> definitional, -.-> justificational ═════════
-
-  %% Goal
-  G --> PSD & PD & BLOCK & INVERSE & INVERTIBLE & MATMUL & MATDIFF & TRANSPOSE & IF_LOGIC
-  G -.-> LEM_PSDSWAP & THM_TRANSPOSE & THM_FB11 & IF_EQ
-
-  %% Positive semidefinite matrices and the Schur complement
-  SYMM --> MATRIX & TRANSPOSE
-  PSD --> SYMM & DOT & MATVEC & VECTOR & IF_FINITE & IF_RFIELD & IF_LOGIC
-  PD --> SYMM & DOT & MATVEC & VECTOR & IF_FINITE & IF_LT & IF_RFIELD & IF_LOGIC
-  LEM_PDPSD --> PD & PSD & SYMM & IF_LT & IF_LOGIC
-  LEM_PDPSD -.-> IF_EM & THM_DOT & IF_RFIELD & IF_EQ
-  LEM_SYMMBLOCK --> SYMM & BLOCK & TRANSPOSE & MATMUL & MATDIFF & INVERSE & INVERTIBLE & IF_CRING & IF_LOGIC
-  LEM_SYMMBLOCK -.-> THM_TRANSPOSE & THM_MATMUL & LEM_BLOCKT & LEM_INVERSE & IF_RFIELD & IF_FUNEXT & IF_EQ
-  THM_SCHUREQ --> BLOCK & SYMM & INVERSE & INVERTIBLE & MATVEC & MATMUL & MATDIFF & TRANSPOSE & VECSUM & DOT & IF_DISJ & IF_CRING
-  THM_SCHUREQ -.-> LEM_BLOCKVEC & THM_DOT & THM_MATMUL & THM_MATONE & THM_TRANSPOSE & IF_RFIELD & IF_EQ
-  THM_FB11 --> PSD & PD & SYMM & BLOCK & INVERSE & INVERTIBLE & MATMUL & MATDIFF & TRANSPOSE & IF_DISJ & IF_CRING & IF_OFIELD & IF_LOGIC
-  THM_FB11 -.-> LEM_SYMMBLOCK & THM_SCHUREQ & LEM_DISJFUN & LEM_PDPSD & THM_DOT & IF_RFIELD & IF_EQ
-  LEM_PSDSWAP --> PSD & SYMM & BLOCK & IF_DISJ & IF_LOGIC
-  LEM_PSDSWAP -.-> LEM_SYMMBLOCK & LEM_BLOCKVEC & LEM_DISJFUN & IF_RFIELD & IF_EQ
-
-  %% Block matrices
-  BLOCK --> MATRIX & IF_DISJDEF & IF_DISJ
-  LEM_DISJFUN --> VECTOR & IF_DISJDEF & IF_DISJ & IF_LOGIC
-  LEM_DISJFUN -.-> IF_DISJ & IF_FUNEXT & IF_EQ
-  LEM_BLOCKVEC --> BLOCK & MATVEC & VECSUM & DOT & IF_DISJDEF & IF_DISJ & IF_LOGIC
-  LEM_BLOCKVEC -.-> IF_FINSET & IF_SUMDISJ & IF_DISJ & IF_FUNEXT & THM_DOT & IF_EQ
-  LEM_BLOCKT --> BLOCK & TRANSPOSE & IF_DISJDEF & IF_DISJ & IF_LOGIC
-  LEM_BLOCKT -.-> IF_DISJ & IF_FUNEXT & IF_EQ
-
-  %% Vectors and matrices
-  VECTOR --> IF_SET & IF_REALDEF & IF_RFIELD
-  MATRIX --> VECTOR & IF_SET
-  VECSUM --> VECTOR & IF_RFIELD
-  MATDIFF --> MATRIX & IF_MINUS & IF_RFIELD
-  TRANSPOSE --> MATRIX
-  DOT --> VECTOR & IF_FSUMDEF & IF_FINITE & IF_RFIELD
-  MATVEC --> MATRIX & VECTOR & IF_FSUMDEF & IF_FINITE & IF_RFIELD
-  MATMUL --> MATRIX & IF_FSUMDEF & IF_FINITE & IF_RFIELD
-  IDENTITY --> MATRIX & IF_CASESDEF & IF_CASES & IF_RFIELD
-  INVERTIBLE --> MATMUL & IDENTITY & IF_FINITE & IF_LOGIC
-  INVERSE --> INVERTIBLE & MATMUL & IDENTITY
-  INVERSE -.-> LEM_INVUNIQUE
-  THM_DOT --> DOT & VECSUM & IF_FSUMDEF & IF_CRING & IF_LOGIC
-  THM_DOT -.-> IF_FSUM & IF_RFIELD & IF_EQ
-  THM_MATMUL --> MATMUL & MATVEC & VECSUM & MATDIFF & DOT & IF_FSUMDEF & IF_CRING
-  THM_MATMUL -.-> IF_FSUM & IF_RFIELD & IF_FUNEXT & IF_EQ
-  THM_MATONE --> IDENTITY & MATMUL & MATVEC & IF_CASESDEF & IF_CRING
-  THM_MATONE -.-> IF_EM & IF_CASES & IF_SUMPICK & IF_FSUM & IF_RFIELD & IF_FUNEXT & IF_EQ
-  THM_TRANSPOSE --> TRANSPOSE & MATDIFF & MATMUL & IDENTITY & MATVEC & DOT & IF_CRING
-  THM_TRANSPOSE -.-> IF_EM & IF_CASES & IF_FSUM & IF_RFIELD & IF_FUNEXT & IF_EQ
-  LEM_INVUNIQUE --> MATMUL & IDENTITY & IF_LOGIC
-  LEM_INVUNIQUE -.-> THM_MATMUL & THM_MATONE & IF_EQ
-  LEM_INVERSE --> INVERSE & INVERTIBLE & MATMUL & IDENTITY & TRANSPOSE & IF_LOGIC
-  LEM_INVERSE -.-> LEM_INVUNIQUE & THM_TRANSPOSE & IF_EQ
-
-  %% The interface
-  IF_RCOMPLETE --> IF_RFIELD & IF_NONEMPTY & IF_SUBSETOF & IF_BDDABOVE & IF_LUB & IF_CPLFIELD
-  IF_RFIELD --> IF_OFIELD
-  IF_NAT --> IF_NATDEF & IF_LINORD
-  IF_SUMPICK --> IF_FSUMDEF & IF_FINITE & IF_CASES
-  IF_SUMDISJ --> IF_FSUMDEF & IF_FINITE & IF_DISJDEF
-  IF_FSUM --> IF_FSUMDEF & IF_FINITE & IF_MINUS
-  IF_FINSET --> IF_FINITE & IF_DISJDEF
-  IF_FSUMWD --> IF_FSUMDEF & IF_FINITE
-  IF_DISJ --> IF_DISJDEF & IF_FUNC
-  IF_SUBSET --> IF_SUBSETOF & IF_FUNC
-  IF_FUNEXT --> IF_FUNC & IF_LOGIC
-  IF_SETS --> IF_SUBSETOF & IF_SET & IF_LOGIC
-  IF_CASES --> IF_CASESDEF & IF_SET & IF_LOGIC
-  IF_EM --> IF_LOGIC
-  IF_EQ --> IF_LOGIC
-  IF_REALDEF --> IF_CPLFIELD
-  IF_NATDEF --> IF_SET & IF_LOGIC
-  IF_FSUMDEF --> IF_FINITE & IF_CRING & IF_NAT
-  IF_FINITE --> IF_NAT & IF_SETS & IF_LT
-  IF_CPLFIELD --> IF_OFIELD & IF_NONEMPTY & IF_SUBSETOF & IF_BDDABOVE & IF_LUB
-  IF_ABS --> IF_OFIELD & IF_MAX
-  IF_OFIELD --> IF_FIELD & IF_LINORD & IF_LT
-  IF_DIV --> IF_FIELD
-  IF_FIELD --> IF_CRING
+  IF_NAT --> IF_NATDEF
+  IF_SUMPICK --> IF_FSUMDEF & IF_CASES
+  IF_FSUM --> IF_FSUMDEF & IF_MINUS
+  IF_CASES --> IF_CASESDEF & IF_SET
+  IF_NATDEF --> IF_SET
+  IF_FSUMDEF --> IF_CRING & IF_NAT
   IF_POWER --> IF_CRING & IF_NAT
   IF_MINUS --> IF_CRING
-  IF_CRING --> IF_SET & IF_LOGIC
-  IF_GLB --> IF_LOWER & IF_PORD
-  IF_LUB --> IF_UPPER & IF_PORD
-  IF_BDDBELOW --> IF_LOWER
-  IF_BDDABOVE --> IF_UPPER
-  IF_LOWER --> IF_SUBSETOF & IF_PORD
-  IF_UPPER --> IF_SUBSETOF & IF_PORD
-  IF_MIN --> IF_LINORD & IF_CASES
-  IF_MAX --> IF_LINORD & IF_CASES
-  IF_LINORD --> IF_PORD
-  IF_LT --> IF_PORD
-  IF_PORD --> IF_REL
-  IF_DISJDEF --> IF_FUNC & IF_LOGIC
-  IF_CASESDEF --> IF_SET & IF_LOGIC
-  IF_PAIRWISE --> IF_DISJOINT & IF_FAMILY
-  IF_DISJOINT --> IF_SET
-  IF_IUNION --> IF_SUBSETOF & IF_SETS & IF_FAMILY
-  IF_RANGE --> IF_FUNC & IF_SETS
-  IF_PREIMAGE --> IF_SUBSETOF & IF_SETS & IF_FUNC
-  IF_IMAGE --> IF_SUBSETOF & IF_SETS & IF_FUNC
-  IF_SINGLETON --> IF_SET & IF_SETS
-  IF_DIFF --> IF_SET & IF_SETS
-  IF_INTER --> IF_SUBSETOF & IF_SETS
-  IF_UNION --> IF_SUBSETOF & IF_SETS
-  IF_NONEMPTY --> IF_SET
+  IF_CRING --> IF_SET
+  IF_CASESDEF --> IF_SET
   IF_SUBSETOF --> IF_SET
-  IF_SET --> IF_LOGIC
-  IF_FUNRULE --> IF_FUNC & IF_SET & IF_LOGIC
-  IF_POWSET --> IF_POWDEF
-  IF_FUNSET --> IF_FUNSETDEF
-  IF_ONE --> IF_ONEDEF
-  IF_FUNSETDEF --> IF_FUNC & IF_SET
-  IF_POWDEF --> IF_SUBSETOF & IF_SET
-  IF_ONEDEF --> IF_SET & IF_LOGIC
-  IF_REL --> IF_SET & IF_LOGIC
-  IF_FAMILY --> IF_FUNC
-  IF_FUNC --> IF_SET
+  IF_FUNSETDEF --> IF_SET
 
   %% ───────── Styling ─────────
   classDef defn fill:#e8f0fe,stroke:#3b6db3,color:#111
   classDef thm fill:#e6f4ea,stroke:#2e7d32,color:#111
   classDef goal fill:#ffe082,stroke:#b26a00,stroke-width:3px,color:#111
   classDef iface fill:#f1e6fb,stroke:#6a3d9a,stroke-width:2px,color:#111
-  class SYMM,PSD,PD,BLOCK,VECTOR,MATRIX,VECSUM,MATDIFF,TRANSPOSE,DOT,MATVEC,MATMUL,IDENTITY,INVERTIBLE,INVERSE defn
-  class LEM_PDPSD,LEM_SYMMBLOCK,THM_SCHUREQ,THM_FB11,LEM_PSDSWAP,LEM_DISJFUN,LEM_BLOCKVEC,LEM_BLOCKT,THM_DOT,THM_MATMUL,THM_MATONE,THM_TRANSPOSE,LEM_INVUNIQUE,LEM_INVERSE thm
-  class G goal
-  class IF_REALDEF,IF_NATDEF,IF_FSUMDEF,IF_FINITE,IF_CPLFIELD,IF_ABS,IF_OFIELD,IF_DIV,IF_FIELD,IF_POWER,IF_MINUS,IF_CRING,IF_GLB,IF_LUB,IF_BDDBELOW,IF_BDDABOVE,IF_LOWER,IF_UPPER,IF_MIN,IF_MAX,IF_LINORD,IF_LT,IF_PORD,IF_DISJDEF,IF_CASESDEF,IF_PAIRWISE,IF_DISJOINT,IF_IUNION,IF_RANGE,IF_PREIMAGE,IF_IMAGE,IF_SINGLETON,IF_DIFF,IF_INTER,IF_UNION,IF_NONEMPTY,IF_SUBSETOF,IF_SET,IF_FUNSETDEF,IF_POWDEF,IF_ONEDEF,IF_REL,IF_FAMILY,IF_FUNC defn
-  class IF_RCOMPLETE,IF_RFIELD,IF_NAT,IF_SUMPICK,IF_SUMDISJ,IF_FSUM,IF_FINSET,IF_FSUMWD,IF_DISJ,IF_SUBSET,IF_FUNEXT,IF_SETS,IF_CASES,IF_EM,IF_EQ,IF_LOGIC,IF_FUNRULE,IF_POWSET,IF_FUNSET,IF_ONE iface
+  classDef ext fill:#fff3e0,stroke:#b26a00,stroke-dasharray:4 3,color:#111
+  class LA_MINNORM,LA_UPDATE,LA_PROJTHM,LA_GRAMLEM,LA_CSSIP,LA_WHITEN,LA_PSDSQRT,LA_DEFEVAL,LA_SPECTRAL,LA_SYMEVEC,LA_HOUSE,LA_ORTHLEM,LA_QUADMIN,LA_GRAM,LA_PDINV,LA_CHOL,LA_SCHURTHM,LA_SQUARE,LA_CONGR,LA_LOEWNERLAWS,LA_PDPSD,LA_BTRISYS,LA_DETLEMMA,LA_PUSH,LA_WOODBURY,LA_SYMBLOCK,LA_BLOCKINV,LA_LDU,LA_DETBLOCK,LA_DETPROD,LA_DETUNIQ,LA_DETTRI,LA_DETROWS,LA_RANKTHM,LA_DIMTHM,LA_STEINITZ,LA_HOMOG,LA_TRIINV,LA_BTRIINV,LA_INVLAWS,LA_INVUNIQ,LA_MANYBLOCKS,LA_BLOCKT,LA_BLOCKPROD,LA_LSTACK,LA_SPLIT,LA_CS,LA_DOTLAWS,LA_TLAWS,LA_IDLAWS,LA_PRODLAWS,LA_ARITH,CA_DIFFRULES,CA_EVT,CA_OPENCLOSED,CA_CONTLAWS,CA_LDIST,CA_LSUMS,CA_SQRTTHM,CA_LLEAST,CA_LORDN thm
+  class LA_PROJ,LA_GRAMM,LA_SPANV,LA_LCV,LA_ORTHV,LA_SNORM,LA_SIP,LA_VS,LA_INVSQRT,LA_MSQRT,LA_DIAG,LA_ORTH,LA_EVAL,LA_EVEC,LA_MINZR,LA_TRACE,LA_LOEWNER,LA_PD,LA_PSD,LA_SCHUR,LA_DET,LA_MINOR,LA_FPROD,LA_FRR,LA_FCR,LA_RANK,LA_DIM,LA_BASIS,LA_INDEP,LA_COLSP,LA_SPAN,LA_SUBSP,LA_LINCOMB,LA_COLS,LA_UPPER,LA_LOWER,LA_INV,LA_INVBLE,LA_BTRI,LA_BDIAG,LA_BLOCKOF,LA_BLOCK,LA_STACK,LA_NORM,LA_BIL,LA_OUTER,LA_DOT,LA_SYM,LA_T,LA_EI,LA_ID,LA_DELTA,LA_MM,LA_MV,LA_ZERO,LA_MSCAL,LA_MDIFF,LA_MSUM,LA_COL,LA_MAT,LA_VSCAL,LA_VDIFF,LA_VSUM,LA_VEC,CA_GRAD,CA_PARTIAL,CA_CONT,CA_BDD,CA_CLOSED,CA_DIST,CA_RN,CA_SQRT,IF_REALDEF,IF_NATDEF,IF_FSUMDEF,IF_POWER,IF_MINUS,IF_CRING,IF_LT,IF_CASESDEF,IF_FUNSETDEF,IF_SUBSETOF,IF_SET defn
+  class IF_RFIELD,IF_NAT,IF_SUMPICK,IF_FSUM,IF_FUNEXT,IF_CASES,IF_EM iface

@@ -1,6 +1,6 @@
 # Wikipedia
 
-Total articles: 38
+Total articles: 39
 
 - [Bézout's identity](<Bézout's_identity.md>)
 - [Circular definition](<Circular_definition.md>)
@@ -12,6 +12,7 @@ Total articles: 38
 - [Directed acyclic graph](<Directed_acyclic_graph.md>)
 - [Directed graph](<Directed_graph.md>)
 - [Divisor](<Divisor.md>)
+- [English usage controversies](<English_usage_controversies.md>)
 - [Euclid's lemma](<Euclid's_lemma.md>)
 - [Euclidean algorithm](<Euclidean_algorithm.md>)
 - [Euclidean division](<Euclidean_division.md>)

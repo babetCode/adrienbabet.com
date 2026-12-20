@@ -1,0 +1,292 @@
+%% The Calculus chapter, from the interface: the numbers inside ℝ, sequences and series,
+%% countable sets, continuity and the extreme value theorem, derivatives and the mean value
+%% theorem, and the exponential function.
+%% assumes: interface.mmd
+%% Drawn by the zoomable Mermaid widget (static/widgets/mermaid/) on sites/math/calculus.md.
+%% Each node points to what it depends on: --> to the definitions its statement, definiens or
+%% proof uses, and to the interface items that provide the objects it uses (ℕ with recursion,
+%% ℝ); -.-> to the lemmas, theorems and items its proof uses. A definition's -.-> arrows go to
+%% the results that make it well defined. Only the interface nodes that the chapter uses are
+%% drawn, at the bottom. The laws of logic and equality, which every proof uses, are left out.
+%% A law of ℝ that a proof uses points to the item "ℝ is an ordered field".
+flowchart TB
+
+  subgraph CA_S_EXP["The exponential function"]
+    CA_EXPLIM(["Limits of the exponential: exp(−N) → 0 and (N + 1) exp(−N) → 0;<br/>(exp(sₖ) − 1)/sₖ → 1 when sₖ → 0 with sₖ ≠ 0"])
+    CA_EXPLAWS(["Laws of the exponential function: exp(0) = 1, exp(x + y) = exp(x) exp(y),<br/>0 #lt; exp(x), exp(−x) = 1/exp(x), x #lt; y → exp(x) #lt; exp(y),<br/>exp(x) ≥ 1 + x + x²/2 for x ≥ 0"])
+    CA_EXPDER(["exp is its own derivative: exp′ = exp"])
+    CA_EXP["exponential function: exp(x) := Σ xⁿ/n!, also written eˣ"]
+    CA_EXPSER(["The exponential series converges: Σ xⁿ/n! converges absolutely,<br/>and its sum grows with x ≥ 0"])
+    CA_FACT["factorial: 0! := 1 and (n + 1)! := n! · (n + 1)"]
+  end
+
+  subgraph CA_S_DER["Derivatives"]
+    CA_GRAD["gradient: ∇f(x) := (∂f/∂x₁(x), …, ∂f/∂xₙ(x))"]
+    CA_PARTIAL["partial derivative: ∂f/∂xᵢ(x) := g′(0) for g(t) := f(x with xᵢ + t as its i-th coordinate)"]
+    CA_MVTCONS(["Consequences of the mean value theorem: f′ = 0 → f constant;<br/>f′ ≥ 0 → f increasing; |f(x + h) − f(x) − h f′(x)| ≤ B h² when |f″| ≤ B"])
+    CA_MVT(["Mean value theorem: f(b) − f(a) = f′(ξ)(b − a) for some ξ with a #lt; ξ #lt; b"])
+    CA_FERMAT(["Fermat's theorem: f′(x) = 0 where f has a largest or least value near x"])
+    CA_DIFFRULES(["Rules of differentiation: constants and t ↦ t; sums, multiples and products;<br/>the chain rule; differentiable → continuous; (tⁿ)′ = n tⁿ⁻¹;<br/>difference quotients along hₖ → 0"])
+    CA_DER["derivative: f′(x) := the L such that f has derivative L at x"]
+    CA_LDERUNIQ(["Derivatives are unique"])
+    CA_DIFF["differentiable function: f has derivative L at x when for every 0 #lt; ε some 0 #lt; δ<br/>has |(f(x + h) − f(x))/h − L| #lt; ε for 0 #lt; |h| #lt; δ"]
+  end
+
+  subgraph CA_S_CONT["Continuity"]
+    CA_EVT(["Extreme value theorem: a continuous function on a nonempty closed bounded subset of ℝⁿ,<br/>or on {t : a ≤ t ≤ b}, attains a largest and a least value"])
+    CA_OPENCLOSED(["Sets given by inequalities: {f #lt; c} and {c #lt; f} are open; {f ≤ c}, {c ≤ f} and {f = c} are closed;<br/>a closed set contains the limit of each convergent sequence of its points"])
+    CA_CONTLAWS(["Laws of continuity: constants, coordinates, sums, products, finite sums<br/>and 1/f are continuous; f(xₖ) → f(x) when xₖ → x"])
+    CA_CONT["continuous function f : S → ℝ: for x ∈ S and 0 #lt; ε, some 0 #lt; δ has<br/>|f(y) − f(x)| #lt; ε for every y ∈ S with d(y, x) #lt; δ"]
+    CA_BDD["bounded set S ⊆ ℝⁿ: d(x, 0) ≤ R for every x ∈ S, for some R"]
+    CA_CLOSED["closed set C ⊆ ℝⁿ: ℝⁿ ∖ C is open"]
+    CA_OPEN["open set U ⊆ ℝⁿ: each x ∈ U has some 0 #lt; δ<br/>with y ∈ U for every y with d(y, x) #lt; δ"]
+    CA_BW(["Bolzano–Weierstrass theorem: every bounded sequence in ℝ or in ℝⁿ<br/>has a convergent subsequence"])
+    CA_LSUBSEQ(["Subsequences: j ≤ k(j); a subsequence of a convergent sequence converges<br/>to the same limit; a subsequence of a subsequence is a subsequence"])
+    CA_SUBSEQ["subsequence: (aₖ₍ⱼ₎)_(j ∈ ℕ) for k : ℕ → ℕ with k(j) #lt; k(j + 1)"]
+    CA_LCOORD(["Convergence coordinate by coordinate: xₖ → x ↔ (xₖ)ᵢ → xᵢ for every i"])
+    CA_CONVN["convergent sequence in ℝⁿ: xₖ → x when d(xₖ, x) → 0"]
+    CA_LDIST(["Distance and coordinates: d(x, y) = d(y, x) ≥ 0, d(x, y) = 0 ↔ x = y,<br/>|xᵢ − yᵢ| ≤ d(x, y) ≤ Σᵢ |xᵢ − yᵢ|"])
+    CA_DIST["Euclidean distance: d(x, y) := √(Σᵢ (xᵢ − yᵢ)²)"]
+    CA_LSUMS(["Sums from 1 to n: {1, …, n} is finite,<br/>and Σ_(i = 1)^(n + 1) f(i) = Σ_(i = 1)^n f(i) + f(n + 1)"])
+    CA_RN["Euclidean space: ℝⁿ, the functions x : {1, …, n} → ℝ, with coordinates xᵢ := x(i)"]
+  end
+
+  subgraph CA_S_COUNT["Countable sets"]
+    CA_QCOUNT(["The integers and the rationals are countable, and so is ℚⁿ"])
+    CA_PAIRS(["The pairs of natural numbers are countable"])
+    CA_PAIR["pair of natural numbers: p : {1, 2} → ℕ, written (p(1), p(2)); ℕ² := ℕ^{1, 2}"]
+    CA_LCOUNT(["Subsets and images of countable sets: every subset<br/>and every image f[A] of a countable set A is countable"])
+    CA_COUNT["countable set: a set with no elements, or the range of some s : ℕ → A"]
+  end
+
+  subgraph CA_S_SEQ["Sequences and series"]
+    CA_ABSCONV(["Absolutely convergent series converge, with |Σ aₙ| ≤ Σ |aₙ|"])
+    CA_ACSER["absolutely convergent series: the series of (|aₙ|) converges"]
+    CA_SERLAWS(["Laws of series: sums and multiples; nonnegative terms converge exactly when<br/>their partial sums are bounded; comparison; Σ rⁿ = 1/(1 − r) for 0 ≤ r #lt; 1; shifting"])
+    CA_SSUM["sum of a series: Σ aₙ := lim sₙ"]
+    CA_CSER["convergent series: the partial sums converge"]
+    CA_PSUM["partial sum: s₀ := 0 and sₙ₊₁ := sₙ + aₙ"]
+    CA_TAILS(["Tails of a convergent sequence: if aₙ → a, the suprema and infima<br/>of the tails {aₖ : k ≥ n} converge to a"])
+    CA_STDLIM(["Standard limits: 1/(n + 1) → 0, and rⁿ → 0 for 0 ≤ r #lt; 1"])
+    CA_MONO(["Monotone convergence for sequences: an increasing sequence bounded above converges<br/>to its supremum, and a decreasing one bounded below to its infimum"])
+    CA_DECR["decreasing sequence: aₙ₊₁ ≤ aₙ for every n"]
+    CA_INCR["increasing sequence: aₙ ≤ aₙ₊₁ for every n"]
+    CA_LIMLAWS(["The limit laws: constants and shifts converge; convergent sequences are bounded;<br/>sums, multiples, products and absolute values of limits; ≤ passes to limits; squeeze"])
+    CA_LIM["limit of a sequence: lim aₙ := the L with aₙ → L"]
+    CA_LLIMUNIQ(["Limits are unique"])
+    CA_CONV["convergent sequence: aₙ → L when for every 0 #lt; ε some N<br/>has |aₙ − L| #lt; ε for every n ≥ N"]
+    CA_SEQ["sequence: a family (aₙ)_(n ∈ ℕ) of real numbers"]
+    CA_INF["infimum: inf S := the greatest lower bound of S"]
+    CA_SUP["supremum: sup S := the least upper bound of S"]
+    CA_LSUPINF(["Suprema and infima exist: least upper bounds and greatest lower bounds are unique;<br/>a nonempty set that is bounded below has a greatest lower bound"])
+  end
+
+  subgraph CA_S_NUM["Numbers inside ℝ"]
+    CA_SQRT["square root: √a := the b with 0 ≤ b and b² = a"]
+    CA_SQRTTHM(["Square roots exist: for 0 ≤ a, exactly one b with 0 ≤ b has b² = a"])
+    CA_DENSE(["The rationals are dense: for x #lt; y, some q ∈ ℚ has x #lt; q #lt; y"])
+    CA_FLOOR["floor: ⌊x⌋ := the integer k with k ≤ x #lt; k + 1"]
+    CA_FLOORTHM(["Floors exist: exactly one integer k has k ≤ x #lt; k + 1"])
+    CA_ARCH(["The Archimedean property: every x ∈ ℝ has x #lt; n for some n ∈ ℕ"])
+    CA_RAT["rational number: ℚ := {x ∈ ℝ : x = k / n for some k ∈ ℤ and n ∈ ℕ with 1 ≤ n}"]
+    CA_LINT(["Arithmetic of integers: ℤ is closed under +, − and ·;<br/>k = n or k = −n with n ∈ ℕ; 0 #lt; k → 1 ≤ k"])
+    CA_INT["integer: ℤ := {x ∈ ℝ : x = a − b for some a, b ∈ ℕ}"]
+    CA_LLEAST(["Least element principle: every nonempty subset of ℕ has a least element"])
+    CA_LORDN(["Order of the natural numbers: m ≤ n ↔ n = m + j for some j;<br/>k ≤ n + 1 ↔ k ≤ n or k = n + 1; m ≤ n ↔ c(m) ≤ c(n)"])
+    CA_LNATR(["Natural numbers in ℝ: c(m + n) = c(m) + c(n), c(mn) = c(m) c(n);<br/>0 ≤ c(n), and 1 ≤ c(n) for n ≠ 0; n = m + k or m = n + k; c is one-to-one"])
+    CA_NATR["natural number as a real number: n is c(n), where c(0) := 0 and c(k + 1) := c(k) + 1"]
+  end
+
+  CA_EXPLIM --> CA_EXP & CA_CONV & CA_SEQ
+  CA_EXPLIM -.-> CA_EXPLAWS & CA_STDLIM & CA_LIMLAWS & CA_EXPDER & CA_DIFFRULES
+  CA_EXPLAWS --> CA_EXP
+  CA_EXPLAWS -.-> CA_EXPDER & CA_DIFFRULES & CA_MVTCONS & CA_SERLAWS & IF_RFIELD
+  CA_EXPDER --> CA_EXP & CA_DIFF & CA_DER & IF_MIN
+  CA_EXPDER -.-> CA_MVTCONS & CA_DIFFRULES & CA_SERLAWS & CA_ABSCONV & IF_RFIELD
+  CA_EXP --> CA_SSUM & CA_FACT & IF_POWER
+  CA_EXP -.-> CA_EXPSER
+  CA_EXPSER --> CA_ACSER & CA_FACT & CA_SSUM & IF_POWER
+  CA_EXPSER -.-> CA_ARCH & CA_SERLAWS & IF_RFIELD
+  CA_FACT --> IF_NAT & IF_NATDEF
+
+  CA_GRAD --> CA_PARTIAL & CA_RN
+  CA_PARTIAL --> CA_RN & CA_DER & IF_CASESDEF
+  CA_MVTCONS --> CA_DIFF & CA_DER
+  CA_MVTCONS -.-> CA_MVT & IF_RFIELD
+  CA_MVT --> CA_DIFF & CA_DER & IF_MIN
+  CA_MVT -.-> CA_DIFFRULES & CA_EVT & CA_FERMAT
+  CA_FERMAT --> CA_DIFF & CA_DER
+  CA_FERMAT -.-> CA_DIFFRULES & IF_RFIELD
+  CA_DIFFRULES --> CA_DIFF & CA_DER & CA_CONT & CA_SEQ & CA_CONV & IF_POWER & IF_CASESDEF
+  CA_DIFFRULES -.-> CA_LIMLAWS & IF_RFIELD
+  CA_DER --> CA_DIFF
+  CA_DER -.-> CA_LDERUNIQ
+  CA_LDERUNIQ --> CA_DIFF & IF_MIN
+  CA_LDERUNIQ -.-> IF_RFIELD
+  CA_DIFF --> IF_ABS & IF_DIV & IF_REALDEF
+
+  CA_EVT --> CA_CONT & CA_CLOSED & CA_BDD & CA_SUP & IF_NONEMPTY & IF_IMAGE & IF_UPPER
+  CA_EVT -.-> IF_CCHOICE & CA_BW & CA_CONTLAWS & CA_OPENCLOSED & CA_LIMLAWS & CA_LSUBSEQ & CA_ARCH & IF_RCOMPLETE & CA_STDLIM & CA_LLIMUNIQ
+  CA_OPENCLOSED --> CA_CONT & CA_OPEN & CA_CLOSED & CA_CONVN & IF_DIFF & IF_UNION
+  CA_OPENCLOSED -.-> CA_CONTLAWS
+  CA_CONTLAWS --> CA_CONT & CA_CONVN & CA_CONV & IF_FSUMDEF & IF_MIN
+  CA_CONTLAWS -.-> CA_LDIST & IF_RFIELD
+  CA_CONT --> CA_RN & CA_DIST & IF_ABS & IF_SUBSETOF
+  CA_BDD --> CA_RN & CA_DIST
+  CA_CLOSED --> CA_OPEN & IF_DIFF
+  CA_OPEN --> CA_RN & CA_DIST & IF_SUBSETOF
+  CA_BW --> CA_SEQ & CA_SUBSEQ & CA_CONV & CA_CONVN & CA_INCR & CA_DECR & IF_ABS
+  CA_BW -.-> CA_LLEAST & IF_NAT & CA_MONO & CA_LDIST & CA_LSUBSEQ & CA_LCOORD
+  CA_LSUBSEQ --> CA_SUBSEQ & CA_CONV & CA_CONVN
+  CA_LSUBSEQ -.-> CA_LORDN
+  CA_SUBSEQ --> IF_FAMILY & IF_NATDEF
+  CA_LCOORD --> CA_CONVN & CA_CONV
+  CA_LCOORD -.-> CA_LDIST & CA_LIMLAWS & CA_LSUMS & CA_LLIMUNIQ & IF_FUNEXT
+  CA_CONVN --> CA_RN & CA_DIST & CA_CONV & IF_FAMILY
+  CA_LDIST --> CA_DIST & IF_ABS
+  CA_LDIST -.-> CA_SQRTTHM & CA_LSUMS & IF_RFIELD
+  CA_DIST --> CA_RN & CA_SQRT & IF_FSUMDEF & IF_POWER
+  CA_LSUMS --> CA_RN & IF_FINITE & IF_FSUMDEF
+  CA_LSUMS -.-> CA_LORDN & IF_FSUMWD
+  CA_RN --> IF_FUNSETDEF & IF_REALDEF & IF_NATDEF
+
+  CA_QCOUNT --> CA_INT & CA_RAT & CA_COUNT & CA_PAIR & IF_IMAGE & CA_RN
+  CA_QCOUNT -.-> CA_PAIRS & CA_LCOUNT
+  CA_PAIRS --> CA_PAIR & CA_COUNT & IF_RANGE
+  CA_PAIRS -.-> IF_NAT & CA_LNATR & IF_CASES & IF_FUNEXT & CA_LORDN
+  CA_PAIR --> IF_FUNSETDEF & IF_NATDEF
+  CA_LCOUNT --> CA_COUNT & IF_SUBSETOF & IF_IMAGE & IF_RANGE & IF_CASESDEF
+  CA_LCOUNT -.-> IF_CASES & IF_FUNRULE
+  CA_COUNT --> IF_RANGE & IF_SET & IF_NATDEF
+
+  CA_ABSCONV --> CA_ACSER & CA_CSER & CA_SSUM & IF_MAX & IF_ABS
+  CA_ABSCONV -.-> CA_SERLAWS
+  CA_ACSER --> CA_CSER & IF_ABS
+  CA_SERLAWS --> CA_SEQ & CA_CSER & CA_SSUM & CA_PSUM & CA_INCR & CA_SUP & IF_BDDABOVE & IF_POWER
+  CA_SERLAWS -.-> IF_FSUM & CA_LIMLAWS & CA_MONO & CA_STDLIM
+  CA_SSUM --> CA_CSER & CA_LIM & CA_PSUM
+  CA_CSER --> CA_PSUM & CA_CONV
+  CA_PSUM --> CA_SEQ & IF_NAT
+  CA_TAILS --> CA_CONV & CA_SUP & CA_INF & IF_NONEMPTY & IF_BDDABOVE & IF_BDDBELOW
+  CA_TAILS -.-> CA_LIMLAWS & IF_RCOMPLETE & CA_LSUPINF
+  CA_STDLIM --> CA_CONV & IF_POWER
+  CA_STDLIM -.-> CA_ARCH & CA_LIMLAWS & IF_RFIELD
+  CA_MONO --> CA_INCR & CA_DECR & CA_SUP & CA_INF & CA_CONV & IF_RANGE & IF_BDDABOVE & IF_BDDBELOW & IF_UPPER & IF_NONEMPTY
+  CA_MONO -.-> IF_RCOMPLETE & CA_LSUPINF & CA_LIMLAWS
+  CA_DECR --> CA_SEQ
+  CA_INCR --> CA_SEQ
+  CA_LIMLAWS --> CA_CONV & CA_SEQ & IF_FSUMDEF & IF_MAX & IF_ABS
+  CA_LIMLAWS -.-> IF_RFIELD
+  CA_LIM --> CA_CONV
+  CA_LIM -.-> CA_LLIMUNIQ
+  CA_LLIMUNIQ --> CA_CONV & IF_MAX
+  CA_LLIMUNIQ -.-> IF_RFIELD
+  CA_CONV --> CA_SEQ & IF_ABS & IF_REALDEF
+  CA_SEQ --> IF_FAMILY & IF_REALDEF & IF_NATDEF
+  CA_INF --> IF_GLB & IF_NONEMPTY & IF_BDDBELOW
+  CA_INF -.-> CA_LSUPINF
+  CA_SUP --> IF_LUB & IF_NONEMPTY & IF_BDDABOVE
+  CA_SUP -.-> CA_LSUPINF & IF_RCOMPLETE
+  CA_LSUPINF --> IF_LUB & IF_GLB & IF_NONEMPTY & IF_BDDBELOW & IF_LOWER & IF_UPPER
+  CA_LSUPINF -.-> IF_RCOMPLETE & IF_RFIELD
+
+  CA_SQRT --> IF_POWER
+  CA_SQRT -.-> CA_SQRTTHM
+  CA_SQRTTHM --> IF_POWER & IF_BDDABOVE & IF_LUB & IF_UPPER & IF_MIN
+  CA_SQRTTHM -.-> IF_RCOMPLETE & IF_RFIELD
+  CA_DENSE --> CA_RAT & CA_FLOOR
+  CA_DENSE -.-> CA_ARCH & CA_FLOORTHM & CA_LINT & IF_RFIELD
+  CA_FLOOR --> CA_INT
+  CA_FLOOR -.-> CA_FLOORTHM
+  CA_FLOORTHM --> CA_INT & IF_NONEMPTY & IF_BDDABOVE & IF_LUB & IF_UPPER
+  CA_FLOORTHM -.-> CA_ARCH & IF_RCOMPLETE & CA_LINT & IF_RFIELD
+  CA_ARCH --> CA_NATR & IF_REALDEF & IF_NONEMPTY & IF_BDDABOVE & IF_LUB & IF_UPPER
+  CA_ARCH -.-> IF_RCOMPLETE & IF_RFIELD & CA_LNATR
+  CA_RAT --> CA_INT & CA_NATR & IF_DIV
+  CA_LINT --> CA_INT
+  CA_LINT -.-> CA_LNATR & IF_RFIELD
+  CA_INT --> CA_NATR & IF_MINUS
+  CA_LLEAST --> IF_NONEMPTY & IF_SUBSETOF & IF_NATDEF
+  CA_LLEAST -.-> CA_LORDN & IF_NAT
+  CA_LORDN --> CA_NATR & IF_LINORD
+  CA_LORDN -.-> CA_LNATR & IF_NAT
+  CA_LNATR --> CA_NATR & IF_NATDEF
+  CA_LNATR -.-> IF_NAT & IF_RFIELD
+  CA_NATR --> IF_NAT & IF_NATDEF & IF_REALDEF
+
+  subgraph IFACE["The interface: the items and definitions used here"]
+    IF_RCOMPLETE(["ℝ is complete: every nonempty subset of ℝ that is bounded above<br/>has a least upper bound, so ℝ is a complete ordered field"])
+    IF_RFIELD(["ℝ is an ordered field"])
+    IF_NAT(["The natural numbers: a set ℕ of natural numbers; definition by recursion;<br/>m + 0 = m, m + (n + 1) = (m + n) + 1, m · 0 = 0, m · (n + 1) = m · n + m;<br/>+ and · associative and commutative, · distributive over +;<br/>≤ a linear order with 0 ≤ n, compatible with + and ·"])
+    IF_REALDEF["real numbers: the elements of ℝ, a complete ordered field"]
+    IF_NATDEF["natural numbers: a set ℕ with 0 and a successor n + 1 of each n,<br/>0 ≠ n + 1, m + 1 = n + 1 → m = n, and induction"]
+    IF_FSUM(["Laws of finite sums: Σ (f + g) = Σ f + Σ g, Σ −f = −Σ f, Σ (f − g) = Σ f − Σ g,<br/>a · Σ f = Σ a · f, (Σ f) · a = Σ f · a, Σ 0 = 0, Σᵢ Σⱼ hᵢ(j) = Σⱼ Σᵢ hᵢ(j),<br/>and Σ f = Σ g when f(i) = g(i) for every i in the set summed over"])
+    IF_FSUMWD(["Finite sums are well defined: every two listings e and e′<br/>of a finite set S have the same length n and give the same sum"])
+    IF_FSUMDEF["finite sum: Σ_(i ∈ S) f(i) := sₙ, where s₀ := 0 and sₖ₊₁ := sₖ + f(e(k)),<br/>for f : S → R, R a commutative ring, and e as for a finite set"]
+    IF_FINITE["finite set: S with some e : {k ∈ ℕ : k #lt; n} → S, for some n ∈ ℕ,<br/>that takes every element of S as its value at exactly one k"]
+    IF_ABS["absolute value: |a| := max(a, −a)"]
+    IF_DIV["division: a / b := a · b⁻¹ for b ≠ 0"]
+    IF_POWER["power: a⁰ := 1 and aⁿ⁺¹ := aⁿ · a"]
+    IF_MINUS["subtraction: a − b := a + (−b)"]
+    IF_GLB["greatest lower bound of S: a lower bound u of S<br/>with v ≤ u for every lower bound v of S"]
+    IF_LUB["least upper bound of S: an upper bound u of S<br/>with u ≤ v for every upper bound v of S"]
+    IF_BDDBELOW["bounded below: S has a lower bound"]
+    IF_BDDABOVE["bounded above: S has an upper bound"]
+    IF_LOWER["lower bound of S ⊆ A: u ∈ A with u ≤ s for every s ∈ S"]
+    IF_UPPER["upper bound of S ⊆ A: u ∈ A with s ≤ u for every s ∈ S"]
+    IF_MIN["minimum: min(a, b) := a if a ≤ b, and b otherwise"]
+    IF_MAX["maximum: max(a, b) := b if a ≤ b, and a otherwise"]
+    IF_LINORD["linear order: a partial order with a ≤ b or b ≤ a"]
+    IF_FUNRULE(["Functions from rules: if every a ∈ A has exactly one b ∈ B with R(a, b),<br/>some f : A → B has R(a, f(a)) for every a ∈ A"])
+    IF_CCHOICE(["Countable choice: for every family (Aₙ)_(n ∈ ℕ) of nonempty subsets of a set X,<br/>some f : ℕ → X has f(n) ∈ Aₙ for every n"])
+    IF_FUNEXT(["Function extensionality: for f, g : A → B,<br/>if f(x) = g(x) for every x ∈ A, then f = g"])
+    IF_CASES(["Definition by cases: for every statement p and a, b ∈ A,<br/>an element of A that is a if p holds and b otherwise"])
+    IF_CASESDEF["definition by cases: (a if p, and b otherwise)<br/>is a when p holds and b when it does not"]
+    IF_RANGE["range: ran f := {b ∈ B : b = f(a) for some a ∈ A}<br/>for f : A → B"]
+    IF_IMAGE["image: f[S] := {b ∈ B : b = f(a) for some a ∈ S}<br/>for f : A → B and S ⊆ A"]
+    IF_DIFF["difference: A ∖ B := {x ∈ A : x ∉ B}"]
+    IF_UNION["union: A ∪ B := {x ∈ X : x ∈ A or x ∈ B} for A, B ⊆ X"]
+    IF_NONEMPTY["nonempty set: a set with at least one element"]
+    IF_FUNSETDEF["function set Bᴬ: a set whose elements are exactly the functions A → B"]
+    IF_FAMILY["family (xᵢ)_(i ∈ I): a function on I, with value xᵢ at i"]
+    IF_SUBSETOF["subset: S ⊆ A when every element of S is an element of A"]
+    IF_SET["set: a collection of objects, its elements; a ∈ A"]
+  end
+
+  IF_RCOMPLETE --> IF_RFIELD & IF_NONEMPTY & IF_SUBSETOF & IF_BDDABOVE & IF_LUB
+  IF_NAT --> IF_NATDEF & IF_LINORD
+  IF_FSUM --> IF_FSUMDEF & IF_FINITE & IF_MINUS
+  IF_FSUMWD --> IF_FSUMDEF & IF_FINITE
+  IF_CASES --> IF_CASESDEF & IF_SET
+  IF_NATDEF --> IF_SET
+  IF_FSUMDEF --> IF_FINITE & IF_NAT
+  IF_FINITE --> IF_NAT
+  IF_ABS --> IF_MAX
+  IF_POWER --> IF_NAT
+  IF_GLB --> IF_LOWER
+  IF_LUB --> IF_UPPER
+  IF_BDDBELOW --> IF_LOWER
+  IF_BDDABOVE --> IF_UPPER
+  IF_LOWER --> IF_SUBSETOF
+  IF_UPPER --> IF_SUBSETOF
+  IF_MIN --> IF_LINORD & IF_CASES
+  IF_MAX --> IF_LINORD & IF_CASES
+  IF_CASESDEF --> IF_SET
+  IF_IMAGE --> IF_SUBSETOF
+  IF_DIFF --> IF_SET
+  IF_UNION --> IF_SUBSETOF
+  IF_NONEMPTY --> IF_SET
+  IF_SUBSETOF --> IF_SET
+  IF_FUNRULE --> IF_SET
+  IF_CCHOICE --> IF_FAMILY & IF_NONEMPTY & IF_SUBSETOF & IF_NATDEF
+  IF_FUNSETDEF --> IF_SET
+
+  %% ───────── Styling ─────────
+  classDef defn fill:#e8f0fe,stroke:#3b6db3,color:#111
+  classDef thm fill:#e6f4ea,stroke:#2e7d32,color:#111
+  classDef goal fill:#ffe082,stroke:#b26a00,stroke-width:3px,color:#111
+  classDef iface fill:#f1e6fb,stroke:#6a3d9a,stroke-width:2px,color:#111
+  classDef ext fill:#fff3e0,stroke:#b26a00,stroke-dasharray:4 3,color:#111
+  class CA_EXPLIM,CA_EXPLAWS,CA_EXPDER,CA_EXPSER,CA_MVTCONS,CA_MVT,CA_FERMAT,CA_DIFFRULES,CA_LDERUNIQ,CA_EVT,CA_OPENCLOSED,CA_CONTLAWS,CA_BW,CA_LSUBSEQ,CA_LCOORD,CA_LDIST,CA_LSUMS,CA_QCOUNT,CA_PAIRS,CA_LCOUNT,CA_ABSCONV,CA_SERLAWS,CA_TAILS,CA_STDLIM,CA_MONO,CA_LIMLAWS,CA_LLIMUNIQ,CA_LSUPINF,CA_SQRTTHM,CA_DENSE,CA_FLOORTHM,CA_ARCH,CA_LINT,CA_LLEAST,CA_LORDN,CA_LNATR thm
+  class CA_EXP,CA_FACT,CA_GRAD,CA_PARTIAL,CA_DER,CA_DIFF,CA_CONT,CA_BDD,CA_CLOSED,CA_OPEN,CA_SUBSEQ,CA_CONVN,CA_DIST,CA_RN,CA_PAIR,CA_COUNT,CA_ACSER,CA_SSUM,CA_CSER,CA_PSUM,CA_DECR,CA_INCR,CA_LIM,CA_CONV,CA_SEQ,CA_INF,CA_SUP,CA_SQRT,CA_FLOOR,CA_RAT,CA_INT,CA_NATR,IF_REALDEF,IF_NATDEF,IF_FSUMDEF,IF_FINITE,IF_ABS,IF_DIV,IF_POWER,IF_MINUS,IF_GLB,IF_LUB,IF_BDDBELOW,IF_BDDABOVE,IF_LOWER,IF_UPPER,IF_MIN,IF_MAX,IF_LINORD,IF_CASESDEF,IF_RANGE,IF_IMAGE,IF_DIFF,IF_UNION,IF_NONEMPTY,IF_FUNSETDEF,IF_FAMILY,IF_SUBSETOF,IF_SET defn
+  class IF_RCOMPLETE,IF_RFIELD,IF_NAT,IF_FSUM,IF_FSUMWD,IF_FUNRULE,IF_CCHOICE,IF_FUNEXT,IF_CASES iface
