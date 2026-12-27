@@ -494,7 +494,7 @@ The interface treats numbers in the same spirit. It says that $\mathbb R$ is a {
 
 ## How the book is built
 
-- **The chapters**, on [Calculus](#page-calculus), [Linear algebra](#page-linear-algebra), [Measure and integration](#page-measure-and-integration), [Probabilities](#page-probabilities) and the [Kalman filter](#page-kalman-filter), make stipulative, intensional definitions, each shown in a box with the dictionary icon. They prove their theorems from these definitions and the interface. A few results about Lebesgue measure are cited from a textbook rather than proved here; the [Measure and integration](#page-measure-and-integration) chapter says which, and its diagram draws them as parallelograms.
+- **The chapters**, on [Real analysis](#page-real-analysis), [Linear algebra](#page-linear-algebra), [Measure and integration](#page-measure-and-integration), [Probabilities](#page-probabilities) and the [Kalman filter](#page-kalman-filter), make stipulative, intensional definitions, each shown in a box with the dictionary icon. They prove their theorems from these definitions and the interface. A few results about Lebesgue measure are cited from a textbook rather than proved here; the [Measure and integration](#page-measure-and-integration) chapter says which, and its diagram draws them as parallelograms.
 - **The [interface](#page-foundations)** lists the terms and assumptions which the chapters may use. A fact belongs there only when the two foundations prove it in different ways; one which follows from the others by the same proof over both is proved once, in a chapter.
 - **The two foundations** are optional. Each constructs the interface's objects and proves each of its assumptions.
 

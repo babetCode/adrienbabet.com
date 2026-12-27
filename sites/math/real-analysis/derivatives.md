@@ -2,7 +2,7 @@
 title: Derivatives
 subtitle: Slopes of functions of a real variable, the rules for computing them, and the mean value theorem
 label: page-derivatives
-# subject: Calculus
+# subject: Real analysis
 description: "Derivatives of functions from ℝ to ℝ: uniqueness, the sum, product and chain rules, the derivative of a power, Fermat's theorem on extreme points, the mean value theorem and its consequences, and partial derivatives and gradients of functions on ℝⁿ."
 ---
 

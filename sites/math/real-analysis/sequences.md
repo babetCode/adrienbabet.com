@@ -2,53 +2,13 @@
 title: Sequences and series
 subtitle: Limits of sequences of real numbers, monotone sequences, and sums of infinitely many terms
 label: page-sequences-and-series
-# subject: Calculus
+# subject: Real analysis
 description: "Sequences of real numbers and their limits: uniqueness, the limit laws, the monotone convergence theorem for sequences, the limits of tails, standard limits such as rⁿ → 0, and series: partial sums, comparison, geometric series and absolute convergence."
 ---
 
-A sequence lists infinitely many real numbers in order, and its limit is the number that the list settles down to. Limits are how calculus talks about the infinite: an integral is a limit of sums, a derivative is a limit of slopes, and the exponential function is a sum of infinitely many terms. This page defines limits, proves the rules for computing them, and shows that every increasing sequence that stays below some bound has a limit, which is where [ℝ is complete](#interface-real-completeness) does its work. It ends with series, the sums of infinitely many terms.
+A sequence lists infinitely many real numbers in order, and its limit is the number that the list settles down to. Limits are how analysis talks about the infinite: an integral is a limit of sums, a derivative is a limit of slopes, and the exponential function is a sum of infinitely many terms. This page defines limits, proves the rules for computing them, and shows that every increasing sequence that stays below some bound has a limit, which is where [ℝ is complete](#interface-real-completeness) does its work. It ends with series, the sums of infinitely many terms.
 
-As on the [previous page](#page-numbers-inside-the-reals), a law of the ordered field $\mathbb R$, such as $|a + b| \le |a| + |b|$ or $|a b| = |a| \, |b|$ ({term}`absolute value`), is cited as [ℝ is an ordered field](#interface-real-ordered-field).
-
-## Suprema and infima {topics}`Least upper bound; uniqueness, Greatest lower bound; existence and uniqueness`
-
-A {term}`least upper bound` of a set of real numbers is unique, so it deserves a name, and completeness also gives greatest lower bounds.
-
-(lemma-suprema-and-infima)=
-::::{prf:lemma} Suprema and infima exist
-:enumerated: false
-
-Every {term}`subset` $S$ of $\mathbb R$ has at most one {term}`least upper bound` and at most one {term}`greatest lower bound`. If $S$ is {term}`nonempty <Nonempty set>` and {term}`bounded below`, it has a greatest lower bound.
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-If $u$ and $u'$ are least upper bounds of $S$, then $u \le u'$ because $u'$ is an {term}`upper bound`, and $u' \le u$ in the same way, so $u = u'$ because the order of $\mathbb R$ is a {term}`partial order` ([ℝ is an ordered field](#interface-real-ordered-field)). The same argument applies to greatest lower bounds.
-
-If $S$ is nonempty and bounded below by $v$, then $-S := \{x \in \mathbb R : -x \in S\}$ is nonempty and bounded above by $-v$, since $x \le y$ exactly when $-y \le -x$. By [ℝ is complete](#interface-real-completeness), $-S$ has a least upper bound $u$, and then $-u$ is a greatest lower bound of $S$: it is a {term}`lower bound` of $S$, and every lower bound $w$ of $S$ has $-w$ an upper bound of $-S$, so $u \le -w$ and $w \le -u$.
-:::
-::::
-
-(def-supremum)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-supremum
-```
-:::
-::::
-
-(def-infimum)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-infimum
-```
-:::
-::::
-
-For example, the set $\{x \in \mathbb R : 0 < x < 1\}$ has supremum $1$ and infimum $0$, neither of which is in the set, while $\{x \in \mathbb R : 0 \le x \le 1\}$ contains both. The defining property is used in this form: if $s = \sup S$ and $\varepsilon > 0$, then $s - \varepsilon$ is not an upper bound of $S$, so some $x \in S$ has $s - \varepsilon < x \le s$.
+As on the page [The real numbers](#page-numbers-inside-the-reals), a law of the ordered field $\mathbb R$, such as $|a + b| \le |a| + |b|$ or $|a b| = |a| \, |b|$ ({term}`absolute value`), is cited as [ℝ is an ordered field](#interface-real-ordered-field).
 
 ## Sequences and their limits
 

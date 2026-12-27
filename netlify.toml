@@ -34,3 +34,14 @@
   from = "/math/linalg/finsets"
   to = "/math/foundations/type-theory/finsets"
   status = 301
+
+# The Calculus chapter became "Real analysis".
+[[redirects]]
+  from = "/math/calculus"
+  to = "/math/real-analysis"
+  status = 301
+
+[[redirects]]
+  from = "/math/calculus/*"
+  to = "/math/real-analysis/:splat"
+  status = 301

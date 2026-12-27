@@ -12,7 +12,7 @@ Every chapter after this part rests on the definitions and facts on this page, t
 flowchart TB
   K[Kalman filter] --> P[Probabilities] & LA[Linear algebra]
   P --> M[Measure and integration] & LA
-  M --> LA & C[Calculus]
+  M --> LA & C[Real analysis]
   LA --> C
   K & P & M & LA & C --> I([The interface])
   I -.-> ST[Set theory] & TT[Type theory]
@@ -24,9 +24,9 @@ The interface characterizes each object by what can be done with it, not by how 
 
 Two words of the interface, set and function, are primitive notions: the interface does not define them in terms of anything simpler. Their boxes below say how to read them, and the items say everything the later chapters assume about them. Each foundation gives them a meaning of its own. In set theory a function is a set of ordered pairs, and in type theory it is a primitive of the Lean kernel. The interface uses neither meaning, only the items that both prove.
 
-An item belongs in the interface only if the foundations prove it in different ways. A fact that follows from other items in the same way over either foundation belongs above the interface, in the chapter that needs it, where it is proved once. Limits of sequences, for example, follow from [ℝ is complete](#interface-real-completeness) by the same proof in both, so they belong to the Calculus chapter and not here.
+An item belongs in the interface only if the foundations prove it in different ways. A fact that follows from other items in the same way over either foundation belongs above the interface, in the chapter that needs it, where it is proved once. Limits of sequences, for example, follow from [ℝ is complete](#interface-real-completeness) by the same proof in both, so they belong to the Real analysis chapter and not here.
 
-Both foundations are classical: ZFC is a theory in classical logic, and Lean proves [excluded middle](#type-theory-theorem-excluded-middle) from its axiom of choice, [Classical.choice](#type-theory-axiom-choice). That is why the interface can include [Excluded middle](#interface-excluded-middle). Both foundations also have the axiom of choice. The later chapters need only a weak form of it, [Countable choice](#interface-countable-choice), which picks one element from each set of a sequence of nonempty sets: the [Calculus](#page-calculus) chapter uses it to pick points that approach a supremum, and the construction of Lebesgue measure that the [Measure and integration](#page-measure-and-integration) chapter cites uses it to pick covers. So it is an item, and only foundations with countable choice prove those chapters.
+Both foundations are classical: ZFC is a theory in classical logic, and Lean proves [excluded middle](#type-theory-theorem-excluded-middle) from its axiom of choice, [Classical.choice](#type-theory-axiom-choice). That is why the interface can include [Excluded middle](#interface-excluded-middle). Both foundations also have the axiom of choice. The later chapters need only a weak form of it, [Countable choice](#interface-countable-choice), which picks one element from each set of a sequence of nonempty sets: the [Real analysis](#page-real-analysis) chapter uses it to pick points that approach a supremum, and the construction of Lebesgue measure that the [Measure and integration](#page-measure-and-integration) chapter cites uses it to pick covers. So it is an item, and only foundations with countable choice prove those chapters.
 
 The interface is written in the ordinary language of sets, functions and numbers, as the later chapters are, and each foundation proves its items as they are stated here. Set theory reads that language as it stands. Type theory reads a set as a type, and a subset of a set as one of Mathlib's sets of elements of a type, which it turns into a type of its own when a subset is used as a set ([Subsets are sets](#interface-subsets)).
 
@@ -720,4 +720,4 @@ For a {term}`finite set` $I$, a {term}`commutative ring` $R$, every $i \in I$ an
 *Set theory:* [Picking one term in ZFC](#set-theory-theorem-picking-one-term). *Type theory:* [Fintype.sum_ite_eq, Fintype.sum_ite_eq'](#type-theory-lemma-picking-one-term).
 :::
 
-A later chapter adds an item only when it needs a fact that the foundations prove in different ways. Both foundations prove that every equivalence relation has a quotient, but no chapter uses quotients yet. They would become an item as soon as a chapter did, as countable choice did when the Calculus chapter needed it.
+A later chapter adds an item only when it needs a fact that the foundations prove in different ways. Both foundations prove that every equivalence relation has a quotient, but no chapter uses quotients yet. They would become an item as soon as a chapter did, as countable choice did when the Real analysis chapter needed it.

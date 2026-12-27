@@ -164,6 +164,16 @@ A small diagram can stay a plain ```` ```mermaid ```` block in the page.
 
 - **Give a figure `:class: col-page-right` only on a page without an outline.** That class widens the figure into the right margin, where the page's outline (its table of contents) sits, so on a page with `##` or `###` headings the figure covers the outline. A page whose only content is its diagram, such as `math/linalg.md` or `math/foundations/set-theory.md`, may use it. `make check` fails the class on a page with an outline, unless the page sets `site: hide_outline: true`.
 
+### What a chapter of the math book must be
+
+Each chapter is a text on its own subject, named for it. It makes sense to a reader who knows the subject, and to one who doesn't but has the prerequisites.
+
+- **The concepts form a DAG (required).** Every concept in the book is a primitive, an axiom, an intensional definition (necessary and sufficient conditions) or a provable theorem. None rests on itself, however long the chain.
+- **Proofs follow the subject's conventions (required).** Prove a theorem in the book when a knowledgeable reader would expect its proof in a text on the subject, or when the proof takes little extra effort. Otherwise link to a source whose proof could be adapted to the book's DAG fairly easily.
+- **Definitions match common use (preferred).** A term means what it means in other texts on the subject, and is no narrower.
+- **Nothing expected is missing.** A chapter covers what a knowledgeable reader would look for in a text on its subject, not only what later chapters use.
+- **The order serves the newcomer.** Give a reason to care about each idea, and usually introduce it after what it needs (preferred). The DAG is of concepts, not of pages: a page may use something proved later when that explains it best, as long as it says so and links to the proof.
+
 ### Definitions, theorems and proofs
 
 A definition is a glossary term shown in a box with a dictionary icon. Leave out the admonition's title, because the icon stands in for it:
@@ -278,7 +288,7 @@ Qubit {tags}`math`
 - **One term, one definition.** An entry is a necessary-and-sufficient definition of its one term, and nothing else: no second notion, no facts, theorems or axioms, no examples, and no commentary or comparison with Mathlib. Facts go on a page as results, and examples in a page's prose. Split a bundle of notions into one term each, each shown in its own labeled box. `make check` catches an entry with two defining `:=` or `:⇔` (except a definition by recursion or by cases) or with an example.
 - **Names are unique and use only letters, digits, spaces and hyphens.** Qualify a name that would clash, as in "Integer addition" and "Rational addition". Put symbols and Lean names in the definition, not the name.
 - **An entry links only to other terms,** with `{term}`. Every book includes the glossary, so a link to a label on one book's page breaks in the others. A sentence that needs such a link goes on the page, next to where the term is shown (see "Definitions, theorems and proofs").
-- **Give every term at least one tag,** from this list: `math`, `kinesiology`, `snowboarding`, `lean-lang`, `logic`, `set theory`, `type theory`, `number systems`, `calculus`, `measure theory`, `probability theory`, `kalman filtering`, `linear algebra`. Separate tags with commas. A book's tag goes on every term its pages use. `lean-lang` is for Lean's own constructs (propositions, decidability, `Option`, quotients, …), not for every Lean definition. `type theory` and `set theory` mark the terms that the math book's two foundations define (see "Foundations and the interface"). To add a tag, add it to this list and to `GLOSSARY_TAGS` in `tests/check.mjs`; `make check` rejects a term with no tags or a tag not on the list.
+- **Give every term at least one tag,** from this list: `math`, `kinesiology`, `snowboarding`, `lean-lang`, `logic`, `set theory`, `type theory`, `number systems`, `real analysis`, `measure theory`, `probability theory`, `kalman filtering`, `linear algebra`. Separate tags with commas. A book's tag goes on every term its pages use. `lean-lang` is for Lean's own constructs (propositions, decidability, `Option`, quotients, …), not for every Lean definition. `type theory` and `set theory` mark the terms that the math book's two foundations define (see "Foundations and the interface"). To add a tag, add it to this list and to `GLOSSARY_TAGS` in `tests/check.mjs`; `make check` rejects a term with no tags or a tag not on the list.
 - Don't define a term inside a page with its own `{glossary}` block. That page's book already has the term from the shared glossary, so the term would be defined twice.
 
 To list every term with some tag on a page, use the `tagged-glossary` directive. It lists each term with at least one of the tags named, alphabetically, with its definition. The list's terms link to the glossary page, like `{term}` links:

@@ -1,5 +1,5 @@
 %% The Kalman filter chapter (all pages but Optimal gain, which has its own diagram), from the
-%% Probabilities, Measure and integration, Linear algebra and Calculus chapters: least squares
+%% Probabilities, Measure and integration, Linear algebra and Real analysis chapters: least squares
 %% and the Gauss–Markov theorem, the state-space model, the Kalman update and its forms,
 %% correlated noise, sequential updates, minimum-variance estimates, the projection
 %% derivation, batch least squares with the filter and the smoother, and the Bayesian filter.
@@ -142,7 +142,7 @@ flowchart TB
   KA_UNBIASED --> KA_LINMODEL & LA_ID & LA_MM
   KA_LINMODEL --> PR_RVEC & PR_L2 & PR_MEANVEC & PR_COVMAT & LA_PD & LA_MV
 
-  subgraph X_CALCULUS["From the Calculus chapter"]
+  subgraph X_ANALYSIS["From the Real analysis chapter"]
     CA_EXPLIM(["Limits of the exponential: exp(−N) → 0 and (N + 1) exp(−N) → 0;<br/>(exp(sₖ) − 1)/sₖ → 1 when sₖ → 0 with sₖ ≠ 0"])
     CA_EXPLAWS(["Laws of the exponential function: exp(0) = 1, exp(x + y) = exp(x) exp(y),<br/>0 #lt; exp(x), exp(−x) = 1/exp(x), x #lt; y → exp(x) #lt; exp(y),<br/>exp(x) ≥ 1 + x + x²/2 for x ≥ 0"])
     CA_GRAD["gradient: ∇f(x) := (∂f/∂x₁(x), …, ∂f/∂xₙ(x))"]

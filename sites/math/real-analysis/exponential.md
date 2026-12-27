@@ -2,7 +2,7 @@
 title: The exponential function
 subtitle: exp as a power series, its own derivative, and the laws of exponents
 label: page-exponential-function
-# subject: Calculus
+# subject: Real analysis
 description: "Defines the exponential function by its power series, proves that the series converges and that exp is its own derivative, derives exp(x + y) = exp(x) exp(y), positivity and monotonicity from the mean value theorem, and proves the limits that later chapters use."
 ---
 

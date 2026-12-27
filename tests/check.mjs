@@ -1627,6 +1627,8 @@ const PUBLISHED_URLS = [
   '/math/numbers/rationals', '/math/numbers/classes', '/math/numbers/cauchy', '/math/numbers/reals',
   '/math/linalg', '/math/linalg/lists', '/math/linalg/finsets', '/math/linalg/matrices',
   '/math/linalg/blocks', '/math/linalg/schur',
+  '/math/calculus', '/math/calculus/numbers', '/math/calculus/sequences', '/math/calculus/countable',
+  '/math/calculus/continuity', '/math/calculus/derivatives', '/math/calculus/exponential',
 ];
 
 /** Netlify's [[redirects]] from netlify.toml, in order: { from, to }. */
@@ -1659,7 +1661,7 @@ function checkPublishedUrls() {
 // The tags a glossary term may carry, as STYLEGUIDE.md lists them.
 const GLOSSARY_TAGS = [
   'math', 'kinesiology', 'snowboarding', 'lean-lang', 'logic', 'set theory',
-  'number systems', 'calculus', 'measure theory', 'probability theory', 'kalman filtering', 'linear algebra',
+  'number systems', 'real analysis', 'measure theory', 'probability theory', 'kalman filtering', 'linear algebra',
   'type theory',
 ];
 

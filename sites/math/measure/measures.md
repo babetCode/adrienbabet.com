@@ -8,7 +8,7 @@ description: "The extended nonnegative real numbers [0, ∞] with their order, s
 
 A measure gives each set in a certain collection a size: a length for sets of real numbers, an area for sets in the plane, a probability for sets of outcomes. Sizes add when sets are disjoint, even for a sequence of infinitely many disjoint sets, and some sizes, such as the length of the whole line, are infinite. This page builds the numbers that sizes are measured in, $[0, \infty]$, defines the collections of sets that can be measured, the σ-algebras, and proves the properties of measures that the [integral](#page-the-integral) rests on.
 
-As in the [Calculus](#page-calculus) chapter, a law of the ordered field $\mathbb R$ is cited as [ℝ is an ordered field](#interface-real-ordered-field).
+As in the [Real analysis](#page-real-analysis) chapter, a law of the ordered field $\mathbb R$ is cited as [ℝ is an ordered field](#interface-real-ordered-field).
 
 ## The extended nonnegative real numbers
 

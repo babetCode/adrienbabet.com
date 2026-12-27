@@ -34,14 +34,15 @@ project:
             - file: foundations/type-theory/reals.md
             - file: foundations/type-theory/lists.md
             - file: foundations/type-theory/finsets.md
-    - file: calculus.md
+    - file: real-analysis.md
       children:
-        - file: calculus/numbers.md
-        - file: calculus/sequences.md
-        - file: calculus/countable.md
-        - file: calculus/continuity.md
-        - file: calculus/derivatives.md
-        - file: calculus/exponential.md
+        - file: real-analysis/numbers.md
+        - file: real-analysis/countable.md
+        - file: real-analysis/sequences.md
+        - file: real-analysis/points.md
+        - file: real-analysis/continuity.md
+        - file: real-analysis/derivatives.md
+        - file: real-analysis/exponential.md
     - file: linalg.md
       children:
         - file: linalg/matrices.md

@@ -1,8 +1,8 @@
-%% The Calculus chapter, from the interface: the numbers inside ℝ, sequences and series,
-%% countable sets, continuity and the extreme value theorem, derivatives and the mean value
-%% theorem, and the exponential function.
+%% The Real analysis chapter, from the interface: the real numbers, countable sets, sequences
+%% and series, points and sets in ℝⁿ, continuity and the extreme value theorem, derivatives and
+%% the mean value theorem, and the exponential function.
 %% assumes: interface.mmd
-%% Drawn by the zoomable Mermaid widget (static/widgets/mermaid/) on sites/math/calculus.md.
+%% Drawn by the zoomable Mermaid widget (static/widgets/mermaid/) on sites/math/real-analysis.md.
 %% Each node points to what it depends on: --> to the definitions its statement, definiens or
 %% proof uses, and to the interface items that provide the objects it uses (ℕ with recursion,
 %% ℝ); -.-> to the lemmas, theorems and items its proof uses. A definition's -.-> arrows go to
@@ -37,6 +37,9 @@ flowchart TB
     CA_OPENCLOSED(["Sets given by inequalities: {f #lt; c} and {c #lt; f} are open; {f ≤ c}, {c ≤ f} and {f = c} are closed;<br/>a closed set contains the limit of each convergent sequence of its points"])
     CA_CONTLAWS(["Laws of continuity: constants, coordinates, sums, products, finite sums<br/>and 1/f are continuous; f(xₖ) → f(x) when xₖ → x"])
     CA_CONT["continuous function f : S → ℝ: for x ∈ S and 0 #lt; ε, some 0 #lt; δ has<br/>|f(y) − f(x)| #lt; ε for every y ∈ S with d(y, x) #lt; δ"]
+  end
+
+  subgraph CA_S_PTS["Points and sets in ℝⁿ"]
     CA_BDD["bounded set S ⊆ ℝⁿ: d(x, 0) ≤ R for every x ∈ S, for some R"]
     CA_CLOSED["closed set C ⊆ ℝⁿ: ℝⁿ ∖ C is open"]
     CA_OPEN["open set U ⊆ ℝⁿ: each x ∈ U has some 0 #lt; δ<br/>with y ∈ U for every y with d(y, x) #lt; δ"]
@@ -49,14 +52,6 @@ flowchart TB
     CA_DIST["Euclidean distance: d(x, y) := √(Σᵢ (xᵢ − yᵢ)²)"]
     CA_LSUMS(["Sums from 1 to n: {1, …, n} is finite,<br/>and Σ_(i = 1)^(n + 1) f(i) = Σ_(i = 1)^n f(i) + f(n + 1)"])
     CA_RN["Euclidean space: ℝⁿ, the functions x : {1, …, n} → ℝ, with coordinates xᵢ := x(i)"]
-  end
-
-  subgraph CA_S_COUNT["Countable sets"]
-    CA_QCOUNT(["The integers and the rationals are countable, and so is ℚⁿ"])
-    CA_PAIRS(["The pairs of natural numbers are countable"])
-    CA_PAIR["pair of natural numbers: p : {1, 2} → ℕ, written (p(1), p(2)); ℕ² := ℕ^{1, 2}"]
-    CA_LCOUNT(["Subsets and images of countable sets: every subset<br/>and every image f[A] of a countable set A is countable"])
-    CA_COUNT["countable set: a set with no elements, or the range of some s : ℕ → A"]
   end
 
   subgraph CA_S_SEQ["Sequences and series"]
@@ -76,18 +71,26 @@ flowchart TB
     CA_LLIMUNIQ(["Limits are unique"])
     CA_CONV["convergent sequence: aₙ → L when for every 0 #lt; ε some N<br/>has |aₙ − L| #lt; ε for every n ≥ N"]
     CA_SEQ["sequence: a family (aₙ)_(n ∈ ℕ) of real numbers"]
-    CA_INF["infimum: inf S := the greatest lower bound of S"]
-    CA_SUP["supremum: sup S := the least upper bound of S"]
-    CA_LSUPINF(["Suprema and infima exist: least upper bounds and greatest lower bounds are unique;<br/>a nonempty set that is bounded below has a greatest lower bound"])
   end
 
-  subgraph CA_S_NUM["Numbers inside ℝ"]
+  subgraph CA_S_COUNT["Countable sets"]
+    CA_QCOUNT(["The integers and the rationals are countable, and so is ℚⁿ"])
+    CA_PAIRS(["The pairs of natural numbers are countable"])
+    CA_PAIR["pair of natural numbers: p : {1, 2} → ℕ, written (p(1), p(2)); ℕ² := ℕ^{1, 2}"]
+    CA_LCOUNT(["Subsets and images of countable sets: every subset<br/>and every image f[A] of a countable set A is countable"])
+    CA_COUNT["countable set: a set with no elements, or the range of some s : ℕ → A"]
+  end
+
+  subgraph CA_S_NUM["The real numbers"]
     CA_SQRT["square root: √a := the b with 0 ≤ b and b² = a"]
     CA_SQRTTHM(["Square roots exist: for 0 ≤ a, exactly one b with 0 ≤ b has b² = a"])
     CA_DENSE(["The rationals are dense: for x #lt; y, some q ∈ ℚ has x #lt; q #lt; y"])
     CA_FLOOR["floor: ⌊x⌋ := the integer k with k ≤ x #lt; k + 1"]
     CA_FLOORTHM(["Floors exist: exactly one integer k has k ≤ x #lt; k + 1"])
     CA_ARCH(["The Archimedean property: every x ∈ ℝ has x #lt; n for some n ∈ ℕ"])
+    CA_INF["infimum: inf S := the greatest lower bound of S"]
+    CA_SUP["supremum: sup S := the least upper bound of S"]
+    CA_LSUPINF(["Suprema and infima exist: least upper bounds and greatest lower bounds are unique;<br/>a nonempty set that is bounded below has a greatest lower bound"])
     CA_RAT["rational number: ℚ := {x ∈ ℝ : x = k / n for some k ∈ ℤ and n ∈ ℕ with 1 ≤ n}"]
     CA_LINT(["Arithmetic of integers: ℤ is closed under +, − and ·;<br/>k = n or k = −n with n ∈ ℕ; 0 #lt; k → 1 ≤ k"])
     CA_INT["integer: ℤ := {x ∈ ℝ : x = a − b for some a, b ∈ ℕ}"]
@@ -132,6 +135,7 @@ flowchart TB
   CA_CONTLAWS --> CA_CONT & CA_CONVN & CA_CONV & IF_FSUMDEF & IF_MIN
   CA_CONTLAWS -.-> CA_LDIST & IF_RFIELD
   CA_CONT --> CA_RN & CA_DIST & IF_ABS & IF_SUBSETOF
+
   CA_BDD --> CA_RN & CA_DIST
   CA_CLOSED --> CA_OPEN & IF_DIFF
   CA_OPEN --> CA_RN & CA_DIST & IF_SUBSETOF
@@ -149,15 +153,6 @@ flowchart TB
   CA_LSUMS --> CA_RN & IF_FINITE & IF_FSUMDEF
   CA_LSUMS -.-> CA_LORDN & IF_FSUMWD
   CA_RN --> IF_FUNSETDEF & IF_REALDEF & IF_NATDEF
-
-  CA_QCOUNT --> CA_INT & CA_RAT & CA_COUNT & CA_PAIR & IF_IMAGE & CA_RN
-  CA_QCOUNT -.-> CA_PAIRS & CA_LCOUNT
-  CA_PAIRS --> CA_PAIR & CA_COUNT & IF_RANGE
-  CA_PAIRS -.-> IF_NAT & CA_LNATR & IF_CASES & IF_FUNEXT & CA_LORDN
-  CA_PAIR --> IF_FUNSETDEF & IF_NATDEF
-  CA_LCOUNT --> CA_COUNT & IF_SUBSETOF & IF_IMAGE & IF_RANGE & IF_CASESDEF
-  CA_LCOUNT -.-> IF_CASES & IF_FUNRULE
-  CA_COUNT --> IF_RANGE & IF_SET & IF_NATDEF
 
   CA_ABSCONV --> CA_ACSER & CA_CSER & CA_SSUM & IF_MAX & IF_ABS
   CA_ABSCONV -.-> CA_SERLAWS
@@ -183,12 +178,15 @@ flowchart TB
   CA_LLIMUNIQ -.-> IF_RFIELD
   CA_CONV --> CA_SEQ & IF_ABS & IF_REALDEF
   CA_SEQ --> IF_FAMILY & IF_REALDEF & IF_NATDEF
-  CA_INF --> IF_GLB & IF_NONEMPTY & IF_BDDBELOW
-  CA_INF -.-> CA_LSUPINF
-  CA_SUP --> IF_LUB & IF_NONEMPTY & IF_BDDABOVE
-  CA_SUP -.-> CA_LSUPINF & IF_RCOMPLETE
-  CA_LSUPINF --> IF_LUB & IF_GLB & IF_NONEMPTY & IF_BDDBELOW & IF_LOWER & IF_UPPER
-  CA_LSUPINF -.-> IF_RCOMPLETE & IF_RFIELD
+
+  CA_QCOUNT --> CA_INT & CA_RAT & CA_COUNT & CA_PAIR & IF_IMAGE & CA_RN
+  CA_QCOUNT -.-> CA_PAIRS & CA_LCOUNT
+  CA_PAIRS --> CA_PAIR & CA_COUNT & IF_RANGE
+  CA_PAIRS -.-> IF_NAT & CA_LNATR & IF_CASES & IF_FUNEXT & CA_LORDN
+  CA_PAIR --> IF_FUNSETDEF & IF_NATDEF
+  CA_LCOUNT --> CA_COUNT & IF_SUBSETOF & IF_IMAGE & IF_RANGE & IF_CASESDEF
+  CA_LCOUNT -.-> IF_CASES & IF_FUNRULE
+  CA_COUNT --> IF_RANGE & IF_SET & IF_NATDEF
 
   CA_SQRT --> IF_POWER
   CA_SQRT -.-> CA_SQRTTHM
@@ -202,6 +200,12 @@ flowchart TB
   CA_FLOORTHM -.-> CA_ARCH & IF_RCOMPLETE & CA_LINT & IF_RFIELD
   CA_ARCH --> CA_NATR & IF_REALDEF & IF_NONEMPTY & IF_BDDABOVE & IF_LUB & IF_UPPER
   CA_ARCH -.-> IF_RCOMPLETE & IF_RFIELD & CA_LNATR
+  CA_INF --> IF_GLB & IF_NONEMPTY & IF_BDDBELOW
+  CA_INF -.-> CA_LSUPINF
+  CA_SUP --> IF_LUB & IF_NONEMPTY & IF_BDDABOVE
+  CA_SUP -.-> CA_LSUPINF & IF_RCOMPLETE
+  CA_LSUPINF --> IF_LUB & IF_GLB & IF_NONEMPTY & IF_BDDBELOW & IF_LOWER & IF_UPPER
+  CA_LSUPINF -.-> IF_RCOMPLETE & IF_RFIELD
   CA_RAT --> CA_INT & CA_NATR & IF_DIV
   CA_LINT --> CA_INT
   CA_LINT -.-> CA_LNATR & IF_RFIELD

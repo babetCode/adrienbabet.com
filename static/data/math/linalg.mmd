@@ -1,4 +1,4 @@
-%% The Linear algebra chapter, from the interface and the Calculus chapter: vectors and
+%% The Linear algebra chapter, from the interface and the Real analysis chapter: vectors and
 %% matrices, block matrices, inverses, subspaces and rank, determinants, the Schur complement
 %% and the matrix identities of the Kalman filter, positive definite matrices, the spectral
 %% theorem and orthogonal projections.
@@ -7,7 +7,7 @@
 %% Each node points to what it depends on: --> to the definitions its statement, definiens or
 %% proof uses, and to the interface items that provide the objects it uses; -.-> to the lemmas,
 %% theorems and items its proof uses. A definition's -.-> arrows go to the results that make it
-%% well defined. The nodes it uses from the Calculus chapter (calculus.mmd) are drawn in their
+%% well defined. The nodes it uses from the Real analysis chapter (real-analysis.mmd) are drawn in their
 %% own box, with the labels they have there, and the interface nodes it uses at the bottom.
 %% The laws of logic and equality, which every proof uses, are left out. A law of ℝ that a
 %% proof uses points to the item "ℝ is an ordered field". In the labels, [A B; C D] is the
@@ -338,7 +338,7 @@ flowchart TB
   LA_VSUM --> LA_VEC
   LA_VEC --> CA_RN
 
-  subgraph X_CALCULUS["From the Calculus chapter"]
+  subgraph X_ANALYSIS["From the Real analysis chapter"]
     CA_GRAD["gradient: ∇f(x) := (∂f/∂x₁(x), …, ∂f/∂xₙ(x))"]
     CA_PARTIAL["partial derivative: ∂f/∂xᵢ(x) := g′(0) for g(t) := f(x with xᵢ + t as its i-th coordinate)"]
     CA_DIFFRULES(["Rules of differentiation: constants and t ↦ t; sums, multiples and products;<br/>the chain rule; differentiable → continuous; (tⁿ)′ = n tⁿ⁻¹;<br/>difference quotients along hₖ → 0"])

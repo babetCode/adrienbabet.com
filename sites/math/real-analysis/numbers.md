@@ -1,12 +1,12 @@
 ---
-title: Numbers inside ℝ
-subtitle: The natural numbers, integers and rationals as real numbers, the Archimedean property, floors and square roots
+title: The real numbers
+subtitle: The natural numbers, integers and rationals as real numbers, suprema, the Archimedean property, floors and square roots
 label: page-numbers-inside-the-reals
-# subject: Calculus
-description: "Places the natural numbers, the integers and the rational numbers inside the real numbers, and proves the Archimedean property, the existence of floors, the density of the rationals and the existence and uniqueness of square roots, all from the completeness of ℝ."
+# subject: Real analysis
+description: "Places the natural numbers, the integers and the rational numbers inside the real numbers, and proves the existence of suprema and infima, the Archimedean property, the existence of floors, the density of the rationals and the existence and uniqueness of square roots, all from the completeness of ℝ."
 ---
 
-The [interface](#page-foundations) provides the natural numbers $\mathbb N$ and the real numbers $\mathbb R$ as two separate sets. In calculus we constantly use a natural number as a real number: we divide a real number by $2$, we let $n$ grow so that $1/n$ shrinks, and we cut the real line at whole numbers. This page connects the two sets. It then proves the facts about $\mathbb R$ that the rest of the chapter uses most often, each a consequence of [ℝ is complete](#interface-real-completeness): no real number lies beyond every natural number, every real number lies between two consecutive integers, a fraction lies between every two real numbers, and every nonnegative real number has exactly one nonnegative square root. {topics}`Complete ordered field; consequences of completeness`
+The [interface](#page-foundations) provides the natural numbers $\mathbb N$ and the real numbers $\mathbb R$ as two separate sets. In analysis we constantly use a natural number as a real number: we divide a real number by $2$, we let $n$ grow so that $1/n$ shrinks, and we cut the real line at whole numbers. This page connects the two sets. It then proves the facts about $\mathbb R$ that the rest of the chapter uses most often, each a consequence of [ℝ is complete](#interface-real-completeness): every set of real numbers with an element and a lower bound has a greatest lower bound, no real number lies beyond every natural number, every real number lies between two consecutive integers, a fraction lies between every two real numbers, and every nonnegative real number has exactly one nonnegative square root. {topics}`Complete ordered field; consequences of completeness`
 
 Throughout, a law of the ordered field $\mathbb R$, such as $0 < 1$ or "$a < b$ and $0 < c$ imply $ac < bc$", is cited as [ℝ is an ordered field](#interface-real-ordered-field), from whose laws it follows.
 
@@ -150,9 +150,49 @@ Write $k = a - b$ and $l = a' - b'$ with $a, b, a', b' \in \mathbb N$. The compu
 
 For example, $\tfrac{1}{2}$, $-\tfrac{7}{3}$ and $5 = \tfrac{5}{1}$ are rational numbers. The rational numbers are not all of $\mathbb R$: the [square root](#def-square-root) of $2$, below, is not one, as Euclid's proof shows, although nothing in this book depends on that.
 
+## Suprema and infima {topics}`Least upper bound; uniqueness, Greatest lower bound; existence and uniqueness`
+
+A {term}`least upper bound` of a set of real numbers is unique, so it deserves a name, and completeness also gives greatest lower bounds.
+
+(lemma-suprema-and-infima)=
+::::{prf:lemma} Suprema and infima exist
+:enumerated: false
+
+Every {term}`subset` $S$ of $\mathbb R$ has at most one {term}`least upper bound` and at most one {term}`greatest lower bound`. If $S$ is {term}`nonempty <Nonempty set>` and {term}`bounded below`, it has a greatest lower bound.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+If $u$ and $u'$ are least upper bounds of $S$, then $u \le u'$ because $u'$ is an {term}`upper bound`, and $u' \le u$ in the same way, so $u = u'$ because the order of $\mathbb R$ is a {term}`partial order` ([ℝ is an ordered field](#interface-real-ordered-field)). The same argument applies to greatest lower bounds.
+
+If $S$ is nonempty and bounded below by $v$, then $-S := \{x \in \mathbb R : -x \in S\}$ is nonempty and bounded above by $-v$, since $x \le y$ exactly when $-y \le -x$. By [ℝ is complete](#interface-real-completeness), $-S$ has a least upper bound $u$, and then $-u$ is a greatest lower bound of $S$: it is a {term}`lower bound` of $S$, and every lower bound $w$ of $S$ has $-w$ an upper bound of $-S$, so $u \le -w$ and $w \le -u$.
+:::
+::::
+
+(def-supremum)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-supremum
+```
+:::
+::::
+
+(def-infimum)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-infimum
+```
+:::
+::::
+
+For example, the set $\{x \in \mathbb R : 0 < x < 1\}$ has supremum $1$ and infimum $0$, neither of which is in the set, while $\{x \in \mathbb R : 0 \le x \le 1\}$ contains both. The defining property is used in this form: if $s = \sup S$ and $\varepsilon > 0$, then $s - \varepsilon$ is not an upper bound of $S$, so some $x \in S$ has $s - \varepsilon < x \le s$.
+
 ## The Archimedean property {topics}`Archimedean property`
 
-No real number is larger than every natural number. This is where completeness first matters: an ordered field can be built in which some elements are larger than every natural number, but none of them is complete.
+No real number is larger than every natural number. Completeness is what guarantees this: an ordered field can be built in which some elements are larger than every natural number, but none of them is complete.
 
 (theorem-archimedean-property)=
 ::::{prf:theorem} The Archimedean property

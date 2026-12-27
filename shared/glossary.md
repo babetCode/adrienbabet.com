@@ -9,7 +9,7 @@ Absolute value {tags}`math`
 Absolute value in Lean {tags}`math, type theory`
 : For {term}`commutative rings <Commutative ring in Lean>` $R$ and $S$, with a {term}`partial order <Partial order in Lean>` on $S$, a function $f : R \to S$ is an absolute value, `IsAbsoluteValue f`, when for all $x, y : R$: $0 \le f\,x$; $f\,x = 0 \leftrightarrow x = 0$ (using {term}`equality <Equality in Lean>` and {term}`logical equivalence <Logical equivalence in Lean>`); $f\,(x + y) \le f\,x + f\,y$; and $f\,(x \cdot y) = f\,x \cdot f\,y$.
 
-Absolutely convergent series {tags}`math, calculus`
+Absolutely convergent series {tags}`math, real analysis`
 : A {term}`sequence` $(a_n)_{n \in \mathbb N}$ has an absolutely convergent series when the sequence $(|a_n|)_{n \in \mathbb N}$ has a {term}`convergent series` ({term}`absolute value`).
 
 Abstract theory {tags}`math, logic`
@@ -84,7 +84,7 @@ Bounded below {tags}`math`
 Bounded below in Lean {tags}`math, type theory`
 : In a {term}`partial order <Partial order in Lean>`, a {term}`set <Set in Lean>` $s$ is bounded below, `BddBelow s`, when its {term}`lower bounds <Lower bounds in Lean>` form a {term}`nonempty set <Nonempty set in Lean>`, `(lowerBounds s).Nonempty`.
 
-Bounded set {tags}`math, calculus`
+Bounded set {tags}`math, real analysis`
 : A {term}`subset` $S$ of $\mathbb R^n$ ({term}`Euclidean space`) is bounded when some real number $R$ has $d(x, 0) \le R$ for every $x \in S$, where $0$ is the point $(0, \ldots, 0)$ ({term}`Euclidean distance`).
 
 Cartesian product in ZFC {tags}`math, set theory`
@@ -144,7 +144,7 @@ Classical choose in Lean {tags}`math, lean-lang, logic, type theory`
 Classical decidability in Lean {tags}`math, lean-lang, logic, type theory`
 : For every proposition $p$, `Classical.propDecidable p : Decidable p` is `Classical.choice _`, where the proof `_` that `Decidable p` is a {term}`nonempty type <Nonempty type in Lean>` is built by cases on the law of excluded middle, $p \lor \lnot p$: from a proof $h$ of $p$ it is `⟨isTrue h⟩`, a {term}`decision from a proof <Decision from a proof in Lean>`, and from a proof $h$ of $\lnot p$ it is `⟨isFalse h⟩`, a {term}`decision from a disproof <Decision from a disproof in Lean>`. It decides $p$ as a {term}`decidable proposition <Decidable proposition in Lean>`.
 
-Closed set {tags}`math, calculus`
+Closed set {tags}`math, real analysis`
 : A {term}`subset` $C$ of $\mathbb R^n$ ({term}`Euclidean space`) is closed when its complement $\mathbb R^n \setminus C$ is an {term}`open set` ({term}`difference`).
 
 Column of a matrix {tags}`math, linear algebra`
@@ -195,16 +195,16 @@ Constant Cauchy sequence in Lean {tags}`math, number systems, type theory`
 Construction {tags}`math, logic`
 : (Of an object meeting a {term}`characterization`) a definition of the object from objects that already exist, together with a proof that it has the properties of the characterization.
 
-Continuous function {tags}`math, calculus`
+Continuous function {tags}`math, real analysis`
 : For a {term}`subset` $S$ of $\mathbb R^n$ ({term}`Euclidean space`), a function $f : S \to \mathbb R$ is continuous when for every $x \in S$ and every real number $\varepsilon > 0$ some real number $\delta > 0$ has $|f(y) - f(x)| < \varepsilon$ for every $y \in S$ with $d(y, x) < \delta$ ({term}`Euclidean distance`, {term}`absolute value`); for a subset $S$ of $\mathbb R$, the same condition with $|y - x|$ in place of $d(y, x)$.
 
-Convergent sequence {tags}`math, calculus`
+Convergent sequence {tags}`math, real analysis`
 : A {term}`sequence` $(a_n)_{n \in \mathbb N}$ converges to a {term}`real number` $L$, written $a_n \to L$, when for every real number $\varepsilon > 0$ some $N \in \mathbb N$ has $|a_n - L| < \varepsilon$ for every $n \in \mathbb N$ with $n \ge N$ ({term}`absolute value`); it is convergent when it converges to some real number.
 
-Convergent sequence in Euclidean space {tags}`math, calculus`
+Convergent sequence in Euclidean space {tags}`math, real analysis`
 : A family $(x_k)_{k \in \mathbb N}$ of points of $\mathbb R^n$ ({term}`Euclidean space`) converges to a point $x \in \mathbb R^n$, written $x_k \to x$, when the {term}`sequence` of the distances $d(x_k, x)$ converges to $0$ ({term}`Euclidean distance`, {term}`convergent sequence`).
 
-Convergent series {tags}`math, calculus`
+Convergent series {tags}`math, real analysis`
 : A {term}`sequence` $(a_n)_{n \in \mathbb N}$ has a convergent series when its {term}`partial sums <Partial sum>` form a {term}`convergent sequence`.
 
 Copairing in ZFC {tags}`math, set theory`
@@ -213,7 +213,7 @@ Copairing in ZFC {tags}`math, set theory`
 Coprime in Lean {tags}`math, number systems, type theory`
 : {term}`Natural numbers <Natural number in Lean>` $m$ and $n$ are coprime (Lean's `Nat.Coprime m n`) when their {term}`greatest common divisor <Greatest common divisor in Lean>` is $\mathrm{succ}\,\mathrm{zero}$, that is, $1$.
 
-Countable set {tags}`math, calculus`
+Countable set {tags}`math, real analysis`
 : A {term}`set <Set>` $A$ is countable when it has no elements, or when some function $s : \mathbb N \to A$ has {term}`range` $A$.
 
 Covariance {tags}`math, probability theory, kalman filtering`
@@ -234,7 +234,7 @@ Decision from a disproof in Lean {tags}`math, lean-lang, logic, type theory`
 Decision from a proof in Lean {tags}`math, lean-lang, logic, type theory`
 : For a proposition $p$ and a proof $h$ of $p$, `isTrue h : Decidable p` is `⟨true, h⟩`: the {term}`decision <Decidable proposition in Lean>` whose Boolean is `true`, with $h$ as its proof of the {term}`Boolean reflection <Boolean reflection in Lean>` `Bool.Reflects true p`, which is $p$.
 
-Decreasing sequence {tags}`math, calculus`
+Decreasing sequence {tags}`math, real analysis`
 : A {term}`sequence` $(a_n)_{n \in \mathbb N}$ is decreasing when $a_{n + 1} \le a_n$ for every $n \in \mathbb N$.
 
 Dedekind cut in ZFC {tags}`math, number systems, set theory`
@@ -270,7 +270,7 @@ Dependency graph {tags}`math, logic`
 Dependent if-then-else in Lean {tags}`math, lean-lang, type theory`
 : For a {term}`decidable proposition <Decidable proposition in Lean>` $c$ and functions $t : c \to \alpha$ and $e : \lnot c \to \alpha$, `dite c t e`, written `if h : c then t h else e h`, is defined by `Bool.rec` on `decide c`, applied to `reflects_decide`. When `decide c` is `true`, `reflects_decide` is a proof of $c$, by the definition of {term}`Boolean reflection <Boolean reflection in Lean>`, and it is passed to $t$. When `decide c` is `false`, it is a proof of the {term}`negation <Negation in Lean>` $\lnot c$, and it is passed to $e$.
 
-Derivative {tags}`math, calculus`
+Derivative {tags}`math, real analysis`
 : For a function $f : \mathbb R \to \mathbb R$ that is differentiable at a {term}`real number` $x$ ({term}`differentiable function`), the derivative $f'(x)$ of $f$ at $x$ is the real number $L$ such that $f$ has derivative $L$ at $x$; for a differentiable $f$, $f'$ is the function $x \mapsto f'(x)$.
 
 Determinant {tags}`math, linear algebra`
@@ -288,7 +288,7 @@ Difference in Lean {tags}`math, type theory`
 Difference in ZFC {tags}`math, set theory`
 : For {term}`sets <Set in ZFC>` $A$ and $B$, $A \setminus B := \{x \in A : x \notin B\}$ ({term}`set-builder notation <Set-builder notation in ZFC>`).
 
-Differentiable function {tags}`math, calculus`
+Differentiable function {tags}`math, real analysis`
 : A function $f : \mathbb R \to \mathbb R$ has derivative $L$ at a {term}`real number` $x$ when for every real number $\varepsilon > 0$ some real number $\delta > 0$ has $\left| \frac{f(x + h) - f(x)}{h} - L \right| < \varepsilon$ for every real number $h$ with $0 < |h| < \delta$ ({term}`absolute value`, {term}`division`); $f$ is differentiable at $x$ when it has a derivative at $x$, and differentiable when it is differentiable at every real number.
 
 Dimension {tags}`math, linear algebra`
@@ -363,13 +363,13 @@ Equivalence class in ZFC {tags}`math, set theory`
 Equivalence relation in ZFC {tags}`math, set theory`
 : A {term}`relation <Relation in ZFC>` $\sim$ on a set $A$ is an equivalence relation when, for all $a, b, c \in A$: $a \sim a$; $a \sim b$ implies $b \sim a$; and $a \sim b$ and $b \sim c$ imply $a \sim c$.
 
-Euclidean distance {tags}`math, calculus`
+Euclidean distance {tags}`math, real analysis`
 : For points $x$ and $y$ of $\mathbb R^n$ ({term}`Euclidean space`), the Euclidean distance between them is $d(x, y) := \sqrt{\sum_{i = 1}^n (x_i - y_i)^2}$ ({term}`square root`, {term}`finite sum`, {term}`power`).
 
 Euclidean norm {tags}`math, linear algebra`
 : For a {term}`vector` $x \in \mathbb R^n$, the Euclidean norm, or length, of $x$ is the real number $\|x\| := \sqrt{x^\top x}$ ({term}`square root`, {term}`dot product`).
 
-Euclidean space {tags}`math, calculus, linear algebra`
+Euclidean space {tags}`math, real analysis, linear algebra`
 : For a {term}`natural number` $n$, $\mathbb R^n$ is the {term}`function set` of the functions $x$ from $\{k \in \mathbb N : 1 \le k \le n\}$, written $\{1, \ldots, n\}$, to $\mathbb R$; the value $x_i := x(i)$ of $x$ at $i$ is its $i$-th coordinate, and $x$ is written $(x_1, \ldots, x_n)$ ({term}`real number`).
 
 Existential quantifier in Lean {tags}`math, lean-lang, logic, type theory`
@@ -381,7 +381,7 @@ Explication {tags}`math, logic`
 Explicit definition {tags}`math, logic`
 : (Of a term $X$) a statement that $X$ means an expression that does not contain $X$.
 
-Exponential function {tags}`math, calculus`
+Exponential function {tags}`math, real analysis`
 : The exponential function is the function $\exp : \mathbb R \to \mathbb R$ with $\exp(x) := \sum_{n = 0}^\infty \frac{x^n}{n!}$ for every real number $x$, also written $e^x$ ({term}`sum of a series`, {term}`factorial`, {term}`power`).
 
 Extended nonnegative real addition {tags}`math, number systems`
@@ -399,7 +399,7 @@ Extended nonnegative real order {tags}`math, number systems`
 Extensional definition {tags}`math, logic`
 : An {term}`ostensive definition` which is exhaustive: it lists all members of the category labeled by the term.
 
-Factorial {tags}`math, calculus`
+Factorial {tags}`math, real analysis`
 : For a {term}`natural number` $n$, the factorial $n!$ is the natural number defined by recursion on $n$: $0! := 1$ and $(n + 1)! := n! \cdot (n + 1)$.
 
 False in Lean {tags}`math, lean-lang, logic, type theory`
@@ -435,7 +435,7 @@ Finite sum in ZFC {tags}`math, set theory`
 Finite type in Lean {tags}`math, linear algebra, type theory`
 : For a type $\alpha$, an instance of the class `Fintype α` provides a {term}`finite set <Finite set in Lean>` `elems : Finset α`, which Mathlib writes `Finset.univ`, and a proof `complete : ∀ x, x ∈ elems` that every element of $\alpha$ is in it.
 
-Floor {tags}`math, calculus`
+Floor {tags}`math, real analysis`
 : For a {term}`real number` $x$, the floor $\lfloor x \rfloor$ of $x$ is the {term}`integer` $k$ with $k \le x < k + 1$.
 
 Floor ring in Lean {tags}`math, type theory`
@@ -480,7 +480,7 @@ Gaussian random vector {tags}`math, probability theory, kalman filtering`
 Genus–differentia definition {tags}`math, logic`
 : (Of a term) an {term}`intensional definition` whose requirements are to belong to a broader category, the genus, and to have a property, the differentia, that sets the members of the category labeled by the term apart from the rest of the genus.
 
-Gradient {tags}`math, calculus`
+Gradient {tags}`math, real analysis`
 : For a function $f : \mathbb R^n \to \mathbb R$ and a point $x \in \mathbb R^n$ at which every {term}`partial derivative` of $f$ exists, the gradient of $f$ at $x$ is the point $\nabla f(x) := \big(\frac{\partial f}{\partial x_1}(x), \ldots, \frac{\partial f}{\partial x_n}(x)\big)$ of $\mathbb R^n$ ({term}`Euclidean space`).
 
 Gram matrix {tags}`math, linear algebra`
@@ -522,7 +522,7 @@ Implicit definition {tags}`math, logic`
 Impredicative definition {tags}`math, logic`
 : (Of a term) a definition whose requirements refer to every member of a collection that contains the object being defined.
 
-Increasing sequence {tags}`math, calculus`
+Increasing sequence {tags}`math, real analysis`
 : A {term}`sequence` $(a_n)_{n \in \mathbb N}$ is increasing when $a_n \le a_{n + 1}$ for every $n \in \mathbb N$.
 
 Indefinite description in Lean {tags}`math, lean-lang, logic, type theory`
@@ -552,7 +552,7 @@ Inductive set in ZFC {tags}`math, number systems, set theory`
 Inequality in Lean {tags}`math, lean-lang, logic, type theory`
 : For a type $\alpha$ and $a, b : \alpha$, $a \ne b$ (Lean's `Ne a b`) is $\lnot(a = b)$, the {term}`negation <Negation in Lean>` of the {term}`equality <Equality in Lean>` $a = b$.
 
-Infimum {tags}`math, calculus`
+Infimum {tags}`math, real analysis`
 : For a {term}`nonempty <Nonempty set>` {term}`subset` $S$ of $\mathbb R$ that is {term}`bounded below`, the infimum $\inf S$ of $S$ is its {term}`greatest lower bound`.
 
 Infinite sum of extended nonnegative reals {tags}`math, number systems`
@@ -561,7 +561,7 @@ Infinite sum of extended nonnegative reals {tags}`math, number systems`
 Innovation {tags}`math, kalman filtering`
 : For a measurement $z$ of a state $x'$ by $z = H x' + v$ and a prediction $\hat x'_-$ of $x'$, the innovation is $z - H \hat x'_-$, the difference between the measurement and the measurement that the prediction expects ({term}`vector difference`, {term}`matrix-vector product`).
 
-Integer {tags}`math, calculus`
+Integer {tags}`math, real analysis`
 : The integers are the elements of $\mathbb Z := \{x \in \mathbb R : x = a - b \text{ for some } a, b \in \mathbb N\}$, the differences of {term}`natural numbers as real numbers <Natural number as a real number>` ({term}`subtraction`).
 
 Integer absolute value in Lean {tags}`math, number systems, type theory`
@@ -729,7 +729,7 @@ Left-commutative function in Lean {tags}`math, linear algebra, type theory`
 Lexical definition {tags}`math, logic`
 : A {term}`definition` that states how its {term}`definiendum` is commonly used.
 
-Limit of a sequence {tags}`math, calculus`
+Limit of a sequence {tags}`math, real analysis`
 : For a {term}`convergent sequence` $(a_n)_{n \in \mathbb N}$, the limit $\lim_{n \to \infty} a_n$ is the {term}`real number` $L$ with $a_n \to L$.
 
 Limit zero in Lean {tags}`math, number systems, type theory`
@@ -906,7 +906,7 @@ Natural number addition in Lean {tags}`math, number systems, type theory`
 Natural number addition in ZFC {tags}`math, number systems, set theory`
 : Addition on $\mathbb N$ is the {term}`binary operation <Binary operation in ZFC>` $+$ on the {term}`natural numbers <Natural number in ZFC>` defined by recursion on the second argument: $m + 0 := m$ and $m + S(n) := S(m + n)$ for all $m, n \in \mathbb N$ ({term}`successor <Successor in ZFC>`, {term}`zero <Natural number zero in ZFC>`).
 
-Natural number as a real number {tags}`math, calculus`
+Natural number as a real number {tags}`math, real analysis`
 : For a {term}`natural number` $n$, the real number $n$ is $c(n)$, where $c : \mathbb N \to \mathbb R$ is the function with $c(0) := 0$ and $c(k + 1) := c(k) + 1$ for every $k \in \mathbb N$, by recursion on $k$ ({term}`real number`).
 
 Natural number Boolean equality in Lean {tags}`math, number systems, type theory`
@@ -1008,7 +1008,7 @@ Nonnegative real number {tags}`math, number systems`
 One-element set {tags}`math`
 : A {term}`set <Set>` $A$ has exactly one element when some $a \in A$ has $x = a$ for every $x \in A$.
 
-Open set {tags}`math, calculus`
+Open set {tags}`math, real analysis`
 : A {term}`subset` $U$ of $\mathbb R^n$ ({term}`Euclidean space`) is open when for every $x \in U$ some real number $\delta > 0$ has $y \in U$ for every $y \in \mathbb R^n$ with $d(y, x) < \delta$ ({term}`Euclidean distance`).
 
 Option type in Lean {tags}`math, lean-lang, type theory`
@@ -1041,7 +1041,7 @@ Ostensive definition {tags}`math, logic`
 Outer product {tags}`math, linear algebra`
 : For {term}`vectors <Vector>` $x \in \mathbb R^m$ and $y \in \mathbb R^n$, the outer product $x y^\top$ is the $m \times n$ {term}`matrix` with entries $(x y^\top)_{ij} := x_i y_j$.
 
-Pair of natural numbers {tags}`math, calculus`
+Pair of natural numbers {tags}`math, real analysis`
 : A pair of natural numbers is a function $p$ from the set $\{k \in \mathbb N : 1 \le k \le 2\}$, written $\{1, 2\}$, to $\mathbb N$, written $(p(1), p(2))$; the pairs are the elements of the {term}`function set` $\mathbb N^2 := \mathbb N^{\{1, 2\}}$ ({term}`natural number`).
 
 Pair set in ZFC {tags}`math, set theory`
@@ -1053,7 +1053,7 @@ Pairwise disjoint family {tags}`math`
 Pairwise disjoint family in Lean {tags}`math, type theory`
 : A family $s : \iota \to$ `Set α` of {term}`sets <Set in Lean>` is pairwise disjoint, `Pairwise (Disjoint on s)`, when `Disjoint (s i) (s j)` for all $i, j : \iota$ with $i \ne j$ ({term}`disjoint sets <Disjoint sets in Lean>`, {term}`inequality <Inequality in Lean>`).
 
-Partial derivative {tags}`math, calculus`
+Partial derivative {tags}`math, real analysis`
 : For a function $f : \mathbb R^n \to \mathbb R$ ({term}`Euclidean space`), a point $x \in \mathbb R^n$ and $i \in \{1, \ldots, n\}$, let $x^{i, t}$ be the point whose $i$-th coordinate is $x_i + t$ and whose other coordinates are those of $x$; when $g : t \mapsto f(x^{i, t})$ is differentiable at $0$, the partial derivative of $f$ at $x$ in the $i$-th coordinate is $\frac{\partial f}{\partial x_i}(x) := g'(0)$ ({term}`derivative`, {term}`definition by cases`).
 
 Partial order {tags}`math`
@@ -1062,7 +1062,7 @@ Partial order {tags}`math`
 Partial order in Lean {tags}`math, type theory`
 : For a type $\alpha$, an instance of the class `PartialOrder α` provides relations $\le$ and $<$ on $\alpha$ with these laws, for all $a, b, c : \alpha$: $a \le a$; $a \le b \to b \le c \to a \le c$; $a < b \leftrightarrow a \le b \land \lnot(b \le a)$; and $a \le b \to b \le a \to a = b$ ({term}`logical equivalence <Logical equivalence in Lean>`, {term}`conjunction <Conjunction in Lean>`, {term}`negation <Negation in Lean>`, {term}`equality <Equality in Lean>`).
 
-Partial sum {tags}`math, calculus`
+Partial sum {tags}`math, real analysis`
 : For a {term}`sequence` $(a_n)_{n \in \mathbb N}$, the partial sums $s_N$, for $N \in \mathbb N$, are defined by recursion on $N$: $s_0 := 0$ and $s_{N + 1} := s_N + a_N$.
 
 Pi {tags}`math, measure theory`
@@ -1200,7 +1200,7 @@ Rational negation in Lean {tags}`math, number systems, type theory`
 Rational normalization in Lean {tags}`math, number systems, type theory`
 : For an {term}`integer <Integer in Lean>` $n$ and a {term}`natural number <Natural number in Lean>` $d \ne \mathrm{zero}$, `Rat.normalize n d` is `maybeNormalize n d (gcd (natAbs n) d)`: the {term}`reduction <Rational reduction by a divisor in Lean>` of $n$ and $d$ by the {term}`greatest common divisor <Greatest common divisor in Lean>` of the {term}`absolute value <Integer absolute value in Lean>` of $n$ and $d$, with the proofs that this reduction takes.
 
-Rational number {tags}`math, calculus`
+Rational number {tags}`math, real analysis`
 : The rational numbers are the elements of $\mathbb Q := \{x \in \mathbb R : x = k / n \text{ for some } k \in \mathbb Z \text{ and some } n \in \mathbb N \text{ with } n \ge 1\}$ ({term}`integer`, {term}`natural number as a real number`, {term}`division`).
 
 Rational number addition in ZFC {tags}`math, number systems, set theory`
@@ -1347,7 +1347,7 @@ Semi-inner product {tags}`math, linear algebra`
 Seminorm {tags}`math, linear algebra`
 : For a {term}`semi-inner product` on a {term}`real vector space` $V$ and $v \in V$, the seminorm of $v$ is $\|v\| := \sqrt{\langle v, v \rangle}$ ({term}`square root`).
 
-Sequence {tags}`math, calculus`
+Sequence {tags}`math, real analysis`
 : A sequence of real numbers is a {term}`family` $(a_n)_{n \in \mathbb N}$ of {term}`real numbers <Real number>` indexed by the {term}`natural numbers <Natural number>`.
 
 Set {tags}`math`
@@ -1386,7 +1386,7 @@ Span {tags}`math, linear algebra`
 Span in a vector space {tags}`math, linear algebra`
 : For elements $v_1, \ldots, v_k$ of a {term}`real vector space` $V$, their span is the set of the $x \in V$ with $x = \sum_{j = 1}^k c_j v_j$ for some real numbers $c_1, \ldots, c_k$ ({term}`linear combination in a vector space`).
 
-Square root {tags}`math, calculus`
+Square root {tags}`math, real analysis`
 : For a {term}`real number` $a$ with $0 \le a$, the square root $\sqrt a$ of $a$ is the real number $b$ with $0 \le b$ and $b^2 = a$ ({term}`power`).
 
 Square-integrable function {tags}`math, measure theory`
@@ -1410,7 +1410,7 @@ Strict ordered ring in Lean {tags}`math, type theory`
 Strict total order in ZFC {tags}`math, set theory`
 : A {term}`relation <Relation in ZFC>` $<$ on a set $A$ is a strict total order when, for all $a, b, c \in A$: $a < a$ is false; $a < b$ and $b < c$ imply $a < c$; and $a < b$, $a = b$ or $b < a$.
 
-Subsequence {tags}`math, calculus`
+Subsequence {tags}`math, real analysis`
 : For a {term}`family` $(a_n)_{n \in \mathbb N}$, a subsequence of it is a family $(a_{k(j)})_{j \in \mathbb N}$ for a function $k : \mathbb N \to \mathbb N$ with $k(j) < k(j + 1)$ for every $j \in \mathbb N$ ({term}`natural number`).
 
 Subset {tags}`math`
@@ -1440,7 +1440,7 @@ Sum below a natural number in ZFC {tags}`math, set theory`
 Sum elimination in Lean {tags}`math, lean-lang, type theory`
 : For functions $f : \alpha \to \gamma$ and $g : \beta \to \gamma$, `Sum.elim f g := Sum.rec f g`, the function on the {term}`sum type <Sum type in Lean>` `α ⊕ β` that the recursor builds from $f$ and $g$.
 
-Sum of a series {tags}`math, calculus`
+Sum of a series {tags}`math, real analysis`
 : For a {term}`sequence` $(a_n)_{n \in \mathbb N}$ with a {term}`convergent series`, the sum of its series is $\sum_{n = 0}^\infty a_n := \lim_{N \to \infty} s_N$, the {term}`limit <Limit of a sequence>` of its {term}`partial sums <Partial sum>` $s_N$.
 
 Sum of finite types in Lean {tags}`math, linear algebra, type theory`
@@ -1452,7 +1452,7 @@ Sum over a finite set in Lean {tags}`math, linear algebra, type theory`
 Sum type in Lean {tags}`math, lean-lang, linear algebra, type theory`
 : For types $\alpha$ and $\beta$, `α ⊕ β` (Lean's `Sum α β`) is the inductive type with the constructors `inl : α → α ⊕ β` and `inr : β → α ⊕ β`. The kernel adds the recursor `Sum.rec`, with `Sum.rec f g (inl a) ≡ f a` and `Sum.rec f g (inr b) ≡ g b`.
 
-Supremum {tags}`math, calculus`
+Supremum {tags}`math, real analysis`
 : For a {term}`nonempty <Nonempty set>` {term}`subset` $S$ of $\mathbb R$ that is {term}`bounded above`, the supremum $\sup S$ of $S$ is its {term}`least upper bound`.
 
 Symmetric matrix {tags}`math, linear algebra`

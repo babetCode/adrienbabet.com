@@ -10,11 +10,11 @@ A Kalman filter keeps its estimate of a system's state as a list of numbers, suc
 
 The running example is the robot of Chiani, Petris and Win [@chiani-simple-derivation]: a robot moves along a line, its state is its position $d$ and velocity $\dot d$, and every half second a sensor measures its position. Each section ends with what its definitions say about the robot.
 
-As in the [Calculus](#page-calculus) chapter, a law of the ordered field $\mathbb R$, such as $a(b + c) = ab + ac$, is cited as [ℝ is an ordered field](#interface-real-ordered-field).
+As in the [Real analysis](#page-real-analysis) chapter, a law of the ordered field $\mathbb R$, such as $a(b + c) = ab + ac$, is cited as [ℝ is an ordered field](#interface-real-ordered-field).
 
 ## Vectors
 
-A vector is a point of the {term}`Euclidean space` $\mathbb R^n$ of the Calculus chapter, seen as a list of numbers to compute with.
+A vector is a point of the {term}`Euclidean space` $\mathbb R^n$ of the Real analysis chapter, seen as a list of numbers to compute with.
 
 (def-vector)=
 ::::{div}
@@ -56,7 +56,7 @@ Vectors are added, subtracted and scaled coordinate by coordinate.
 :::
 ::::
 
-For example, $\begin{bmatrix} 0 \\ 4 \end{bmatrix} + 0.5 \begin{bmatrix} 4 \\ 0 \end{bmatrix} = \begin{bmatrix} 2 \\ 4 \end{bmatrix}$: after half a second at velocity $4$, the robot has moved $2$. The zero vector $0 = (0, \ldots, 0)$ of the [Continuity](#page-continuity) page has $x + 0 = x$ for every $x$.
+For example, $\begin{bmatrix} 0 \\ 4 \end{bmatrix} + 0.5 \begin{bmatrix} 4 \\ 0 \end{bmatrix} = \begin{bmatrix} 2 \\ 4 \end{bmatrix}$: after half a second at velocity $4$, the robot has moved $2$. The zero vector $0 = (0, \ldots, 0)$ of the page [Points and sets in ℝⁿ](#page-points-and-sets-in-euclidean-space) has $x + 0 = x$ for every $x$.
 
 ## Matrices
 

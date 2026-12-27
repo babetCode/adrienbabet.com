@@ -2,7 +2,7 @@
 title: Countable sets
 subtitle: Sets whose elements can be listed in a sequence, among them the pairs of natural numbers and the rational numbers
 label: page-countable-sets
-# subject: Calculus
+# subject: Real analysis
 description: "Countable sets, those whose elements can be listed as the terms of a sequence: subsets and images of countable sets are countable, and so are the pairs of natural numbers, the integers and the rational numbers."
 ---
 
@@ -80,6 +80,8 @@ So $p : \mathbb N \to \mathbb N^2$ has {term}`range` $\mathbb N^2$.
 ::::
 
 ## Integers and rationals {topics}`Countable set; integers and rational numbers, Integer; countability, Rational number; countability`
+
+The theorem also covers the points of $\mathbb R^n$, the lists of $n$ real numbers, whose coordinates are all rational. The page [Points and sets in ℝⁿ](#page-points-and-sets-in-euclidean-space) defines $\mathbb R^n$; the proof here needs only that such a point is given by its $n$ coordinates.
 
 (theorem-rationals-countable)=
 ::::{prf:theorem} The integers and the rationals are countable

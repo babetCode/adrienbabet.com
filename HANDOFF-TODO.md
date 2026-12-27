@@ -26,7 +26,7 @@ Everything works, and nothing is committed. Don't commit unless Adrien asks.
 
 In this suggested order, which leaves the foundations until last:
 
-- [x] **Calculus** (`calculus/`): 27 headings, 36 results
+- [x] **Real analysis** (`real-analysis/`, called Calculus until its rewrite): 27 headings, 36 results
 - [ ] **Measure and integration** (`measure/`): 15 headings, 25 results
 - [ ] **Probabilities** (`probabilities/`): 14 headings, 24 results
 - [ ] **Kalman filter** (`kalman.md`, `kalman/`): 27 headings, 33 results
@@ -61,7 +61,7 @@ headings and 52 results.
 - **Pages without headings.** `kalman/sequential.md`, `probabilities/square-integrable.md` and
   four long type theory pages (`naturals`, `integers`, `rationals`, `cauchy`) have none. Tag their
   results; don't add headings for the index's sake.
-- **Chapter overviews** (`calculus.md`, `measure.md`, `probabilities.md`, `linalg.md`) mostly say what
+- **Chapter overviews** (`real-analysis.md`, `measure.md`, `probabilities.md`, `linalg.md`) mostly say what
   is coming. The overview of linear algebra has no tags.
 - **Don't change a written label** without asking Adrien.
 
