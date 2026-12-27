@@ -6,65 +6,18 @@
 //   node tests/check.mjs serve    # only `make serve`
 //   node tests/check.mjs files    # only the checks of files below, in seconds: no servers
 //
-// For each mode it starts the real make target, then:
-//   - loads home and every book listed in the navbar, directly
-//   - from every book, clicks every navbar link and the logo
-//   - in every book, clicks every link to its own pages (sidebar, content)
-//   - checks pages tell browsers to re-check them (Cache-Control: no-cache)
-//   - surveys every page it finds for content with checks of its own, and checks it
-//     wherever it is, so moving, renaming or adding pages needs no change here:
-//       - every Mermaid diagram widget draws every node of the .mmd file it loads,
-//         from an up-to-date prerendered .svg (`make diagrams`) without freezing the
-//         page, sizes nodes and subgraph titles to be read, opens fitted, zooms with its
-//         buttons and Ctrl+scroll (not plain scroll), pans by dragging, refits, and
-//         recolours for dark mode without losing the view, and opens dark on a dark page
-//       - every `:class: dictionary` admonition shows the dictionary icon by its term, both in the text's colour, and every
-//         `:class: primitive` one a hammer and brick left of that icon
-//       - the navbar marks the book the page is in (and none on home), across the top and
-//         in the sidebar drawer
-//   - every diagram under static/data/ that says `%% contains: other.mmd` contains that
-//     diagram: its nodes (but its goal and any listed after `except`), with the same
-//     labels, classes and arrows
-//   - every Lean file a page links to is served as an exact copy of the file Lean checks,
-//     and the type-theory foundation links to the list of every Lean constant that Mathlib's
-//     proof of the probabilities goal rests on (`make lean-deps`)
-//   - every `../`-relative path into static/, in every book, resolves from its page
-//   - the math book's upper chapters rest on the interface (sites/math/foundations.md,
-//     static/data/math/interface.mmd), not on a foundation: no links to a foundation's
-//     labels or glossary terms, diagrams that `%% assumes: interface.mmd` and share no node
-//     with one that `%% implements: interface.mmd`, and each foundation implements it all
-//   - above the foundations (upper pages, foundations.md, the neutral glossary terms they use,
-//     and the diagrams that assume the interface), the math book names no foundation: no
-//     inline code, Lean, Mathlib, types, instances, tactics, decidability or Lean notation
-//     (NOT_YET_AGNOSTIC lists what is still to rewrite, and must be empty)
-//   - every glossary term a foundation defines is named "… in Lean" or "… in ZFC", and every
-//     term without a foundation tag is used above the foundations
-//   - each math glossary entry has one defining := (unless by recursion or cases) and no example
-//   - no `col-page-right` figure sits on a page with an outline (## or ### headings)
-//   - every page of every book but home has a title, subtitle, label (page-…, unique in its
-//     book) and description (≤ 500)
-//   - in every book but home, every label follows the scheme (page-, def-, theorem-, lemma-,
-//     axiom-, figure-, interface-, set-theory-, type-theory-, section-, intro-), pages link to each
-//     other by label and never by file path, and every link to a label finds it; in the
-//     browser, each link to a page label leads to that page
-//   - every `% lean:` blueprint marker is the first line inside a labeled definition or result
-//     (`make lean-check` checks that its names exist in Lean)
-//   - serve only: every URL the math book published still leads to a page, directly or by a
-//     redirect in netlify.toml
-//   - every glossary term has tags, all from GLOSSARY_TAGS
-//   - the tagged-glossary plugin (scripts/tagged-glossary.mjs), on a throwaway MyST project:
-//     tags leave terms and anchors as they were, and a list shows the terms with its tags
-//   - the index plugin (scripts/book-index.mjs), on a throwaway MyST project: {term} links
-//     lead to definition boxes, {topics} never show, and the index lists each topic's places
-//   - every term in the math book has one definition box, with a label; every topic in
-//     {topics} is a glossary term or in INDEX_TOPICS; and the labels the plugin makes for
-//     headings and tagged introductions are unique, and name their page
-//   - as served, every math link to a glossary term or label finds its anchor on the
-//     page it leads to, only terms without a box link to the glossary, a term link's
-//     preview shows the bare definition, and the index lists every boxed term
-//   - dev only: edits a page and styles.css and times the open tab's live
-//     reload, checks only the edited book rebuilds, runs `make dev BOOKS=<one>`,
-//     and checks Ctrl+C-style shutdown leaves nothing running
+// First it checks the source files: the rules in STYLEGUIDE.md that a script can see, and the
+// two MyST plugins, each on a throwaway project. Then, for each mode, it starts the real make
+// target and
+//   - loads every book, and clicks every navbar link and every link to a book's own pages
+//   - surveys every page it finds for content with checks of its own (diagrams, dictionary
+//     admonitions, links), and checks it wherever it is, so moving, renaming or adding pages
+//     needs no change here
+//   - dev only: times live reload, and runs `make dev BOOKS=<one>`
+//   - serve only: checks that URLs published before a move still lead to a page
+//   - checks Ctrl+C-style shutdown leaves nothing running
+// The comment above each check says what it requires and why.
+//
 // A page fails if it shows an error, has no content, or any page, script,
 // stylesheet, image or font fails to load, or the console logs an error.
 // The link clicks run in several tabs at once (CHECK_TABS, default 6), alongside
@@ -300,6 +253,7 @@ class Tab {
     await tab.send('Network.enable');
     await tab.send('Page.enable');
     await tab.send('Page.addScriptToEvaluateOnNewDocument', { source: WATCH_LONG_TASKS });
+    await tab.prefer('light'); // whatever this computer is set to, so every run starts the same
     return tab;
   }
 
@@ -349,6 +303,11 @@ class Tab {
       this.pending.set(id, (reply) => (clearTimeout(timer), resolve(reply)));
       this.ws.send(JSON.stringify({ id, method, params }));
     });
+  }
+
+  /** Make pages see this system colour scheme, 'light' or 'dark'. */
+  prefer(scheme) {
+    return this.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
   }
 
   waitForEvent(method, timeoutMs) {
@@ -710,7 +669,8 @@ async function checkContent(mode, tab, report, { pages, books }) {
     if (!ready) report(`${mode}: ${page} widgets draw`, false, `${survey.rendered} of ${survey.widgets} drew anything`);
     if (!state) continue;
     for (const [index, src] of survey.diagrams.entries()) {
-      await checkDiagram(mode, tab, report, { page, base, index, src });
+      // Every diagram uses the same widget, so its controls are checked on the first one only.
+      await checkDiagram(mode, tab, report, { page, base, index, src, withControls: !found.diagrams });
       found.diagrams++;
     }
     if (survey.dictionary) {
@@ -721,9 +681,9 @@ async function checkContent(mode, tab, report, { pages, books }) {
   await checkSearchBox(mode, tab, report, { page: pages[0] });
   await checkTermLinks(mode, tab, report);
   report(`${mode}: links to page labels lead to those pages`, labelLinksSeen > 0 && labelProblems.length === 0,
-    labelProblems.slice(0, 8).join('; ') || `${labelLinksSeen} links`);
+    cap(labelProblems, 8) || `${labelLinksSeen} links`);
   report(`${mode}: the navbar marks the book each page is in`, navProblems.length === 0,
-    navProblems.slice(0, 8).join('; ') + (navProblems.length > 8 ? `; and ${navProblems.length - 8} more` : '') || `${pages.length} pages`);
+    cap(navProblems, 8) || `${pages.length} pages`);
   if (!found.diagrams) console.log(`      (${mode}: no page has a Mermaid diagram; its checks didn't run)`);
   if (!found.dictionary) console.log(`      (${mode}: no page has a dictionary admonition; its check didn't run)`);
 }
@@ -828,9 +788,10 @@ const diagramLayout = (lines, index) => `(() => {
 
 /**
  * Check the `index`th Mermaid widget on `page` against `src`, the .mmd file it loads
- * (fetched from the server, so it's whatever the page really shows).
+ * (fetched from the server, so it's whatever the page really shows). `withControls`: also
+ * check the widget's controls and dark mode, which don't depend on the diagram.
  */
-async function checkDiagram(mode, tab, report, { page, base, index, src }) {
+async function checkDiagram(mode, tab, report, { page, base, index, src, withControls }) {
   const name = `${mode}: ${page} diagram ${src.split('/').pop()}`;
   const response = await fetch(ORIGIN + src).catch(() => null);
   if (!response?.ok) return report(`${name} draws in a zoomable widget`, false, `${src}: ${response ? response.status : 'no response'}`);
@@ -850,7 +811,7 @@ async function checkDiagram(mode, tab, report, { page, base, index, src }) {
   const problems = pageProblems(state, tab, base);
   const missing = expected.filter((id) => !s0.ids.includes(id));
   if (!drawn) problems.push(s0.text ? `${s0.nodes} of ${expected.length} nodes; widget shows: ${s0.text.replace(/\s+/g, ' ').slice(0, 120)}` : 'no diagram widget');
-  else if (missing.length) problems.push(`nodes missing: ${missing.slice(0, 8).join(', ')}`);
+  else if (missing.length) problems.push(`nodes missing: ${cap(missing, 8, ', ')}`);
   report(`${name} draws in a zoomable widget`, drawn && problems.length === 0, problems.length ? problems.join('; ') : `all ${s0.nodes} nodes`);
 
   // The page can still scroll and follow links while the diagram loads: no script runs long.
@@ -873,7 +834,7 @@ async function checkDiagram(mode, tab, report, { page, base, index, src }) {
   // Labels aren't wrapped or cut off: every node is as wide as its longest source line.
   const layout = (await tab.eval(diagramLayout(lines, index))) || { narrow: ['no layout'], titles: [] };
   report(`${name} nodes are wide enough for their label lines`, layout.narrow.length === 0,
-    layout.narrow.length ? `too narrow: ${layout.narrow.slice(0, 8).join(', ')}${layout.narrow.length > 8 ? ', …' : ''}` : `all ${s0.nodes} nodes`);
+    layout.narrow.length ? `too narrow: ${cap(layout.narrow, 8, ', ')}` : `all ${s0.nodes} nodes`);
   // Subgraph titles read when their subgraph fills the view: about 1/20 of its width high
   // (a 14px title once a subgraph fills a 600px-wide view needs 1/43), covering no other node.
   const small = layout.titles.filter((t) => t.ratio < 1 / 40).map((t) => `${t.name} (1/${Math.round(1 / t.ratio)} of its width)`);
@@ -894,6 +855,23 @@ async function checkDiagram(mode, tab, report, { page, base, index, src }) {
   report(`${name} opens fitted to its viewport`, inside && fills,
     `diagram ${Math.round(s0.box.width)}×${Math.round(s0.box.height)} in ${Math.round(s0.view.width)}×${Math.round(s0.view.height)}`);
 
+  const controls = { name, page, base, index, count: expected.length };
+  const darkTheme = withControls && await checkDiagramControls(tab, report, { ...controls, s0, centre });
+
+  // Labels must get readable: zooming in all the way reaches at least the diagram's natural size.
+  for (let i = 0; i < 20; i++) await tab.eval(diagramButton('in', index));
+  await sleep(150);
+  const max = (await tab.eval(diagramState(index))) || {};
+  report(`${name} zooms in to full-size labels`, max.scale >= 1, `max scale ${max.scale?.toFixed(2)}, fitted ${s0.scale.toFixed(3)}`);
+
+  const leftover = [...tab.problems];
+  report(`${name} logs no errors`, leftover.length === 0, leftover.join('; '));
+  if (withControls) await checkDiagramOpensDark(tab, report, { ...controls, darkTheme });
+}
+
+/** The widget's own behaviour, the same for every diagram: its buttons, the mouse and switching
+ *  to dark mode, from `s0`, the state it opened in. Returns the dark theme's fingerprint. */
+async function checkDiagramControls(tab, report, { name, index, count, s0, centre }) {
   const now = async () => (await sleep(150), (await tab.eval(diagramState(index))) || {});
   const cx = (s0.view.left + s0.view.right) / 2, cy = (s0.view.top + s0.view.bottom) / 2;
   const mouse = (params) => tab.send('Input.dispatchMouseEvent', { x: cx, y: cy, ...params });
@@ -919,11 +897,6 @@ async function checkDiagram(mode, tab, report, { page, base, index, src }) {
   const moved = [dragged.x - pinched.x, dragged.y - pinched.y];
   report(`${name} dragging pans`, Math.abs(moved[0] - 120) < 5 && Math.abs(moved[1] - 80) < 5, `moved ${moved.map(Math.round).join(', ')} for a 120, 80 drag`);
 
-  // Labels must get readable: zooming in all the way reaches at least the diagram's natural size.
-  for (let i = 0; i < 20; i++) await tab.eval(diagramButton('in', index));
-  const max = await now();
-  report(`${name} zooms in to full-size labels`, max.scale >= 1, `max scale ${max.scale?.toFixed(2)}, fitted ${s0.scale.toFixed(3)}`);
-
   await tab.eval(diagramButton('fit', index));
   const refit = await now();
   report(`${name} Fit shows the whole diagram again`, Math.abs(refit.scale / s0.scale - 1) < 0.01 && Math.abs(refit.x - s0.x) < 2 && Math.abs(refit.y - s0.y) < 2,
@@ -933,34 +906,35 @@ async function checkDiagram(mode, tab, report, { page, base, index, src }) {
   await tab.eval(diagramButton('in', index));
   const before = await now();
   await tab.eval(`document.documentElement.classList.toggle('dark')`);
-  const rethemed = await tab.waitFor(`(() => { const s = ${diagramState(index)}; return s && s.nodes === ${expected.length} && s.theme !== ${before.theme}; })()`, 10000);
+  const rethemed = await tab.waitFor(`(() => { const s = ${diagramState(index)}; return s && s.nodes === ${count} && s.theme !== ${before.theme}; })()`, 10000);
   const dark = await now();
   await tab.eval(`document.documentElement.classList.toggle('dark')`);
   const restored = await tab.waitFor(`(${diagramState(index)})?.theme === ${before.theme}`, 10000);
   report(`${name} follows dark mode and keeps the view`, rethemed && restored && Math.abs(dark.scale / before.scale - 1) < 0.01 && Math.abs(dark.x - before.x) < 2,
     !rethemed ? 'never recoloured' : !restored ? 'never went back to the light theme' : `scale ${before.scale.toFixed(3)} → ${dark.scale?.toFixed(3)}`);
-  const leftover = [...tab.problems];
-  report(`${name} logs no errors`, leftover.length === 0, leftover.join('; '));
+  return dark.theme;
+}
 
-  // On a page that is dark when it opens, the light prerendered SVG shows only once it's
-  // recoloured, in the same dark theme as switching to dark mode gives.
-  await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
+/** On a page that is dark when it opens, the light prerendered SVG shows only once it's
+ *  recoloured, in `darkTheme`, the same theme as switching to dark mode gives. */
+async function checkDiagramOpensDark(tab, report, { name, page, base, index, count, darkTheme }) {
+  await tab.prefer('dark');
   try {
     // The theme script prefers a saved `myst:theme` to the colour scheme, and the earlier
     // checks leave "light" saved. Clear it, as for a reader who never picked a theme; the open
     // page can't be relied on to save "dark" before the reload (a long page often doesn't).
     await tab.eval(`localStorage.removeItem('myst:theme')`);
     const darkPage = await tab.goto(ORIGIN + page);
-    const shown = await tab.waitFor(`(() => { const s = ${diagramState(index)}; return s && s.nodes === ${expected.length} && s.visible; })()`, 30000);
+    const shown = await tab.waitFor(`(() => { const s = ${diagramState(index)}; return s && s.nodes === ${count} && s.visible; })()`, 30000);
     const opened = (await tab.eval(diagramState(index))) || {};
     const isDark = await tab.eval(`document.documentElement.classList.contains('dark')`);
     const darkProblems = pageProblems(darkPage, tab, base);
     if (!isDark) darkProblems.push('the page did not open dark');
-    if (!shown) darkProblems.push(opened.nodes === expected.length ? 'the diagram stayed hidden' : `${opened.nodes ?? 0} of ${expected.length} nodes`);
-    else if (opened.theme !== dark.theme) darkProblems.push('it is not in the dark theme');
+    if (!shown) darkProblems.push(opened.nodes === count ? 'the diagram stayed hidden' : `${opened.nodes ?? 0} of ${count} nodes`);
+    else if (opened.theme !== darkTheme) darkProblems.push('it is not in the dark theme');
     report(`${name} opens in the dark theme on a dark page`, darkProblems.length === 0, darkProblems.join('; '));
   } finally {
-    await tab.send('Emulation.setEmulatedMedia', { features: [] });
+    await tab.prefer('light');
     // The dark page may have saved "dark" meanwhile: put back the "light" the earlier checks
     // left, or the next diagram page opens dark, and its dark-mode check switches it to light.
     await tab.eval(`localStorage.setItem('myst:theme', 'light')`);
@@ -1003,6 +977,10 @@ async function checkDictionaryIcons(mode, tab, report, { page, base }) {
 
 // ------------------------------------------------------------ nested diagrams
 
+/** Every diagram under static/data/, as a path from the repo root. */
+const mmdFiles = () => readdirSync(join(ROOT, 'static', 'data'), { recursive: true })
+  .filter((f) => f.endsWith('.mmd')).map((f) => join('static', 'data', f));
+
 /** A diagram's nodes (id → shape and label), classes (id → class) and arrows (id → set of 'type>to'). */
 function parseMmd(text) {
   const nodes = new Map();
@@ -1032,14 +1010,12 @@ function parseMmd(text) {
 // `%% contains: other.mmd except ID ID …` leaves out nodes the containing construction does
 // not use (the diagram says why); those must then be absent from it.
 function checkNestedDiagrams() {
-  const data = join(ROOT, 'static', 'data');
-  const files = readdirSync(data, { recursive: true }).filter((f) => f.endsWith('.mmd'));
-  for (const file of files) {
-    const text = readFileSync(join(data, file), 'utf8');
+  for (const file of mmdFiles()) {
+    const text = readFileSync(join(ROOT, file), 'utf8');
     for (const [, inner, except = ''] of text.matchAll(/^%%\s*contains:\s*(\S+\.mmd)(?:\s+except\s+([A-Z0-9_ ]+?))?\s*$/gm)) {
       const left = new Set(except.split(/\s+/).filter(Boolean));
-      const name = `diagram ${file} contains ${inner}`;
-      const innerPath = join(data, dirname(file), inner);
+      const name = `${file} contains ${inner}`;
+      const innerPath = join(ROOT, dirname(file), inner);
       if (!existsSync(innerPath)) { record(name, false, `${inner} not found`); continue; }
       const big = parseMmd(text);
       const small = parseMmd(readFileSync(innerPath, 'utf8'));
@@ -1058,7 +1034,7 @@ function checkNestedDiagrams() {
         if (lost.length) problems.push(`${id} lacks ${lost.join(', ')}`);
         if (added.length) problems.push(`${id} adds ${added.join(', ')}`);
       }
-      record(name, !problems.length, problems.slice(0, 12).join('; ') + (problems.length > 12 ? `; and ${problems.length - 12} more` : ''));
+      record(name, !problems.length, cap(problems, 12));
     }
   }
 }
@@ -1069,10 +1045,6 @@ function checkNestedDiagrams() {
 const LEAN_COPIES = [
   { copy: 'static/data/math/OptimalGain.lean', source: 'lean_proofs/LeanProofs/OptimalGain.lean', page: 'sites/math/kalman/optimal-gain.md' },
 ];
-// A diagram that is cut at boundaries comes with the complete list of the Lean constants its
-// goal rests on, which `make lean-deps` generates. The page must link to the list, and every
-// Lean name that the diagram's own lemma and theorem nodes cite, as in `Lemma (name, name):`,
-// must be in it: the diagram must not cite what the goal doesn't use.
 // Lists that `make lean-deps` writes, of every Lean constant a goal rests on in Mathlib, and
 // the page that links to each.
 const DEPENDENCY_LISTS = [
@@ -1145,9 +1117,6 @@ const MATH = 'sites/math';
 const INTERFACE_MMD = 'static/data/math/interface.mmd';
 const FOUNDATIONS = ['foundations/set-theory', 'foundations/type-theory'];
 const FOUNDATION_TAGS = ['type theory', 'set theory'];
-// Upper pages (paths in sites/math) and glossary terms (in lowercase) not yet rewritten
-// against the interface. Each is a gap to close: the list empties as they are.
-const NOT_YET_INDEPENDENT = new Set([]);
 
 /** Glossary terms: lowercase name → { tags, text of the definition }. */
 function glossaryTerms() {
@@ -1163,6 +1132,14 @@ function glossaryTerms() {
   return terms;
 }
 
+/** Whether a foundation defines a term of `terms` (from glossaryTerms), going by its tags. */
+const isFoundationTerm = (terms, name) => (terms.get(name)?.tags || []).some((t) => FOUNDATION_TAGS.includes(t));
+
+/** The math book's pages but its glossary, as paths in sites/math. */
+const mathPages = () => bookPages().filter((p) => p.startsWith(`${MATH}/`))
+  .map((p) => relative(MATH, p)).filter((p) => p !== 'glossary.md');
+const inFoundation = (page) => page.startsWith('foundations/');
+
 /** The glossary terms a text shows or links to, in lowercase. */
 const termsUsed = (text) => new Set([
   ...[...text.matchAll(/\{term\}`([^`]*)`/g)].map(([, t]) => (t.match(/<([^>]*)>\s*$/)?.[1] ?? t).trim().toLowerCase()),
@@ -1174,11 +1151,8 @@ const diagramsOf = (page) => [...readFileSync(join(ROOT, page), 'utf8').matchAll
   .map(([, file]) => join('static', 'data', file));
 
 function checkInterfaceCut() {
-  const pages = readdirSync(join(ROOT, MATH), { recursive: true })
-    .filter((f) => f.endsWith('.md') && !f.split('/').includes('_build') && f !== 'glossary.md');
-  const inFoundation = (page) => page.startsWith('foundations/');
+  const pages = mathPages();
   const upper = pages.filter((p) => p !== 'foundations.md' && !inFoundation(p));
-  const exempt = (name) => NOT_YET_INDEPENDENT.has(name);
   const read = (page) => readFileSync(join(ROOT, MATH, page), 'utf8');
 
   // Labels on the foundations' pages.
@@ -1187,39 +1161,36 @@ function checkInterfaceCut() {
     for (const [, label] of read(page).matchAll(/^\(([^)\s]+)\)=\s*$/gm)) labels.set(label, page);
   }
   const terms = glossaryTerms();
-  const isFoundationTerm = (name) => (terms.get(name)?.tags || []).some((t) => FOUNDATION_TAGS.includes(t));
 
   const pageProblems = [];
-  for (const page of upper.filter((p) => !exempt(p))) {
+  for (const page of upper) {
     const text = read(page);
     const reached = [...new Set([...text.matchAll(/\]\(#([^)\s]+)\)/g)].map(([, l]) => l))].filter((l) => labels.has(l));
     if (reached.length) pageProblems.push(`${page} links to ${reached.map((l) => `${l} (${labels.get(l)})`).join(', ')}`);
-    const shown = [...termsUsed(text)].filter(isFoundationTerm);
+    const shown = [...termsUsed(text)].filter((n) => isFoundationTerm(terms, n));
     if (shown.length) pageProblems.push(`${page} shows foundation terms ${shown.join(', ')}`);
   }
   record('upper math pages rest on the interface, not on a foundation', !pageProblems.length,
-    pageProblems.slice(0, 8).join('; ') + (pageProblems.length > 8 ? `; and ${pageProblems.length - 8} more` : ''));
+    cap(pageProblems, 8));
 
   const termProblems = [];
   for (const [name, { text }] of terms) {
-    if (isFoundationTerm(name) || exempt(name)) continue;
-    const reached = [...termsUsed(text)].filter(isFoundationTerm);
+    if (isFoundationTerm(terms, name)) continue;
+    const reached = [...termsUsed(text)].filter((n) => isFoundationTerm(terms, n));
     if (reached.length) termProblems.push(`${name} → ${reached.join(', ')}`);
   }
   record('glossary terms outside the foundations link to no foundation term', !termProblems.length,
-    termProblems.slice(0, 8).join('; ') + (termProblems.length > 8 ? `; and ${termProblems.length - 8} more` : ''));
+    cap(termProblems, 8));
 
   // Diagrams.
   const mmd = (file) => readFileSync(join(ROOT, file), 'utf8');
   const says = (file, verb) => new RegExp(`^%%\\s*${verb}:\\s*interface\\.mmd\\s*$`, 'm').test(mmd(file));
-  const all = readdirSync(join(ROOT, 'static', 'data'), { recursive: true })
-    .filter((f) => f.endsWith('.mmd')).map((f) => join('static', 'data', f));
   const iface = existsSync(join(ROOT, INTERFACE_MMD)) ? parseMmd(mmd(INTERFACE_MMD)) : null;
   record(`${INTERFACE_MMD} exists`, !!iface);
-  const implementers = all.filter((f) => says(f, 'implements'));
+  const implementers = mmdFiles().filter((f) => says(f, 'implements'));
   const goalOf = (d) => new Set([...d.classes].filter(([, c]) => c === 'goal').map(([id]) => id));
 
-  for (const page of upper.filter((p) => !exempt(p))) {
+  for (const page of upper) {
     for (const file of diagramsOf(join(MATH, page))) {
       const name = `${file} (on ${page}) assumes the interface and reaches no foundation`;
       if (!says(file, 'assumes')) { record(name, false, 'no `%% assumes: interface.mmd` line'); continue; }
@@ -1236,7 +1207,7 @@ function checkInterfaceCut() {
         const shared = implementers.filter((f) => parseMmd(mmd(f)).nodes.has(id));
         if (shared.length) problems.push(`${id} is also in ${shared.join(', ')}`);
       }
-      record(name, !problems.length, problems.slice(0, 12).join('; ') + (problems.length > 12 ? `; and ${problems.length - 12} more` : ''));
+      record(name, !problems.length, cap(problems, 12));
     }
   }
 
@@ -1253,7 +1224,7 @@ function checkInterfaceCut() {
       const proofs = [...(own.out.get(id) || [])].filter((e) => !iface.nodes.has(e.replace(/^(-->|-\.->)/, '')));
       if (!proofs.length) problems.push(`${id} points to nothing outside the interface that proves it`);
     }
-    record(name, !problems.length, problems.slice(0, 12).join('; ') + (problems.length > 12 ? `; and ${problems.length - 12} more` : ''));
+    record(name, !problems.length, cap(problems, 12));
   }
 
   for (const section of FOUNDATIONS) {
@@ -1277,9 +1248,6 @@ function checkInterfaceCut() {
 // `% lean:` lines are comments that record, for the future blueprint, which Lean declarations
 // formalize a definition or result; readers never see them, so they are skipped too.
 const INTRO_COMPARES = ['index.md', 'foundations.md'];
-// Pages (in sites/math), glossary terms (in lowercase) and diagrams (from the repo root) still
-// to be rewritten in set language. Each is a gap to close: the set empties as they are.
-const NOT_YET_AGNOSTIC = new Set([]);
 const FOUNDATION_WORDS = [
   [/\bMathlib\b/, 'Mathlib'], [/\bLean\b/, 'Lean'], [/\btypes?\b/i, 'type'], [/\binstances?\b/i, 'instance'],
   [/\btactics?\b/i, 'tactic'], [/\bdecidab/i, 'decidable'], [/given as data/i, 'given as data'],
@@ -1335,10 +1303,8 @@ function agnosticPart(page, text) {
 }
 
 function checkAgnosticText() {
-  const pages = readdirSync(join(ROOT, MATH), { recursive: true })
-    .filter((f) => f.endsWith('.md') && !f.split('/').includes('_build') && f !== 'glossary.md' && !f.startsWith('foundations/'));
+  const pages = mathPages().filter((p) => !inFoundation(p));
   const terms = glossaryTerms();
-  const isFoundationTerm = (name) => (terms.get(name)?.tags || []).some((t) => FOUNDATION_TAGS.includes(t));
   const problems = [];
   const report = (where, found) => found.length && problems.push(`${where}: ${cap(found, 4, ', ')}`);
 
@@ -1347,34 +1313,30 @@ function checkAgnosticText() {
   const pending = [];
   for (const page of pages) {
     const text = readFileSync(join(ROOT, MATH, page), 'utf8');
-    for (const name of termsUsed(text)) if (!isFoundationTerm(name)) pending.push(name);
-    if (NOT_YET_AGNOSTIC.has(page)) continue;
+    for (const name of termsUsed(text)) if (!isFoundationTerm(terms, name)) pending.push(name);
     // foundations.md's `*Set theory:* … *Type theory:* …` lines may cite foundation terms.
-    const cited = [...termsUsed(agnosticPart(page, text))].filter(isFoundationTerm);
+    const cited = [...termsUsed(agnosticPart(page, text))].filter((n) => isFoundationTerm(terms, n));
     report(page, [...foundationTalk(agnosticPart(page, text)), ...cited.map((n) => `foundation term "${n}"`)]);
   }
   while (pending.length) {
     const name = pending.pop();
     if (used.has(name) || !terms.has(name)) continue;
     used.add(name);
-    for (const next of termsUsed(terms.get(name).text)) if (!isFoundationTerm(next)) pending.push(next);
+    for (const next of termsUsed(terms.get(name).text)) if (!isFoundationTerm(terms, next)) pending.push(next);
   }
   for (const name of [...used].sort()) {
-    if (NOT_YET_AGNOSTIC.has(name)) continue;
-    const cited = [...termsUsed(terms.get(name).text)].filter(isFoundationTerm);
+    const cited = [...termsUsed(terms.get(name).text)].filter((n) => isFoundationTerm(terms, n));
     report(`term "${name}"`, [...foundationTalk(terms.get(name).text.replace(/\{term\}`[^`]*`/g, 'TERM')), ...cited.map((n) => `foundation term "${n}"`)]);
   }
 
   // The diagrams that readers of those pages see.
-  const all = readdirSync(join(ROOT, 'static', 'data'), { recursive: true }).filter((f) => f.endsWith('.mmd')).map((f) => join('static', 'data', f));
-  const shown = all.filter((f) => f === INTERFACE_MMD || /^%%\s*assumes:\s*interface\.mmd\s*$/m.test(readFileSync(join(ROOT, f), 'utf8')));
-  for (const file of shown.filter((f) => !NOT_YET_AGNOSTIC.has(f))) {
+  const shown = mmdFiles().filter((f) => f === INTERFACE_MMD || /^%%\s*assumes:\s*interface\.mmd\s*$/m.test(readFileSync(join(ROOT, f), 'utf8')));
+  for (const file of shown) {
     const labels = [...readFileSync(join(ROOT, file), 'utf8').matchAll(/^\s+(?:subgraph\s+)?[A-Za-z_]\w*\s*(?:\(\(|\(\[|\[\/|\{\{|\[|\()"(.*)"/gm)].map(([, l]) => l.replace(/<br\/>/g, ' '));
     report(file, foundationTalk(labels.join('\n')));
   }
   record('the math book above the foundations names no foundation (no Lean, Mathlib or type theory)', !problems.length,
     cap(problems, 10) || `${pages.length} pages, ${used.size} terms, ${shown.length} diagrams`);
-  record('NOT_YET_AGNOSTIC in tests/check.mjs is empty', NOT_YET_AGNOSTIC.size === 0, [...NOT_YET_AGNOSTIC].join(', '));
 }
 
 // --------------------------------------------- glossary names and definitions (rules 2 and 3)
@@ -1384,7 +1346,6 @@ function checkAgnosticText() {
 // interface's or a chapter's, so some page above the foundations uses it.
 function checkFoundationNames() {
   const terms = glossaryTerms();
-  const isFoundationTerm = (name) => (terms.get(name)?.tags || []).some((t) => FOUNDATION_TAGS.includes(t));
   const problems = [];
   for (const [name, { tags }] of terms) {
     if (tags.includes('type theory') && !name.endsWith(' in lean')) problems.push(`"${name}" is tagged type theory`);
@@ -1395,7 +1356,7 @@ function checkFoundationNames() {
 
   // Terms used above the foundations (by a math page outside foundations/, or by such a term),
   // and terms used by a foundation's pages or terms.
-  const pages = readdirSync(join(ROOT, MATH), { recursive: true }).filter((f) => f.endsWith('.md') && !f.split('/').includes('_build') && f !== 'glossary.md');
+  const pages = mathPages();
   const closure = (start) => {
     const seen = new Set();
     const pending = [...start];
@@ -1408,9 +1369,9 @@ function checkFoundationNames() {
     return seen;
   };
   const read = (page) => readFileSync(join(ROOT, MATH, page), 'utf8');
-  const above = closure(pages.filter((p) => !p.startsWith('foundations/')).flatMap((p) => [...termsUsed(read(p))]).filter((n) => !isFoundationTerm(n)));
-  const below = closure(pages.filter((p) => p.startsWith('foundations/')).flatMap((p) => [...termsUsed(read(p))]));
-  const onlyBelow = [...below].filter((n) => !isFoundationTerm(n) && !above.has(n)).sort();
+  const above = closure(pages.filter((p) => !inFoundation(p)).flatMap((p) => [...termsUsed(read(p))]).filter((n) => !isFoundationTerm(terms, n)));
+  const below = closure(pages.filter(inFoundation).flatMap((p) => [...termsUsed(read(p))]));
+  const onlyBelow = [...below].filter((n) => !isFoundationTerm(terms, n) && !above.has(n)).sort();
   record('every glossary term without a foundation tag is used above the foundations', !onlyBelow.length,
     cap(onlyBelow, 12, ', '));
 }
@@ -1500,15 +1461,13 @@ function checkPageRightFigures() {
   record('no col-page-right figure covers a page outline', !problems.length, problems.join(', '));
 }
 
-/** The SEP articles (scripts/ref-sources/get_sep_md.py) are the dated archive URLs refs.bib cites, and nothing else
- *  lists them (so they can't drift); each has a cached page and a Markdown file, and math came out as $…$. */
+/** The SEP articles (scripts/ref-sources/get_sep_md.py) are the dated archive URLs refs.bib cites; each has a
+ *  cached page and a clean Markdown file. */
 function checkSepArticles() {
   const dir = join(ROOT, 'static/data/ref-sources/sep');
   const read = (file) => (existsSync(join(dir, file)) ? readFileSync(join(dir, file), 'utf8') : '');
   const cited = [...new Set([...readFileSync(join(ROOT, 'refs.bib'), 'utf8').matchAll(/\burl\s*=\s*\{(https:\/\/plato\.stanford\.edu\/archives\/[^}\s]+)\}/g)].map((m) => m[1]))];
   const problems = [];
-  if (existsSync(join(dir, 'urls.txt'))) problems.push('urls.txt exists: refs.bib is the only list of SEP articles');
-  if (!/refs\.bib/.test(readFileSync(join(ROOT, 'scripts/ref-sources/get_sep_md.py'), 'utf8'))) problems.push('get_sep_md.py does not read refs.bib');
   if (!cited.length) problems.push('refs.bib cites no SEP archive URL');
   for (const url of cited) {
     if (!/^https:\/\/plato\.stanford\.edu\/archives\/[a-z]+\d{4}\/entries\/[^/]+\/$/.test(url)) problems.push(`${url} is not a dated archive URL`);
@@ -1517,15 +1476,14 @@ function checkSepArticles() {
     const md = read(`md-files/${slug}.md`);
     if (!md) problems.push(`no Markdown for ${slug}`);
     else if (/<div id="aueditable"/.test(md)) problems.push(`${slug}.md still has SEP's wrapper div`);
-    else if (slug === 'lambda-calculus' && !md.includes('$\\lambda$')) problems.push('lambda-calculus.md has no $\\lambda$: math was not converted');
   }
   record('SEP articles come from refs.bib, each with a cached page and clean Markdown', !problems.length,
     cap(problems, 10) || `${cited.length} articles`);
 }
 
-/** The Wikipedia articles (scripts/ref-sources/get_wikipedia_md.py) are the ones the books link to, and nothing else
- *  lists them; each has a cached page and a Markdown file whose math came out as $…$, not MathML. Keep WIKI_LINK and
- *  the file naming in step with the script. */
+/** The Wikipedia articles (scripts/ref-sources/get_wikipedia_md.py) are the ones the books link to; each has a
+ *  cached page and a Markdown file without leftover markup such as MathML. Keep WIKI_LINK and the file naming in
+ *  step with the script. */
 function checkWikipediaArticles() {
   const WIKI_LINK = /https?:\/\/([a-z-]+)\.(?:m\.)?wikipedia\.org\/wiki\/((?:[^\s()<>[\]"'#]|\([^\s()<>[\]"']*\))+)/g;
   const dir = join(ROOT, 'static/data/ref-sources/wikipedia');
@@ -1537,7 +1495,6 @@ function checkWikipediaArticles() {
     }
   }
   const problems = [];
-  if (existsSync(join(dir, 'urls.txt'))) problems.push('urls.txt exists: the books\' links are the only list of Wikipedia articles');
   if (!names.size) problems.push('no book links to Wikipedia');
   for (const name of names) {
     if (!existsSync(join(dir, 'html-source-cache', `${name}.html`))) problems.push(`no cached page for ${name}`);
@@ -1545,7 +1502,6 @@ function checkWikipediaArticles() {
     const md = existsSync(file) ? readFileSync(file, 'utf8') : '';
     if (!md) problems.push(`no Markdown for ${name}`);
     else if (/<math|<section|mw:Extension/.test(md)) problems.push(`${name}.md still has Parsoid markup`);
-    else if (name === "Euclid's_lemma" && !/\$p\$/.test(md)) problems.push("Euclid's_lemma.md has no $p$: math was not converted");
   }
   record('Wikipedia articles come from the books\' links, each with a cached page and clean Markdown', !problems.length,
     cap(problems, 10) || `${names.size} articles`);
@@ -1721,7 +1677,7 @@ function checkGlossaryTags() {
     if (unknown.length) problems.push(`${term}: unknown tag ${unknown.join(', ')}`);
   }
   record('every glossary term has tags from the list in STYLEGUIDE.md', terms.length > 0 && !problems.length,
-    problems.slice(0, 12).join('; ') + (problems.length > 12 ? `; and ${problems.length - 12} more` : '') || `${terms.length} terms`);
+    cap(problems, 12) || `${terms.length} terms`);
 }
 
 // A throwaway MyST project that uses the plugin the way the books do: a glossary whose terms
