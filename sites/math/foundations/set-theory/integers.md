@@ -22,7 +22,7 @@ Two pairs $(a, b)$ and $(c, d)$ give the same difference when $a - b = c - d$, w
 ::::
 
 (set-theory-lemma-integer-pairs)=
-::::{prf:lemma} Integer pairs
+::::{prf:lemma} Integer pairs {topics}`Equivalence relation in ZFC; of integer pairs`
 :enumerated: false
 
 The integer pair relation is an equivalence relation on $\mathbb N \times \mathbb N$ ({term}`integer pair relation <Integer pair relation in ZFC>`, {term}`equivalence relation <Equivalence relation in ZFC>`).
@@ -47,7 +47,7 @@ Every step rewrites with [Arithmetic on ℕ in ZFC](#set-theory-theorem-natural-
 So $\mathbb Z$ is a quotient by [Integer pairs](#set-theory-lemma-integer-pairs), and the class $[a, b]$ can be pictured as the difference $a - b$. The operations on $\mathbb Z$ are defined on representatives, so they must not depend on the pairs chosen.
 
 (set-theory-lemma-integer-operations-well-defined)=
-::::{prf:lemma} Integer operations are well defined
+::::{prf:lemma} Integer operations are well defined {topics}`Integer; arithmetic in ZFC`
 :enumerated: false
 
 If $(a, b) \sim (a', b')$ and $(c, d) \sim (c', d')$ for the integer pair relation, then ({term}`integer pair relation <Integer pair relation in ZFC>`, {term}`addition <Natural number addition in ZFC>`, {term}`multiplication <Natural number multiplication in ZFC>` and {term}`order <Natural number order in ZFC>` on ℕ):
@@ -136,7 +136,7 @@ The integers have more structure than a commutative ring: no product of nonzero 
 ::::
 
 (set-theory-theorem-integers-ordered-integral-domain)=
-::::{prf:theorem} ℤ is an ordered integral domain
+::::{prf:theorem} ℤ is an ordered integral domain {topics}`Integer; ordered integral domain, Commutative ring; the integers`
 :enumerated: false
 
 With zero $[0, 0]$, one $[1, 0]$ and the operations and order above ({term}`integer <Integer in ZFC>`, {term}`addition <Integer addition in ZFC>`, {term}`negation <Integer negation in ZFC>`, {term}`multiplication <Integer multiplication in ZFC>`, {term}`order <Integer order in ZFC>`, {term}`ordered integral domain <Ordered integral domain in ZFC>`):

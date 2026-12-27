@@ -3,10 +3,10 @@ title: The integral
 subtitle: Integrals of simple and nonnegative functions, the monotone and dominated convergence theorems, and integrable functions
 label: page-the-integral
 # subject: Measure theory
-description: "The integral with respect to a measure: simple functions and their integrals, the integral of a nonnegative function as a least upper bound, monotonicity, approximation by simple functions, the monotone convergence theorem, linearity, integrable functions and their integrals, and the dominated convergence theorem."
+description: "The integral with respect to a measure: simple functions and their integrals, the integral of a nonnegative function as a least upper bound, monotonicity, approximation by simple functions, the monotone convergence theorem, linearity, integrals of infinite sums, Fatou's lemma, null sets, image measures, integrable functions and their integrals, and the dominated convergence theorem."
 ---
 
-The integral of a function adds up its values, each weighted by the size of the set where it is taken. For a function with finitely many values, a *simple function*, this is a finite sum. For every other nonnegative function, we approximate it from below by simple functions and take the least upper bound of their integrals. This page builds that integral, proves the two theorems that make it usable, the monotone convergence theorem and the dominated convergence theorem, and the linearity of the integral that the [Probabilities](#page-probabilities) chapter used to state without proof.
+The integral of a function adds up its values, each weighted by the size of the set where it is taken. For a function with finitely many values, a *simple function*, this is a finite sum. For every other nonnegative function, we approximate it from below by simple functions and take the least upper bound of their integrals. This page builds that integral, proves the two theorems that make it usable, the monotone convergence theorem and the dominated convergence theorem, and the linearity of the integral.
 
 Throughout, $\mu$ is a {term}`measure` on a {term}`measurable space` $(\Omega, \mathcal F)$, and a law of the ordered field $\mathbb R$ is cited as [ℝ is an ordered field](#interface-real-ordered-field).
 
@@ -33,7 +33,7 @@ Throughout, $\mu$ is a {term}`measure` on a {term}`measurable space` $(\Omega, \
 For example, for Lebesgue measure $\lambda$ on $\mathbb R$, the function $s := 2 \cdot 1_{\{0 \le t \le 3\}}$ ({term}`indicator function`) has range $\{0, 2\}$ and $\int s \, d\lambda = 2 \lambda(\{0 \le t \le 3\}) = 2 \cdot 3 = 6$, the area of a rectangle of height $2$ and width $3$. The value $0$ is left out of the sum, so the infinite length of the set where $s = 0$ does no harm.
 
 (lemma-simple-integrals)=
-::::{prf:lemma} Integrals of simple functions
+::::{prf:lemma} Integrals of simple functions {topics}`Simple function; integral`
 :enumerated: false
 
 Let $s$ and $t$ be nonnegative {term}`simple functions <Simple function>` ({term}`integral of a simple function`).
@@ -74,7 +74,7 @@ by exchanging the two finite sums with part 4 of the [laws of finite sums](#inte
 The least upper bound exists by [Order and least upper bounds of [0, ∞]](#lemma-extended-nonnegative-real-least-upper-bounds), and it can be $\infty$. For example, for Lebesgue measure on $\mathbb R$, $\int 1 \, d\lambda = \infty$, since the simple functions $1_{\{0 \le t \le N\}}$ lie below $1$ and have integrals $N$. We write $\int f(\omega) \, d\mu(\omega)$ for $\int f \, d\mu$ when the formula for $f$ is long.
 
 (lemma-integral-monotone)=
-::::{prf:lemma} Monotonicity of the integral
+::::{prf:lemma} Monotonicity of the integral {topics}`Lebesgue integral; laws`
 :enumerated: false
 
 Let $f, g : \Omega \to [0, \infty]$ with $f(\omega) \le g(\omega)$ for every $\omega \in \Omega$. Then $\int f \, d\mu \le \int g \, d\mu$ ({term}`Lebesgue integral`). For a nonnegative {term}`simple function` $s$, the two meanings of $\int s \, d\mu$ agree ({term}`integral of a simple function`).
@@ -90,7 +90,7 @@ Every simple function below $f$ is below $g$, by the transitivity of the {term}`
 Every measurable nonnegative function is the limit of an increasing sequence of simple functions: round its values down to the nearest multiple of $1/2^n$, and cut them off at $n$.
 
 (lemma-simple-approximation)=
-::::{prf:lemma} Approximation by simple functions
+::::{prf:lemma} Approximation by simple functions {topics}`Simple function; approximation by`
 :enumerated: false
 
 For every {term}`measurable function to the extended nonnegative reals` $f$ on $\Omega$, the functions
@@ -112,7 +112,7 @@ The values of $s_n$ are $k/2^n$ for the integers $0 \le k < n 2^n$, and $n$. Its
 The integral of the limit of an increasing sequence of nonnegative functions is the limit of their integrals. This is the theorem that makes the integral useful: it lets us compute integrals by approximation.
 
 (theorem-monotone-convergence)=
-::::{prf:theorem} Monotone convergence theorem
+::::{prf:theorem} Monotone convergence theorem {topics}`Monotone convergence theorem, Lebesgue integral; limits`
 :enumerated: false
 
 Let $f_0, f_1, \ldots$ be {term}`measurable functions to the extended nonnegative reals <Measurable function to the extended nonnegative reals>` on $\Omega$ with $f_n(\omega) \le f_{n + 1}(\omega)$ for every $n$ and $\omega$, and let $f(\omega) := \sup_n f_n(\omega)$. Then $f$ is measurable, and $\int f \, d\mu = \sup_n \int f_n \, d\mu$ ({term}`Lebesgue integral`).
@@ -132,7 +132,7 @@ $$\int f_n \ge \int c\, s \, 1_{E_n} = c \sum_{a \in \operatorname{ran} s, \, a 
 ::::
 
 (lemma-linearity-of-integral)=
-::::{prf:lemma} Linearity of the integral
+::::{prf:lemma} Linearity of the integral {topics}`Lebesgue integral; linearity`
 :enumerated: false
 
 Let $f, g : \Omega \to [0, \infty]$ be {term}`measurable <Measurable function to the extended nonnegative reals>`, and let $a, b \ge 0$ be real numbers. Then $af + bg$ is measurable and
@@ -150,6 +150,82 @@ By [Approximation by simple functions](#lemma-simple-approximation), $f = \sup_n
 $$\int (af + bg) = \sup_n \Big( a \int s_n + b \int t_n \Big) = a \sup_n \int s_n + b \sup_n \int t_n = a \int f + b \int g.$$
 
 The constant $c$ is the simple function $c \, 1_\Omega$, whose integral is $c \, \mu(\Omega)$ by part 1 of Integrals of simple functions.
+:::
+::::
+
+(theorem-integral-of-a-sum-of-functions)=
+::::{prf:theorem} Sums of nonnegative functions and Fatou's lemma {topics}`Fatou's lemma, Lebesgue integral; of an infinite sum, Monotone convergence theorem; for series`
+:enumerated: false
+
+Let $f_0, f_1, \ldots$ be {term}`measurable functions to the extended nonnegative reals <Measurable function to the extended nonnegative reals>` on $\Omega$ ({term}`Lebesgue integral`).
+
+1. $\int \sum_n f_n \, d\mu = \sum_n \int f_n \, d\mu$ ({term}`infinite sum <Infinite sum of extended nonnegative reals>`).
+2. *Fatou's lemma.* Let $g_n(\omega) := \inf_{k \ge n} f_k(\omega)$, the {term}`greatest lower bound` in $[0, \infty]$. Then $\int \sup_n g_n \, d\mu \le \sup_n \inf_{k \ge n} \int f_k \, d\mu$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+*Part 1.* The partial sums $f_0 + \cdots + f_{N - 1}$ increase with $N$ to $\sum_n f_n$, and their integrals are the partial sums of $\sum_n \int f_n$, by [Linearity of the integral](#lemma-linearity-of-integral) and induction. The [Monotone convergence theorem](#theorem-monotone-convergence) gives the claim.
+
+*Part 2.* The infima exist by [Order and least upper bounds of [0, ∞]](#lemma-extended-nonnegative-real-least-upper-bounds). For a real $t \ge 0$, $g_n(\omega) \le t$ exactly when for every $j \in \mathbb N$ some $k \ge n$ has $f_k(\omega) \le t + 1/(j + 1)$. So $\{g_n \le t\} = \bigcap_j \bigcup_{k \ge n} \{f_k \le t + 1/(j + 1)\}$, and $g_n$ is measurable by [Operations in a σ-algebra](#lemma-sigma-algebra-intersection). The $g_n$ increase with $n$, so $\int \sup_n g_n = \sup_n \int g_n$ by the Monotone convergence theorem. For every $k \ge n$, $g_n \le f_k$, so $\int g_n \le \int f_k$ by [Monotonicity of the integral](#lemma-integral-monotone), and hence $\int g_n \le \inf_{k \ge n} \int f_k$.
+:::
+::::
+
+The number $\sup_n \inf_{k \ge n} x_k$ is called the *limit inferior* of a sequence in $[0, \infty]$, so Fatou's lemma says that the integral of the limit inferior is at most the limit inferior of the integrals. The inequality can be strict: for Lebesgue measure on $\mathbb R$ and $f_n := 1_{\{n \le t \le n + 1\}}$, every integral is $1$, but at each point $f_n$ is $0$ from some $n$ on, so the left side is $0$.
+
+A null set does not affect integrals, whatever values a function takes there, even $\infty$.
+
+(theorem-null-sets-and-integrals)=
+::::{prf:theorem} Null sets and integrals {topics}`Null set; and integrals, Almost everywhere; and integrals`
+:enumerated: false
+
+Let $f$ and $g$ be {term}`measurable functions to the extended nonnegative reals <Measurable function to the extended nonnegative reals>` on $\Omega$ ({term}`Lebesgue integral`, {term}`almost everywhere`, {term}`null set`).
+
+1. $\int f \, d\mu = 0$ exactly when $f = 0$ almost everywhere.
+2. If $f = g$ almost everywhere, then $\int f \, d\mu = \int g \, d\mu$.
+3. If $\int f \, d\mu < \infty$, then $f < \infty$ almost everywhere.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+The sets below are in $\mathcal F$ by part 3 of [Measurable functions with values in [0, ∞]](#lemma-extended-measurability). We use [Monotonicity of the integral](#lemma-integral-monotone) and [Linearity of the integral](#lemma-linearity-of-integral), and $\int 1_A \, d\mu = \mu(A)$, which is part 3 of [Integrals of simple functions](#lemma-simple-integrals) ({term}`indicator function`).
+
+*Part 1.* Let $A_n := \{f \ge 1/(n + 1)\}$. Then $1_{A_n} \le (n + 1) f$, so $\mu(A_n) \le (n + 1) \int f$. If $\int f = 0$, every $A_n$ is a null set, and so is their union $\{\omega : f(\omega) \neq 0\}$, by part 4 of [Properties of measures](#lemma-measure-properties). Conversely, let $f = 0$ outside a null set $N$, and let $s$ be a {term}`simple function` with $0 \le s \le f$. Then $s \le c \, 1_N$, where $c$ is the largest value of $s$, so $\int s \le c \, \mu(N) = 0$. The {term}`least upper bound` of these integrals is $\int f = 0$.
+
+*Part 2.* Let $f = g$ outside a null set $N$. Then $f = f \, 1_{\Omega \setminus N} + f \, 1_N$, and $\int f \, 1_N = 0$ by part 1. So $\int f = \int f \, 1_{\Omega \setminus N} = \int g \, 1_{\Omega \setminus N} = \int g$, by the same argument for $g$.
+
+*Part 3.* Let $A := \{f = \infty\}$. For every $n \in \mathbb N$, $n \, 1_A \le f$, so $n \, \mu(A) \le \int f$. If $\int f$ is real, then $\mu(A) = 0$, since otherwise $n \, \mu(A)$ exceeds $\int f$ for large $n$, by [the Archimedean property](#theorem-archimedean-property).
+:::
+::::
+
+For example, the function that is $1$ on $\mathbb Q$ and $0$ elsewhere has integral $0$ for Lebesgue measure, although it has no Riemann integral on $[0, 1]$.
+
+A function $T$ from one measurable space to another carries a measure along: the size of a set of values is the size of the set where $T$ takes them. Integrals follow.
+
+(def-image-measure)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-image measure
+```
+:::
+::::
+
+For example, for the measure $\mu$ of a fair die and $T(\omega) := 0$ or $1$ according to whether $\omega$ is even or odd, $T_*\mu$ gives $\{0\}$ and $\{1\}$ the measure $\tfrac12$ each.
+
+(theorem-image-measure)=
+::::{prf:theorem} Integrals for an image measure {topics}`Image measure; integrals, Integration by substitution; for measures`
+:enumerated: false
+
+In the setting of the definition of the {term}`image measure`, $T_*\mu$ is a {term}`measure` on $\mathcal G$, and $\int g \circ T \, d\mu = \int g \, d(T_*\mu)$ for every measurable $g : \Lambda \to [0, \infty]$ ({term}`measurable function to the extended nonnegative reals`, {term}`Lebesgue integral`).
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+{term}`Preimages <Preimage>` of disjoint sets are disjoint, and the preimage of a union is the union of the preimages, so $T_*\mu$ is a measure. The function $g \circ T$ is measurable, since $\{g \circ T \le t\} = T^{-1}[\{g \le t\}]$. For $g = 1_B$ with $B \in \mathcal G$, $g \circ T = 1_{T^{-1}[B]}$ ({term}`indicator function`), so both sides are $\mu(T^{-1}[B])$, by part 3 of [Integrals of simple functions](#lemma-simple-integrals). For a nonnegative {term}`simple function` $g$, the claim follows by part 2 of that lemma. For every other $g$, take simple $s_k$ increasing to $g$, by [Approximation by simple functions](#lemma-simple-approximation). Then $s_k \circ T$ increases to $g \circ T$, and the [Monotone convergence theorem](#theorem-monotone-convergence) gives the claim.
 :::
 ::::
 
@@ -198,7 +274,7 @@ A real function can take negative values, so its integral can't be the least upp
 ::::
 
 (lemma-positive-and-negative-parts)=
-::::{prf:lemma} Positive and negative parts
+::::{prf:lemma} Positive and negative parts {topics}`Integrable function; positive and negative parts, Absolute value; by positive and negative parts`
 :enumerated: false
 
 Let $X : \Omega \to \mathbb R$ be a {term}`measurable function`. Then $X^+$ and $X^-$ ({term}`positive part`, {term}`negative part`) are measurable, and for every $\omega \in \Omega$,
@@ -227,7 +303,7 @@ $X^+ = \max(X, 0)$ and $X^- = \max(-X, 0)$ are measurable by [Sums, products and
 For a nonnegative integrable $X$, $X^- = 0$, and this integral is the {term}`Lebesgue integral` of $X$. For example, $X(t) := t \, 1_{\{-1 \le t \le 1\}}$ is integrable for Lebesgue measure, and its positive and negative parts are mirror images with integral $\tfrac12$ each (computed by the [fundamental theorem of calculus](#theorem-fundamental-theorem-of-calculus)), so $\int X \, d\lambda = 0$.
 
 (theorem-integral-laws)=
-::::{prf:theorem} Laws of the integral
+::::{prf:theorem} Laws of the integral {topics}`Integral of an integrable function; laws, Triangle inequality; for integrals`
 :enumerated: false
 
 Let $X$ and $Y$ be {term}`integrable functions <Integrable function>` and $c$ a real number ({term}`integral of an integrable function`).
@@ -250,7 +326,7 @@ All the functions below are measurable by [Sums, products and maxima of measurab
 :::
 ::::
 
-## The dominated convergence theorem
+## The dominated convergence theorem {topics}`Dominated convergence theorem, Integral of an integrable function; limits`
 
 If a sequence of functions converges at every point, and all of them stay below one integrable function, then their integrals converge to the integral of the limit.
 
@@ -267,3 +343,5 @@ Let $X_0, X_1, \ldots$ and $X$ be measurable functions $\Omega \to \mathbb R$ wi
 $|X| \le g$ by part 6 of [the limit laws](#theorem-limit-laws), so $X$ is integrable by part 3 of [Laws of the integral](#theorem-integral-laws). For each $\omega$, let $I_n(\omega)$ and $S_n(\omega)$ be the infimum and supremum of $\{X_k(\omega) : k \ge n\}$, which lie between $-g(\omega)$ and $g(\omega)$ and converge to $X(\omega)$ by [Tails of a convergent sequence](#lemma-tails-of-convergent-sequences). They are measurable, since $\{S_n \le t\} = \bigcap_{k \ge n} \{X_k \le t\}$ and likewise for $I_n$ ([Operations in a σ-algebra](#lemma-sigma-algebra-intersection), [Tests for measurability](#lemma-measurability-tests)). The functions $g + I_n$ and $g - S_n$ are nonnegative and increase with $n$, to $g + X$ and $g - X$, so by the [Monotone convergence theorem](#theorem-monotone-convergence) and part 3 of [Arithmetic of [0, ∞]](#lemma-extended-arithmetic), $\int (g + I_n) \to \int (g + X)$ and $\int (g - S_n) \to \int (g - X)$, all real. By part 1 of Laws of the integral, $\int I_n \to \int X$ and $\int S_n \to \int X$. Since $I_n \le X_n \le S_n$, part 2 of Laws of the integral and part 7 of the limit laws give $\int X_n \to \int X$.
 :::
 ::::
+
+The bound by one integrable function $g$ cannot be left out: the functions $1_{\{n \le t \le n + 1\}}$ converge to $0$ at every point, but their integrals for Lebesgue measure are all $1$. It is enough that the hypotheses hold almost everywhere, since by part 2 of [Null sets and integrals](#theorem-null-sets-and-integrals) all the functions can be replaced by $0$ on a null set.

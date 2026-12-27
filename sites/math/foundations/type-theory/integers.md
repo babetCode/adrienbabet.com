@@ -174,7 +174,7 @@ The order on $\mathbb Z$ is defined through the integers that are natural number
 ::::
 
 (type-theory-lemma-integer-constructors-injective)=
-::::{prf:lemma} The constructors of $\mathbb Z$ are injective
+::::{prf:lemma} The constructors of $\mathbb Z$ are injective {topics}`Integer; constructors in Lean`
 :enumerated: false
 
 For all $m, n : \mathbb N$: `ofNat m = ofNat n` implies $m = n$, `negSucc m = negSucc n` implies $m = n$, and `ofNat m ≠ negSucc n`.
@@ -242,7 +242,7 @@ The proof `_` is [negative integers are not nonnegative](#type-theory-lemma-nega
 The proofs come from two lemmas. When $a = b$, part 3 of the [equality laws](#type-theory-lemma-equality-laws) gives `ofNat a = ofNat b` and `negSucc a = negSucc b`. When $a \ne b$, and when the two forms differ, [the constructors of ℤ are injective](#type-theory-lemma-integer-constructors-injective) gives the inequality.
 
 (type-theory-lemma-integer-difference-of-naturals)=
-::::{prf:lemma} subNatNat laws
+::::{prf:lemma} subNatNat laws {topics}`Integer difference of naturals in Lean; laws`
 :enumerated: false
 
 For all $k, m, n : \mathbb N$:
@@ -266,7 +266,7 @@ All algebra on natural numbers here is [arithmetic on ℕ](#type-theory-theorem-
 ::::
 
 (type-theory-theorem-integer-commutative-ring)=
-::::{prf:theorem} $\mathbb Z$ is a commutative ring
+::::{prf:theorem} $\mathbb Z$ is a commutative ring {topics}`Integer; arithmetic in Lean, Commutative ring; the integers`
 :enumerated: false
 
 For all $a, b, c : \mathbb Z$: $+$ and $\cdot$ are associative and commutative, $a + 0 = 0 + a = a$, $-a + a = 0$, $a - b = a + -b$, $a \cdot 1 = 1 \cdot a = a$, $a \cdot 0 = 0 \cdot a = 0$, and $a \cdot (b + c) = a \cdot b + a \cdot c$ and $(a + b) \cdot c = a \cdot c + b \cdot c$.
@@ -309,7 +309,7 @@ Then each of the eight cases of $a \cdot (b + c) = a \cdot b + a \cdot c$ is a c
 ::::
 
 (type-theory-lemma-integer-negation-laws)=
-::::{prf:lemma} Negation laws on $\mathbb Z$
+::::{prf:lemma} Negation laws on $\mathbb Z$ {topics}`Integer negation in Lean; laws`
 :enumerated: false
 
 For all $n : \mathbb N$ and $a, b : \mathbb Z$:
@@ -338,7 +338,7 @@ Two consequences of the ring laws come first. *Cancellation* (`Int.add_left_canc
 ::::
 
 (type-theory-lemma-integer-powers)=
-::::{prf:lemma} Powers on $\mathbb Z$
+::::{prf:lemma} Powers on $\mathbb Z$ {topics}`Integer power in Lean; laws`
 :enumerated: false
 
 For all $a : \mathbb Z$ and $n : \mathbb N$, $a^{\mathrm{zero}} = 1$ and $a^{\mathrm{succ}\,n} = a^n \cdot a$.
@@ -359,7 +359,7 @@ The same computations, read with the commutativity and associativity of [ℤ as 
 ::::
 
 (type-theory-theorem-integer-order)=
-::::{prf:theorem} Order on $\mathbb Z$
+::::{prf:theorem} Order on $\mathbb Z$ {topics}`Integer; order in Lean`
 :enumerated: false
 
 For all $a, b, c : \mathbb Z$: $\le$ is reflexive, transitive, antisymmetric and total, $a < b \leftrightarrow a \le b \land \lnot(b \le a)$, $a \le b$ implies $c + a \le c + b$, $0 \le 1$, $0 \ne 1$, and $0 < a$ and $0 < b$ imply $0 < a \cdot b$.
@@ -386,7 +386,7 @@ For `Int.lt_iff_le_and_ne`: $a < b$ is $a + 1 \le b$ ({term}`strict order <Integ
 ::::
 
 (type-theory-lemma-integer-division-and-absolute-value)=
-::::{prf:lemma} Division and natAbs on $\mathbb Z$
+::::{prf:lemma} Division and natAbs on $\mathbb Z$ {topics}`Integer absolute value in Lean; laws, Integer divisibility in Lean; laws`
 :enumerated: false
 
 For all $a, b : \mathbb Z$ and $n : \mathbb N$:
@@ -423,7 +423,7 @@ To prove $(b \cdot c) / b = c$, `Int.add_mul_ediv_right` first makes $b$ positiv
 ::::
 
 (type-theory-lemma-powers-and-coprimality)=
-::::{prf:lemma} Powers and coprimality
+::::{prf:lemma} Powers and coprimality {topics}`Coprime in Lean; and powers`
 :enumerated: false
 
 For all $a : \mathbb Z$ and $d, m, n : \mathbb N$: $\mathtt{natAbs}\,(a^n) = (\mathtt{natAbs}\,a)^n$; if $d \ne \mathrm{zero}$, then $d^n \ne \mathrm{zero}$; and if $m$ and $d$ are {term}`coprime <Coprime in Lean>`, then so are $m^n$ and $d^n$.
@@ -445,7 +445,7 @@ For the third, first $m$ and $d^n$ are coprime, by induction on $n$: $\gcd\,m\,1
 The floor function on $\mathbb Q$, below, divides a numerator by a denominator, so it needs to know how far the {term}`integer division <Integer division in Lean>` lands below the quotient. Lean's core library proves that through the {term}`integer remainder <Integer remainder in Lean>`.
 
 (type-theory-lemma-integer-division-bounds)=
-::::{prf:lemma} Int.emod_def, Int.emod_nonneg, Int.emod_lt_of_pos, Int.ediv_mul_le, Int.ediv_le_iff_le_mul
+::::{prf:lemma} Int.emod_def, Int.emod_nonneg, Int.emod_lt_of_pos, Int.ediv_mul_le, Int.ediv_le_iff_le_mul {topics}`Division with remainder; of integers`
 :enumerated: false
 
 For all $a, b, k, x, y : \mathbb Z$:

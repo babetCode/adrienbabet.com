@@ -12,7 +12,7 @@ $$F = \begin{bmatrix} 1 & 0.5 \\ 0 & 1 \end{bmatrix}, \qquad Q = 0.01 \, I_2, \q
 
 with no input, the initial estimate $\hat x_0 = (0, 4)$ with covariance $P_0 = I_2$, and the measurements $z_1 = 1.8$ and $z_2 = 4.3$. Every number below was recomputed from these data, and agrees with the paper to the digits shown, except where a footnote says otherwise. Since $m = 1$, each gain needs only a division, by part 7 of [Laws of the inverse](#lemma-inverse-laws).
 
-## Filtering
+## Filtering {topics}`Filtering; worked example, Kalman gain; worked example, Innovation; worked example`
 
 Each step applies [The Kalman update](#theorem-kalman-forms) in its standard and innovation forms, with the prediction of [The error of the no-data prediction](#lemma-no-data-prediction-error).
 
@@ -32,7 +32,7 @@ $$K_2 = \frac{\tilde Q_2 H^\top}{0.04 + 0.2686} = \begin{bmatrix} 0.870 \\ 1.375
 
 Only the position is measured, yet the velocity estimate moves from $4$ to $4.655$: the dynamics in $F$ tie the position error to the velocity, and the off-diagonal entries of $\tilde Q_2$ carry the correction from one to the other. The covariance shrinks from $\operatorname{tr} P_0 = 2$ to $\operatorname{tr} P_2 = 0.2793$, and in fact $P_2 \preceq P_0$, as the example after the definition of the {term}`Loewner order` shows. By [Forward elimination is the Kalman filter](#theorem-forward-elimination-filter), $\hat x_2$ is the best linear unbiased estimate of $x_2$ from $\hat x_0$, $z_1$ and $z_2$, and under Gaussian noise it is also the conditional mean, by [The Kalman filter as a Bayesian filter](#theorem-gaussian-kalman-filter).
 
-## Smoothing
+## Smoothing {topics}`Smoothing; worked example, Rauch–Tung–Striebel smoother; worked example`
 
 [The Rauch–Tung–Striebel smoother](#theorem-rts-smoother) refines the earlier estimates with the later measurement, using $G_k = P_k F^\top \tilde Q_{k + 1}^{-1}$.
 

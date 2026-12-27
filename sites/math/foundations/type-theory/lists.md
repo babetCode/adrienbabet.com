@@ -93,7 +93,7 @@ So every two entries of $l$ at different positions differ.
 The facts below say how these operations interact. Each is proved by induction on a list, that is, by its recursor `List.rec`: a claim about every list holds if it holds for `[]` and if it holds for `a :: l` whenever it holds for `l`.
 
 (type-theory-lemma-list-laws)=
-::::{prf:lemma} List.map_append, List.map_map, List.foldr_append, List.mem_cons, List.mem_append, List.mem_map, List.pairwise_cons, List.pairwise_append, List.pairwise_map
+::::{prf:lemma} List.map_append, List.map_map, List.foldr_append, List.mem_cons, List.mem_append, List.mem_map, List.pairwise_cons, List.pairwise_append, List.pairwise_map {topics}`List in Lean; laws`
 :enumerated: false
 
 For all lists $l, l_1, l_2$, all functions $f$ and $g$, all $a$ and $b$, and every relation $R$:
@@ -132,7 +132,7 @@ Two lists that differ only in the order of their entries are permutations of eac
 The proposition $l_1 \sim l_2$ says that $l_2$ has the entries of $l_1$, each as often, in some order. The constructor `trans` makes permutation transitive. It is also reflexive and symmetric, so it is an equivalence relation, and the lists up to permutation form a {term}`quotient <Quotient in Lean>`, the multisets of the [next page](#page-type-theory-finite-sets-and-sums).
 
 (type-theory-theorem-permutation-equivalence)=
-::::{prf:theorem} Perm.refl, Perm.symm, Perm.eqv
+::::{prf:theorem} Perm.refl, Perm.symm, Perm.eqv {topics}`List permutation in Lean; is an equivalence relation`
 :enumerated: false
 
 For all lists $l, l_1, l_2$: $l \sim l$, and $l_1 \sim l_2$ implies $l_2 \sim l_1$. So {term}`permutation <List permutation in Lean>` is an equivalence relation (`Perm.eqv`).
@@ -163,7 +163,7 @@ The proof `Perm.eqv` is [Perm.eqv](#type-theory-theorem-permutation-equivalence)
 Permutations keep membership, length, mapping, appending and the absence of duplicates. These facts are what lets Mathlib lift the list operations to multisets.
 
 (type-theory-lemma-permutation-laws)=
-::::{prf:lemma} Perm.mem_iff, Perm.length_eq, Perm.map, Perm.append
+::::{prf:lemma} Perm.mem_iff, Perm.length_eq, Perm.map, Perm.append {topics}`List permutation in Lean; laws`
 :enumerated: false
 
 For all lists with $l_1 \sim l_2$ and $t_1 \sim t_2$, every $a$ and every function $f$: $a \in l_1 \leftrightarrow a \in l_2$; `length l₁ = length l₂` ({term}`length <List length in Lean>`); `map f l₁ ~ map f l₂`; and `l₁ ++ t₁ ~ l₂ ++ t₂`.
@@ -217,7 +217,7 @@ Lean core proves it for `Pairwise R` with every symmetric relation $R$ (`Perm.pa
 Two lists without duplicates that have the same entries differ only in their order. This is what makes a sum along a listing of a finite set independent of the listing, on the [next page](#page-type-theory-finite-sets-and-sums).
 
 (type-theory-lemma-permutation-of-same-members)=
-::::{prf:lemma} List.perm_ext_iff_of_nodup
+::::{prf:lemma} List.perm_ext_iff_of_nodup {topics}`List without duplicates in Lean; with the same elements`
 :enumerated: false
 
 For all {term}`lists without duplicates <List without duplicates in Lean>` $l_1$ and $l_2$: if $a \in l_1 \leftrightarrow a \in l_2$ for every $a$ ({term}`list membership <List membership in Lean>`), then $l_1 \sim l_2$ ({term}`permutation <List permutation in Lean>`).
@@ -248,7 +248,7 @@ Folding $f$ over a list applies $f$ to the entries one at a time, from the right
 ::::
 
 (type-theory-lemma-permutation-fold)=
-::::{prf:lemma} List.Perm.foldr_eq
+::::{prf:lemma} List.Perm.foldr_eq {topics}`List right fold in Lean; in every order`
 :enumerated: false
 
 For every {term}`left-commutative function <Left-commutative function in Lean>` $f : \alpha \to \beta \to \beta$, all lists $l_1 \sim l_2$ and every $b : \beta$, `foldr f b l₁ = foldr f b l₂`.

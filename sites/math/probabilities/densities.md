@@ -3,7 +3,7 @@ title: Densities
 subtitle: Probability densities, joint, marginal and conditional densities, Bayes' rule, and the conditional mean as the best estimate
 label: page-densities
 # subject: Probability theory
-description: "Probability densities on ℝⁿ and random vectors that have them, means as integrals against a density, joint and marginal densities, conditional densities and Bayes' rule, the conditional mean, and the theorem that the conditional mean has the least mean squared error among all estimates, with the maximum a posteriori estimate."
+description: "Probability densities on ℝⁿ and random vectors that have them, means as integrals against a density, joint and marginal densities, independence with densities, conditional densities and Bayes' rule, the conditional mean, and the theorem that it has the least mean squared error among all estimates, with the maximum a posteriori estimate."
 ---
 
 A random vector with a density spreads its probability over $\mathbb R^n$ like mass with a varying density: the probability of a set is the integral of the density over it. The Bayesian derivation of the Kalman filter works entirely with densities [@masnadi-shirazi-step-by-step, Part II]. It predicts the density of the next state by integrating out the current one, and updates it with a measurement by Bayes' rule, which multiplies by the likelihood of the measurement and divides by its total. This page gives these operations their definitions and proves the facts they rely on, ending with the reason the filter reports the mean of the updated density: no other estimate has a smaller mean squared error.
@@ -33,7 +33,7 @@ Throughout, $\mu$ is a {term}`probability measure` on a {term}`measurable space`
 For example, $f(t) := e^{-t} 1_{\{t \ge 0\}}$ is a probability density on $\mathbb R$, by [Integrals of the exponential](#lemma-exponential-integrals), and $1_{[0, 1]}$ is the density of a random variable spread evenly over $[0, 1]$. The [Gaussian density](#def-gaussian-density) is the one that matters for the Kalman filter.
 
 (theorem-density-integrals)=
-::::{prf:theorem} Means as integrals against a density
+::::{prf:theorem} Means as integrals against a density {topics}`Density of a random vector; integrals, Mean; by a density`
 :enumerated: false
 
 Let $X$ be a {term}`random vector` in $\mathbb R^n$ with {term}`density <Density of a random vector>` $f$. For every Borel measurable $g : \mathbb R^n \to [0, \infty]$, $\int g \circ X \, d\mu = \int g(x) f(x) \, dx$. For every Borel measurable $g : \mathbb R^n \to \mathbb R$, $g \circ X$ is {term}`integrable <Integrable function>` exactly when $g f$ is, and then $E[g(X)] = \int g(x) f(x) \, dx$ ({term}`mean`).
@@ -51,7 +51,7 @@ By [Transfer to the distribution](#theorem-transfer), $\int g \circ X \, d\mu = 
 Two random vectors $X \in \mathbb R^n$ and $Z \in \mathbb R^m$ on the same probability space have a joint density when their {term}`stacked vector` $\begin{bmatrix} X \\ Z \end{bmatrix}$ has a density $f$; we write $f(x, z)$ for its value at $\begin{bmatrix} x \\ z \end{bmatrix}$. Integrating out one of them gives the density of the other.
 
 (theorem-marginal-density)=
-::::{prf:theorem} Marginal densities
+::::{prf:theorem} Marginal densities {topics}`Marginal density, Density of a random vector; marginal`
 :enumerated: false
 
 If $\begin{bmatrix} X \\ Z \end{bmatrix}$ has {term}`density <Density of a random vector>` $f$, then $Z$ has density $f_Z(z) := \int f(x, z) \, dx$, and $X$ has density $f_X(x) := \int f(x, z) \, dz$.
@@ -64,6 +64,24 @@ For a Borel set $B$ of $\mathbb R^m$, the set of the $\begin{bmatrix} x \\ z \en
 :::
 ::::
 
+(theorem-independence-and-densities)=
+::::{prf:theorem} Independence and densities {topics}`Independent random vectors; with densities, Density of a random vector; of independent random vectors`
+:enumerated: false
+
+Let $X$ in $\mathbb R^n$ and $Z$ in $\mathbb R^m$ be {term}`random vectors <Random vector>` on one probability space, with {term}`densities <Density of a random vector>` $f_X$ and $f_Z$. They are {term}`independent <Independent random vectors>` exactly when $\begin{bmatrix} X \\ Z \end{bmatrix}$ has the density $(x, z) \mapsto f_X(x) f_Z(z)$ ({term}`stacked vector`).
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Let $E$ be a {term}`Borel set <Borel set of Euclidean space>` of $\mathbb R^{n + m}$, and let $E_x := \{z : \begin{bmatrix} x \\ z \end{bmatrix} \in E\}$. By [Tonelli's theorem](#theorem-tonelli), and by [Means as integrals against a density](#theorem-density-integrals) for $Z$ and for $X$,
+
+$$\int 1_E(x, z) \, f_X(x) f_Z(z) \, d(x, z) = \int f_X(x) \Big( \int 1_{E_x}(z) f_Z(z) \, dz \Big) dx = \int \mu_Z(E_x) f_X(x) \, dx = \int \mu_Z(E_x) \, d\mu_X(x),$$
+
+where $\mu_X$ and $\mu_Z$ are the {term}`distributions <Distribution of a random vector>` of $X$ and $Z$. This is $(\mu_X \times \mu_Z)(\{(x, z) : \begin{bmatrix} x \\ z \end{bmatrix} \in E\})$ ({term}`product measure`). So the stacked vector has the density $f_X(x) f_Z(z)$ exactly when its distribution is given by $\mu_X \times \mu_Z$, which is independence, by [Independence and product measures](#theorem-independence-and-product-measures) and [Borel sets of stacked vectors](#lemma-borel-sets-of-stacked-vectors).
+:::
+::::
+
 (def-conditional-density)=
 ::::{div}
 :::{admonition}
@@ -73,12 +91,12 @@ For a Borel set $B$ of $\mathbb R^m$, the set of the $\begin{bmatrix} x \\ z \en
 :::
 ::::
 
-For example, if $X$ and $Z$ are independent with densities $f_X$ and $f_Z$, and their joint density is $f(x, z) = f_X(x) f_Z(z)$, then $f_{X|Z}(x \mid z) = f_X(x)$: learning $Z$ changes nothing about $X$.
+For example, if $X$ and $Z$ are independent with densities $f_X$ and $f_Z$, then $f_{X|Z}(x \mid z) = f_X(x)$: learning $Z$ changes nothing about $X$.
 
 When the joint density is given as the density of $X$ times the density of $Z$ given $X$, the marginal and the conditional density of $X$ follow by one integral. In the Kalman filter, $X$ is the state and $Z$ the measurement: $f_X$ is the prediction, the *prior*, and $g(z \mid x)$, the density of the measurement when the state is $x$, is the *likelihood*.
 
 (theorem-bayes-rule)=
-::::{prf:theorem} Bayes' rule for densities
+::::{prf:theorem} Bayes' rule for densities {topics}`Bayes' rule; for densities, Conditional density; by Bayes' rule`
 :enumerated: false
 
 Suppose $\begin{bmatrix} X \\ Z \end{bmatrix}$ has the {term}`density <Density of a random vector>` $f(x, z) = g(z \mid x) \, f_X(x)$, for a {term}`probability density` $f_X$ on $\mathbb R^n$ and a Borel measurable $g \ge 0$ such that $z \mapsto g(z \mid x)$ is a probability density on $\mathbb R^m$ for every $x$. Then $X$ has density $f_X$, $Z$ has density
@@ -124,7 +142,7 @@ The two estimates differ in general: for a posterior density with two humps of d
 An estimate of $X$ from $Z$ is a function of $Z$: a Borel measurable $\hat g : \mathbb R^m \to \mathbb R^n$, used as $\hat g(Z)$. Its mean squared error is $E\|X - \hat g(Z)\|^2$. The conditional mean minimizes it.
 
 (theorem-conditional-mean-is-best)=
-::::{prf:theorem} The conditional mean minimizes the mean squared error
+::::{prf:theorem} The conditional mean minimizes the mean squared error {topics}`Conditional mean; as the best estimate, Mean squared error`
 :enumerated: false
 
 Suppose $\begin{bmatrix} X \\ Z \end{bmatrix}$ has {term}`density <Density of a random vector>` $f$ and $E\|X\|^2 < \infty$ ({term}`Euclidean norm`). Let $\hat m(z) := E[X \mid Z = z]$ at the $z$ with $0 < f_Z(z) < \infty$ where it is defined, and $\hat m(z) := 0$ elsewhere ({term}`conditional mean`). Then $\hat m$ is Borel measurable, and for every Borel measurable $\hat g : \mathbb R^m \to \mathbb R^n$,

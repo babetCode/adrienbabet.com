@@ -13,7 +13,7 @@ This page derives one step of the Kalman filter. The idea of Chiani, Petris and 
 Fix one step of a [linear state-space model](#def-linear-state-space-model): the previous state $x$ moves to $x' = F x + c + w$, and the sensor reads $z = H x' + v$, with $x' \in \mathbb R^s$ and $z \in \mathbb R^m$. We have an estimate $\hat x$ of $x$ whose error $e := \hat x - x$ has mean $0$ and covariance $P$. The noises $w$ and $v$ have mean $0$ and covariances $Q$ and $R$, with $R$ {term}`positive definite <Positive definite matrix>`, and $e$, $w$ and $v$ are pairwise {term}`uncorrelated <Uncorrelated random vectors>` [@chiani-simple-derivation, p. 4]. The [correlated noise](#page-correlated-noise) page drops the last assumption for $w$ and $v$.
 
 (theorem-stacked-model)=
-::::{prf:theorem} Prediction and measurement as one linear model
+::::{prf:theorem} Prediction and measurement as one linear model {topics}`Linear model; of a Kalman step`
 :enumerated: false
 
 With the notation above, let $\hat x'_- := F \hat x + c$ be the {term}`no-data prediction` and $\tilde Q := F P F^\top + Q$, and suppose $\tilde Q$ is positive definite. Then
@@ -33,7 +33,7 @@ The first block row is [The error of the no-data prediction](#lemma-no-data-pred
 ## Four forms of the update
 
 (theorem-kalman-forms)=
-::::{prf:theorem} The Kalman update
+::::{prf:theorem} The Kalman update {topics}`Kalman filter; update, Kalman gain; formula, Innovation; in the update`
 :enumerated: false
 
 With the notation of [Prediction and measurement as one linear model](#theorem-stacked-model), the {term}`best linear unbiased estimator` of $x'$ is $\hat x'$, with error covariance $P'$, where:
@@ -65,12 +65,39 @@ So the update needs only one inverse, of the $m \times m$ matrix $R + H \tilde Q
 
 For example, the robot's first step has $\tilde Q_1 = \begin{bmatrix} 1.26 & 0.5 \\ 0.5 & 1.01 \end{bmatrix}$ and $R + H \tilde Q_1 H^\top = 1.3$, so $K_1 = (1.26, 0.5)/1.3 \approx (0.969, 0.385)$, and the [Worked example](#page-worked-example) continues from there.
 
+## Other gains
+
+The filter can also be run with a gain other than $K$, for example a constant one that is cheap to compute. The next theorem gives the error covariance for every gain. For $L = K$, its formula is called the *Joseph form* of the covariance update. Programs often prefer it to $(I - KH)\tilde Q$, because it is a sum of two positive semidefinite matrices and stays one when $K$ is rounded.
+
+(theorem-joseph-form)=
+::::{prf:theorem} The Joseph form {topics}`Joseph form, Kalman gain; other gains, Covariance matrix; of a filter with any gain`
+:enumerated: false
+
+Let $\Pi \in \mathbb R^{s \times s}$ be a {term}`positive semidefinite matrix`, $R \in \mathbb R^{m \times m}$ a {term}`positive definite matrix` and $H \in \mathbb R^{m \times s}$, and let $S := H \Pi H^\top + R$ and $K := \Pi H^\top S^{-1}$ ({term}`inverse matrix`). For $L \in \mathbb R^{s \times m}$, let $J(L, \Pi) := (I - LH) \Pi (I - LH)^\top + L R L^\top$ ({term}`matrix transpose`).
+
+1. $J(L, \Pi) = (I - KH) \Pi + (L - K) S (L - K)^\top$. So $J(K, \Pi) = (I - KH) \Pi$, and $J(K, \Pi) \preceq J(L, \Pi)$ for every $L$ ({term}`Loewner order`).
+2. With the notation of [Prediction and measurement as one linear model](#theorem-stacked-model), the estimate $\hat x'_- + L(z - H \hat x'_-)$ of $x'$ has an error with mean $0$ and covariance $J(L, \tilde Q)$ ({term}`innovation`, {term}`covariance matrix`).
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+*Part 1.* $S$ is positive definite, by parts 1 and 3 of [Congruence](#theorem-congruence), so it is invertible, by [Positive definite matrices are invertible](#theorem-positive-definite-invertible). Since $\Pi H^\top = K S$ and $H \Pi = S K^\top$, expanding with the [Laws of products](#theorem-matrix-multiplication-laws) gives
+
+$$J(L, \Pi) = \Pi - L S K^\top - K S L^\top + L S L^\top = \Pi - K S K^\top + (L - K) S (L - K)^\top,$$
+
+and $K S K^\top = K H \Pi$. The last term is positive semidefinite by part 1 of Congruence, and it is $0$ for $L = K$.
+
+*Part 2.* The error is $\hat x'_- + L(H x' + v - H \hat x'_-) - x' = (I - LH)(\hat x'_- - x') + L v$. The error $\hat x'_- - x' = F e - w$ has mean $0$ and covariance $\tilde Q$, by [The error of the no-data prediction](#lemma-no-data-prediction-error), and is uncorrelated with $v$. Parts 3 and 4 of [Laws of the covariance matrix](#theorem-covariance-laws) give the claim.
+:::
+::::
+
 ## The variational form
 
 The update balances two pulls: toward the prediction, with weight $\tilde Q^{-1}$, and toward agreement with the measurement, with weight $R^{-1}$. The estimate minimizes the total, and a less certain source pulls less.
 
 (theorem-kalman-variational-form)=
-::::{prf:theorem} The variational form of the update
+::::{prf:theorem} The variational form of the update {topics}`Kalman filter; as a minimizer, Minimizer; of the Kalman update`
 :enumerated: false
 
 With the notation of [The Kalman update](#theorem-kalman-forms),

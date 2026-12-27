@@ -105,7 +105,7 @@ The proof `_` is [List.Perm.foldr_eq](#type-theory-lemma-permutation-fold), and 
 The sum of a multiset folds addition over it, so it needs addition to be left-commutative.
 
 (type-theory-lemma-addition-left-commutative)=
-::::{prf:lemma} Addition is left-commutative
+::::{prf:lemma} Addition is left-commutative {topics}`Left-commutative function in Lean; addition`
 :enumerated: false
 
 In a {term}`commutative ring <Commutative ring in Lean>` $\alpha$, addition $(a, b) \mapsto a + b$ is a {term}`left-commutative function <Left-commutative function in Lean>`: $a_1 + (a_2 + b) = a_2 + (a_1 + b)$ for all $a_1, a_2, b : \alpha$.
@@ -132,7 +132,7 @@ The fold applies because addition is left-commutative, by [addition is left-comm
 Every multiset is `↑l` for some list $l$, by `Quot.ind`, so a fact about all multisets can be proved by induction on the list underneath. Mathlib packages this as `Multiset.induction_on`, below.
 
 (type-theory-lemma-multiset-induction)=
-::::{prf:lemma} Multiset.induction_on, Multiset.map_cons, Multiset.sum_cons, Multiset.map_add, Multiset.map_map, Multiset.sum_add
+::::{prf:lemma} Multiset.induction_on, Multiset.map_cons, Multiset.sum_cons, Multiset.map_add, Multiset.map_map, Multiset.sum_add {topics}`Multiset in Lean; laws`
 :enumerated: false
 
 For every property $p$ of {term}`multisets <Multiset in Lean>`: if $p\,0$ holds, and $p\,s$ implies $p\,(a ::_m s)$ for all $a$ and $s$, then $p\,s$ holds for every $s$. For all multisets $s$ and $t$, every $a$, and all functions $f$ and $g$: `map f (a ::ₘ s) = f a ::ₘ map f s`, `(map f (s + t)) = map f s + map f t`, `map g (map f s) = map (g ∘ f) s`, and, for a {term}`commutative ring <Commutative ring in Lean>`, `(a ::ₘ s).sum = a + s.sum` and `(s + t).sum = s.sum + t.sum`.
@@ -156,7 +156,7 @@ Each part starts with `Quot.ind`, or `Quotient.inductionOn₂` for two multisets
 The sum of a multiset behaves as a sum should: it splits over $+$, it commutes with negation and with multiplication by a constant, and a double sum can be taken in either order.
 
 (type-theory-theorem-multiset-sum-laws)=
-::::{prf:theorem} Multiset.sum_map_add, Multiset.sum_map_neg, Multiset.sum_map_mul_left, Multiset.sum_map_mul_right, Multiset.sum_map_zero, Multiset.sum_map_sum_map
+::::{prf:theorem} Multiset.sum_map_add, Multiset.sum_map_neg, Multiset.sum_map_mul_left, Multiset.sum_map_mul_right, Multiset.sum_map_zero, Multiset.sum_map_sum_map {topics}`Multiset sum in Lean; laws`
 :enumerated: false
 
 For a {term}`commutative ring <Commutative ring in Lean>` $\alpha$, all {term}`multisets <Multiset in Lean>` $s$ and $t$, all functions $f$ and $g$ to $\alpha$ and every $a : \alpha$, with $\Sigma\,u$ for the {term}`multiset sum <Multiset sum in Lean>` `u.sum`:
@@ -212,7 +212,7 @@ A finite set is a multiset without duplicates, and a type is finite when some fi
 The laws of sums over finite sets are the laws of multiset sums, applied to the multiset `s.val`.
 
 (type-theory-theorem-finite-sum-laws)=
-::::{prf:theorem} Finset.sum_add_distrib, Finset.sum_neg_distrib, Finset.sum_sub_distrib, Finset.mul_sum, Finset.sum_mul, Finset.sum_const_zero, Finset.sum_comm, Finset.sum_congr
+::::{prf:theorem} Finset.sum_add_distrib, Finset.sum_neg_distrib, Finset.sum_sub_distrib, Finset.mul_sum, Finset.sum_mul, Finset.sum_const_zero, Finset.sum_comm, Finset.sum_congr {topics}`Finite sum; laws`
 :enumerated: false
 
 For a {term}`commutative ring <Commutative ring in Lean>` $\alpha$, all {term}`finite sets <Finite set in Lean>` $s$ and $t$, all functions $f$ and $g$ to $\alpha$ and every $a : \alpha$ ({term}`sum over a finite set <Sum over a finite set in Lean>`):
@@ -236,7 +236,7 @@ By definition, $\sum_{i \in s} f\,i$ is `(map f s.val).sum`. So parts 1 to 4 are
 The interface defines a finite sum by adding the values along a listing of the finite set. Mathlib's sum uses no listing, so the sum along every listing is Mathlib's sum, and two listings have the same length. This proves [Finite sums are well defined](#interface-finite-sums-well-defined).
 
 (type-theory-theorem-sums-along-listings)=
-::::{prf:theorem} Sums along a listing
+::::{prf:theorem} Sums along a listing {topics}`Finite sum; is well defined`
 :enumerated: false
 
 Let $\alpha$ be a {term}`finite type <Finite type in Lean>`, $R$ a {term}`commutative ring <Commutative ring in Lean>` and $f : \alpha \to R$. Let $e$ be a function from the {term}`subtype <Subtype in Lean>` $\{k : \mathbb N \mathbin{/\!/} k < n\}$ to $\alpha$ that takes every element of $\alpha$ as its value at exactly one $k$, and let $s_0 := 0$ and $s_{k+1} := s_k + f\,(e\,k)$ for $k < n$, by recursion on $k$. Then $s_n = \sum_i f\,i$ ({term}`sum over a finite set <Sum over a finite set in Lean>`). If $e'$ from $\{k : \mathbb N \mathbin{/\!/} k < n'\}$ to $\alpha$ is another such function, then $n = n'$.
@@ -285,7 +285,7 @@ Mathlib writes `Sum.elim f g` as `f ⊕ᵥ g` when $f$ and $g$ are vectors.
 As for the constructors of $\mathbb Z$, [ofNat and negSucc](#type-theory-lemma-integer-constructors-injective), the recursor shows that `inl` and `inr` never give the same element twice.
 
 (type-theory-lemma-sum-type-injections)=
-::::{prf:lemma} Sum.inl.inj, Sum.inr.inj, Sum.inl_ne_inr
+::::{prf:lemma} Sum.inl.inj, Sum.inr.inj, Sum.inl_ne_inr {topics}`Sum type in Lean; laws`
 :enumerated: false
 
 For all $a, a' : \alpha$ and $b, b' : \beta$: `inl a = inl a'` implies $a = a'$, `inr b = inr b'` implies $b = b'$, and `inl a ≠ inr b` ({term}`sum type <Sum type in Lean>`).
@@ -321,7 +321,7 @@ The proof of `complete` uses `mem_append` and `mem_map` from [the list lemmas](#
 ::::
 
 (type-theory-lemma-sums-over-sum-type)=
-::::{prf:lemma} Fintype.sum_sum_type
+::::{prf:lemma} Fintype.sum_sum_type {topics}`Finite sum; over a disjoint union`
 :enumerated: false
 
 For {term}`finite types <Finite type in Lean>` $\alpha$ and $\beta$, a {term}`commutative ring <Commutative ring in Lean>` $M$ and every $f : \alpha \oplus \beta \to M$, $\sum_{x} f\,x = \sum_{a} f\,(\mathtt{inl}\,a) + \sum_{b} f\,(\mathtt{inr}\,b)$, with the {term}`sum of finite types <Sum of finite types in Lean>`.
@@ -337,7 +337,7 @@ Mathlib proves it as `Finset.sum_disjSum` for `univ.disjSum univ`. By the defini
 A sum in which only one term can be nonzero has that term as its value. Matrix algebra needs this for the identity matrix, whose entries are $1$ on the diagonal and $0$ elsewhere.
 
 (type-theory-lemma-picking-one-term)=
-::::{prf:lemma} Fintype.sum_ite_eq, Fintype.sum_ite_eq'
+::::{prf:lemma} Fintype.sum_ite_eq, Fintype.sum_ite_eq' {topics}`Finite sum; picking one term`
 :enumerated: false
 
 For a {term}`finite type <Finite type in Lean>` $\iota$ with {term}`decidable equality <Decidable proposition in Lean>`, a {term}`commutative ring <Commutative ring in Lean>` $M$, every $i : \iota$ and every $f : \iota \to M$: $\sum_j (\text{if } i = j \text{ then } f\,j \text{ else } 0) = f\,i$, and $\sum_j (\text{if } j = i \text{ then } f\,j \text{ else } 0) = f\,i$ ({term}`if-then-else <If-then-else in Lean>`).

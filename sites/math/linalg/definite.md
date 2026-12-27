@@ -234,6 +234,26 @@ $R^{-1}$ is positive definite by [Positive definite matrices are invertible](#th
 
 For example, in the stacked model of the Kalman filter, $A = \begin{bmatrix} I \\ H \end{bmatrix}$ has full column rank, so $A^\top R_n^{-1} A = \tilde Q^{-1} + H^\top R^{-1} H$ is invertible whenever $\tilde Q$ and $R$ are positive definite [@chiani-simple-derivation, eq. 16].
 
+With $R = I$, the theorem and the Cholesky factorization turn independent columns into perpendicular unit vectors with the same span. The *Gram–Schmidt process* computes the same vectors one at a time.
+
+(theorem-qr)=
+::::{prf:theorem} QR factorization {topics}`QR factorization, Gram–Schmidt process, Upper triangular matrix`
+:enumerated: false
+
+If $A \in \mathbb R^{m \times n}$ has {term}`full column rank` and $n \ge 1$, then $A = QU$ for a matrix $Q \in \mathbb R^{m \times n}$ with $Q^\top Q = I_n$ and an {term}`upper triangular matrix` $U$ with $U_{ii} > 0$ for every $i$ ({term}`matrix transpose`, {term}`identity matrix`). For each $k \le n$, the first $k$ columns of $Q$ have the same {term}`span` as the first $k$ columns of $A$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+$A^\top A$ is positive definite, by [Weighted Gram matrices](#theorem-full-column-rank-gram) with $R = I$. By the [Cholesky factorization](#theorem-cholesky), $A^\top A = L L^\top$ with $L$ lower triangular with positive diagonal. Let $U := L^\top$, which is upper triangular and {term}`invertible <Invertible matrix>` by [Inverses of triangular matrices](#theorem-triangular-inverses), and $Q := A U^{-1}$. Then $A = QU$, and $Q^\top Q = L^{-1} A^\top A (L^\top)^{-1} = L^{-1} L L^\top (L^\top)^{-1} = I_n$, by [Laws of the inverse](#lemma-inverse-laws) and the [Laws of the transpose](#theorem-transpose-laws).
+
+The $k$-th column of $QU$ is $\sum_{i \le k} U_{ik} q_i$, where $q_1, \ldots, q_n$ are the columns of $Q$, so the first $k$ columns of $A$ are in the span of $q_1, \ldots, q_k$. The matrix $U^{-1}$ is upper triangular too, so $Q = A U^{-1}$ gives the converse.
+:::
+::::
+
+For example, $\begin{bmatrix} 3 & 1 \\ 4 & 3 \end{bmatrix} = \begin{bmatrix} 0.6 & -0.8 \\ 0.8 & 0.6 \end{bmatrix} \begin{bmatrix} 5 & 3 \\ 0 & 1 \end{bmatrix}$.
+
 ## Minimizing a quadratic function {topics}`Quadratic function, Completing the square`
 
 A quadratic function with a positive definite matrix has exactly one lowest point, and completing the square finds it. This is how the Kalman estimate minimizes the weighted squared distance to the prediction and to the measurement.

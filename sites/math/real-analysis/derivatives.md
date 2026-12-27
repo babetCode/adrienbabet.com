@@ -153,6 +153,62 @@ Each part applies the [Mean value theorem](#theorem-mean-value) to the restricti
 
 The interval matters in part 1: the function on $\{t \in \mathbb R : t \neq 0\}$ with value $0$ for $t < 0$ and $1$ for $t > 0$ has derivative $0$ everywhere and is not constant.
 
+A function whose slope increases bends upward. This idea can be said without a derivative: between two points, the graph lies below the segment that connects them.
+
+(def-convex-function)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-convex function
+```
+:::
+::::
+
+For example, $t \mapsto t^2$, the exponential function and $t \mapsto |t|$ are convex on $\mathbb R$. The first two follow from part 1 of the next theorem, and the third from the triangle inequality.
+
+(theorem-convex-functions)=
+::::{prf:theorem} Convex functions {topics}`Convex function; laws, Higher derivative; of a convex function, Continuous function; convex functions`
+:enumerated: false
+
+Let $I$ be an {term}`interval` that is an {term}`open set`, and let $\varphi : I \to \mathbb R$.
+
+1. If $\varphi$ is twice differentiable with $\varphi''(t) \ge 0$ for every $t \in I$, then $\varphi$ is {term}`convex <Convex function>` ({term}`higher derivative`).
+2. If $\varphi$ is convex, then for every $x \in I$ some real number $c$ has $\varphi(y) \ge \varphi(x) + c (y - x)$ for every $y \in I$.
+3. If $\varphi$ is convex, then it is a {term}`continuous function`.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+*Part 1.* Let $a < b$ be in $I$, let $0 < t < 1$, and let $z := ta + (1 - t)b$, so $z - a = (1 - t)(b - a)$ and $b - z = t(b - a)$. By the [Mean value theorem](#theorem-mean-value), $\varphi(z) - \varphi(a) = \varphi'(\xi)(z - a)$ and $\varphi(b) - \varphi(z) = \varphi'(\eta)(b - z)$ with $\xi < z < \eta$, and $\varphi'(\xi) \le \varphi'(\eta)$ by [Consequences of the mean value theorem](#lemma-consequences-of-mean-value). So $t(\varphi(z) - \varphi(a)) \le (1 - t)(\varphi(b) - \varphi(z))$, since both sides contain the positive factor $t(1 - t)(b - a)$. This says that $\varphi(z) \le t\varphi(a) + (1 - t)\varphi(b)$.
+
+*Part 2.* For $u < x < v$ in $I$, convexity with $x = tu + (1 - t)v$, $t = \frac{v - x}{v - u}$, gives $t(\varphi(x) - \varphi(u)) \le (1 - t)(\varphi(v) - \varphi(x))$, which says that $\frac{\varphi(x) - \varphi(u)}{x - u} \le \frac{\varphi(v) - \varphi(x)}{v - x}$. So the slopes on the left, for all $u < x$, have a {term}`supremum` $c$, by [ℝ is complete](#interface-real-completeness), and $c$ is at most every slope on the right. For $y > x$ and for $y < x$ this is the claim.
+
+*Part 3.* Let $x \in I$ and take $v > x$ in $I$. For $x < y < v$, part 2 and convexity give $\varphi(x) + c(y - x) \le \varphi(y) \le \varphi(x) + \frac{\varphi(v) - \varphi(x)}{v - x}(y - x)$. Both bounds are within $\varepsilon$ of $\varphi(x)$ when $y - x$ is small enough. The same holds on the other side of $x$.
+:::
+::::
+
+The mean value theorem also has a version for two functions at once. It says that at some moment the ratio of two rates of change equals the ratio of the total changes. With it, a limit of the form "$0/0$" can often be found by differentiating.
+
+(theorem-lhopital)=
+::::{prf:theorem} Cauchy's mean value theorem and L'Hôpital's rule {topics}`L'Hôpital's rule, Mean value theorem; for two functions, Limit of a function; of a quotient`
+:enumerated: false
+
+1. Let $a < b$, and let $f, g : [a, b] \to \mathbb R$ be {term}`continuous functions <Continuous function>` that are differentiable at every $t \in (a, b)$ ({term}`closed interval`, {term}`open interval`, {term}`differentiable function`). Some $\xi \in (a, b)$ has $(f(b) - f(a)) \, g'(\xi) = (g(b) - g(a)) \, f'(\xi)$ ({term}`derivative`).
+2. *L'Hôpital's rule.* Let $I$ be an {term}`interval` with more than one element, let $a \in I$, and let $f, g : I \to \mathbb R$ be continuous functions with $f(a) = g(a) = 0$ that are differentiable at every $x \in I$ with $x \neq a$, with $g'(x) \neq 0$. If $f'(x)/g'(x) \to L$ as $x \to a$, then $g(x) \neq 0$ for every $x \neq a$ in $I$, and $f(x)/g(x) \to L$ as $x \to a$ ({term}`limit of a function`).
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+*Part 1.* Let $k(t) := (f(b) - f(a)) \, g(t) - (g(b) - g(a)) \, f(t)$. It is continuous on $[a, b]$, by part 2 of [Laws of continuity](#theorem-continuity-laws), and $k(a) = k(b) = f(b) g(a) - g(b) f(a)$. By the [Mean value theorem](#theorem-mean-value), some $\xi$ has $k'(\xi) = 0$, which is the claim, by part 2 of [Rules of differentiation](#theorem-differentiation-rules).
+
+*Part 2.* Let $x \neq a$ be in $I$. The restrictions of $f$ and $g$ to the closed interval between $a$ and $x$ are continuous, with the same derivatives inside it, by part 7 of Laws of continuity and part 7 of Rules of differentiation. By the Mean value theorem, $g(x) = g(x) - g(a) = g'(\eta)(x - a) \neq 0$ for some $\eta$ between them. By part 1, some $\xi$ strictly between $a$ and $x$ has $f(x) \, g'(\xi) = g(x) \, f'(\xi)$, so $f(x)/g(x) = f'(\xi)/g'(\xi)$. For $\varepsilon > 0$, take $\delta > 0$ such that $|f'(y)/g'(y) - L| < \varepsilon$ whenever $y \in I$ and $0 < |y - a| < \delta$. If $0 < |x - a| < \delta$, then $0 < |\xi - a| < \delta$, so $|f(x)/g(x) - L| < \varepsilon$.
+:::
+::::
+
+For example, $\frac{t^3 - 1}{t^2 - 1} \to \frac{3 \cdot 1}{2 \cdot 1} = \frac32$ as $t \to 1$, for $t$ in the interval $[\tfrac12, 2]$, since $(3t^2)/(2t) \to 3/2$.
+
 A function whose derivative is positive has an inverse, and the slope of the inverse is the reciprocal of the slope, since exchanging the two axes turns a line of slope $m$ into one of slope $1/m$.
 
 (theorem-derivative-of-inverse)=

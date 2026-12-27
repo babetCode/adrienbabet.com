@@ -1,5 +1,5 @@
 %% The Linear algebra chapter, from the interface and the Real analysis chapter: vectors and
-%% matrices, block matrices, inverses, subspaces and rank, determinants, the Schur complement
+%% matrices, block matrices, inverses, subspaces and rank, linear maps, row reduction, determinants, the Schur complement
 %% and the matrix identities of the Kalman filter, positive definite matrices, the spectral
 %% theorem and orthogonal projections.
 %% assumes: interface.mmd
@@ -32,6 +32,8 @@ flowchart TB
   end
 
   subgraph LA_S_SPEC["The spectral theorem"]
+    LA_SVD(["The singular value decomposition: A = UΣVᵀ with U and V orthogonal;<br/>rank A is the number of nonzero singular values on the diagonal of Σ"])
+    LA_SV["singular value: √λ for an eigenvalue λ of AᵀA"]
     LA_WHITEN(["Whitening: R^(−1/2) ≻ 0, R^(−1/2) R^(−1/2) = R⁻¹ and R^(−1/2) R R^(−1/2) = I"])
     LA_INVSQRT["inverse square root: R^(−1/2) := (R^(1/2))⁻¹"]
     LA_MSQRT["matrix square root: M^(1/2) := the S ⪰ 0 with SS = M"]
@@ -43,6 +45,7 @@ flowchart TB
     LA_ORTHLEM(["Orthogonal matrices: Qᵀ, QQ′ and [Q″ 0; 0 Q] are orthogonal; ‖Qx‖ = ‖x‖"])
     LA_DIAG["diagonal matrix: Λᵢⱼ = 0 for i ≠ j"]
     LA_ORTH["orthogonal matrix: QᵀQ = I and QQᵀ = I"]
+    LA_CHARPOLY(["Eigenvalues are roots: λ is an eigenvalue of M ↔ det(M − λI) = 0"])
     LA_EVAL["eigenvalue: λ with Mv = λv for some eigenvector v"]
     LA_EVEC["eigenvector: v ≠ 0 with Mv = λv for some λ"]
   end
@@ -50,6 +53,7 @@ flowchart TB
   subgraph LA_S_DEF["Positive definite matrices"]
     LA_QUADMIN(["Minimizing a quadratic function: ξᵀMξ − 2bᵀξ + c, for M ≻ 0, has the only minimizer M⁻¹b,<br/>where its gradient 2(Mξ − b) vanishes"])
     LA_MINZR["minimizer: s* with f(s*) ≤ f(s) for every s; argmin f when it is the only one"]
+    LA_QR(["QR factorization: A = QU with QᵀQ = I and U upper triangular,<br/>for A of full column rank"])
     LA_GRAM(["Weighted Gram matrices: AᵀR⁻¹A ≻ 0 for A of full column rank and R ≻ 0"])
     LA_PDINV(["Positive definite matrices are invertible: P⁻¹ ≻ 0 and det P is positive;<br/>a symmetric 2 × 2 matrix with a positive corner and determinant is positive definite"])
     LA_CHOL(["Cholesky factorization: P = LLᵀ with L lower triangular with positive diagonal"])
@@ -77,7 +81,8 @@ flowchart TB
 
   subgraph LA_S_DET["Determinants"]
     LA_DETBLOCK(["Determinants of block-triangular matrices: det [A 0; C D] = det A det D = det [A B; 0 D]"])
-    LA_DETPROD(["Determinants of products: det(AB) = det A det B, det(cA) = cⁿ det A,<br/>and det(A⁻¹) = 1/det A"])
+    LA_DETT(["Determinants of transposes: det Aᵀ = det A"])
+    LA_DETPROD(["Determinants of products: det(AB) = det A det B, det(cA) = cⁿ det A,<br/>and A is invertible ↔ det A ≠ 0"])
     LA_DETUNIQ(["Determinants are determined by their rules: δ(A) = det(A) δ(I)"])
     LA_DETTRI(["Determinants of triangular matrices: det I = 1 and det L = ∏ Lᵢᵢ;<br/>a zero first column gives 0"])
     LA_DETROWS(["Rules for rows: det is linear in each row and 0 when two rows are equal;<br/>exchanging two rows changes its sign"])
@@ -86,13 +91,33 @@ flowchart TB
     LA_FPROD["finite product: ∏ of no numbers := 1, and ∏ of a₁, …, aₙ₊₁ := (∏ of a₁, …, aₙ) aₙ₊₁"]
   end
 
+  subgraph LA_S_ROW["Row reduction"]
+    LA_ROWINV(["Row reduction of invertible matrices: A is invertible ↔ it reduces to I ↔<br/>it is a product of elementary matrices"])
+    LA_READOFF(["Reading a reduced matrix: rank A is the number of pivots;<br/>all solutions of Ax = b"])
+    LA_GAUSSEL(["Gaussian elimination: row operations take A to exactly one reduced row echelon form"])
+    LA_RREF["reduced row echelon form: the i-th pivot column is eᵢ, zeros before each pivot,<br/>and zero rows last"]
+    LA_ROWOPL(["Row operations: each is A ↦ EA, with E invertible; Ax = b keeps its solutions"])
+    LA_ELEM["elementary matrix: the result of one row operation on I"]
+    LA_ROWOP["elementary row operation: exchange two rows, multiply a row by c ≠ 0,<br/>or add a multiple of a row to another"]
+  end
+
+  subgraph LA_S_MAPS["Linear maps"]
+    LA_INVTESTS(["Tests for invertibility: A is invertible ↔ Ax = 0 only for x = 0 ↔<br/>Ax = b always has a solution ↔ rank A = n ↔ BA = I for some B ↔ AB = I for some B"])
+    LA_RANKPROD(["The rank of a product: rank(AB) ≤ rank A, rank B;<br/>an invertible factor keeps the rank"])
+    LA_RANKNULL(["The rank–nullity theorem: rank A + dim null A = n"])
+    LA_NULL["null space: null A := {x : Ax = 0}"]
+    LA_MAPSTHM(["Linear maps are matrices: each linear f : ℝⁿ → ℝᵐ is x ↦ Ax for exactly one A;<br/>composition is multiplication; f⁻¹ exists ↔ A is invertible"])
+    LA_MATOF["matrix of a linear map: [f(e₁) ⋯ f(eₙ)]"]
+    LA_LINMAP["linear map: f(u + v) = f(u) + f(v) and f(cv) = c f(v)"]
+  end
+
   subgraph LA_S_RANK["Subspaces and rank"]
     LA_RANKTHM(["Rank: rank A ≤ m and ≤ n; full column rank ↔ independent columns ↔ (Ax = 0 → x = 0);<br/>rank Aᵀ = rank A"])
     LA_FRR["full row rank: rank A = m"]
     LA_FCR["full column rank: rank A = n"]
     LA_RANK["rank: rank A := dim col A"]
     LA_DIM["dimension: dim V := the number of vectors in a basis of V"]
-    LA_DIMTHM(["Dimension: every subspace of ℝⁿ has a basis, and its bases have the same size, at most n"])
+    LA_DIMTHM(["Dimension: every subspace of ℝⁿ has a basis, and its bases have the same size;<br/>V ⊆ W with equal dimensions → V = W"])
     LA_BASIS["basis of V: linearly independent vectors in V whose span is V"]
     LA_STEINITZ(["Steinitz exchange lemma: k independent vectors in the span of l vectors have k ≤ l"])
     LA_HOMOG(["More unknowns than equations: Bx = 0 has a solution x ≠ 0 when B has fewer rows than columns"])
@@ -177,6 +202,9 @@ flowchart TB
   LA_SIP --> LA_VS
   LA_VS --> IF_SET & IF_REALDEF
 
+  LA_SVD --> CA_SQRT & LA_BLOCK & LA_DIAG & LA_INDEP & LA_NORM & LA_ORTH & LA_RANK & LA_SPAN & LA_SV & LA_T
+  LA_SVD -.-> LA_BLOCKPROD & LA_CHARPOLY & LA_HOUSE & LA_INVTESTS & LA_ORTHLEM & LA_RANKPROD & LA_SYMEVEC
+  LA_SV --> CA_SQRT & LA_EVAL & LA_T
   LA_WHITEN --> LA_PD & LA_INVSQRT & LA_MSQRT & LA_INV
   LA_WHITEN -.-> LA_PSDSQRT & LA_PDINV & LA_INVLAWS
   LA_INVSQRT --> LA_PD & LA_INV & LA_MSQRT
@@ -197,12 +225,16 @@ flowchart TB
   LA_ORTHLEM -.-> LA_TLAWS & LA_PRODLAWS & LA_BLOCKT & LA_BLOCKPROD & LA_DOTLAWS
   LA_DIAG --> LA_MAT
   LA_ORTH --> LA_T & LA_ID & LA_MM
+  LA_CHARPOLY --> LA_DET & LA_EVAL & LA_ID & LA_INVBLE
+  LA_CHARPOLY -.-> LA_DETPROD & LA_INVTESTS & LA_PRODLAWS
   LA_EVAL --> LA_EVEC & LA_MV
   LA_EVEC --> LA_MV & LA_VSCAL & LA_VEC
 
   LA_QUADMIN --> LA_PD & LA_BIL & LA_DOT & LA_INV & LA_MINZR & CA_GRAD & CA_PARTIAL & LA_EI
   LA_QUADMIN -.-> LA_PDINV & LA_DOTLAWS & CA_DIFFRULES & LA_INVLAWS
   LA_MINZR --> IF_SET & IF_REALDEF
+  LA_QR --> LA_FCR & LA_ID & LA_INVBLE & LA_SPAN & LA_T & LA_UPPER
+  LA_QR -.-> LA_CHOL & LA_GRAM & LA_INVLAWS & LA_TLAWS & LA_TRIINV
   LA_GRAM --> LA_FCR & LA_PD & LA_INV & LA_T
   LA_GRAM -.-> LA_PDINV & LA_CONGR
   LA_PDINV --> LA_PD & LA_INVBLE & LA_INV & LA_DET & LA_FCR & LA_FPROD
@@ -242,8 +274,10 @@ flowchart TB
 
   LA_DETBLOCK --> LA_BLOCK & LA_DET & LA_ZERO & LA_MINOR
   LA_DETBLOCK -.-> LA_BLOCKPROD & LA_IDLAWS & LA_DETPROD & LA_DETTRI
-  LA_DETPROD --> LA_DET & LA_MM & LA_MSCAL & IF_POWER & LA_INVBLE & LA_INV
-  LA_DETPROD -.-> LA_DETROWS & LA_DETUNIQ & LA_IDLAWS & LA_PRODLAWS & LA_DETTRI
+  LA_DETT --> LA_COL & LA_DET & LA_ELEM & LA_INVBLE & LA_T
+  LA_DETT -.-> LA_DETPROD & LA_DETROWS & LA_DETTRI & LA_INVLAWS & LA_ROWINV & LA_TLAWS
+  LA_DETPROD --> LA_DET & LA_MM & LA_MSCAL & IF_POWER & LA_INVBLE & LA_INV & LA_T
+  LA_DETPROD -.-> LA_DETROWS & LA_DETUNIQ & LA_IDLAWS & LA_PRODLAWS & LA_DETTRI & LA_INVLAWS & LA_INVTESTS
   LA_DETUNIQ --> LA_DET & LA_ID & LA_EI & LA_LINCOMB & LA_MINOR
   LA_DETUNIQ -.-> LA_DETROWS & IF_FSUM
   LA_DETTRI --> LA_DET & LA_ID & LA_LOWER & LA_UPPER & LA_FPROD & LA_MINOR
@@ -252,6 +286,30 @@ flowchart TB
   LA_DET --> LA_MINOR & IF_POWER & IF_FSUMDEF & IF_NAT
   LA_MINOR --> LA_MAT & IF_CASESDEF
   LA_FPROD --> IF_REALDEF & IF_NAT
+
+  LA_ROWINV --> LA_ELEM & LA_ID & LA_INV & LA_INVBLE & LA_RANK & LA_ROWOP & LA_RREF
+  LA_ROWINV -.-> LA_INVLAWS & LA_INVTESTS & LA_READOFF & LA_ROWOPL
+  LA_READOFF --> LA_BASIS & LA_COLSP & LA_INDEP & LA_MV & LA_RANK & LA_RREF & LA_SPAN
+  LA_READOFF -.-> LA_GAUSSEL & LA_PRODLAWS & LA_ROWOPL
+  LA_GAUSSEL --> LA_INDEP & LA_LINCOMB & LA_ROWOP & LA_RREF & LA_SPAN
+  LA_GAUSSEL -.-> LA_ROWOPL
+  LA_RREF --> LA_COL & LA_EI
+  LA_ROWOPL --> LA_BLOCK & LA_ELEM & LA_ID & LA_INV & LA_INVBLE & LA_MM & LA_MV & LA_ROWOP
+  LA_ROWOPL -.-> LA_PRODLAWS & IF_FSUM & IF_SUMPICK
+  LA_ELEM --> LA_ID & LA_ROWOP
+  LA_ROWOP --> LA_MAT
+
+  LA_INVTESTS --> LA_COLS & LA_COLSP & LA_DIM & LA_EI & LA_ID & LA_INVBLE & LA_MM & LA_MV & LA_RANK
+  LA_INVTESTS -.-> LA_DIMTHM & LA_IDLAWS & LA_INVUNIQ & LA_PRODLAWS & LA_RANKTHM
+  LA_RANKPROD --> LA_COLSP & LA_INV & LA_INVBLE & LA_MM & LA_RANK
+  LA_RANKPROD -.-> LA_DIMTHM & LA_RANKTHM & LA_TLAWS
+  LA_RANKNULL --> LA_BASIS & LA_COLSP & LA_DIM & LA_INDEP & LA_LINCOMB & LA_NULL & LA_RANK & LA_SPAN
+  LA_RANKNULL -.-> LA_DIMTHM & LA_PRODLAWS
+  LA_NULL --> LA_MV
+  LA_MAPSTHM --> CA_INVF & LA_INV & LA_INVBLE & LA_LINCOMB & LA_LINMAP & LA_MATOF & LA_MM & LA_MV
+  LA_MAPSTHM -.-> LA_IDLAWS & LA_INVLAWS & LA_PRODLAWS
+  LA_MATOF --> LA_COLS & LA_EI & LA_LINMAP
+  LA_LINMAP --> LA_VS
 
   LA_RANKTHM --> LA_RANK & LA_FCR & LA_FRR & LA_INDEP & LA_T & LA_LINCOMB & LA_COLSP & LA_SPAN & LA_SUBSP & LA_BASIS & LA_COLS
   LA_RANKTHM -.-> LA_STEINITZ & LA_DIMTHM & LA_PRODLAWS & LA_IDLAWS & LA_TLAWS
@@ -342,6 +400,7 @@ flowchart TB
     CA_GRAD["gradient: ∇f(x) := (∂f/∂x₁(x), …, ∂f/∂xₙ(x))"]
     CA_PARTIAL["partial derivative: ∂f/∂xᵢ(x) := g′(0) for g(t) := f(x with xᵢ + t as its i-th coordinate),<br/>for f on an open subset of ℝⁿ"]
     CA_DIFFRULES(["Rules of differentiation: constants and t ↦ t; sums, multiples, products and quotients;<br/>the chain rule; differentiable → continuous; (tⁿ)′ = n tⁿ⁻¹;<br/>difference quotients along hₖ → 0; restrictions"])
+    CA_INVF["inverse function: f⁻¹(y) := the x with f(x) = y"]
     CA_EVT(["Extreme value theorem: a continuous function on a nonempty closed bounded subset of ℝ or ℝⁿ<br/>attains a largest and a least value"])
     CA_OPENCLOSED(["Sets given by inequalities: {f #lt; c} and {c #lt; f} are open; {f ≤ c}, {c ≤ f} and {f = c} are closed;<br/>[a, b] is closed and bounded"])
     CA_CONTLAWS(["Laws of continuity: constants, coordinates, sums, products, finite sums, 1/f, compositions<br/>and restrictions are continuous; f(xₖ) → f(x) when xₖ → x"])
@@ -380,17 +439,17 @@ flowchart TB
   end
 
   IF_NAT --> IF_NATDEF
-  IF_SUMPICK --> IF_FSUMDEF & IF_CASES
-  IF_FSUM --> IF_FSUMDEF & IF_MINUS
-  IF_CASES --> IF_CASESDEF & IF_SET
   IF_NATDEF --> IF_SET
+  IF_SUMPICK --> IF_CASES & IF_FSUMDEF
+  IF_FSUM --> IF_FSUMDEF & IF_MINUS
   IF_FSUMDEF --> IF_CRING & IF_NAT
   IF_POWER --> IF_CRING & IF_NAT
   IF_MINUS --> IF_CRING
   IF_CRING --> IF_SET
+  IF_CASES --> IF_CASESDEF & IF_SET
   IF_CASESDEF --> IF_SET
-  IF_SUBSETOF --> IF_SET
   IF_FUNSETDEF --> IF_SET
+  IF_SUBSETOF --> IF_SET
 
   %% ───────── Styling ─────────
   classDef defn fill:#e8f0fe,stroke:#3b6db3,color:#111
@@ -398,6 +457,6 @@ flowchart TB
   classDef goal fill:#ffe082,stroke:#b26a00,stroke-width:3px,color:#111
   classDef iface fill:#f1e6fb,stroke:#6a3d9a,stroke-width:2px,color:#111
   classDef ext fill:#fff3e0,stroke:#b26a00,stroke-dasharray:4 3,color:#111
-  class LA_MINNORM,LA_UPDATE,LA_PROJTHM,LA_GRAMLEM,LA_CSSIP,LA_WHITEN,LA_PSDSQRT,LA_DEFEVAL,LA_SPECTRAL,LA_SYMEVEC,LA_HOUSE,LA_ORTHLEM,LA_QUADMIN,LA_GRAM,LA_PDINV,LA_CHOL,LA_SCHURTHM,LA_SQUARE,LA_CONGR,LA_LOEWNERLAWS,LA_PDPSD,LA_BTRISYS,LA_DETLEMMA,LA_PUSH,LA_WOODBURY,LA_SYMBLOCK,LA_BLOCKINV,LA_LDU,LA_DETBLOCK,LA_DETPROD,LA_DETUNIQ,LA_DETTRI,LA_DETROWS,LA_RANKTHM,LA_DIMTHM,LA_STEINITZ,LA_HOMOG,LA_TRIINV,LA_BTRIINV,LA_INVLAWS,LA_INVUNIQ,LA_MANYBLOCKS,LA_BLOCKT,LA_BLOCKPROD,LA_LSTACK,LA_SPLIT,LA_CS,LA_DOTLAWS,LA_TLAWS,LA_IDLAWS,LA_PRODLAWS,LA_ARITH,CA_DIFFRULES,CA_EVT,CA_OPENCLOSED,CA_CONTLAWS,CA_LDIST,CA_LSUMS,CA_SQRTTHM,CA_LLEAST,CA_LORDN thm
-  class LA_PROJ,LA_GRAMM,LA_SPANV,LA_LCV,LA_ORTHV,LA_SNORM,LA_SIP,LA_VS,LA_INVSQRT,LA_MSQRT,LA_DIAG,LA_ORTH,LA_EVAL,LA_EVEC,LA_MINZR,LA_TRACE,LA_LOEWNER,LA_PD,LA_PSD,LA_SCHUR,LA_DET,LA_MINOR,LA_FPROD,LA_FRR,LA_FCR,LA_RANK,LA_DIM,LA_BASIS,LA_INDEP,LA_COLSP,LA_SPAN,LA_SUBSP,LA_LINCOMB,LA_COLS,LA_UPPER,LA_LOWER,LA_INV,LA_INVBLE,LA_BTRI,LA_BDIAG,LA_BLOCKOF,LA_BLOCK,LA_STACK,LA_NORM,LA_BIL,LA_OUTER,LA_DOT,LA_SYM,LA_T,LA_EI,LA_ID,LA_DELTA,LA_MM,LA_MV,LA_ZERO,LA_MSCAL,LA_MDIFF,LA_MSUM,LA_COL,LA_MAT,LA_VSCAL,LA_VDIFF,LA_VSUM,LA_VEC,CA_GRAD,CA_PARTIAL,CA_CONT,CA_BDD,CA_CLOSED,CA_DIST,CA_RN,CA_SQRT,IF_REALDEF,IF_NATDEF,IF_FSUMDEF,IF_POWER,IF_MINUS,IF_CRING,IF_LT,IF_CASESDEF,IF_FUNSETDEF,IF_SUBSETOF,IF_SET defn
+  class LA_MINNORM,LA_UPDATE,LA_PROJTHM,LA_GRAMLEM,LA_CSSIP,LA_SVD,LA_WHITEN,LA_PSDSQRT,LA_DEFEVAL,LA_SPECTRAL,LA_SYMEVEC,LA_HOUSE,LA_ORTHLEM,LA_CHARPOLY,LA_QUADMIN,LA_QR,LA_GRAM,LA_PDINV,LA_CHOL,LA_SCHURTHM,LA_SQUARE,LA_CONGR,LA_LOEWNERLAWS,LA_PDPSD,LA_BTRISYS,LA_DETLEMMA,LA_PUSH,LA_WOODBURY,LA_SYMBLOCK,LA_BLOCKINV,LA_LDU,LA_DETBLOCK,LA_DETT,LA_DETPROD,LA_DETUNIQ,LA_DETTRI,LA_DETROWS,LA_ROWINV,LA_READOFF,LA_GAUSSEL,LA_ROWOPL,LA_INVTESTS,LA_RANKPROD,LA_RANKNULL,LA_MAPSTHM,LA_RANKTHM,LA_DIMTHM,LA_STEINITZ,LA_HOMOG,LA_TRIINV,LA_BTRIINV,LA_INVLAWS,LA_INVUNIQ,LA_MANYBLOCKS,LA_BLOCKT,LA_BLOCKPROD,LA_LSTACK,LA_SPLIT,LA_CS,LA_DOTLAWS,LA_TLAWS,LA_IDLAWS,LA_PRODLAWS,LA_ARITH,CA_DIFFRULES,CA_EVT,CA_OPENCLOSED,CA_CONTLAWS,CA_LDIST,CA_LSUMS,CA_SQRTTHM,CA_LLEAST,CA_LORDN thm
+  class LA_PROJ,LA_GRAMM,LA_SPANV,LA_LCV,LA_ORTHV,LA_SNORM,LA_SIP,LA_VS,LA_SV,LA_INVSQRT,LA_MSQRT,LA_DIAG,LA_ORTH,LA_EVAL,LA_EVEC,LA_MINZR,LA_TRACE,LA_LOEWNER,LA_PD,LA_PSD,LA_SCHUR,LA_DET,LA_MINOR,LA_FPROD,LA_RREF,LA_ELEM,LA_ROWOP,LA_NULL,LA_MATOF,LA_LINMAP,LA_FRR,LA_FCR,LA_RANK,LA_DIM,LA_BASIS,LA_INDEP,LA_COLSP,LA_SPAN,LA_SUBSP,LA_LINCOMB,LA_COLS,LA_UPPER,LA_LOWER,LA_INV,LA_INVBLE,LA_BTRI,LA_BDIAG,LA_BLOCKOF,LA_BLOCK,LA_STACK,LA_NORM,LA_BIL,LA_OUTER,LA_DOT,LA_SYM,LA_T,LA_EI,LA_ID,LA_DELTA,LA_MM,LA_MV,LA_ZERO,LA_MSCAL,LA_MDIFF,LA_MSUM,LA_COL,LA_MAT,LA_VSCAL,LA_VDIFF,LA_VSUM,LA_VEC,CA_GRAD,CA_PARTIAL,CA_INVF,CA_CONT,CA_BDD,CA_CLOSED,CA_DIST,CA_RN,CA_SQRT,IF_REALDEF,IF_NATDEF,IF_FSUMDEF,IF_POWER,IF_MINUS,IF_CRING,IF_LT,IF_CASESDEF,IF_FUNSETDEF,IF_SUBSETOF,IF_SET defn
   class IF_RFIELD,IF_NAT,IF_SUMPICK,IF_FSUM,IF_FUNEXT,IF_CASES,IF_EM iface

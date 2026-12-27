@@ -203,6 +203,49 @@ In both cases the subsequence lies between $-R$ and $R$, so it converges by [Mon
 :::
 ::::
 
+A bounded sequence can have many convergent subsequences, with different limits. Two of these limits have names: the largest and the least.
+
+(def-limit-superior)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-limit superior
+```
+:::
+::::
+
+(def-limit-inferior)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-limit inferior
+```
+:::
+::::
+
+For example, $a_n := (-1)^n (1 + 1/(n + 1))$ does not converge. The suprema of its tails decrease to $1$ and the infima increase to $-1$, so $\limsup_n a_n = 1$ and $\liminf_n a_n = -1$. The word "bounded" in these definitions is that of a [bounded set](#def-bounded-set) in $\mathbb R$: some $R$ has $|a_n| \le R$ for every $n$.
+
+(theorem-limit-superior)=
+::::{prf:theorem} Limit superior and limit inferior {topics}`Subsequence; largest and least limit, Convergent sequence; by limit superior and limit inferior`
+:enumerated: false
+
+Let $(a_n)$ be a {term}`sequence` of real numbers whose range is bounded ({term}`limit superior`, {term}`limit inferior`).
+
+1. $\limsup_n a_n$ is the largest real number that is the limit of a {term}`subsequence` of $(a_n)$, and $\liminf_n a_n$ is the least.
+2. $(a_n)$ converges exactly when $\limsup_n a_n = \liminf_n a_n$, and then this number is its limit ({term}`convergent sequence`).
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Let $S_n := \sup_{k \ge n} a_k$ and $L := \limsup_n a_n$. The numbers $S_n$ exist by [ℝ is complete](#interface-real-completeness). They are a {term}`decreasing sequence`, since the tails shrink, and they are {term}`bounded below`, so they converge to $L$ by [Monotone convergence for sequences](#theorem-monotone-convergence-for-sequences). The claims about $\liminf$ follow from those about $\limsup$ for $(-a_n)$, since $\liminf_n a_n = -\limsup_n (-a_n)$.
+
+*Part 1.* If $a_{k(j)} \to a$, then $a_{k(j)} \le S_{k(j)}$, and $S_{k(j)} \to L$ by part 1 of [Subsequences](#lemma-subsequences), so $a \le L$ by part 6 of [the limit laws](#theorem-limit-laws). It remains to find a subsequence with the limit $L$. For all $m$ and $j$, some $k > m$ has $|a_k - L| < 1/(j + 1)$: take $n > m$ with $S_n < L + 1/(j + 1)$, and $k \ge n$ with $a_k > S_n - 1/(j + 1) \ge L - 1/(j + 1)$ ({term}`supremum`). Let $k(j)$ be the least such $k$ for $m := k(j - 1)$, or for $m := 0$ if $j = 0$, by recursion on $j$ and the [Least element principle](#lemma-least-element-principle). Then $a_{k(j)} \to L$ by [Standard limits](#lemma-standard-limits).
+
+*Part 2.* If $a_n \to a$, then both limits are $a$, by [Tails of a convergent sequence](#lemma-tails-of-convergent-sequences). Conversely, let $I_n := \inf_{k \ge n} a_k$, and suppose that $S_n$ and $I_n$ converge to the same number $L$. Since $I_n \le a_n \le S_n$, $a_n \to L$ by part 7 of the limit laws.
+:::
+::::
+
 ## Open and closed sets
 
 An open set is one that leaves room around each of its points: a small enough step in every direction stays inside.

@@ -18,7 +18,7 @@ A rational number in Lean is a fraction in lowest terms: an integer numerator, a
 ::::
 
 (type-theory-lemma-rational-extensionality)=
-::::{prf:lemma} Rat.ext
+::::{prf:lemma} Rat.ext {topics}`Rational number; equality in Lean`
 :enumerated: false
 
 For all $p, q : \mathbb Q$, if $p.\mathrm{num} = q.\mathrm{num}$ and $p.\mathrm{den} = q.\mathrm{den}$, then $p = q$.
@@ -269,7 +269,7 @@ Algebra on natural numbers uses [arithmetic on ℕ](#type-theory-theorem-natural
 ::::
 
 (type-theory-lemma-normalization-unfolded)=
-::::{prf:lemma} Rat.maybeNormalize_eq, Rat.normalize_eq, Rat.mk_eq_normalize, Rat.normalize_zero
+::::{prf:lemma} Rat.maybeNormalize_eq, Rat.normalize_eq, Rat.mk_eq_normalize, Rat.normalize_zero {topics}`Rational normalization in Lean; laws`
 :enumerated: false
 
 For every integer $n$ and all natural numbers $d, g$ with $d \ne \mathrm{zero}$:
@@ -317,7 +317,7 @@ Rewriting uses the [equality laws](#type-theory-lemma-equality-laws), algebra on
 ::::
 
 (type-theory-lemma-normalization-equality)=
-::::{prf:lemma} Rat.normalize_eq_iff
+::::{prf:lemma} Rat.normalize_eq_iff {topics}`Rational normalization in Lean; equal fractions`
 :enumerated: false
 
 For all integers $n_1, n_2$ and nonzero natural numbers $d_1, d_2$: `normalize n₁ d₁ = normalize n₂ d₂` if and only if $n_1 \cdot \mathtt{ofNat}\,d_2 = n_2 \cdot \mathtt{ofNat}\,d_1$.
@@ -336,7 +336,7 @@ Rewriting uses the [equality laws](#type-theory-lemma-equality-laws), algebra on
 ::::
 
 (type-theory-lemma-rational-operations-by-normalization)=
-::::{prf:lemma} The operations of $\mathbb Q$ by normalize
+::::{prf:lemma} The operations of $\mathbb Q$ by normalize {topics}`Rational number; arithmetic in Lean`
 :enumerated: false
 
 For all $a, b : \mathbb Q$, with $n$ written for `ofNat n`:
@@ -360,7 +360,7 @@ Let $N$ and $D$ be the numerator and denominator on the right. Algebra on intege
 ::::
 
 (type-theory-lemma-rational-boolean-order-cross-products)=
-::::{prf:lemma} Rat.blt compares cross products
+::::{prf:lemma} Rat.blt compares cross products {topics}`Rational boolean order in Lean; compares cross products`
 :enumerated: false
 
 For all $a, b, q : \mathbb Q$, integers $n$ and nonzero natural numbers $d$:
@@ -394,7 +394,7 @@ Order facts on integers are from the [order on ℤ](#type-theory-theorem-integer
 ::::
 
 (type-theory-theorem-rational-commutative-ring)=
-::::{prf:theorem} $\mathbb Q$ is a commutative ring
+::::{prf:theorem} $\mathbb Q$ is a commutative ring {topics}`Commutative ring; the rational numbers, Rational number; arithmetic in Lean`
 :enumerated: false
 
 For all $a, b, c, q : \mathbb Q$, integers $x, y$ and $n : \mathbb N$: $+$ and $\cdot$ are associative and commutative, $a + 0 = 0 + a = a$, $-a + a = 0$, $a - b = a + -b$, $a \cdot 1 = 1 \cdot a = a$, $a \cdot 0 = 0 \cdot a = 0$, $\cdot$ distributes over $+$ on both sides, $\mathtt{ofInt}\,(x + y) = \mathtt{ofInt}\,x + \mathtt{ofInt}\,y$, $\mathtt{ofInt}\,(-x) = -\mathtt{ofInt}\,x$, $\mathtt{ofInt}\,1 = 1$, $q^{\mathrm{zero}} = 1$ and $q^{\mathrm{succ}\,n} = q^n \cdot q$.
@@ -418,7 +418,7 @@ We write $[n, d]$ for `normalize n d`. Rewriting uses the [equality laws](#type-
 ::::
 
 (type-theory-theorem-rational-field)=
-::::{prf:theorem} $\mathbb Q$ is a field
+::::{prf:theorem} $\mathbb Q$ is a field {topics}`Field; the rational numbers, Rational number; field in Lean`
 :enumerated: false
 
 For all $a, b, q : \mathbb Q$: $0 \ne 1$, $a \ne 0$ implies $a \cdot a^{-1} = 1$, $0^{-1} = 0$, $a / b = a \cdot b^{-1}$, and $q = \mathtt{ofInt}\,(q.\mathrm{num}) / \mathtt{natCast}\,(q.\mathrm{den})$.
@@ -442,7 +442,7 @@ We write $[n, d]$ for `normalize n d`. Rewriting uses the [equality laws](#type-
 ::::
 
 (type-theory-theorem-rational-order)=
-::::{prf:theorem} Order on $\mathbb Q$
+::::{prf:theorem} Order on $\mathbb Q$ {topics}`Rational number; order in Lean`
 :enumerated: false
 
 For all $a, b, c : \mathbb Q$: $\le$ is reflexive, transitive, antisymmetric and total, $a < b \leftrightarrow a \le b \land \lnot(b \le a)$, $c + a \le c + b \leftrightarrow a \le b$, $0 \le 1$, and $0 \le a$ and $0 \le b$ imply $0 \le a \cdot b$.
@@ -472,7 +472,7 @@ Three facts about nonnegative rationals come first.
 ::::
 
 (type-theory-lemma-rational-floor-bounds)=
-::::{prf:lemma} Rat.floor_def, Rat.floor_intCast, Rat.intCast_le_intCast, Rat.floor_le, Rat.floor_monotone
+::::{prf:lemma} Rat.floor_def, Rat.floor_intCast, Rat.intCast_le_intCast, Rat.floor_le, Rat.floor_monotone {topics}`Rational floor in Lean; laws`
 :enumerated: false
 
 For all $q, r : \mathbb Q$ and integers $x, y$:
@@ -502,7 +502,7 @@ Rewriting uses the [equality laws](#type-theory-lemma-equality-laws), algebra us
 ::::
 
 (type-theory-lemma-rational-floor-characterization)=
-::::{prf:lemma} Rat.le_floor_iff
+::::{prf:lemma} Rat.le_floor_iff {topics}`Rational floor in Lean; and the order`
 :enumerated: false
 
 For every integer $z$ and every $q : \mathbb Q$, $z \le$ `Rat.floor q` if and only if $\mathtt{ofInt}\,z \le q$.

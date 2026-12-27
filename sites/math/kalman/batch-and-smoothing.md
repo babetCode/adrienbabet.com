@@ -13,7 +13,7 @@ The Kalman filter is a recursion, but it solves a problem that involves all the 
 Consider the time-invariant model $x_k = F x_{k - 1} + w_k$ and $z_k = H x_k + v_k$ for $k = 1, \ldots, n$, a [linear state-space model](#def-linear-state-space-model) with $F_k = F$, $H_k = H$, $c_k = 0$, and covariances $Q$ and $R$ that are {term}`positive definite <Positive definite matrix>`. We have an estimate $\hat x_0$ of $x_0$ whose error $e_0 := \hat x_0 - x_0$ has mean $0$ and a positive definite covariance $P_0$, and is uncorrelated with all the noises. We estimate the whole trajectory $X := (x_0, x_1, \ldots, x_n)$, stacked into $\mathbb R^{(n + 1)s}$.
 
 (theorem-batch-model)=
-::::{prf:theorem} The batch model
+::::{prf:theorem} The batch model {topics}`Linear model; of a trajectory, Normal equations; of a trajectory, Block tridiagonal matrix; of a trajectory`
 :enumerated: false
 
 The prior, the state equations and the measurements form the {term}`linear model`
@@ -45,7 +45,7 @@ Let the *Kalman filter iterates* be $\bar x_0 := \hat x_0$ and $P_0$, and for $k
 $$\tilde Q_k := F P_{k - 1} F^\top + Q, \qquad P_k := \big(\tilde Q_k^{-1} + H^\top R^{-1} H\big)^{-1}, \qquad \bar x_k := P_k \big(\tilde Q_k^{-1} F \bar x_{k - 1} + H^\top R^{-1} z_k\big).$$
 
 (theorem-forward-elimination-filter)=
-::::{prf:theorem} Forward elimination is the Kalman filter
+::::{prf:theorem} Forward elimination is the Kalman filter {topics}`Kalman filter; by block elimination, Best linear unbiased estimator; of a state`
 :enumerated: false
 
 The forward elimination of [Block-tridiagonal systems](#theorem-block-tridiagonal-systems), applied to the normal equations of [The batch model](#theorem-batch-model), has
@@ -79,7 +79,7 @@ by the second identity. Finally, part 2 of [Block-tridiagonal systems](#theorem-
 ## Back substitution is the smoother
 
 (theorem-rts-smoother)=
-::::{prf:theorem} The Rauch–Tung–Striebel smoother
+::::{prf:theorem} The Rauch–Tung–Striebel smoother {topics}`Rauch–Tung–Striebel smoother, Smoothing; by back substitution`
 :enumerated: false
 
 With the Kalman filter iterates, let $G_k := P_k F^\top \tilde Q_{k + 1}^{-1}$ for $0 \le k < n$. The smoothed estimates and their error covariances satisfy $\hat x_{n|n} = \bar x_n$, $P_{n|n} = P_n$, and for $k = n - 1, \ldots, 0$,

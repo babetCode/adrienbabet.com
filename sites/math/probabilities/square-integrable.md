@@ -11,7 +11,7 @@ Masnadi-Shirazi, Masnadi-Shirazi and Dastgheib derive the Kalman filter by treat
 Throughout, $\mu$ is a {term}`probability measure` on a {term}`measurable space` $(\Omega, \mathcal F)$, and $E$ means $E_\mu$.
 
 (theorem-l2-semi-inner-product)=
-::::{prf:theorem} Square-integrable random variables
+::::{prf:theorem} Square-integrable random variables {topics}`Square-integrable function; as a vector, Semi-inner product; of random variables, Cauchy–Schwarz inequality; for random variables, Gram matrix; of random variables, Real vector space; of random variables`
 :enumerated: false
 
 1. The {term}`square-integrable functions <Square-integrable function>` on $\Omega$, with the sum $X + Y : \omega \mapsto X(\omega) + Y(\omega)$, the multiples $c X : \omega \mapsto c X(\omega)$ and the constant $0$, form a {term}`real vector space` $L^2(\mu)$.

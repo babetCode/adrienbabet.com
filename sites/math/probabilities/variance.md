@@ -1,37 +1,16 @@
 ---
 title: Means and variances
-subtitle: The mean, square-integrable random variables, independence, variance and covariance, and the variance of a combination of independent random variables
+subtitle: The mean, the inequalities of Markov, Chebyshev and Jensen, independence, variance and covariance, and the variance of a sum
 label: page-means-and-variances
 # subject: Probability theory
-description: "The mean of an integrable random variable and its linearity, square-integrable random variables, independence and the mean of a product of independent random variables, variance and covariance, and the theorem Var(aX + bY) = a² Var X + b² Var Y for independent square-integrable X and Y."
+description: "The mean of an integrable random variable and its linearity; Markov's, Chebyshev's and Jensen's inequalities; independence and the mean of a product of independent random variables; variance, standard deviation, covariance and correlation; and the variance of a sum, with Var(aX + bY) = a² Var X + b² Var Y for independent X and Y."
 ---
 
-A random variable is a measurable function on the outcomes of a probability space. Its mean is its integral, the average of its values weighted by their probabilities, and its variance is the mean of its squared distance from its mean. This page defines both, with the covariance of two random variables, and proves that the variance of a combination $aX + bY$ of independent random variables is $a^2 \operatorname{Var} X + b^2 \operatorname{Var} Y$. The [Optimal gain](#page-optimal-gain) page of the Kalman filter chapter builds on that theorem.
+A random variable is a measurable function on the outcomes of a probability space. Its mean is its integral, the average of its values weighted by their probabilities, and its variance is the mean of its squared distance from its mean. This page defines both, with the covariance of two random variables. It proves the inequalities by which the mean and the variance bound probabilities, and that the variance of a combination $aX + bY$ of independent random variables is $a^2 \operatorname{Var} X + b^2 \operatorname{Var} Y$. The [Optimal gain](#page-optimal-gain) page of the Kalman filter chapter builds on that theorem.
 
 Throughout, $\mu$ is a {term}`probability measure` on a {term}`measurable space` $(\Omega, \mathcal F)$, and the integrals are those of the [Measure and integration](#page-measure-and-integration) chapter. A law of the ordered field $\mathbb R$ is cited as [ℝ is an ordered field](#interface-real-ordered-field).
 
-## Probabilities
-
-(lemma-probability-at-most-one)=
-::::{prf:lemma} Probabilities are at most one
-:enumerated: false
-% lean: MeasureTheory.prob_le_one
-
-For a {term}`probability measure` $\mu$ on a {term}`measurable space` $(\Omega, \mathcal F)$ and every $A \in \mathcal F$: $\mu(A) \le 1$. So $\mu(A)$ is a real number with $0 \le \mu(A) \le 1$.
-
-:::{prf:proof}
-:enumerated: false
-:class: dropdown
-
-Let $A_0 := A$, $A_1 := \Omega \setminus A$, and $A_n := \emptyset$ for $n \ge 2$, a family defined by [Definition by cases](#interface-definition-by-cases). Each $A_n$ is in $\mathcal F$ ({term}`σ-algebra <Sigma-algebra>`). The family is a {term}`pairwise disjoint family`, since no element of $A$ is in $\Omega \setminus A$ and $\emptyset$ has no element. Its union is $\Omega$: every $\omega \in \Omega$ is in $A$ or in $\Omega \setminus A$, by [Excluded middle](#interface-excluded-middle), and subsets of $\Omega$ with the same elements are equal, by [Sets](#interface-sets). So the additivity of the {term}`measure` gives
-
-$$1 = \mu(\Omega) = \sum_{n \in \mathbb N} \mu(A_n).$$
-
-This {term}`infinite sum <Infinite sum of extended nonnegative reals>` is an upper bound of the partial sums, among them $s_2 = (0 + \mu(A)) + \mu(\Omega \setminus A)$. In $[0, \infty]$, $0 + x = x$ and $x \le x + y$ for all $x$ and $y$: if $x$ and $y$ are real, because $0 \le y$, and otherwise because $x + y = \infty$ ({term}`extended nonnegative real addition`). So $\mu(A) \le s_2 \le 1$, by the transitivity in [Order and least upper bounds of [0, ∞]](#lemma-extended-nonnegative-real-least-upper-bounds). Since $\infty \le 1$ is false, $\mu(A)$ is not $\infty$, so it is a real number $r$ with $0 \le r \le 1$.
-:::
-::::
-
-## The mean
+## The mean {topics}`Mean; laws`
 
 (def-mean)=
 ::::{div}
@@ -77,7 +56,7 @@ The variance below is defined for the random variables whose square has a finite
 ::::
 
 (lemma-square-integrable-functions-integrable)=
-::::{prf:lemma} Square-integrable functions are integrable
+::::{prf:lemma} Square-integrable functions are integrable {topics}`Square-integrable function; laws, Integrable function; square-integrable functions`
 :enumerated: false
 % lean: MeasureTheory.MemLp.integrable, MeasureTheory.MemLp.integrable_mul
 
@@ -118,6 +97,45 @@ $$\int Z^2 \, d\mu \le 3 a^2 \int X^2 \, d\mu + 3 b^2 \int Y^2 \, d\mu + 3 c^2 <
 :::
 ::::
 
+The mean can also bound probabilities. A nonnegative random variable with a small mean is rarely large, and a random variable with a small variance is rarely far from its mean.
+
+(theorem-markov-and-chebyshev)=
+::::{prf:theorem} Markov's and Chebyshev's inequalities {topics}`Markov's inequality, Chebyshev's inequality, Variance; and probabilities`
+:enumerated: false
+
+1. *Markov.* For a {term}`measurable <Measurable function to the extended nonnegative reals>` $X : \Omega \to [0, \infty]$ and every real $a > 0$, $\mu(\{X \ge a\}) \le \frac1a \int X \, d\mu$ ({term}`Lebesgue integral`).
+2. *Chebyshev.* For $X \in L^2(\mu)$ and every real $\varepsilon > 0$, $\mu(\{|X - E_\mu X| \ge \varepsilon\}) \le \operatorname{Var}_\mu(X)/\varepsilon^2$ ({term}`square-integrable function`, {term}`variance`, {term}`mean`).
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+*Part 1.* $a \, 1_{\{X \ge a\}} \le X$ at every outcome ({term}`indicator function`), so $a \, \mu(\{X \ge a\}) \le \int X \, d\mu$, by [Monotonicity of the integral](#lemma-integral-monotone) and [Linearity of the integral](#lemma-linearity-of-integral).
+
+*Part 2.* $|X - E_\mu X| \ge \varepsilon$ exactly when $(X - E_\mu X)^2 \ge \varepsilon^2$. Part 1 for the function $(X - E_\mu X)^2$ gives the claim.
+:::
+::::
+
+For example, a random variable is at least two standard deviations away from its mean with probability at most $\frac14$, whatever its distribution (the {term}`standard deviation` is the square root of the variance, defined below).
+
+The mean of a square is at least the square of the mean, since their difference is the variance. The same holds for every convex function in place of the square.
+
+(theorem-jensen)=
+::::{prf:theorem} Jensen's inequality {topics}`Jensen's inequality, Convex function; Jensen's inequality, Mean; of a convex function`
+:enumerated: false
+
+Let $I$ be an {term}`interval` that is an {term}`open set`, let $\varphi : I \to \mathbb R$ be a {term}`convex function`, and let $X$ be an {term}`integrable <Integrable function>` random variable with values in $I$ such that $\varphi \circ X$ is integrable. Then $E_\mu X \in I$ and $\varphi(E_\mu X) \le E_\mu(\varphi \circ X)$ ({term}`mean`).
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Let $m := E_\mu X$. Suppose that $m \notin I$. Since $I$ is an interval, either all its elements are greater than $m$ or all are less. In the first case $X - m > 0$ at every outcome, but its mean is $0$, which contradicts part 1 of [Null sets and integrals](#theorem-null-sets-and-integrals), since $\Omega$ is not a null set. The second case is the same for $m - X$. So $m \in I$. By part 2 of [Convex functions](#theorem-convex-functions), some $c$ has $\varphi(y) \ge \varphi(m) + c(y - m)$ for every $y \in I$. So $\varphi \circ X \ge \varphi(m) + c(X - m)$, and taking means with [Linearity of the mean](#lemma-linearity-of-mean) gives $E_\mu(\varphi \circ X) \ge \varphi(m) + c(m - m)$.
+:::
+::::
+
+For example, $e^{E X} \le E[e^X]$ and $|E X| \le E|X|$.
+
 ## Independence
 
 Independence of two random variables says that every event about one of them is independent of every event about the other: the probability that both events happen is the product of their probabilities.
@@ -137,7 +155,7 @@ The set $X^{-1}[A] \cap Y^{-1}[B]$ is in $\mathcal F$ by [Intersections in a σ-
 Random variables built from independent ones by separate functions are again independent.
 
 (lemma-functions-of-independent)=
-::::{prf:lemma} Functions of independent random variables
+::::{prf:lemma} Functions of independent random variables {topics}`Independent functions; laws`
 :enumerated: false
 
 If $X$ and $Y$ are {term}`independent functions <Independent functions>` and $g, h : \mathbb R \to \mathbb R$ are Borel measurable, then $g \circ X$ and $h \circ Y$ are independent.
@@ -151,7 +169,7 @@ They are measurable by part 3 of [Tests for measurability](#lemma-measurability-
 ::::
 
 (lemma-mean-of-independent-product)=
-::::{prf:lemma} Mean of a product of independent functions
+::::{prf:lemma} Mean of a product of independent functions {topics}`Mean; of a product, Independent functions; mean of the product`
 :enumerated: false
 
 If $X$ and $Y$ are {term}`integrable <Integrable function>` and {term}`independent <Independent functions>`, then $X \cdot Y$ is integrable and $E_\mu(X Y) = E_\mu X \cdot E_\mu Y$ ({term}`mean`).
@@ -202,6 +220,26 @@ The means exist because $X$, $Y$ and the product are integrable: $X - E_\mu X$ a
 :::
 ::::
 
+(def-standard-deviation)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-standard deviation
+```
+:::
+::::
+
+(def-correlation-coefficient)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-correlation coefficient
+```
+:::
+::::
+
+For example, for the fair die, $\operatorname{Var}(X) = 35/12$, and the standard deviation is about $1.7$. The standard deviation has the unit of $X$, while the variance has its square: a position measured in meters has a variance in square meters. The correlation coefficient has no unit. It lies between $-1$ and $1$, by the [Cauchy–Schwarz inequality for random variables](#theorem-l2-semi-inner-product), applied to $X - EX$ and $Y - EY$.
+
 (lemma-variance-as-mean)=
 ::::{prf:lemma} Variance as a mean
 :enumerated: false
@@ -220,7 +258,7 @@ $X$ is integrable by [Square-integrable functions are integrable](#lemma-square-
 ::::
 
 (lemma-covariance-as-difference-of-means)=
-::::{prf:lemma} Covariance as a difference of means
+::::{prf:lemma} Covariance as a difference of means {topics}`Covariance; as a difference of means`
 :enumerated: false
 % lean: ProbabilityTheory.covariance_eq_sub
 
@@ -245,7 +283,7 @@ $$\operatorname{Cov}_\mu(X, Y) = E_\mu(X Y) - n m - m n + m n = E_\mu(X Y) - m n
 ::::
 
 (lemma-independent-functions-uncorrelated)=
-::::{prf:lemma} Independent functions are uncorrelated
+::::{prf:lemma} Independent functions are uncorrelated {topics}`Covariance; of independent functions`
 :enumerated: false
 % lean: ProbabilityTheory.IndepFun.covariance_eq_zero
 
@@ -286,7 +324,7 @@ $X' Y'$ is integrable by Square-integrable functions are integrable, since $X'$ 
 :::
 ::::
 
-## The goal
+## Variances of sums {topics}`Variance; of a sum`
 
 (theorem-variance-of-combination)=
 ::::{prf:theorem} Variance of a combination of independent random variables
@@ -308,5 +346,25 @@ By [Variance of a linear combination](#lemma-variance-of-linear-combination),
 $$\operatorname{Var}_\mu(a X + b Y) = a^2 \operatorname{Var}_\mu(X) + 2 a b \operatorname{Cov}_\mu(X, Y) + b^2 \operatorname{Var}_\mu(Y),$$
 
 and $\operatorname{Cov}_\mu(X, Y) = 0$ by [Independent functions are uncorrelated](#lemma-independent-functions-uncorrelated). So the middle term is $2 a b \cdot 0 = 0$, by the laws of [ℝ is an ordered field](#interface-real-ordered-field).
+:::
+::::
+
+For example, the average $\frac12 X + \frac12 Y$ of two independent measurements with the same variance $R$ has the variance $\frac14 R + \frac14 R = \frac12 R$. For more than two random variables, it is enough that each two of them have covariance $0$.
+
+(theorem-variance-of-a-sum)=
+::::{prf:theorem} Variance of a sum {topics}`Variance; of many random variables, Covariance; in the variance of a sum`
+:enumerated: false
+
+For $X_1, \ldots, X_n \in L^2(\mu)$ ({term}`square-integrable functions <Square-integrable function>`),
+
+$$\operatorname{Var}_\mu\Big( \sum_{i = 1}^n X_i \Big) = \sum_{i = 1}^n \sum_{j = 1}^n \operatorname{Cov}_\mu(X_i, X_j)$$
+
+({term}`variance`, {term}`covariance`, {term}`finite sum`). If $\operatorname{Cov}_\mu(X_i, X_j) = 0$ for all $i \neq j$, and in particular if each two of them are {term}`independent <Independent functions>`, this is $\sum_{i = 1}^n \operatorname{Var}_\mu(X_i)$.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Let $X_i' := X_i - E_\mu X_i$. The sum is in $L^2(\mu)$, by [Linear combinations of square-integrable functions](#lemma-square-integrable-linear-combinations) and induction, and its difference from its mean is $\sum_i X_i'$, by [Linearity of the mean](#lemma-linearity-of-mean). By [Variance as a mean](#lemma-variance-as-mean), its variance is the mean of $\big(\sum_i X_i'\big)^2 = \sum_i \sum_j X_i' X_j'$, which is the double sum of the covariances, by Linearity of the mean again. The terms with $i = j$ are the variances. For independent random variables, the other terms are $0$ by [Independent functions are uncorrelated](#lemma-independent-functions-uncorrelated).
 :::
 ::::

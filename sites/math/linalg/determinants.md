@@ -3,7 +3,7 @@ title: "Determinants"
 subtitle: The determinant by cofactor expansion, its rules for rows, and det(AB) = det(A) det(B)
 label: page-determinants
 # subject: Linear algebra
-description: "Defines the determinant of a square matrix by cofactor expansion along the first row, proves that it is linear in each row and vanishes when two rows are equal, that these properties determine it, and that det(AB) = det(A) det(B), with the determinants of triangular and block-triangular matrices."
+description: "Defines the determinant of a square matrix by cofactor expansion along the first row, proves that it is linear in each row and vanishes when two rows are equal, that these properties determine it, that det(AB) = det(A) det(B), that a matrix is invertible exactly when its determinant is not 0, and that det(Aᵀ) = det(A), with the determinants of triangular and block-triangular matrices."
 ---
 
 The determinant of a square matrix is the factor by which the matrix scales volumes. It enters the Kalman filter through the Gaussian density, whose normalizing constant is $1/\sqrt{\det(2 \pi P)}$ for the covariance $P$, and through the identity $\det(R + H P H^\top) = \det(R) \det(P) \det(P^{-1} + H^\top R^{-1} H)$, which the [Bayesian derivation](#page-bayesian-filter) uses to split a product of two Gaussian densities [@masnadi-shirazi-step-by-step, sec. 8]. This page defines the determinant by expanding along the first row, a definition of many introductory textbooks[^determinant-definitions], and proves the rules that those two uses need. {topics}`Gaussian density`
@@ -143,7 +143,7 @@ For $n \ge 1$, matrices $A, B \in \mathbb R^{n \times n}$ and a real number $c$ 
 
 1. $\det(AB) = \det(A) \det(B)$;
 2. $\det(cA) = c^n \det(A)$;
-3. if $A$ is {term}`invertible <Invertible matrix>`, then $\det A \neq 0$ and $\det(A^{-1}) = 1/\det A$ ({term}`inverse matrix`).
+3. $A$ is {term}`invertible <Invertible matrix>` exactly when $\det A \neq 0$, and then $\det(A^{-1}) = 1/\det A$ ({term}`inverse matrix`).
 
 :::{prf:proof}
 :enumerated: false
@@ -153,11 +153,29 @@ For $n \ge 1$, matrices $A, B \in \mathbb R^{n \times n}$ and a real number $c$ 
 
 *Part 2.* $cA = (c I_n) A$ by part 3 of the [Laws of products](#theorem-matrix-multiplication-laws), and $c I_n$ is lower triangular with diagonal entries $c$, so $\det(c I_n) = c^n$ by [Determinants of triangular matrices](#lemma-triangular-determinants). Part 1 finishes the proof.
 
-*Part 3.* $\det(A)\det(A^{-1}) = \det(A A^{-1}) = \det I_n = 1$, by part 1 and Determinants of triangular matrices.
+*Part 3.* If $A$ is invertible, then $\det(A)\det(A^{-1}) = \det(A A^{-1}) = \det I_n = 1$, by part 1 and Determinants of triangular matrices. If $A$ is not invertible, then neither is $A^\top$, by part 4 of [Laws of the inverse](#lemma-inverse-laws), so some $y \neq 0$ has $A^\top y = 0$, by [Tests for invertibility](#theorem-invertible-matrices) ({term}`matrix transpose`). This says that $\sum_i y_i \, (\text{row } i \text{ of } A) = 0$. Pick $r$ with $y_r \neq 0$. The matrix with this zero row in place of row $r$ of $A$ has determinant $0$, by part 3 of Rules for rows. By parts 1 and 2 of Rules for rows, its determinant is also $\sum_i y_i \det(A_i)$, where $A_i$ is $A$ with row $i$ in place of row $r$, and this is $y_r \det A$. So $\det A = 0$.
 :::
 ::::
 
 For example, $\det(2 \pi P) = (2\pi)^n \det P$ for an $n \times n$ covariance matrix $P$, which is the form in which the Gaussian density's constant appears.
+
+The definition treats rows and columns differently, but the determinant does not.
+
+(theorem-determinant-transpose)=
+::::{prf:theorem} Determinants of transposes {topics}`Determinant; of a transpose, Determinant; rules for columns, Matrix transpose; determinant`
+:enumerated: false
+
+For $n \ge 1$ and $A \in \mathbb R^{n \times n}$, $\det A^\top = \det A$ ({term}`determinant`, {term}`matrix transpose`). So the three parts of [Rules for rows](#theorem-determinant-rows) also hold for columns ({term}`column <Column of a matrix>`).
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+If $A$ is not invertible, then neither is $A^\top$, by part 4 of [Laws of the inverse](#lemma-inverse-laws), and both determinants are $0$, by part 3 of [Determinants of products](#theorem-determinant-product). If $A$ is {term}`invertible <Invertible matrix>`, it is a product $E_1 \cdots E_k$ of {term}`elementary matrices <Elementary matrix>`, by [Row reduction of invertible matrices](#theorem-row-reduction-of-invertible-matrices), and $A^\top = E_k^\top \cdots E_1^\top$, by part 2 of the [Laws of the transpose](#theorem-transpose-laws). By part 1 of Determinants of products, it is enough to show that $\det E^\top = \det E$ for an elementary matrix $E$. If $E$ exchanges two rows or multiplies a row, then $E^\top = E$. If $E$ adds a multiple of one row to another, then $E$ and $E^\top$ are triangular with diagonal entries $1$, and both determinants are $1$, by [Determinants of triangular matrices](#lemma-triangular-determinants).
+
+The rows of $A^\top$ are the columns of $A$, so the rules for the rows of $A^\top$ are rules for the columns of $A$.
+:::
+::::
 
 ## Block-triangular matrices {topics}`Determinant; of a block matrix, Block matrix; block-triangular`
 

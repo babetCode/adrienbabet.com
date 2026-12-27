@@ -22,7 +22,7 @@ Two pairs $(a, b)$ and $(c, d)$ give the same quotient when $a / b = c / d$, whi
 ::::
 
 (set-theory-lemma-rational-pairs)=
-::::{prf:lemma} Rational pairs
+::::{prf:lemma} Rational pairs {topics}`Equivalence relation in ZFC; of rational pairs`
 :enumerated: false
 
 The rational pair relation is an equivalence relation on $\mathbb Z \times (\mathbb Z \setminus \{0\})$ ({term}`rational pair relation <Rational pair relation in ZFC>`, {term}`equivalence relation <Equivalence relation in ZFC>`).
@@ -47,7 +47,7 @@ Every step uses the laws of [ℤ is an ordered integral domain](#set-theory-theo
 So $\mathbb Q$ is a quotient by [Rational pairs](#set-theory-lemma-rational-pairs). As for $\mathbb Z$, the operations and the order are defined on representatives, and the next lemma shows that they don't depend on the pairs chosen.
 
 (set-theory-lemma-rational-operations-well-defined)=
-::::{prf:lemma} Rational operations are well defined
+::::{prf:lemma} Rational operations are well defined {topics}`Rational number; arithmetic in ZFC`
 :enumerated: false
 
 Let $(a, b) \sim (a', b')$ and $(c, d) \sim (c', d')$ for the rational pair relation ({term}`rational pair relation <Rational pair relation in ZFC>`, {term}`ordered integral domain <Ordered integral domain in ZFC>`). Then $bd \neq 0$, and:
@@ -119,7 +119,7 @@ By parts 1 to 3 of [Rational operations are well defined](#set-theory-lemma-rati
 The interface's [ordered field](#interface-def-ordered-field) asks for a field with a linear order $\le$. An ordered integral domain in which every element other than $0$ has an inverse gives one, with its non-strict order.
 
 (set-theory-lemma-ordered-fields)=
-::::{prf:lemma} Ordered fields from ordered integral domains
+::::{prf:lemma} Ordered fields from ordered integral domains {topics}`Ordered field; from an ordered integral domain`
 :enumerated: false
 
 Let $R$ be an ordered integral domain in which every $a \neq 0$ has an element $a^{-1}$ with $a \cdot a^{-1} = 1$, and let $\le$ be the non-strict order of its order $<$ ({term}`ordered integral domain <Ordered integral domain in ZFC>`, {term}`non-strict order <Non-strict order in ZFC>`). Then $\le$ is reflexive, transitive, antisymmetric and total; $a < b$ if and only if $a \le b$ and $a \neq b$; and, for all $a, b, c \in R$, $a \le b$ implies $a + c \le b + c$, and $0 < a$ and $0 < b$ imply $0 < a \cdot b$. So $R$, with $\le$, is an [ordered field](#interface-def-ordered-field).
@@ -133,7 +133,7 @@ $R$ is a commutative ring with $0 \neq 1$ and inverses, which makes it a field. 
 ::::
 
 (set-theory-theorem-rationals-ordered-field)=
-::::{prf:theorem} ℚ is an ordered field
+::::{prf:theorem} ℚ is an ordered field {topics}`Rational number; ordered field, Ordered field; the rational numbers`
 :enumerated: false
 
 $\mathbb Q$, with zero $0/1$, one $1/1$ and the operations and order above, is an ordered integral domain in which every $x \neq 0/1$ has an inverse ({term}`rational number <Rational number in ZFC>`, {term}`addition <Rational number addition in ZFC>`, {term}`negation <Rational number negation in ZFC>`, {term}`multiplication <Rational number multiplication in ZFC>`, {term}`order <Rational number order in ZFC>`, {term}`ordered integral domain <Ordered integral domain in ZFC>`).
@@ -163,7 +163,7 @@ Every element of $\mathbb Q$ is $a/b$ for some $a$ and some $b > 0$, by [Rationa
 So, by [Ordered fields from ordered integral domains](#set-theory-lemma-ordered-fields), $\mathbb Q$ with its non-strict order is an ordered field. Each integer $n$ stands for the rational number $n/1$, so $0$ and $1$ stand for $0/1$ and $1/1$, and each natural number $n$ stands for $[n, 0]/1$. The natural numbers are unbounded in $\mathbb Q$, even when counted in steps of a small $r$.
 
 (set-theory-lemma-rationals-archimedean)=
-::::{prf:lemma} Archimedean property of ℚ
+::::{prf:lemma} Archimedean property of ℚ {topics}`Archimedean property; of the rational numbers`
 :enumerated: false
 
 For all $q, r \in \mathbb Q$ with $0 < r$, some $n \in \mathbb N$ has $q < n \cdot r$ ({term}`rational number <Rational number in ZFC>`, {term}`order <Rational number order in ZFC>`, {term}`multiplication <Rational number multiplication in ZFC>`).

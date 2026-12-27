@@ -11,7 +11,7 @@ In some systems the disturbance that moves the state also disturbs the sensor: a
 ## Decorrelating the noise
 
 (theorem-correlated-stacked-model)=
-::::{prf:theorem} The stacked model with correlated noise
+::::{prf:theorem} The stacked model with correlated noise {topics}`Schur complement; decorrelating noise`
 :enumerated: false
 
 With the notation of [Prediction and measurement as one linear model](#theorem-stacked-model), but with $\operatorname{Cov}(w, v) = C$ instead of $0$, the noise $n$ has covariance $R_n = \begin{bmatrix} \tilde Q & -C \\ -C^\top & R \end{bmatrix}$. Suppose $R_n$ is {term}`positive definite <Positive definite matrix>`, and let $G := \begin{bmatrix} I & 0 \\ C^\top \tilde Q^{-1} & I \end{bmatrix}$. Then ({term}`block matrix`, {term}`inverse matrix`):
@@ -43,7 +43,7 @@ using that $\tilde Q^{-1}$ is symmetric. This is positive definite by part 2 of 
 The decorrelated model has the block-diagonal noise of the uncorrelated case, with $\tilde H$, $\tilde R$ and $\tilde z$ in place of $H$, $R$ and $z$. Substituting them into the standard form gives the update.
 
 (theorem-kalman-correlated)=
-::::{prf:theorem} The Kalman update with correlated noise
+::::{prf:theorem} The Kalman update with correlated noise {topics}`Kalman filter; correlated noise, Cross-covariance matrix; of the noises, Kalman gain; with correlated noise`
 :enumerated: false
 
 With the notation of [The stacked model with correlated noise](#theorem-correlated-stacked-model), let

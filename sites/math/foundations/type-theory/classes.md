@@ -71,7 +71,7 @@ Mathlib gives $\min$, $\max$ and `compare` these right sides as default values, 
 The second law of each additive pair has a default proof from the first, by commutativity of $+$. The class has no operations of its own, so it is a proposition: it says that the ring and the order fit together. Most of the laws of a strict ordered ring follow from the ring laws and the order laws. The lemma below reduces them to four facts, which is how both $\mathbb Q$ and $\mathbb R$ are shown to be strict ordered rings.
 
 (type-theory-lemma-strict-ordered-ring-from-positive-products)=
-::::{prf:lemma} IsStrictOrderedRing.of_mul_pos
+::::{prf:lemma} IsStrictOrderedRing.of_mul_pos {topics}`Strict ordered ring in Lean; test`
 :enumerated: false
 
 Let $\alpha$ be a {term}`commutative ring <Commutative ring in Lean>` with a {term}`partial order <Partial order in Lean>`. If $a \le b \to a + c \le b + c$, $0 \le 1$, $\exists\,a\,b, a \ne b$, and $0 < a \to 0 < b \to 0 < a \cdot b$ for all $a, b, c : \alpha$, then $\alpha$ is a {term}`strict ordered ring <Strict ordered ring in Lean>`.
@@ -115,7 +115,7 @@ In set language, a lattice is a partial order in which every two elements have a
 A linear order is a lattice, with the maximum as join and the minimum as meet, by the lemma below.
 
 (type-theory-lemma-max-min)=
-::::{prf:lemma} le_max_left, le_max_right, max_le, max_lt, min_le_left, min_le_right, le_min, max_min_distrib_left
+::::{prf:lemma} le_max_left, le_max_right, max_le, max_lt, min_le_left, min_le_right, le_min, max_min_distrib_left {topics}`Maximum; laws in Lean, Minimum; laws in Lean`
 :enumerated: false
 
 In a {term}`linear order <Linear order in Lean>`, for all $a, b, c$: $a \le \max a\,b$, $b \le \max a\,b$, $a \le c \to b \le c \to \max a\,b \le c$, $a < c \to b < c \to \max a\,b < c$, $\min a\,b \le a$, $\min a\,b \le b$, $a \le b \to a \le c \to a \le \min b\,c$, and $\max a\,(\min b\,c) = \min\,(\max a\,b)\,(\max a\,c)$.
@@ -137,7 +137,7 @@ Mathlib proves `max_min_distrib_left` as `sup_inf_left` for the distributive lat
 ::::
 
 (type-theory-lemma-density)=
-::::{prf:lemma} le_of_forall_gt_imp_ge_of_dense, le_of_forall_lt_imp_le_of_dense, eq_of_le_of_forall_lt_imp_le_of_dense
+::::{prf:lemma} le_of_forall_gt_imp_ge_of_dense, le_of_forall_lt_imp_le_of_dense, eq_of_le_of_forall_lt_imp_le_of_dense {topics}`Linear order; proving an inequality`
 :enumerated: false
 
 Let $\alpha$ be a {term}`field <Field in Lean>` with a {term}`linear order <Linear order in Lean>` that is a {term}`strict ordered ring <Strict ordered ring in Lean>`. For all $a, b : \alpha$: if $a \le c$ for every $c$ with $b < c$, then $a \le b$; if $c \le b$ for every $c$ with $c < a$, then $a \le b$; and if $b \le a$ and $a \le c$ for every $c$ with $b < c$, then $a = b$.
@@ -166,7 +166,7 @@ The laws of a lattice are [max and min in a linear order](#type-theory-lemma-max
 Conversely, a lattice in which every two elements are comparable is a linear order. The lemma below computes $\sqcup$ and $\sqcap$ in such a lattice.
 
 (type-theory-lemma-join-meet-comparable)=
-::::{prf:lemma} Join and meet of comparable elements
+::::{prf:lemma} Join and meet of comparable elements {topics}`Lattice in Lean; of a linear order`
 :enumerated: false
 
 In a {term}`lattice <Lattice in Lean>` with $a \le b \lor b \le a$ for all $a$ and $b$, and with $a \le b$ decided by a {term}`decidable proposition <Decidable proposition in Lean>`: $a \sqcup b$ is `if a ≤ b then b else a`, and $a \sqcap b$ is `if a ≤ b then a else b`.
@@ -204,7 +204,7 @@ The definition of a linear order asks that $\max$ and $\min$ be the if-then-else
 ::::
 
 (type-theory-lemma-absolute-value-laws)=
-::::{prf:lemma} abv_zero, abv_neg, abv_sub, abv_sub_le, abv_pos, abv_inv
+::::{prf:lemma} abv_zero, abv_neg, abv_sub, abv_sub_le, abv_pos, abv_inv {topics}`Absolute value; laws in Lean`
 :enumerated: false
 
 Let $f$ be an {term}`absolute value <Absolute value in Lean>` on a {term}`commutative ring <Commutative ring in Lean>` $R$, with values in a {term}`field <Field in Lean>` with a {term}`linear order <Linear order in Lean>` that is a {term}`strict ordered ring <Strict ordered ring in Lean>`. For all $a, b, c : R$: $f\,0 = 0$, $f\,(-a) = f\,a$, $f\,(a - b) = f\,(b - a)$, $f\,(a - c) \le f\,(a - b) + f\,(b - c)$, and $0 < f\,a \leftrightarrow a \ne 0$. If $R$ is a field, then also $f\,(a^{-1}) = (f\,a)^{-1}$.
@@ -239,7 +239,7 @@ Each part uses the four laws of an absolute value, the laws of the commutative r
 ::::
 
 (type-theory-lemma-archimedean-bounds)=
-::::{prf:lemma} exists_nat_ge, exists_nat_gt, exists_int_gt, exists_int_lt
+::::{prf:lemma} exists_nat_ge, exists_nat_gt, exists_int_gt, exists_int_lt {topics}`Archimedean property; in Lean`
 :enumerated: false
 
 Let $\alpha$ be a {term}`commutative ring <Commutative ring in Lean>` with a {term}`partial order <Partial order in Lean>` that is {term}`Archimedean <Archimedean in Lean>` and a {term}`strict ordered ring <Strict ordered ring in Lean>`. For every $x : \alpha$ there are natural numbers $n$ and $m$ with $x \le \mathtt{natCast}\,n$ and $x < \mathtt{natCast}\,m$, and integers $z$ and $w$ with $x < \mathtt{intCast}\,z$ and $\mathtt{intCast}\,w < x$.
@@ -314,7 +314,7 @@ Two sets with the same elements are equal, and the set `{x | p x}` has exactly t
 
 
 (type-theory-lemma-set-extensionality)=
-::::{prf:lemma} Set.ext, Set.mem_ofPred
+::::{prf:lemma} Set.ext, Set.mem_ofPred {topics}`Set; equality in Lean`
 :enumerated: false
 
 For every type $\alpha$: for all {term}`sets <Set in Lean>` $s$ and $t$ of elements of $\alpha$, if $x \in s \leftrightarrow x \in t$ for every $x : \alpha$, then $s = t$ (`Set.ext`). For every property $p$ of elements of $\alpha$ and every $a : \alpha$, $a \in$ `{x | p x}` $\leftrightarrow p\,a$ (`Set.mem_ofPred`).
@@ -497,7 +497,7 @@ In such an order, every nonempty set that is bounded above has a least upper bou
 :::
 ::::
 
-## Instances on ℕ and ℤ (Mathlib)
+## Instances on ℕ and ℤ (Mathlib) {topics}`Natural number; instances in Lean, Integer; instances in Lean`
 
 Mathlib makes $\mathbb N$ a linear order and $\mathbb Z$ a commutative ring, a linear order and a strict ordered ring, from the operations and theorems of Lean core. The rest of this section uses these instances. Mathlib finds the least natural number and the greatest integer with a property, and from them builds the floor $\lfloor x\rfloor$, the greatest integer below $x$, in every ordered ring that has one. Its proof that $\mathbb R$ is complete computes with floors.
 
@@ -545,7 +545,7 @@ Let $i_1$ and $i_2$ be the two indices. Mathlib takes an $i$ with $i_1 \le i$ an
 ::::
 
 (type-theory-theorem-integer-strict-ordered-ring)=
-::::{prf:theorem} Int.instIsStrictOrderedRing
+::::{prf:theorem} Int.instIsStrictOrderedRing {topics}`Integer; ordered ring in Lean`
 :enumerated: false
 
 $\mathbb Z$, with the {term}`integer commutative ring <Integer commutative ring in Lean>` and the {term}`integer linear order <Integer linear order in Lean>`, is a {term}`strict ordered ring <Strict ordered ring in Lean>`.
@@ -570,7 +570,7 @@ The relation is well founded because $p$ holds at some number $m$: an $n$ is rel
 ::::
 
 (type-theory-lemma-least-natural-number-with-property)=
-::::{prf:lemma} Nat.find_spec, Nat.find_min′
+::::{prf:lemma} Nat.find_spec, Nat.find_min′ {topics}`Least element principle; in Lean`
 :enumerated: false
 
 For a decidable predicate $p$ on $\mathbb N$ and a proof $h$ of $\exists n, p\,n$: $p\,(\mathtt{Nat.find}\,h)$ holds, and $\mathtt{Nat.find}\,h \le m$ for every $m$ with $p\,m$.
@@ -606,7 +606,7 @@ The proofs inside use the [order on ℤ](#type-theory-theorem-integer-order), [�
 ::::
 
 (type-theory-lemma-greatest-integer-with-property)=
-::::{prf:lemma} Int.exists_greatest_of_bdd
+::::{prf:lemma} Int.exists_greatest_of_bdd {topics}`Greatest integer with a property in Lean; existence`
 :enumerated: false
 
 For every predicate $P : \mathbb Z \to \mathrm{Prop}$: if there is $b$ with $z \le b$ for every $z$ with $P\,z$, and there is $z$ with $P\,z$, then there is $m$ with $P\,m$ and $z \le m$ for every $z$ with $P\,z$.
@@ -620,7 +620,7 @@ $P$ is decidable at each integer by {term}`classical decidability <Classical dec
 ::::
 
 (type-theory-lemma-floor-and-ceiling)=
-::::{prf:lemma} Int.floor_le, Int.sub_one_lt_floor, Nat.le_ceil
+::::{prf:lemma} Int.floor_le, Int.sub_one_lt_floor, Nat.le_ceil {topics}`Floor ring in Lean; laws`
 :enumerated: false
 
 In a {term}`floor ring <Floor ring in Lean>` $\alpha$, for every $a : \alpha$: $\mathtt{intCast}\,\lfloor a\rfloor \le a$, $a - 1 < \mathtt{intCast}\,\lfloor a\rfloor$, and $a \le \mathtt{natCast}\,\lceil a\rceil_+$.
@@ -640,7 +640,7 @@ Order facts on integers are from [ℤ is a strict ordered ring](#type-theory-the
 ::::
 
 (type-theory-lemma-floor-exists)=
-::::{prf:lemma} exists_floor′
+::::{prf:lemma} exists_floor′ {topics}`Floor; existence`
 :enumerated: false
 
 Let $\alpha$ be a nontrivial {term}`commutative ring <Commutative ring in Lean>` with a {term}`partial order <Partial order in Lean>`, with the order laws of an ordered ring, and let $x : \alpha$. If there are integers $n$ and $m$ with $\mathtt{intCast}\,n \le x$ and $x \le \mathtt{intCast}\,m$, then there is an integer $f$ with $z \le f \leftrightarrow \mathtt{intCast}\,z \le x$ for every integer $z$.
@@ -657,7 +657,7 @@ If $P\,z$, then $z \le f$ by the property of $f$. Conversely, if $z \le f$, then
 :::
 ::::
 
-## Instances on ℚ (Mathlib)
+## Instances on ℚ (Mathlib) {topics}`Rational number; instances in Lean`
 
 Here the classes of the previous section meet the rational numbers of Lean core. Each instance fills in the fields of a class with the operations on $\mathbb Q$ and with the theorems proved about them, so the work of this section is mostly to match the laws of the class with those theorems.
 
@@ -695,7 +695,7 @@ The laws are the [order on ℚ](#type-theory-theorem-rational-order).
 ::::
 
 (type-theory-theorem-rational-strict-ordered-ring)=
-::::{prf:theorem} $\mathbb Q$ is a strict ordered ring
+::::{prf:theorem} $\mathbb Q$ is a strict ordered ring {topics}`Rational number; ordered field, Ordered field; the rational numbers`
 :enumerated: false
 
 $\mathbb Q$, with the instances `CommRing ℚ` and `LinearOrder ℚ`, is a {term}`strict ordered ring <Strict ordered ring in Lean>`.
@@ -722,7 +722,7 @@ In the lattice of a linear order, $a \sqcup b = \max a\,b$, which is `if a ≤ b
 ::::
 
 (type-theory-lemma-lattice-absolute-value-laws)=
-::::{prf:lemma} abs_lt, abs_of_nonneg, abs_of_nonpos, abs_max_sub_max_le_max, abs_min_sub_min_le_max
+::::{prf:lemma} abs_lt, abs_of_nonneg, abs_of_nonpos, abs_max_sub_max_le_max, abs_min_sub_min_le_max {topics}`Absolute value; of a rational number`
 :enumerated: false
 
 For all $a, b, c, d : \mathbb Q$: $\mathrm{abs}\,a < b \leftrightarrow -b < a \land a < b$; $0 \le a \to \mathrm{abs}\,a = a$; $a \le 0 \to \mathrm{abs}\,a = -a$; $\mathrm{abs}\,(\max a\,b - \max c\,d) \le \max\,(\mathrm{abs}\,(a - c))\,(\mathrm{abs}\,(b - d))$, and the same with $\min$ in place of $\max$ on the left.
@@ -777,7 +777,7 @@ The omitted argument is a proof that $z \le$ `Rat.floor q` $\leftrightarrow$ `of
 ::::
 
 (type-theory-lemma-archimedean-characterizations)=
-::::{prf:lemma} archimedean_iff_nat_lt, archimedean_iff_rat_lt, archimedean_iff_rat_le
+::::{prf:lemma} archimedean_iff_nat_lt, archimedean_iff_rat_lt, archimedean_iff_rat_le {topics}`Archimedean property; tests`
 :enumerated: false
 
 Let $K$ be a {term}`field <Field in Lean>` with a {term}`linear order <Linear order in Lean>` that is a {term}`strict ordered ring <Strict ordered ring in Lean>`. These are equivalent: $K$ is {term}`Archimedean <Archimedean in Lean>`; for every $x : K$ there is $n : \mathbb N$ with $x < \mathtt{natCast}\,n$; for every $x : K$ there is $q : \mathbb Q$ with $x < \mathtt{ratCast}\,q$; for every $x : K$ there is $q : \mathbb Q$ with $x \le \mathtt{ratCast}\,q$.

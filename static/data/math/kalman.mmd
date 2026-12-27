@@ -16,6 +16,14 @@ flowchart TB
     KA_SSDENS(["The density of states and measurements: a product of transition and likelihood densities"])
   end
 
+  subgraph KA_S_STEADY["The steady state"]
+    KA_STEADY(["The steady state of the Kalman filter: the covariances converge to the only solution<br/>of the Riccati equation, from every start"])
+    KA_BOUNDED(["The covariance stays bounded: fᵏ(0) ⪯ C for an observable pair"])
+    KA_OBS["observable pair: HFʲx = 0 for every j #lt; s only for x = 0"]
+    KA_RICCSTEP(["One step of the covariance: f(Π) ⪰ Q, and Π ⪯ Π′ → f(Π) ⪯ f(Π′)"])
+    KA_RICC["Riccati equation: Π = F(Π − ΠHᵀ(HΠHᵀ + R)⁻¹HΠ)Fᵀ + Q"]
+  end
+
   subgraph KA_S_BATCH["Batch least squares, filtering and smoothing"]
     KA_RTS(["The Rauch–Tung–Striebel smoother: the smoothed estimates and covariances by a backward recursion,<br/>never more uncertain than the filtered ones"])
     KA_FWD(["Forward elimination is the Kalman filter: the filter's estimate at time n is the<br/>best linear unbiased estimate from all measurements so far"])
@@ -24,6 +32,7 @@ flowchart TB
 
   subgraph KA_S_PROJ["The filter by orthogonal projection"]
     KA_PROJKFM(["The Kalman filter with known means: the same recursion for the best affine estimates"])
+    KA_INNOVWHITE(["The innovations are white noise, with covariances Sₖ = HₖPₖHₖᵀ + Rₖ"])
     KA_PROJKF(["The Kalman filter by projection: the measurement update through the innovation,<br/>and the time update by the state matrix, with the covariance recursion"])
   end
 
@@ -45,6 +54,7 @@ flowchart TB
 
   subgraph KA_S_UPDATE["The Kalman update by least squares"]
     KA_VAR(["The variational form: x̂′ minimizes (ξ − x̂′₋)ᵀQ̃⁻¹(ξ − x̂′₋) + (z − Hξ)ᵀR⁻¹(z − Hξ),<br/>the only zero of its gradient"])
+    KA_JOSEPH(["The Joseph form: the gain L has the error covariance (I − LH)Q̃(I − LH)ᵀ + LRLᵀ,<br/>which is least for L = K"])
     KA_FORMS(["The Kalman update: the first, second and standard forms, with K = Q̃Hᵀ(R + HQ̃Hᵀ)⁻¹;<br/>x̂′ = x̂′₋ + K(z − Hx̂′₋) and P′ = (I − KH)Q̃"])
     KA_STACK(["Prediction and measurement as one linear model: [x̂′₋; z] = [I; H] x′ + [Fe − w; v]"])
   end
@@ -72,81 +82,106 @@ flowchart TB
     KA_LINMODEL["linear model: y = Ax + n, with E n = 0 and R := Cov(n) positive definite"]
   end
 
-  KA_GKF --> PR_GDENS & LA_PD & PR_CONDMEAN & PR_MAP & IF_NATDEF
-  KA_GKF -.-> PR_GPROD & LA_CONGR & PR_GDENSLEM & KA_BAYESF & PR_GMEANCOV & PR_L2LIN & PR_MMSE
-  KA_BAYESF --> PR_DENSRV & PR_CONDDENS & IF_NATDEF
-  KA_BAYESF -.-> KA_SSDENS & PR_MARG & MI_TONELLI & MI_LINLINT & PR_BAYES
-  KA_SSDENS --> KA_SSM & PR_DENS & PR_DENSRV & LA_FPROD & LA_LOWER
+  KA_GKF --> PR_MAP & PR_GDENS & PR_CONDMEAN & LA_PD & IF_NATDEF
+  KA_GKF -.-> LA_CONGR & PR_GDENSLEM & PR_GMEANCOV & PR_GPROD & PR_L2LIN & KA_BAYESF & PR_MMSE
+  KA_BAYESF --> IF_NATDEF & PR_DENSRV & PR_CONDDENS
+  KA_BAYESF -.-> MI_TONELLI & PR_MARG & KA_SSDENS & PR_BAYES & MI_LINLINT
+  KA_SSDENS --> PR_DENS & LA_LOWER & KA_SSM & PR_DENSRV & LA_FPROD
   KA_SSDENS -.-> PR_DENSINT & MI_TRISUB
 
-  KA_RTS --> LA_LOEWNER & IF_NATDEF
-  KA_RTS -.-> KA_FWD & LA_PUSH & LA_WOODBURY & LA_BTRISYS & KA_FORMS & LA_CONGR & LA_LOEWNERLAWS
+  KA_STEADY --> LA_NORM & LA_BIL & KA_RICC & CA_CONV & LA_PD & KA_OBS & LA_PSD
+  KA_STEADY -.-> CA_STDLIM & LA_SPECTRAL & CA_MONO & LA_LOEWNERLAWS & LA_DEFEVAL & KA_BOUNDED & CA_LIMLAWS & KA_JOSEPH & KA_RICCSTEP & LA_CS
+  KA_BOUNDED --> LA_LOEWNER & KA_BLUE & LA_PSD & KA_UNBIASED & KA_OBS & LA_FCR
+  KA_BOUNDED -.-> LA_RANKTHM & KA_BATCH & LA_CONGR & KA_FWD & LA_GRAM & KA_RICCSTEP
+  KA_OBS --> LA_MV & LA_ID & LA_MM
+  KA_RICCSTEP --> LA_PSD & LA_LOEWNER
+  KA_RICCSTEP -.-> LA_LOEWNERLAWS & KA_JOSEPH & LA_CONGR
+  KA_RICC --> LA_INV & LA_PD & LA_T & LA_PSD
+
+  KA_RTS --> IF_NATDEF & LA_LOEWNER
+  KA_RTS -.-> KA_FWD & KA_FORMS & LA_LOEWNERLAWS & LA_BTRISYS & LA_CONGR & LA_PUSH & LA_WOODBURY
   KA_FWD --> KA_BLUE & IF_NATDEF
-  KA_FWD -.-> LA_WOODBURY & LA_PUSH & LA_TLAWS & LA_INVLAWS & LA_CONGR & LA_PDINV & LA_BTRISYS & KA_BATCH & KA_FORMS
-  KA_BATCH --> KA_LINMODEL & LA_FCR & LA_BDIAG & LA_BTRI & KA_BLUE & LA_BLOCKOF
-  KA_BATCH -.-> PR_COVLAWS & LA_CONGR & LA_BTRIINV & LA_RANKTHM & LA_MANYBLOCKS & KA_GM
+  KA_FWD -.-> LA_INVLAWS & KA_FORMS & LA_CONGR & KA_BATCH & LA_TLAWS & LA_WOODBURY & LA_PDINV & LA_BTRISYS & LA_PUSH
+  KA_BATCH --> LA_BTRI & LA_BDIAG & KA_BLUE & LA_BLOCKOF & LA_FCR & KA_LINMODEL
+  KA_BATCH -.-> LA_MANYBLOCKS & PR_COVLAWS & KA_GM & LA_CONGR & LA_RANKTHM & LA_BTRIINV
 
-  KA_PROJKFM --> KA_SSM & PR_MEANVEC
+  KA_PROJKFM --> PR_MEANVEC & KA_SSM
   KA_PROJKFM -.-> PR_MEANLAWS & KA_PROJKF
-  KA_PROJKF --> KA_SSM & LA_INVBLE & LA_STACK & LA_PROJ & IF_NATDEF
-  KA_PROJKF -.-> KA_SSUNC & PR_COVLAWS & KA_MVLM & KA_MVU & LA_CONGR & KA_MVT & PR_MEANLAWS
+  KA_INNOVWHITE --> KA_INNOV & PR_COVMAT & PR_UNCORR
+  KA_INNOVWHITE -.-> KA_MV & KA_PROJKF & KA_SSUNC & PR_COVLAWS & PR_MEANLAWS
+  KA_PROJKF --> IF_NATDEF & LA_STACK & LA_PROJ & KA_SSM & LA_INVBLE
+  KA_PROJKF -.-> PR_MEANLAWS & LA_CONGR & KA_MVU & KA_MVT & PR_COVLAWS & KA_SSUNC & KA_MVLM
 
-  KA_MVU --> LA_INVBLE & KA_INNOV & LA_STACK & LA_PROJ & LA_GRAMM
-  KA_MVU -.-> KA_MV & PR_MEANLAWS & KA_MVT & LA_PROJTHM & LA_UPDATE & LA_BLOCKINV
-  KA_MVT --> LA_PSD & LA_BIL & LA_MSQRT
+  KA_MVU --> LA_GRAMM & LA_STACK & LA_INVBLE & KA_INNOV & LA_PROJ
+  KA_MVU -.-> KA_MVT & KA_MV & LA_BLOCKINV & LA_UPDATE & LA_PROJTHM & PR_MEANLAWS
+  KA_MVT --> LA_PSD & LA_MSQRT & LA_BIL
   KA_MVT -.-> PR_MEANLAWS & KA_MV
-  KA_MVLM --> LA_INVBLE & LA_PD
-  KA_MVLM -.-> PR_MEANLAWS & LA_DOTLAWS & KA_MV & LA_PUSH & LA_WOODBURY & LA_CONGR
-  KA_MV --> PR_MEANMAT & LA_OUTER & LA_INVBLE & LA_PROJ & LA_LOEWNER
-  KA_MV -.-> PR_L2SIP & LA_INVLAWS & LA_PROJTHM & PR_MEANLAWS & LA_GRAMLEM & LA_CONGR & LA_LOEWNERLAWS & PR_COVLAWS
+  KA_MVLM --> LA_PD & LA_INVBLE
+  KA_MVLM -.-> PR_MEANLAWS & KA_MV & LA_WOODBURY & LA_PUSH & LA_CONGR & LA_DOTLAWS
+  KA_MV --> PR_MEANMAT & LA_INVBLE & LA_OUTER & LA_LOEWNER & LA_PROJ
+  KA_MV -.-> LA_CONGR & PR_MEANLAWS & PR_L2SIP & LA_LOEWNERLAWS & LA_INVLAWS & LA_GRAMLEM & LA_PROJTHM & PR_COVLAWS
 
-  KA_SEQ --> LA_DIAG & LA_OUTER & LA_BIL & LA_PD
-  KA_SEQ -.-> KA_FORMS & KA_STACK & LA_INVLAWS & LA_CONGR & LA_PDINV & LA_BTRIINV
+  KA_SEQ --> LA_DIAG & LA_PD & LA_BIL & LA_OUTER
+  KA_SEQ -.-> LA_INVLAWS & LA_BTRIINV & LA_CONGR & LA_PDINV & KA_STACK & KA_FORMS
 
   KA_CORR --> KA_BLUE & KA_INNOV
-  KA_CORR -.-> KA_CSTACK & KA_STACK & KA_FORMS & LA_PRODLAWS & LA_TLAWS
-  KA_CSTACK --> LA_BLOCK & LA_INV & LA_INVBLE & KA_LINMODEL & KA_BLUE & LA_SCHUR
-  KA_CSTACK -.-> PR_COVLAWS & LA_CONGR & LA_BTRIINV & LA_BLOCKPROD & LA_BLOCKT & PR_MEANLAWS & LA_PRODLAWS & KA_GM
+  KA_CORR -.-> LA_TLAWS & KA_CSTACK & KA_STACK & KA_FORMS & LA_PRODLAWS
+  KA_CSTACK --> LA_INV & LA_SCHUR & KA_LINMODEL & LA_BLOCK & KA_BLUE & LA_INVBLE
+  KA_CSTACK -.-> PR_COVLAWS & LA_CONGR & LA_BLOCKPROD & LA_PRODLAWS & LA_BLOCKT & LA_BTRIINV & KA_GM & PR_MEANLAWS
 
   KA_VAR --> CA_GRAD & LA_MINZR
-  KA_VAR -.-> LA_DOTLAWS & LA_CONGR & LA_PDINV & LA_QUADMIN & KA_FORMS & KA_GM
-  KA_FORMS --> KA_BLUE & KA_INNOV
-  KA_FORMS -.-> KA_GM & KA_STACK & LA_BTRIINV & LA_BLOCKPROD & LA_BLOCKT & LA_WOODBURY & LA_CONGR & LA_PDINV & LA_PUSH & LA_PRODLAWS
-  KA_STACK --> KA_NODATA & KA_LINMODEL & LA_FCR & LA_STACK & LA_BLOCK
-  KA_STACK -.-> KA_NDERR & LA_BLOCKPROD & PR_MEANLAWS & PR_COVLAWS & LA_CONGR & LA_RANKTHM
+  KA_VAR -.-> LA_PDINV & LA_CONGR & KA_FORMS & LA_DOTLAWS & LA_QUADMIN & KA_GM
+  KA_JOSEPH --> LA_T & LA_INV & KA_INNOV & LA_PD & LA_LOEWNER & PR_COVMAT & LA_PSD
+  KA_JOSEPH -.-> LA_PDINV & PR_COVLAWS & KA_NDERR & LA_PRODLAWS & KA_STACK & LA_CONGR
+  KA_FORMS --> KA_INNOV & KA_BLUE
+  KA_FORMS -.-> LA_BLOCKT & LA_PRODLAWS & LA_CONGR & KA_GM & LA_BLOCKPROD & LA_BTRIINV & LA_WOODBURY & KA_STACK & LA_PDINV & LA_PUSH
+  KA_STACK --> KA_NODATA & KA_LINMODEL & LA_FCR & LA_BLOCK & LA_STACK
+  KA_STACK -.-> PR_COVLAWS & KA_NDERR & PR_MEANLAWS & LA_RANKTHM & LA_CONGR & LA_BLOCKPROD
 
-  KA_NDERR --> KA_NODATA & PR_COVMAT & PR_XCOV & PR_L2
-  KA_NDERR -.-> PR_MEANLAWS & PR_COVLAWS
+  KA_NDERR --> KA_NODATA & PR_XCOV & PR_L2 & PR_COVMAT
+  KA_NDERR -.-> PR_COVLAWS & PR_MEANLAWS
   KA_INNOV --> LA_VDIFF & LA_MV
   KA_NODATA --> LA_MV & LA_VSUM
-  KA_SSUNC --> KA_SSM & PR_UNCORR & IF_NATDEF
+  KA_SSUNC --> KA_SSM & IF_NATDEF & PR_UNCORR
   KA_SSUNC -.-> PR_COVLAWS
-  KA_SSM --> LA_MAT & PR_RVEC & PR_L2 & PR_MEANVEC & PR_COVMAT & LA_PSD & LA_PD & PR_UNCORR & IF_NAT
+  KA_SSM --> PR_L2 & PR_MEANVEC & PR_UNCORR & PR_COVMAT & LA_MAT & LA_PD & LA_PSD & IF_NAT & PR_RVEC
 
-  KA_CRB --> KA_UNBEST & LA_FCR & LA_LOEWNER
-  KA_CRB -.-> KA_GLM & PR_GDENSLEM & PR_GPROD & LA_DOTLAWS & PR_L2SIP & CA_EXPLIM & CA_LIMLAWS & PR_GMEANCOV & PR_MEANLAWS & KA_GM
-  KA_UNBEST --> PR_DENS & MI_INTEGRABLE & MI_INTX & MI_LEB
-  KA_LSML --> KA_MLE & LA_FCR
-  KA_LSML -.-> CA_EXPLAWS & KA_GM & KA_GLM
+  KA_CRB --> KA_UNBEST & LA_LOEWNER & LA_FCR
+  KA_CRB -.-> PR_GDENSLEM & PR_GMEANCOV & PR_L2SIP & CA_EXPLIM & KA_GM & LA_DOTLAWS & PR_MEANLAWS & CA_LIMLAWS & PR_GPROD & KA_GLM
+  KA_UNBEST --> PR_DENS & MI_LEB & MI_INTX & MI_INTEGRABLE
+  KA_LSML --> LA_FCR & KA_MLE
+  KA_LSML -.-> CA_EXPLAWS & KA_GLM & KA_GM
   KA_MLE --> PR_DENS & IF_FAMILY
   KA_GLM --> PR_GVEC & PR_GDENS
   KA_GLM -.-> MI_TRISUB
-  KA_MSE --> KA_LINMODEL & LA_NORM & LA_TRACE & LA_BIL & LA_FCR
-  KA_MSE -.-> PR_MEANLAWS & PR_COVLAWS & LA_TLAWS & LA_MINNORM & LA_INVLAWS
-  KA_WHITEN --> KA_LINMODEL & LA_INVSQRT & LA_FCR
-  KA_WHITEN -.-> LA_WHITEN & PR_COVLAWS & PR_MEANLAWS & LA_RANKTHM & LA_TLAWS
-  KA_GM --> KA_LINMODEL & LA_FCR & KA_UNBIASED & KA_BLUE & KA_WLS & LA_LOEWNER & LA_INV & LA_T
-  KA_GM -.-> LA_GRAM & LA_PDINV & LA_PRODLAWS & LA_TLAWS & LA_INVLAWS & PR_MEANLAWS & PR_COVLAWS & LA_CONGR & LA_LOEWNERLAWS & LA_DOTLAWS & LA_QUADMIN & LA_IDLAWS
-  KA_WLS --> LA_MINZR & LA_BIL & LA_INV & LA_PD
-  KA_BLUE --> KA_UNBIASED & PR_COVMAT & LA_LOEWNER
-  KA_UNBIASED --> KA_LINMODEL & LA_ID & LA_MM
-  KA_LINMODEL --> PR_RVEC & PR_L2 & PR_MEANVEC & PR_COVMAT & LA_PD & LA_MV
+  KA_MSE --> LA_FCR & LA_BIL & LA_NORM & KA_LINMODEL & LA_TRACE
+  KA_MSE -.-> LA_INVLAWS & LA_TLAWS & PR_MEANLAWS & LA_MINNORM & PR_COVLAWS
+  KA_WHITEN --> LA_INVSQRT & KA_LINMODEL & LA_FCR
+  KA_WHITEN -.-> LA_RANKTHM & PR_MEANLAWS & LA_WHITEN & LA_TLAWS & PR_COVLAWS
+  KA_GM --> KA_UNBIASED & KA_BLUE & LA_LOEWNER & LA_T & LA_INV & LA_FCR & KA_LINMODEL & KA_WLS
+  KA_GM -.-> LA_CONGR & LA_GRAM & LA_LOEWNERLAWS & LA_QUADMIN & LA_PDINV & LA_DOTLAWS & LA_PRODLAWS & PR_COVLAWS & LA_INVLAWS & LA_TLAWS & PR_MEANLAWS & LA_IDLAWS
+  KA_WLS --> LA_MINZR & LA_INV & LA_BIL & LA_PD
+  KA_BLUE --> PR_COVMAT & LA_LOEWNER & KA_UNBIASED
+  KA_UNBIASED --> LA_ID & LA_MM & KA_LINMODEL
+  KA_LINMODEL --> PR_COVMAT & LA_MV & LA_PD & PR_RVEC & PR_L2 & PR_MEANVEC
 
   subgraph X_ANALYSIS["From the Real analysis chapter"]
     CA_EXPLIM(["Limits of the exponential: exp(−N) → 0 and (N + 1) exp(−N) → 0;<br/>(exp(sₖ) − 1)/sₖ → 1 when sₖ → 0 with sₖ ≠ 0; xⁿ/exp(x) → 0 as x → ∞"])
     CA_EXPLAWS(["Laws of the exponential function: exp(0) = 1, exp(x + y) = exp(x) exp(y),<br/>0 #lt; exp(x), exp(−x) = 1/exp(x), x #lt; y → exp(x) #lt; exp(y),<br/>exp(x) ≥ 1 + x + x²/2 for x ≥ 0"])
     CA_GRAD["gradient: ∇f(x) := (∂f/∂x₁(x), …, ∂f/∂xₙ(x))"]
+    CA_STDLIM(["Standard limits: 1/(n + 1) → 0, and rⁿ → 0 for 0 ≤ r #lt; 1"])
+    CA_MONO(["Monotone convergence for sequences: an increasing sequence bounded above converges<br/>to its supremum, and a decreasing one bounded below to its infimum"])
     CA_LIMLAWS(["The limit laws: constants and shifts converge; convergent sequences are bounded;<br/>sums, multiples, products and absolute values of limits; ≤ passes to limits; squeeze"])
+    CA_CONV["convergent sequence: aₙ → L when for every 0 #lt; ε some N<br/>has |aₙ − L| #lt; ε for every n ≥ N"]
+  end
+
+  subgraph X_MEASURE["From the Measure and integration chapter"]
+    MI_TRISUB(["Triangular substitution: ∫ f(Lu + b) du = (1/∏ Lᵢᵢ) ∫ f(x) dx<br/>for L lower triangular with positive diagonal"])
+    MI_TONELLI(["Tonelli's theorem: ∫ f dλₘ₊ₙ = ∫∫ f(x, y) dy dx = ∫∫ f(x, y) dx dy<br/>for measurable f ≥ 0"])
+    MI_LEB["Lebesgue measure: λ₁(E) := λ*(E); λₙ(E) := ∫ λ₁({t : (x, t) ∈ E}) dλₙ₋₁(x), by recursion on n"]
+    MI_INTX["integral of an integrable function: ∫ X dμ := ∫ X⁺ dμ − ∫ X⁻ dμ"]
+    MI_INTEGRABLE["integrable function: a measurable X with ∫ |X| dμ #lt; ∞"]
+    MI_LINLINT(["Linearity of the integral: ∫ (af + bg) = a ∫ f + b ∫ g for 0 ≤ a, b; ∫ c dμ = c μ(Ω)"])
   end
 
   subgraph X_LINALG["From the Linear algebra chapter"]
@@ -159,6 +194,8 @@ flowchart TB
     LA_WHITEN(["Whitening: R^(−1/2) ≻ 0, R^(−1/2) R^(−1/2) = R⁻¹ and R^(−1/2) R R^(−1/2) = I"])
     LA_INVSQRT["inverse square root: R^(−1/2) := (R^(1/2))⁻¹"]
     LA_MSQRT["matrix square root: M^(1/2) := the S ⪰ 0 with SS = M"]
+    LA_DEFEVAL(["Eigenvalues of positive semidefinite matrices: M ⪰ 0 ↔ every Λⱼⱼ ≥ 0,<br/>and M ≻ 0 ↔ every Λⱼⱼ is positive"])
+    LA_SPECTRAL(["The spectral theorem: M = QΛQᵀ for symmetric M,<br/>with Q orthogonal and Λ diagonal, of eigenvalues"])
     LA_DIAG["diagonal matrix: Λᵢⱼ = 0 for i ≠ j"]
     LA_QUADMIN(["Minimizing a quadratic function: ξᵀMξ − 2bᵀξ + c, for M ≻ 0, has the only minimizer M⁻¹b,<br/>where its gradient 2(Mξ − b) vanishes"])
     LA_MINZR["minimizer: s* with f(s*) ≤ f(s) for every s; argmin f when it is the only one"]
@@ -191,6 +228,7 @@ flowchart TB
     LA_BLOCKPROD(["Products with block matrices: [A B; C D][x; y] = [Ax + By; Cx + Dy];<br/>products, sums and quadratic forms block by block"])
     LA_BLOCK["block matrix [A B; C D]: the entries of A, B, C and D in the four corners"]
     LA_STACK["stacked vector [x; y]: coordinates xᵢ for i ≤ m and yⱼ at m + j"]
+    LA_CS(["Cauchy–Schwarz and triangle inequalities: |xᵀy| ≤ ‖x‖ ‖y‖ and ‖x + y‖ ≤ ‖x‖ + ‖y‖"])
     LA_NORM["Euclidean norm: ‖x‖ := √(xᵀx)"]
     LA_DOTLAWS(["Laws of the dot product: symmetric and bilinear; xᵀx ≥ 0, and 0 only for x = 0;<br/>eᵢᵀx = xᵢ; uᵀAx = (Aᵀu)ᵀx; A(xxᵀ)Aᵀ = (Ax)(Ax)ᵀ"])
     LA_BIL["bilinear form: xᵀAy := xᵀ(Ay)"]
@@ -205,15 +243,6 @@ flowchart TB
     LA_MAT["matrix A ∈ ℝ^(m×n): rows A(i) ∈ ℝⁿ, with entries Aᵢⱼ"]
     LA_VDIFF["vector difference: (x − y)ᵢ := xᵢ − yᵢ"]
     LA_VSUM["vector sum: (x + y)ᵢ := xᵢ + yᵢ"]
-  end
-
-  subgraph X_MEASURE["From the Measure and integration chapter"]
-    MI_TRISUB(["Triangular substitution: ∫ f(Lu + b) du = (1/∏ Lᵢᵢ) ∫ f(x) dx<br/>for L lower triangular with positive diagonal"])
-    MI_TONELLI[/"Tonelli's theorem: ∫ f dλₘ₊ₙ = ∫∫ f(x, y) dy dx = ∫∫ f(x, y) dx dy<br/>for measurable f ≥ 0  (Axler 5.28, 5.39, 5.40)"/]
-    MI_LEB["Lebesgue measure: λ₁(E) := the greatest lower bound of the total lengths of covers of E by open intervals;<br/>λₙ(E) := ∫ λ₁({t : (x, t) ∈ E}) dλₙ₋₁(x), by recursion on n"]
-    MI_INTX["integral of an integrable function: ∫ X dμ := ∫ X⁺ dμ − ∫ X⁻ dμ"]
-    MI_INTEGRABLE["integrable function: a measurable X with ∫ |X| dμ #lt; ∞"]
-    MI_LINLINT(["Linearity of the integral: ∫ (af + bg) = a ∫ f + b ∫ g for 0 ≤ a, b; ∫ c dμ = c μ(Ω)"])
   end
 
   subgraph X_PROBABILITIES["From the Probabilities chapter"]
@@ -258,7 +287,6 @@ flowchart TB
   classDef goal fill:#ffe082,stroke:#b26a00,stroke-width:3px,color:#111
   classDef iface fill:#f1e6fb,stroke:#6a3d9a,stroke-width:2px,color:#111
   classDef ext fill:#fff3e0,stroke:#b26a00,stroke-dasharray:4 3,color:#111
-  class KA_GKF,KA_BAYESF,KA_SSDENS,KA_RTS,KA_FWD,KA_BATCH,KA_PROJKFM,KA_PROJKF,KA_MVU,KA_MVT,KA_MVLM,KA_MV,KA_SEQ,KA_CORR,KA_CSTACK,KA_VAR,KA_FORMS,KA_STACK,KA_NDERR,KA_SSUNC,KA_CRB,KA_LSML,KA_GLM,KA_MSE,KA_WHITEN,KA_GM,CA_EXPLIM,CA_EXPLAWS,CA_LIMLAWS,LA_MINNORM,LA_UPDATE,LA_PROJTHM,LA_GRAMLEM,LA_WHITEN,LA_QUADMIN,LA_GRAM,LA_PDINV,LA_CONGR,LA_LOEWNERLAWS,LA_BTRISYS,LA_PUSH,LA_WOODBURY,LA_BLOCKINV,LA_RANKTHM,LA_BTRIINV,LA_INVLAWS,LA_MANYBLOCKS,LA_BLOCKT,LA_BLOCKPROD,LA_DOTLAWS,LA_TLAWS,LA_IDLAWS,LA_PRODLAWS,MI_TRISUB,MI_LINLINT,PR_GPROD,PR_GMEANCOV,PR_GDENSLEM,PR_MMSE,PR_BAYES,PR_MARG,PR_DENSINT,PR_L2SIP,PR_COVLAWS,PR_MEANLAWS,PR_L2LIN thm
-  class KA_INNOV,KA_NODATA,KA_SSM,KA_UNBEST,KA_MLE,KA_WLS,KA_BLUE,KA_UNBIASED,KA_LINMODEL,CA_GRAD,LA_PROJ,LA_GRAMM,LA_INVSQRT,LA_MSQRT,LA_DIAG,LA_MINZR,LA_TRACE,LA_LOEWNER,LA_PD,LA_PSD,LA_SCHUR,LA_FPROD,LA_FCR,LA_LOWER,LA_INV,LA_INVBLE,LA_BTRI,LA_BDIAG,LA_BLOCKOF,LA_BLOCK,LA_STACK,LA_NORM,LA_BIL,LA_OUTER,LA_T,LA_ID,LA_MM,LA_MV,LA_MAT,LA_VDIFF,LA_VSUM,MI_LEB,MI_INTX,MI_INTEGRABLE,PR_GVEC,PR_GDENS,PR_MAP,PR_CONDMEAN,PR_CONDDENS,PR_DENSRV,PR_DENS,PR_UNCORR,PR_XCOV,PR_COVMAT,PR_MEANMAT,PR_MEANVEC,PR_RVEC,PR_L2,IF_NATDEF,IF_FAMILY defn
-  class MI_TONELLI ext
+  class KA_GKF,KA_BAYESF,KA_SSDENS,KA_STEADY,KA_BOUNDED,KA_RICCSTEP,KA_RTS,KA_FWD,KA_BATCH,KA_PROJKFM,KA_INNOVWHITE,KA_PROJKF,KA_MVU,KA_MVT,KA_MVLM,KA_MV,KA_SEQ,KA_CORR,KA_CSTACK,KA_VAR,KA_JOSEPH,KA_FORMS,KA_STACK,KA_NDERR,KA_SSUNC,KA_CRB,KA_LSML,KA_GLM,KA_MSE,KA_WHITEN,KA_GM,CA_EXPLIM,CA_EXPLAWS,CA_STDLIM,CA_MONO,CA_LIMLAWS,MI_TRISUB,MI_TONELLI,MI_LINLINT,LA_MINNORM,LA_UPDATE,LA_PROJTHM,LA_GRAMLEM,LA_WHITEN,LA_DEFEVAL,LA_SPECTRAL,LA_QUADMIN,LA_GRAM,LA_PDINV,LA_CONGR,LA_LOEWNERLAWS,LA_BTRISYS,LA_PUSH,LA_WOODBURY,LA_BLOCKINV,LA_RANKTHM,LA_BTRIINV,LA_INVLAWS,LA_MANYBLOCKS,LA_BLOCKT,LA_BLOCKPROD,LA_CS,LA_DOTLAWS,LA_TLAWS,LA_IDLAWS,LA_PRODLAWS,PR_GPROD,PR_GMEANCOV,PR_GDENSLEM,PR_MMSE,PR_BAYES,PR_MARG,PR_DENSINT,PR_L2SIP,PR_COVLAWS,PR_MEANLAWS,PR_L2LIN thm
+  class KA_OBS,KA_RICC,KA_INNOV,KA_NODATA,KA_SSM,KA_UNBEST,KA_MLE,KA_WLS,KA_BLUE,KA_UNBIASED,KA_LINMODEL,CA_GRAD,CA_CONV,MI_LEB,MI_INTX,MI_INTEGRABLE,LA_PROJ,LA_GRAMM,LA_INVSQRT,LA_MSQRT,LA_DIAG,LA_MINZR,LA_TRACE,LA_LOEWNER,LA_PD,LA_PSD,LA_SCHUR,LA_FPROD,LA_FCR,LA_LOWER,LA_INV,LA_INVBLE,LA_BTRI,LA_BDIAG,LA_BLOCKOF,LA_BLOCK,LA_STACK,LA_NORM,LA_BIL,LA_OUTER,LA_T,LA_ID,LA_MM,LA_MV,LA_MAT,LA_VDIFF,LA_VSUM,PR_GVEC,PR_GDENS,PR_MAP,PR_CONDMEAN,PR_CONDDENS,PR_DENSRV,PR_DENS,PR_UNCORR,PR_XCOV,PR_COVMAT,PR_MEANMAT,PR_MEANVEC,PR_RVEC,PR_L2,IF_NATDEF,IF_FAMILY defn
   class IF_NAT iface

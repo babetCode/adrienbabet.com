@@ -18,7 +18,7 @@ The natural numbers are an inductive type, and everything about them comes from 
 ::::
 
 (type-theory-theorem-induction)=
-::::{prf:theorem} Induction
+::::{prf:theorem} Induction {topics}`Mathematical induction; in Lean`
 :enumerated: false
 
 For every predicate $P : \mathbb N \to \mathrm{Prop}$: if $P\,\mathrm{zero}$, and $P\,n$ implies $P\,(\mathrm{succ}\,n)$ for every $n : \mathbb N$, then $P\,n$ for every $n : \mathbb N$.
@@ -34,7 +34,7 @@ Let $z$ be the proof of $P\,\mathrm{zero}$ and $s$ the function that turns $n$ a
 The same recursor, with a family of values in place of a family of proofs, defines functions on $\mathbb N$.
 
 (type-theory-theorem-recursion)=
-::::{prf:theorem} Recursion
+::::{prf:theorem} Recursion {topics}`Recursion; in Lean`
 :enumerated: false
 
 For every type $\alpha$, every $a : \alpha$ and every $h : \mathbb N \to \alpha \to \alpha$, exactly one function $f : \mathbb N \to \alpha$ has $f\,\mathrm{zero} = a$ and $f\,(\mathrm{succ}\,n) = h\,n\,(f\,n)$ for every $n : \mathbb N$, namely `Nat.rec a h`.
@@ -106,7 +106,7 @@ The subtraction is truncated: $m - n = \mathrm{zero}$ whenever $m \le n$, by par
 ::::
 
 (type-theory-lemma-recursion-equations)=
-::::{prf:lemma} Recursion equations for $+$ and $\cdot$
+::::{prf:lemma} Recursion equations for $+$ and $\cdot$ {topics}`Natural number; arithmetic in Lean`
 :enumerated: false
 
 For all $m, n : \mathbb N$: $m + 0 = m$, $m + (n + 1) = (m + n) + 1$, $m \cdot 0 = 0$ and $m \cdot (n + 1) = m \cdot n + m$.
@@ -120,7 +120,7 @@ The numeral $0$ is $\mathrm{zero}$, and $n + 1 \equiv \mathrm{succ}\,n$ for ever
 ::::
 
 (type-theory-lemma-successor-injective)=
-::::{prf:lemma} succ is injective
+::::{prf:lemma} succ is injective {topics}`Natural number; successor in Lean`
 :enumerated: false
 
 For all $m, n : \mathbb N$, $\mathrm{succ}\,m = \mathrm{succ}\,n$ implies $m = n$, and $\mathrm{succ}\,n \ne \mathrm{zero}$.
@@ -136,7 +136,7 @@ For the second claim, let $P :=$ `Nat.rec False (fun _ _ ↦ zero = zero)`, a pr
 ::::
 
 (type-theory-theorem-natural-number-arithmetic)=
-::::{prf:theorem} Arithmetic on $\mathbb N$
+::::{prf:theorem} Arithmetic on $\mathbb N$ {topics}`Natural number; arithmetic in Lean`
 :enumerated: false
 
 For all $k, m, n : \mathbb N$:
@@ -163,7 +163,7 @@ Every step is by [induction](#type-theory-theorem-induction) on the variable nam
 ::::
 
 (type-theory-theorem-natural-number-order)=
-::::{prf:theorem} Order on $\mathbb N$
+::::{prf:theorem} Order on $\mathbb N$ {topics}`Natural number; order in Lean`
 :enumerated: false
 
 For all $m, n : \mathbb N$:
@@ -197,7 +197,7 @@ For the last claim, $\mathrm{zero} < m$ is $\mathrm{succ}\,\mathrm{zero} \le m$,
 ::::
 
 (type-theory-lemma-natural-number-monotonicity)=
-::::{prf:lemma} $+$ and $\cdot$ preserve $\le$ on $\mathbb N$
+::::{prf:lemma} $+$ and $\cdot$ preserve $\le$ on $\mathbb N$ {topics}`Natural number order in Lean; and arithmetic`
 :enumerated: false
 
 For all $k, m, n : \mathbb N$, $m \le n$ implies $m + k \le n + k$ and $m \cdot k \le n \cdot k$.
@@ -217,7 +217,7 @@ Both claims are by induction on the proof of $m \le n$, with the recursor of the
 Ordinary induction proves $P\,(\mathrm{succ}\,n)$ from $P\,n$ alone. Strong induction may use $P\,m$ for every $m < n$, which is what recursion on remainders such as $n \bmod m$ needs.
 
 (type-theory-theorem-strong-induction)=
-::::{prf:theorem} Strong induction
+::::{prf:theorem} Strong induction {topics}`Mathematical induction; strong`
 :enumerated: false
 
 For every predicate $P : \mathbb N \to \mathrm{Prop}$: if, for every $n$, $P\,m$ for all $m < n$ implies $P\,n$, then $P\,n$ for every $n : \mathbb N$.
@@ -262,7 +262,7 @@ A program decides equality and order on $\mathbb N$ by computing Booleans, and t
 ::::
 
 (type-theory-lemma-boolean-equality-correct)=
-::::{prf:lemma} Nat.beq is correct
+::::{prf:lemma} Nat.beq is correct {topics}`Natural number boolean equality in Lean; is correct`
 :enumerated: false
 
 For all $m, n : \mathbb N$, `Nat.beq m n = true` implies $m = n$, and `Nat.beq m n = false` implies $m \ne n$.
@@ -289,7 +289,7 @@ We prove both claims for every $n$ by [induction](#type-theory-theorem-induction
 The proof `_` is [Nat.beq is correct](#type-theory-lemma-boolean-equality-correct), by cases on the Boolean `Nat.beq m n`.
 
 (type-theory-lemma-boolean-order-correct)=
-::::{prf:lemma} Nat.ble is correct
+::::{prf:lemma} Nat.ble is correct {topics}`Natural number boolean order in Lean; is correct`
 :enumerated: false
 
 For all $m, n : \mathbb N$, `Nat.ble m n = true` implies $m \le n$, and `Nat.ble m n = false` implies $\lnot(m \le n)$.
@@ -360,7 +360,7 @@ As for the remainder, the bound is enough because $x - y < x$ when $0 < y \le x$
 ::::
 
 (type-theory-lemma-remainder-and-division-unfolded)=
-::::{prf:lemma} Nat.mod_eq_ite, Nat.div_eq_ite
+::::{prf:lemma} Nat.mod_eq_ite, Nat.div_eq_ite {topics}`Division with remainder; equations`
 :enumerated: false
 
 For all $m, n : \mathbb N$, $n \% m =$ `if 0 < m ∧ m ≤ n then (n - m) % m else n` and $n / m =$ `if 0 < m ∧ m ≤ n then (n - m) / m + 1 else 0`. In particular, if $\mathrm{zero} < m$ and $m \le n$, then $n \% m = (n - m) \% m$ and $n / m = \mathrm{succ}\,((n - m) / m)$, and if $n < m$, then $n \% m = n$ and $n / m = \mathrm{zero}$.
@@ -380,7 +380,7 @@ For all $m, n : \mathbb N$, $n \% m =$ `if 0 < m ∧ m ≤ n then (n - m) % m el
 ::::
 
 (type-theory-lemma-division-with-remainder)=
-::::{prf:lemma} Division with remainder on $\mathbb N$
+::::{prf:lemma} Division with remainder on $\mathbb N$ {topics}`Division with remainder; of natural numbers`
 :enumerated: false
 
 For all $k, m, n : \mathbb N$:
@@ -429,7 +429,7 @@ The bound is enough because the first argument shrinks: $n \% m < m$ when $m \ne
 ::::
 
 (type-theory-lemma-parity-of-successors)=
-::::{prf:lemma} Parity of successors
+::::{prf:lemma} Parity of successors {topics}`Natural number; even and odd`
 :enumerated: false
 
 For every $n : \mathbb N$: if $n \% 2 = \mathrm{zero}$, then $\mathrm{succ}\,n \% 2 \ne \mathrm{zero}$, and if $n \% 2 \ne \mathrm{zero}$, then $\mathrm{succ}\,n \% 2 = \mathrm{zero}$.
@@ -447,7 +447,7 @@ Now suppose $n \% 2 = \mathrm{zero}$. In the first alternative, $\mathrm{succ}\,
 ::::
 
 (type-theory-lemma-greatest-common-divisor-laws)=
-::::{prf:lemma} GCD laws
+::::{prf:lemma} GCD laws {topics}`Greatest common divisor in Lean; laws, Euclidean algorithm`
 :enumerated: false
 
 For all $k, m, n : \mathbb N$:
@@ -477,7 +477,7 @@ Now we prove part 3 by strong induction on $m$. For $m = \mathrm{zero}$, $\gcd =
 ::::
 
 (type-theory-lemma-coprimality)=
-::::{prf:lemma} Coprimality
+::::{prf:lemma} Coprimality {topics}`Coprime in Lean; laws`
 :enumerated: false
 
 For all $a, b, c, m, n : \mathbb N$:

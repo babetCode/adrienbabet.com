@@ -38,7 +38,7 @@ The squares are the powers $a^2 = a \cdot a$ in the [ordered field ℝ](#interfa
 ::::
 
 (theorem-variance-of-blend)=
-::::{prf:theorem} Variance of the blend
+::::{prf:theorem} Variance of the blend {topics}`Variance; of a blend, Blended variance; formula`
 :enumerated: false
 % lean: LeanProofs.variance_blend
 
@@ -76,7 +76,7 @@ because $s \, (a - \alpha)^2 = s a^2 - 2 a \, s \alpha + s \alpha^2 = s a^2 - 2 
 ::::
 
 (theorem-optimal-gain)=
-::::{prf:theorem} The gain P / (P + R) gives the smallest variance
+::::{prf:theorem} The gain P / (P + R) gives the smallest variance {topics}`Kalman gain; in one dimension, Blended variance; smallest`
 :enumerated: false
 % lean: LeanProofs.optimal_gain
 
@@ -91,7 +91,7 @@ Let $s := P + R$ and $\alpha := P / s$. By [Excess variance of a gain](#theorem-
 ::::
 
 (theorem-optimal-gain-unique)=
-::::{prf:theorem} The optimal gain is unique
+::::{prf:theorem} The optimal gain is unique {topics}`Kalman gain; uniqueness`
 :enumerated: false
 % lean: LeanProofs.blendVar_eq_optimal_iff
 
@@ -131,7 +131,7 @@ by the laws of [ℝ is an ordered field](#interface-real-ordered-field), with $s
 ::::
 
 (theorem-blend-beats-both-estimates)=
-::::{prf:theorem} The blend beats both estimates
+::::{prf:theorem} The blend beats both estimates {topics}`Blended variance; smaller than both variances`
 :enumerated: false
 % lean: LeanProofs.blendVar_optimal_lt_left, LeanProofs.blendVar_optimal_lt_right
 

@@ -26,7 +26,7 @@ The goal of this page is to preview some of the satisfaction that becomes possib
 ::::
 *(The hammer icon indicates this is a {term}`primitive` definition, as discussed below).*
 
-## Anatomy of a definition
+## Anatomy of a definition {topics}`Definition; its two sides`
 
 Every definition has two sides: the term whose meaning is in question, and the content which supplies that meaning. The term being defined is called the *definiendum*.
 
@@ -52,7 +52,7 @@ Whatever does the defining is called the *definiens*.
 
 For example, if we define "the pope" as "the head of the catholic church", then "the pope" is the definiendum and "the head of the catholic church" is the definiens.
 
-## Purpose of definition
+## Purpose of definition {topics}`Definition; purposes`
 
 Not all definitions have the same purpose. For example, most dictionaries aim to describe how words are used colloquially [^colloquial-dictionary] and are therefore only somewhat helpful for making precise claims. If a definition aligns with common use, we call it a *lexical definition*.
 
@@ -80,7 +80,7 @@ However, we sometimes only care about a definitions which are specifically chose
 
 For example, once the word "even" is stipulated to mean "a multiple of two", the sentence "every even number is a multiple of two" cannot turn out false. Mathematical definitions are stipulative; they decide what a word will mean, and the proofs work out what follows.
 
-### Methods of definition
+### Methods of definition {topics}`Definition; methods`
 
 A {term}`definition`'s {term}`definiens` may be constructed using a variety of methods, regardless of whether it is {term}`lexical <lexical definition>` or {term}`stipulative <stipulative definition>`. When the {term}`definiens` points at examples, we call it *ostensive*.
 
@@ -145,7 +145,7 @@ Since the list in every {term}`extensional definition` states the necessary and 
 
     This book keeps the first two claims and drops the third, because necessary and sufficient definitions allow us to use a {term}`definiendum` as a shorthand for its corresponding {term}`definiens`, and substitute one for the other in mathematical proof. So an extensional definition here is an intensional definition whose condition is a list, and a list that leaves members out is only ostensive, as on Wikipedia, where an ostensive definition points to "one or more members of a set (but not necessarily all)".
 
-## Dependencies between definitions
+## Dependencies between definitions {topics}`Definition; dependencies, Square root; of two`
 
 An {term}`intensional definition`'s requirements are written in words, and many of those words need definitions of their own. For example, we may define $\sqrt 2$ as "the positive real number whose square is 2". To understand this {term}`definiens`, we must know what "positive", "real number" and "square" mean. To trust it, we need something more: a proof that exactly one positive real number has square 2. Without that proof, we have no reason to believe that "the positive real number whose square is 2" names one number.
 
@@ -241,7 +241,7 @@ Not every relationship belongs in this graph. The number $\sqrt 2$ is famous fro
 
 A conceptual link can run against the edges. The [Linear algebra](#page-linear-algebra) chapter proves the [Schur complement theorem](#theorem-schur-complement-identity) with the [Kalman filter](#page-kalman-filter) in mind, but nothing in the theorem's proof relies on filtering. It is the Kalman filter which depends on the linear algebra. If conceptual links were edges, these two relationships would form a loop.
 
-## Well-founded graphs
+## Well-founded graphs {topics}`Dependency graph; well-founded, Mathematical induction; on a well-founded graph`
 
 Not every dependency graph makes sense. Suppose that we define "$n$ is even" to mean "$n + 2$ is even". The {term}`definiens` uses the very term which is being defined, so the node for "even" has an edge to itself. Following that edge, we learn that 4 is even exactly when 6 is, which holds exactly when 8 is, and so on, without ever finding out whether 4 is even[^revision-theory].
 
@@ -311,7 +311,7 @@ Why require all of this? A well-founded graph allows a kind of induction. Suppos
 Well-foundedness gives us much of what we want from a book of mathematics. No proof can argue in a circle. Following the edges of a theorem node downward, we eventually reach the assumptions on which it rests. The nodes of a finite graph can be listed so that each comes after all the nodes to which it points, which is an order in which a book can introduce them. And, provided that every definition is an abbreviation, every statement can be rewritten using only primitive terms. That proviso needs an argument, which [the next section](#section-math-definitions-as-abbreviations) gives.
 
 (section-math-definitions-as-abbreviations)=
-## Definitions as abbreviations
+## Definitions as abbreviations {topics}`Definition; as an abbreviation`
 
 Rewriting a statement means replacing each defined term in it by its {term}`definiens`. When a definition allows this in every sentence, we call it an *abbreviation*.
 
@@ -346,7 +346,7 @@ Replacing words is only harmless if the definition passes two tests [@sep-defini
 
 For example, {term}`subtraction`, $a - b := a + (-b)$, passes both: every $-$ between two terms can be rewritten away, and nothing about $+$ becomes provable which was not provable before. Our definition of $\sqrt 2$ passes too, once we have proved that exactly one number fits it: the sentence "$\sqrt 2 < 3/2$" says the same as "some positive real number $x$ with $x^2 = 2$ has $x < 3/2$".
 
-### Objections to abbreviation
+### Objections to abbreviation {topics}`Abbreviation; objections`
 
 Not everyone agrees that definitions are abbreviations. Whitehead and Russell wrote that the definitions of their *Principia Mathematica* were "strictly speaking, typographical conveniences" [@sep-definitions]. The Stanford Encyclopedia of Philosophy replies that this view is "not really tenable" even for the simplest definitions, and that a definition such as $Gx$ for "$x > 3$ and $x < 10$" is not a "mere abbreviation" at all. Since we intend to use our definitions as abbreviations, we should answer its objections.
 
@@ -358,7 +358,7 @@ The third objection is that a definition has rules to follow, while an abbreviat
 
 The last objection is that many definitions do more than abbreviate: they "introduce meaningful items into our discourse" [@sep-definitions]. Whitehead and Russell themselves remark that their definition of cardinal number "contains an analysis of a common idea, and may therefore express a notable advance" [@sep-definitions]. This is true, and it is why choosing definitions is so much of the work of mathematics. But it does not conflict with abbreviation, which is a claim about logic. A new word can change how we think, while the two tests guarantee that it adds nothing to what we can prove.
 
-### Recursive and conditional definitions
+### Recursive and conditional definitions {topics}`Definition; by recursion, Power; as a recursive definition, Division; by zero`
 
 Two kinds of definition seem to fail the tests. The first kind defines a function on the natural numbers one value at a time.
 
@@ -388,7 +388,7 @@ For example, {term}`division` is defined by $a / b := a \cdot b^{-1}$ only when 
 
 To sum up, we hold every definition which is not primitive to three rules. Its definiens uses neither the term being defined nor a term which depends on it. Every variable which is free in its definiens appears in its definiendum. And if it names an object, a theorem node says that exactly one object fits. In the classical logic of this book, a definition which follows these rules, within its condition if it has one, is an abbreviation which is eliminable and conservative [@sep-definitions]. By induction on the graph, every statement can then be rewritten using only primitive terms, however long the result may be.
 
-## Theories and formalizations
+## Theories and formalizations {topics}`Ordered pair; constructions, Natural number; constructions`
 
 Which primitive terms are left at the bottom of the graph depends on how we choose to build. For example, consider ordered pairs. What we want from a pair is that $(a, b) = (c, d)$ exactly when $a = c$ and $b = d$. Kuratowski defined $(a, b)$ as the set $\{\{a\}, \{a, b\}\}$, and Wiener had earlier defined it as $\{\{\{a\}, \emptyset\}, \{\{b\}\}\}$. Both definitions give pairs the property which we want. Each also gives them properties which nobody asked for: $\{a\}$ is always an element of Kuratowski's pair, but it is an element of Wiener's only when $a = \{b\}$.
 
@@ -451,7 +451,7 @@ Every theorem of an abstract theory holds in each of its formalizations, because
 
 The same happens with numbers. The natural numbers are characterized by zero, successors and [recursion](#interface-natural-numbers). In [set theory](#page-set-theory), $2$ is constructed as $\{\emptyset, \{\emptyset\}\}$, so $1 \in 2$. The book's [other foundation](#page-type-theory) builds $2$ by applying a successor to zero twice, and there $1 \in 2$ is not even a sentence. A theorem which is proved from the characterization alone holds in both, while a proof which relied on $1 \in 2$ would only work in one.
 
-## The interface
+## The interface {topics}`Set; as a primitive notion, Function; as a primitive notion`
 
 This suggests a way to write a book of mathematics which does not care which foundation lies below it. Let the chapters use only abstract theories, and let each foundation supply formalizations. The dependency graph then splits in two, with the chapters above and a foundation below. The edges from the chapters reach down only as far as a list of terms and propositions, which we call the *interface*.
 
@@ -492,9 +492,9 @@ Besides the words of logic, the interface of this book has two terms which it do
 
 The interface treats numbers in the same spirit. It says that $\mathbb R$ is a {term}`complete ordered field`, and never what the elements of $\mathbb R$ are.
 
-## How the book is built
+## How the book is built {topics}`Interface; of this book, Foundation; of this book`
 
-- **The chapters**, on [Real analysis](#page-real-analysis), [Linear algebra](#page-linear-algebra), [Measure and integration](#page-measure-and-integration), [Probabilities](#page-probabilities) and the [Kalman filter](#page-kalman-filter), make stipulative, intensional definitions, each shown in a box with the dictionary icon. They prove their theorems from these definitions and the interface. A few results about Lebesgue measure are cited from a textbook rather than proved here; the [Measure and integration](#page-measure-and-integration) chapter says which, and its diagram draws them as parallelograms.
+- **The chapters**, on [Real analysis](#page-real-analysis), [Linear algebra](#page-linear-algebra), [Measure and integration](#page-measure-and-integration), [Probabilities](#page-probabilities) and the [Kalman filter](#page-kalman-filter), make stipulative, intensional definitions, each shown in a box with the dictionary icon. They prove their theorems from these definitions and the interface. Where a page mentions a result without proving it, it cites a textbook, and no proof relies on that result.
 - **The [interface](#page-foundations)** lists the terms and assumptions which the chapters may use. A fact belongs there only when the two foundations prove it in different ways; one which follows from the others by the same proof over both is proved once, in a chapter.
 - **The two foundations** are optional. Each constructs the interface's objects and proves each of its assumptions.
 

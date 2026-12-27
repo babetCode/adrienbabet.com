@@ -17,7 +17,7 @@ $$p_0(x_0) \prod_{k = 1}^K q_k(w_k) \, r_k(v_k)$$
 for {term}`probability densities <Probability density>` $p_0$, $q_k$ and $r_k$ that are positive everywhere, with finite second moments ({term}`finite product`). Such a product density is what it means for the initial state and the noises to be independent with densities. Write $Z_k$ for the stacked vector of $z_1, \ldots, z_k$, and $f(x_k \mid x_{k - 1}) := q_k(x_k - F_k x_{k - 1} - c_k)$ for the density of the next state given the current one.
 
 (lemma-state-space-density)=
-::::{prf:lemma} The density of states and measurements
+::::{prf:lemma} The density of states and measurements {topics}`Linear state-space model; density`
 :enumerated: false
 
 The stacked vector $(x_0, x_1, z_1, \ldots, x_K, z_K)$ has the density
@@ -35,7 +35,7 @@ Let $N$ be the stacked noise and $Y$ the stacked states and measurements. Each b
 ## The recursion
 
 (theorem-bayesian-filter)=
-::::{prf:theorem} The Bayesian filtering recursion
+::::{prf:theorem} The Bayesian filtering recursion {topics}`Chapman–Kolmogorov equation, Bayes' rule; in filtering, Filtering; by densities, Conditional density; of a state`
 :enumerated: false
 
 For $k = 0, \ldots, K$, the stacked $(x_k, Z_k)$ has a {term}`density <Density of a random vector>` $g_k$, with $g_0 := p_0$, given by
@@ -61,7 +61,7 @@ The first formula is the *Chapman–Kolmogorov equation* of the prediction step,
 ## Gaussian noise: the Kalman filter
 
 (theorem-gaussian-kalman-filter)=
-::::{prf:theorem} The Kalman filter as a Bayesian filter
+::::{prf:theorem} The Kalman filter as a Bayesian filter {topics}`Kalman filter; as a Bayesian filter, Conditional mean; of a state, MAP estimate; of a state`
 :enumerated: false
 
 Suppose $p_0 = G(\cdot \, ; \hat x_0, P_0)$, $q_k = G(\cdot \, ; 0, Q_k)$ and $r_k = G(\cdot \, ; 0, R_k)$, with $P_0$, $Q_k$ and $R_k$ {term}`positive definite <Positive definite matrix>` ({term}`Gaussian density`). Let $\hat x_{0|0} := \hat x_0$ and $P_{0|0} := P_0$, and for $k \ge 1$

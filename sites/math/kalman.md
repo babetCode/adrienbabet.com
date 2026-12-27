@@ -2,15 +2,18 @@
 title: Kalman filter
 label: page-kalman-filter
 subtitle: "Estimating a changing state from noisy measurements, derived three ways"
-description: "The Kalman filter predicts the next state of a system and corrects the prediction with a measurement, weighting each by its uncertainty. This chapter derives it as the best linear unbiased estimate by least squares, as the minimum-variance estimate by orthogonal projection, and as the conditional mean of a Bayesian filter under Gaussian noise, with correlated noise, sequential updates and smoothing."
+description: "The Kalman filter predicts the next state of a system and corrects the prediction with a measurement, weighting each by its uncertainty. This chapter derives it as the best linear unbiased estimate by least squares, as the minimum-variance estimate by orthogonal projection, and as the conditional mean of a Bayesian filter under Gaussian noise, with correlated noise, sequential updates, smoothing and the steady state."
+site:
+  hide_outline: true
 ---
 
 :::{figure}
 :label: figure-kalman-dependency-graph
+:class: col-page-right
 
 ```{anywidget} ../../static/widgets/mermaid/mermaid.mjs
 :css: ../../static/widgets/mermaid/mermaid.css
-{ "src": "/data/math/kalman.mmd", "label": "Dependency graph of the Kalman filter chapter: the Bayesian filter, the batch model with the filter and the smoother, the projection derivation, minimum-variance estimates, sequential updates, correlated noise, the Kalman update and its stacked model, the state-space model, and least squares with the Gauss–Markov theorem, maximum likelihood and the Cramér–Rao bound, down to the results of the earlier chapters they use" }
+{ "src": "/data/math/kalman.mmd", "label": "Dependency graph of the Kalman filter chapter: the Bayesian filter, the steady state, the batch model with the filter and the smoother, the projection derivation, minimum-variance estimates, sequential updates, correlated noise, the Kalman update and its stacked model, the state-space model, and least squares with the Gauss–Markov theorem, maximum likelihood and the Cramér–Rao bound, down to the results of the earlier chapters they use" }
 ```
 
 The Kalman filter chapter. Rectangles are definitions and rounded boxes are lemmas and theorems; the nodes taken from earlier chapters are drawn in their own boxes. A solid arrow goes from a node to a definition that it uses, and a dashed arrow to a result that its proof uses. The [Optimal gain](#page-optimal-gain) page has a diagram of its own. Drag to pan, pinch or hold Ctrl/⌘ and scroll to zoom, and press Fit to see the whole graph again.
@@ -21,14 +24,17 @@ A Kalman filter estimates the state of a system that changes over time from a se
 1. [Optimal gain](#page-optimal-gain): the weight that blends two estimates with independent errors into the estimate with the smallest variance, in one dimension.
 2. [Least squares and the Gauss–Markov theorem](#page-linear-model): the best linear unbiased estimate in a linear model, maximum likelihood, and the Cramér–Rao bound.
 3. [The state-space model](#page-state-space-model): the model, the estimation problems, the no-data prediction and the innovation.
-4. [The Kalman update by least squares](#page-kalman-update): one step of the filter, in its four forms and its variational form.
+4. [The Kalman update by least squares](#page-kalman-update): one step of the filter, in its four forms, with other gains, and in its variational form.
 5. [Correlated noise](#page-correlated-noise): the update when the process and measurement noises are correlated.
 6. [Sequential updates](#page-sequential-updates): uncorrelated measurements one at a time, without matrix inverses.
 7. [Minimum-variance estimates](#page-minimum-variance): best linear estimates of random vectors by projection, and their update.
-8. [The filter by orthogonal projection](#page-projection-derivation): the Kalman recursion as the minimum-variance estimate from all measurements so far.
+8. [The filter by orthogonal projection](#page-projection-derivation): the Kalman recursion as the minimum-variance estimate from all measurements so far, and its innovations as white noise.
 9. [Batch least squares, filtering and smoothing](#page-batch-and-smoothing): the whole trajectory at once, the filter as forward elimination, and the smoother as back substitution.
-10. [The Bayesian filter](#page-bayesian-filter): prediction and update of densities, and the Kalman filter as their Gaussian closed form.
-11. [Worked example](#page-worked-example): two steps of filtering and smoothing for a robot.
+10. [The steady state](#page-steady-state): the Riccati equation, observability, and the constant gain that the filter settles on.
+11. [The Bayesian filter](#page-bayesian-filter): prediction and update of densities, and the Kalman filter as their Gaussian closed form.
+12. [Worked example](#page-worked-example): two steps of filtering and smoothing for a robot.
+
+The model of this chapter is linear. When the state moves or is measured by a function that is not linear, the *extended Kalman filter* replaces the function at each step by its derivative at the current estimate and then applies the same formulas. It is an approximation, and none of the optimality theorems of this chapter apply to it.
 
 As in the other chapters, every definition is shown in a box with the dictionary icon, and every lemma and theorem is stated with its proof folded underneath: select **Proof** to open it.
 

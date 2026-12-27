@@ -51,6 +51,8 @@ project:
         - file: linalg/blocks.md
         - file: linalg/inverses.md
         - file: linalg/subspaces.md
+        - file: linalg/linear-maps.md
+        - file: linalg/row-reduction.md
         - file: linalg/determinants.md
         - file: linalg/schur.md
         - file: linalg/definite.md
@@ -59,16 +61,20 @@ project:
     - file: measure.md
       children:
         - file: measure/measures.md
+        - file: measure/constructing-measures.md
         - file: measure/measurable.md
         - file: measure/integral.md
+        - file: measure/product-measures.md
         - file: measure/lebesgue.md
     - file: probabilities.md
       children:
+        - file: probabilities/events.md
         - file: probabilities/variance.md
         - file: probabilities/random-vectors.md
         - file: probabilities/square-integrable.md
         - file: probabilities/densities.md
         - file: probabilities/gaussian.md
+        - file: probabilities/limit-theorems.md
     - file: kalman.md
       children:
         - file: kalman/optimal-gain.md
@@ -80,6 +86,7 @@ project:
         - file: kalman/minimum-variance.md
         - file: kalman/projection-derivation.md
         - file: kalman/batch-and-smoothing.md
+        - file: kalman/steady-state.md
         - file: kalman/bayesian.md
         - file: kalman/examples.md
     - file: term-index.md

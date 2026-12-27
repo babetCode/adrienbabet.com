@@ -60,7 +60,7 @@ Unfolding the definitions, the casts are all casts of rationals: `ratCast q ≡ 
 So `ratCast q ≡ Real.mk (const q)`. The lemma below says that every real number comes from a Cauchy sequence, and when two sequences give the same real.
 
 (type-theory-lemma-real-extensionality)=
-::::{prf:lemma} Real.ext_cauchy, Real.ind_mk, Real.mk_eq
+::::{prf:lemma} Real.ext_cauchy, Real.ind_mk, Real.mk_eq {topics}`Real number; equality in Lean`
 :enumerated: false
 
 For all $x, y : \mathbb R$ and $f, g$ in `CauSeq ℚ abs`: if $x.\mathrm{cauchy} = y.\mathrm{cauchy}$, then $x = y$; there is $f$ with $x = \mathtt{Real.mk}\,f$; and $\mathtt{Real.mk}\,f = \mathtt{Real.mk}\,g \leftrightarrow f \approx g$.
@@ -82,7 +82,7 @@ Rewriting uses the [equality laws](#type-theory-lemma-equality-laws).
 The order on $\mathbb R$ is defined from the order on sequences, and the lemma below lets it pass to the quotient.
 
 (type-theory-lemma-order-respects-equivalence)=
-::::{prf:lemma} The order respects equivalence
+::::{prf:lemma} The order respects equivalence {topics}`Real strict order in Lean; is well defined`
 :enumerated: false
 
 For all $f, f', g, g'$ in `CauSeq ℚ abs` with $f \approx f'$ and $g \approx g'$: $(f < g) = (f' < g')$, an equality of propositions.
@@ -127,7 +127,7 @@ If $f < g$, then $f' \approx f$ (by symmetry of the {term}`equivalence <Cauchy s
 ::::
 
 (type-theory-theorem-real-commutative-ring)=
-::::{prf:theorem} The laws in Real.commRing
+::::{prf:theorem} The laws in Real.commRing {topics}`Real number; arithmetic in Lean`
 :enumerated: false
 
 For all $a, b, c : \mathbb R$, $n : \mathbb N$: $+$ and $\cdot$ are associative and commutative, $a + 0 = 0 + a = a$, $-a + a = 0$, $a \cdot 1 = 1 \cdot a = a$, $a \cdot 0 = 0 \cdot a = 0$, and $\cdot$ distributes over $+$ on both sides. Also `natCast 0 = 0`, `natCast (succ n) = natCast n + 1` and `intCast (negSucc n) = −natCast (succ n)`.
@@ -141,7 +141,7 @@ Mathlib proves each law the same way: `apply ext_cauchy; simp [cauchy_add, …]`
 ::::
 
 (type-theory-theorem-real-order)=
-::::{prf:theorem} Real.mk_lt, Real.mk_le, Real.partialOrder, Real.leTotal_R, Real.ratCast_lt
+::::{prf:theorem} Real.mk_lt, Real.mk_le, Real.partialOrder, Real.leTotal_R, Real.ratCast_lt {topics}`Real number; order in Lean`
 :enumerated: false
 
 For all $a, b : \mathbb R$, $f, g$ in `CauSeq ℚ abs` and $x, y : \mathbb Q$: $\mathtt{Real.mk}\,f < \mathtt{Real.mk}\,g \leftrightarrow f < g$ and $\mathtt{Real.mk}\,f \le \mathtt{Real.mk}\,g \leftrightarrow f \le g$; $\le$ is reflexive, transitive, antisymmetric and total; $a < b \leftrightarrow a \le b \land \lnot(b \le a)$; and $\mathtt{ratCast}\,x < \mathtt{ratCast}\,y \leftrightarrow x < y$.
@@ -161,7 +161,7 @@ Facts about the order on sequences are the [order on Cauchy sequences](#type-the
 ::::
 
 (type-theory-theorem-real-distributive-lattice)=
-::::{prf:theorem} $\mathbb R$ is a distributive lattice
+::::{prf:theorem} $\mathbb R$ is a distributive lattice {topics}`Distributive lattice in Lean; the real numbers`
 :enumerated: false
 
 For all $a, b, c : \mathbb R$: $a \le a \sqcup b$, $b \le a \sqcup b$, and $a \le c \to b \le c \to a \sqcup b \le c$; $a \sqcap b \le a$, $a \sqcap b \le b$, and $a \le b \to a \le c \to a \le b \sqcap c$; and $(a \sqcup b) \sqcap (a \sqcup c) \le a \sqcup (b \sqcap c)$.
@@ -195,7 +195,7 @@ Facts about the order on $\mathbb R$ are the [order on ℝ](#type-theory-theorem
 ::::
 
 (type-theory-theorem-real-field)=
-::::{prf:theorem} The laws in Real.instField
+::::{prf:theorem} The laws in Real.instField {topics}`Real number; field in Lean`
 :enumerated: false
 
 For all $a : \mathbb R$, every rational $q$ and every nonnegative rational $p$: $a \ne 0 \to a \cdot a^{-1} = 1$; $0^{-1} = 0$; $\mathtt{ratCast}\,q = \mathtt{intCast}\,q.\mathrm{num} / \mathtt{natCast}\,q.\mathrm{den}$; and $\mathtt{nnratCast}\,p = \mathtt{natCast}\,p.\mathrm{num} / \mathtt{natCast}\,p.\mathrm{den}$.
@@ -274,7 +274,7 @@ The laws, including `ratCast_def` and `nnratCast_def`, are [the laws in Real.ins
 ::::
 
 (type-theory-theorem-real-strict-ordered-ring)=
-::::{prf:theorem} Real.instIsStrictOrderedRing
+::::{prf:theorem} Real.instIsStrictOrderedRing {topics}`Real number; ordered field, Ordered field; the real numbers`
 :enumerated: false
 
 $\mathbb R$, with the instances `CommRing ℝ` and `PartialOrder ℝ`, is a {term}`strict ordered ring <Strict ordered ring in Lean>`.
@@ -290,7 +290,7 @@ Mathlib applies [IsStrictOrderedRing.of_mul_pos](#type-theory-lemma-strict-order
 The proofs that $\mathbb R$ is [Archimedean](#type-theory-theorem-real-archimedean) and has [least upper bounds](#type-theory-theorem-real-least-upper-bound) compare real numbers with the terms of a sequence. [le_mk_of_forall_le and mk_le_of_forall_le](#type-theory-lemma-real-bounds-from-cauchy-sequence) say that a real number that is eventually below the terms of a sequence $f$ of rationals is below $\mathtt{Real.mk}\,f$, and likewise for above.
 
 (type-theory-lemma-real-bounds-from-cauchy-sequence)=
-::::{prf:lemma} le_mk_of_forall_le, mk_le_of_forall_le
+::::{prf:lemma} le_mk_of_forall_le, mk_le_of_forall_le {topics}`Real number; bounds from a Cauchy sequence in Lean`
 :enumerated: false
 
 For every $x : \mathbb R$ and every $f$ in `CauSeq ℚ abs`: if $x \le \mathtt{ratCast}\,(f\,j)$ for all $j$ from some index on, then $x \le \mathtt{Real.mk}\,f$; and if $\mathtt{ratCast}\,(f\,j) \le x$ for all $j$ from some index on, then $\mathtt{Real.mk}\,f \le x$.
@@ -308,7 +308,7 @@ Facts about the order on $\mathbb R$ are the [order on ℝ](#type-theory-theorem
 ::::
 
 (type-theory-theorem-real-archimedean)=
-::::{prf:theorem} Real.instArchimedean
+::::{prf:theorem} Real.instArchimedean {topics}`Archimedean property; of the real numbers in Lean`
 :enumerated: false
 
 $\mathbb R$ is {term}`Archimedean <Archimedean in Lean>`.
@@ -337,7 +337,7 @@ Mathlib defines `Archimedean.floorRing ℝ` as `FloorRing.ofBounded ℝ exists_n
 Every nonempty set of real numbers with an upper bound has a least upper bound. Mathlib proves it, [Real.exists_isLUB](#type-theory-theorem-real-least-upper-bound), by computing with floors, defines `sSup` and `sInf` from it, and so makes $\mathbb R$ a {term}`conditionally complete linear order <Conditionally complete linear order in Lean>`.
 
 (type-theory-theorem-real-least-upper-bound)=
-::::{prf:theorem} Real.exists_isLUB
+::::{prf:theorem} Real.exists_isLUB {topics}`Real number; completeness, Least upper bound; existence`
 :enumerated: false
 
 Every nonempty set $s$ of real numbers that is bounded above has a least upper bound: there is $x$ with `IsLUB s x`.
@@ -382,7 +382,7 @@ The definition uses the proof that a least upper bound exists, [Real.exists_isLU
 ::::
 
 (type-theory-theorem-real-supremum-and-infimum)=
-::::{prf:theorem} Real.isLUB_sSup, Real.isGLB_sInf, and the two unbounded cases
+::::{prf:theorem} Real.isLUB_sSup, Real.isGLB_sInf, and the two unbounded cases {topics}`Real supremum in Lean; laws, Real infimum in Lean; laws`
 :enumerated: false
 
 For every set $s$ of real numbers: if $s$ is nonempty and bounded above, then `IsLUB s (sSup s)`; if $s$ is nonempty and bounded below, then `IsGLB s (sInf s)`; if $s$ is not bounded above, then `sSup s = sSup ∅`; and if $s$ is not bounded below, then `sInf s = sInf ∅`.
@@ -412,4 +412,4 @@ The laws for `sSup` and `sInf` are [Real.isLUB_sSup, Real.isGLB_sInf, and the tw
 :::
 ::::
 
-Every part of the goal is now in place. A {term}`real number <Real number in Lean>` is a Cauchy sequence of rationals, up to sequences that tend to zero, wrapped in the structure `Real`. The instances above make it a {term}`field <Field in Lean>` ([real field](#type-theory-def-real-field)), a {term}`linear order <Linear order in Lean>` ([real linear order](#type-theory-def-real-linear-order)), a {term}`strict ordered ring <Strict ordered ring in Lean>` ([ℝ is a strict ordered ring](#type-theory-theorem-real-strict-ordered-ring)), and a {term}`conditionally complete linear order <Conditionally complete linear order in Lean>` ([real conditionally complete linear order](#type-theory-def-real-conditionally-complete-linear-order)). Together these four facts are what Mathlib means by $\mathbb R$: a complete ordered field.
+Every part of the construction is now in place. A {term}`real number <Real number in Lean>` is a Cauchy sequence of rationals, up to sequences that tend to zero, wrapped in the structure `Real`. The instances above make it a {term}`field <Field in Lean>` ([real field](#type-theory-def-real-field)), a {term}`linear order <Linear order in Lean>` ([real linear order](#type-theory-def-real-linear-order)), a {term}`strict ordered ring <Strict ordered ring in Lean>` ([ℝ is a strict ordered ring](#type-theory-theorem-real-strict-ordered-ring)), and a {term}`conditionally complete linear order <Conditionally complete linear order in Lean>` ([real conditionally complete linear order](#type-theory-def-real-conditionally-complete-linear-order)). Together these four facts are what Mathlib means by $\mathbb R$: a complete ordered field.

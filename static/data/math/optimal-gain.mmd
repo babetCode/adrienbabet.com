@@ -1,7 +1,7 @@
 %% The optimal gain for blending two estimates with independent errors: the variance
 %% Var((1 − a) X + a Y) = v(a) := (1 − a)² P + a² R is smallest exactly at a = P / (P + R),
-%% where it is P R / (P + R), below both P and R. It rests on the goal of the Probabilities
-%% chapter's Means and variances page, whose nodes it uses are drawn in their own box.
+%% where it is P R / (P + R), below both P and R. It rests on the variance of a
+%% combination, from the Probabilities chapter's Means and variances page, drawn in its own box.
 %% assumes: interface.mmd
 %% Drawn by the zoomable Mermaid widget (static/widgets/mermaid/) on
 %% sites/math/kalman/optimal-gain.md.
@@ -45,7 +45,7 @@ flowchart TB
   end
 
   subgraph X_PROBABILITIES["From the Probabilities chapter"]
-    PR_GOAL{{"Var(aX + bY) = a² Var(X) + b² Var(Y) for independent X, Y ∈ L²(μ),<br/>a probability measure μ and real numbers a and b"}}
+    PR_GOAL(["Variance of a combination of independent random variables: Var(aX + bY) = a² Var(X) + b² Var(Y) for independent X, Y ∈ L²(μ),<br/>a probability measure μ and real numbers a and b"])
     PR_VAR["variance: Var(X) := ∫ (X − E X)² dμ"]
     PR_INDEP["independent functions X, Y: μ(X⁻¹[A] ∩ Y⁻¹[B]) = μ(X⁻¹[A]) μ(Y⁻¹[B]) for Borel A, B"]
     PR_L2["square-integrable function: X ∈ L²(μ) when ∫ X² dμ #lt; ∞"]
@@ -65,7 +65,7 @@ flowchart TB
   classDef goal fill:#ffe082,stroke:#b26a00,stroke-width:3px,color:#111
   classDef iface fill:#f1e6fb,stroke:#6a3d9a,stroke-width:2px,color:#111
   classDef ext fill:#fff3e0,stroke:#b26a00,stroke-dasharray:4 3,color:#111
-  class GO,PR_GOAL goal
-  class THM_BELOW,THM_MINVAL,THM_UNIQUE,THM_OPTGAIN,THM_EXCESS,THM_VARBLEND thm
+  class GO goal
+  class PR_GOAL,THM_BELOW,THM_MINVAL,THM_UNIQUE,THM_OPTGAIN,THM_EXCESS,THM_VARBLEND thm
   class BLENDVAR,MI_PROB,PR_VAR,PR_INDEP,PR_L2,IF_DIV,IF_POWER defn
   class IF_RFIELD,IF_LOGIC iface

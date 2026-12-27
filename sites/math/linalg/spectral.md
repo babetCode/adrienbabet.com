@@ -1,9 +1,9 @@
 ---
 title: "The spectral theorem"
-subtitle: Eigenvalues of symmetric matrices, orthogonal diagonalization, and square roots of positive semidefinite matrices
+subtitle: Eigenvalues, orthogonal diagonalization of symmetric matrices, matrix square roots, and the singular value decomposition
 label: page-spectral-theorem
 # subject: Linear algebra
-description: "Eigenvalues and eigenvectors, orthogonal matrices and Householder reflections, the existence of an eigenvector of every symmetric matrix by the extreme value theorem, the spectral theorem M = QΛQᵀ, and the unique positive semidefinite square root of a positive semidefinite matrix, with the inverse square root that whitens noise."
+description: "Eigenvalues, eigenvectors and the characteristic polynomial; orthogonal matrices and Householder reflections; an eigenvector of every symmetric matrix by the extreme value theorem; the spectral theorem M = QΛQᵀ; the unique positive semidefinite square root of a positive semidefinite matrix, with the inverse square root that whitens noise; and the singular value decomposition A = UΣVᵀ."
 ---
 
 Every symmetric matrix acts on space by stretching it along perpendicular directions: in suitable coordinates it is a diagonal matrix. This is the spectral theorem. The Kalman derivations use it for one thing: to take the square root of a covariance matrix. Chiani, Petris and Win reduce noise with a general covariance $R_n$ to noise with covariance $I$ by multiplying by $R_n^{-1/2}$, which they call whitening [@chiani-simple-derivation, Tool 1], and Masnadi-Shirazi, Masnadi-Shirazi and Dastgheib use $P^{1/2}$ to weight an estimation error [@masnadi-shirazi-step-by-step, Theorem 5.3]. A number has a square root when it is nonnegative; a matrix has one when it is positive semidefinite, and the spectral theorem is how we find it. {topics}`Symmetric matrix, Covariance matrix; square root`
@@ -29,6 +29,24 @@ Every symmetric matrix acts on space by stretching it along perpendicular direct
 ::::
 
 For example, $\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix} \begin{bmatrix} 1 \\ 1 \end{bmatrix} = 3 \begin{bmatrix} 1 \\ 1 \end{bmatrix}$ and $\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix} \begin{bmatrix} 1 \\ -1 \end{bmatrix} = 1 \begin{bmatrix} 1 \\ -1 \end{bmatrix}$, so this matrix has eigenvalues $3$ and $1$, with perpendicular eigenvectors. The robot's $F$ has only the eigenvalue $1$, and its eigenvectors are the nonzero multiples of $e_1$: a constant velocity is not changed by the motion only when it is $0$.
+
+The equation $Mv = \lambda v$ says that $(M - \lambda I)v = 0$, so the eigenvalues can be found from a determinant.
+
+(lemma-characteristic-polynomial)=
+::::{prf:lemma} Eigenvalues are roots {topics}`Eigenvalue; as a root, Characteristic polynomial, Determinant; and eigenvalues`
+:enumerated: false
+
+For $n \ge 1$ and $M \in \mathbb R^{n \times n}$, a real number $\lambda$ is an {term}`eigenvalue` of $M$ exactly when $\det(M - \lambda I_n) = 0$ ({term}`determinant`, {term}`identity matrix`).
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+By the [Laws of products](#theorem-matrix-multiplication-laws), $\lambda$ is an eigenvalue exactly when $(M - \lambda I)v = 0$ for some $v \neq 0$. By [Tests for invertibility](#theorem-invertible-matrices), this holds exactly when $M - \lambda I$ is not {term}`invertible <Invertible matrix>`, which holds exactly when its determinant is $0$, by part 3 of [Determinants of products](#theorem-determinant-product).
+:::
+::::
+
+For $n = 2$, $\det \begin{bmatrix} a - \lambda & b \\ c & d - \lambda \end{bmatrix} = \lambda^2 - (a + d) \lambda + (ad - bc)$, which is $(\lambda - 3)(\lambda - 1)$ for the matrix above. In general, $\det(M - \lambda I)$ is a polynomial in $\lambda$ of degree $n$, the *characteristic polynomial* of $M$. It need not have real roots: for the rotation $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$ it is $\lambda^2 + 1$, and a quarter turn has no real eigenvector. For symmetric matrices, the next sections show that this cannot happen.
 
 (def-orthogonal-matrix)=
 ::::{div}
@@ -197,3 +215,38 @@ For a {term}`positive definite matrix` $R$, $R^{-1/2}$ is symmetric and positive
 $R^{1/2}$ is positive definite by [Square roots of positive semidefinite matrices](#theorem-psd-square-root), so it is invertible with a positive definite inverse, by [Positive definite matrices are invertible](#theorem-positive-definite-invertible). Then $R^{-1/2} R^{-1/2} = (R^{1/2} R^{1/2})^{-1} = R^{-1}$, by part 3 of [Laws of the inverse](#lemma-inverse-laws), and $R^{-1/2} R R^{-1/2} = R^{-1/2} R^{1/2} R^{1/2} R^{-1/2} = I$.
 :::
 ::::
+
+## The singular value decomposition
+
+The spectral theorem is about symmetric matrices. For every other matrix, also one that is not square, there is a similar statement with two orthogonal matrices instead of one: the matrix takes some perpendicular directions to perpendicular directions, and stretches each of them by a factor.
+
+(def-singular-value)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-singular value
+```
+:::
+::::
+
+(theorem-singular-value-decomposition)=
+::::{prf:theorem} The singular value decomposition {topics}`Singular value decomposition, Orthogonal matrix; in the singular value decomposition, Rank; and singular values`
+:enumerated: false
+
+For every $A \in \mathbb R^{m \times n}$ with $m, n \ge 1$, there are {term}`orthogonal matrices <Orthogonal matrix>` $U \in \mathbb R^{m \times m}$ and $V \in \mathbb R^{n \times n}$ and a matrix $\Sigma \in \mathbb R^{m \times n}$ with $\Sigma_{ii} \ge 0$ and $\Sigma_{ij} = 0$ for $i \neq j$, such that $A = U \Sigma V^\top$ ({term}`matrix transpose`). Each $\Sigma_{ii}$ is a {term}`singular value` of $A$, every singular value that is not $0$ is one of them, and $\operatorname{rank} A$ is the number of $i$ with $\Sigma_{ii} \neq 0$ ({term}`rank`).
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+*Existence.* We use induction on the smaller of $m$ and $n$. If $A = 0$, take $\Sigma := 0$ and identity matrices. Otherwise $A^\top A$ is symmetric, and by [Symmetric matrices have eigenvectors](#theorem-symmetric-eigenvector) some $q$ with $\|q\| = 1$ has $A^\top A q = \lambda q$, where $\lambda = q^\top A^\top A q = \|Aq\|^2$ is the largest value of $\|Ax\|^2$ for $\|x\| = 1$ ({term}`Euclidean norm`). Since $A \neq 0$, some $e_j$ has $A e_j \neq 0$, so $\lambda > 0$. Let $\sigma := \sqrt{\lambda}$ and $u := \frac{1}{\sigma} A q$ ({term}`square root`). Then $\|u\| = 1$, $Aq = \sigma u$ and $A^\top u = \frac{1}{\sigma} \lambda q = \sigma q$.
+
+By [Householder reflections](#lemma-householder), some symmetric orthogonal $G$ and $H$ have $G e_1 = u$ and $H e_1 = q$, so $G u = e_1$ and $H q = e_1$. Then $G A H e_1 = G A q = \sigma e_1$ and $(GAH)^\top e_1 = H A^\top u = \sigma e_1$. So the first column of $GAH$ is $\sigma e_1$ and its first row is $\sigma$ followed by zeros. If $m = 1$ or $n = 1$, then $\Sigma := GAH$, $U := G$ and $V := H$ work. Otherwise $GAH = \begin{bmatrix} \sigma & 0 \\ 0 & A' \end{bmatrix}$ ({term}`block matrix`), and the induction hypothesis gives $A' = U' \Sigma' V'^\top$. Let $U := G \begin{bmatrix} 1 & 0 \\ 0 & U' \end{bmatrix}$, $\Sigma := \begin{bmatrix} \sigma & 0 \\ 0 & \Sigma' \end{bmatrix}$ and $V := H \begin{bmatrix} 1 & 0 \\ 0 & V' \end{bmatrix}$. By [Orthogonal matrices](#lemma-orthogonal-matrices), $U$ and $V$ are orthogonal, and $U \Sigma V^\top = G (GAH) H = A$, by part 2 of [Products with block matrices](#lemma-block-vector-products).
+
+*Singular values.* $A^\top A = V \Sigma^\top \Sigma V^\top$, and $\Sigma^\top \Sigma$ is {term}`diagonal <Diagonal matrix>` with entries $\Sigma_{ii}^2$ for $i \le m$ and $0$ for $i > m$. So $A^\top A - \lambda I = V (\Sigma^\top \Sigma - \lambda I) V^\top$, and by [Eigenvalues are roots](#lemma-characteristic-polynomial) and [Tests for invertibility](#theorem-invertible-matrices), the eigenvalues of $A^\top A$ are the diagonal entries of $\Sigma^\top \Sigma$: a diagonal matrix is invertible exactly when none of its diagonal entries is $0$. Taking square roots gives the claims.
+
+*Rank.* $U$ and $V^\top$ are invertible, so $\operatorname{rank} A = \operatorname{rank} \Sigma$, by [The rank of a product](#theorem-rank-of-products). The column space of $\Sigma$ is the {term}`span` of the $e_i$ with $\Sigma_{ii} \neq 0$, which are {term}`linearly independent`.
+:::
+::::
+
+For example, $\begin{bmatrix} 0 & 2 \\ 1 & 0 \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} \begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix} \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$, so the singular values are $2$ and $1$: the unit circle becomes an ellipse with half-axes of these lengths.

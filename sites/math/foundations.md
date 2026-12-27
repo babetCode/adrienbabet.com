@@ -26,7 +26,7 @@ Two words of the interface, set and function, are primitive notions: the interfa
 
 An item belongs in the interface only if the foundations prove it in different ways. A fact that follows from other items in the same way over either foundation belongs above the interface, in the chapter that needs it, where it is proved once. Limits of sequences, for example, follow from [ℝ is complete](#interface-real-completeness) by the same proof in both, so they belong to the Real analysis chapter and not here.
 
-Both foundations are classical: ZFC is a theory in classical logic, and Lean proves [excluded middle](#type-theory-theorem-excluded-middle) from its axiom of choice, [Classical.choice](#type-theory-axiom-choice). That is why the interface can include [Excluded middle](#interface-excluded-middle). Both foundations also have the axiom of choice. The later chapters need only a weak form of it, [Countable choice](#interface-countable-choice), which picks one element from each set of a sequence of nonempty sets: the [Real analysis](#page-real-analysis) chapter uses it to pick points that approach a supremum, and the construction of Lebesgue measure that the [Measure and integration](#page-measure-and-integration) chapter cites uses it to pick covers. So it is an item, and only foundations with countable choice prove those chapters.
+Both foundations are classical: ZFC is a theory in classical logic, and Lean proves [excluded middle](#type-theory-theorem-excluded-middle) from its axiom of choice, [Classical.choice](#type-theory-axiom-choice). That is why the interface can include [Excluded middle](#interface-excluded-middle). Both foundations also have the axiom of choice. The later chapters need only a weak form of it, [Countable choice](#interface-countable-choice), which picks one element from each set of a sequence of nonempty sets: the [Real analysis](#page-real-analysis) chapter uses it to pick points that approach a supremum, and the [Measure and integration](#page-measure-and-integration) chapter uses it to pick covers in the construction of Lebesgue measure. So it is an item, and only foundations with countable choice prove those chapters.
 
 The interface is written in the ordinary language of sets, functions and numbers, as the later chapters are, and each foundation proves its items as they are stated here. Set theory reads that language as it stands. Type theory reads a set as a type, and a subset of a set as one of Mathlib's sets of elements of a type, which it turns into a type of its own when a subset is used as a set ([Subsets are sets](#interface-subsets)).
 
@@ -500,7 +500,7 @@ Each item below is stated once and proved twice, and each says where each founda
 ### Logic
 
 (interface-classical-logic)=
-:::{prf:assumption} Classical logic
+:::{prf:assumption} Classical logic {topics}`Classical logic; in the interface`
 :enumerated: false
 % lean: True, False, Not, And, Or, Iff, Exists, Classical.em
 
@@ -510,7 +510,7 @@ Statements are built from $\lnot$, $\land$, $\lor$, $\to$, $\leftrightarrow$, $\
 :::
 
 (interface-equality)=
-:::{prf:assumption} Equality
+:::{prf:assumption} Equality {topics}`Equality; in the interface`
 :enumerated: false
 % lean: Eq.symm, Eq.trans, congrArg, Eq.subst
 
@@ -520,7 +520,7 @@ For all objects $a$, $b$ and $c$: $a = a$; $a = b$ implies $b = a$; $a = b$ and 
 :::
 
 (interface-excluded-middle)=
-:::{prf:assumption} Excluded middle
+:::{prf:assumption} Excluded middle {topics}`Excluded middle; in the interface`
 :enumerated: false
 % lean: Classical.em
 
@@ -530,7 +530,7 @@ For every statement $p$, $p \lor \lnot p$.
 :::
 
 (interface-definition-by-cases)=
-:::{prf:assumption} Definition by cases
+:::{prf:assumption} Definition by cases {topics}`Definition by cases; in the interface`
 :enumerated: false
 % lean: ite, Classical.propDecidable, dite_eq_left, dite_eq_right, ite_eq_left, ite_eq_right
 
@@ -542,7 +542,7 @@ For every statement $p$ and all elements $a$ and $b$ of a {term}`set <Set>` $A$,
 ### Sets and functions
 
 (interface-sets)=
-:::{prf:assumption} Sets
+:::{prf:assumption} Sets {topics}`Set; in the interface, Subset; given by a property`
 :enumerated: false
 % lean: Set.ext, Set.mem_ofPred
 
@@ -552,7 +552,7 @@ For every {term}`set <Set>` $A$ and every property $p$ of elements of $A$, there
 :::
 
 (interface-functions-from-rules)=
-:::{prf:assumption} Functions from rules
+:::{prf:assumption} Functions from rules {topics}`Function; from a rule`
 :enumerated: false
 % lean: Classical.choose, Classical.choose_spec
 
@@ -562,7 +562,7 @@ For all {term}`sets <Set>` $A$ and $B$ and every property $R$ of an element of $
 :::
 
 (interface-function-extensionality)=
-:::{prf:assumption} Function extensionality
+:::{prf:assumption} Function extensionality {topics}`Function extensionality; in the interface`
 :enumerated: false
 % lean: funext
 
@@ -572,7 +572,7 @@ For all functions $f$ and $g$ from a {term}`set <Set>` $A$ to a set $B$: if $f(x
 :::
 
 (interface-subsets)=
-:::{prf:assumption} Subsets are sets
+:::{prf:assumption} Subsets are sets {topics}`Subset; as a set, Function; restriction`
 :enumerated: false
 % lean: Set.Elem, Subtype, Set.restrict
 
@@ -582,7 +582,7 @@ Every {term}`subset` $S$ of a {term}`set <Set>` $A$ is itself a set, whose eleme
 :::
 
 (interface-power-sets)=
-:::{prf:assumption} Power sets
+:::{prf:assumption} Power sets {topics}`Power set; in the interface`
 :enumerated: false
 % lean: Set
 
@@ -592,7 +592,7 @@ For every {term}`set <Set>` $A$, there is a {term}`power set` $\mathcal P(A)$ of
 :::
 
 (interface-function-sets)=
-:::{prf:assumption} Function sets
+:::{prf:assumption} Function sets {topics}`Function set; in the interface`
 :enumerated: false
 
 For all {term}`sets <Set>` $A$ and $B$, there is a {term}`function set` $B^A$: a set whose elements are exactly the {term}`functions <Function>` $A \to B$.
@@ -601,7 +601,7 @@ For all {term}`sets <Set>` $A$ and $B$, there is a {term}`function set` $B^A$: a
 :::
 
 (interface-one-element-set)=
-:::{prf:assumption} A one-element set
+:::{prf:assumption} A one-element set {topics}`One-element set; in the interface`
 :enumerated: false
 % lean: Unit, PUnit.unit
 
@@ -611,7 +611,7 @@ Some {term}`set <Set>` has {term}`exactly one element <One-element set>`.
 :::
 
 (interface-disjoint-unions)=
-:::{prf:assumption} Disjoint unions
+:::{prf:assumption} Disjoint unions {topics}`Disjoint union; in the interface`
 :enumerated: false
 % lean: Sum, Sum.elim, Sum.inl.inj, Sum.inr.inj, Sum.inl_ne_inr
 
@@ -621,7 +621,7 @@ For all {term}`sets <Set>` $A$ and $B$, there is a {term}`disjoint union` $A \sq
 :::
 
 (interface-countable-choice)=
-:::{prf:assumption} Countable choice
+:::{prf:assumption} Countable choice {topics}`Countable choice; in the interface, Axiom of choice; countable choice`
 :enumerated: false
 % lean: Classical.choice, Classical.choose, Classical.choose_spec
 
@@ -633,7 +633,7 @@ For every {term}`set <Set>` $X$ and every {term}`family` $(A_n)_{n \in \mathbb N
 ### Numbers
 
 (interface-natural-numbers)=
-:::{prf:assumption} The natural numbers
+:::{prf:assumption} The natural numbers {topics}`Natural number; in the interface, Recursion; in the interface, Mathematical induction; in the interface`
 :enumerated: false
 % lean: Nat, Nat.rec, Nat.add_succ, Nat.mul_succ, Nat.add_assoc, Nat.add_comm, Nat.mul_assoc, Nat.mul_comm, Nat.left_distrib, Nat.le_total, Nat.zero_le, Nat.add_le_add_right, Nat.mul_le_mul_right
 
@@ -643,7 +643,7 @@ There is a {term}`set <Set>` $\mathbb N$ of {term}`natural numbers <Natural numb
 :::
 
 (interface-real-ordered-field)=
-:::{prf:assumption} ℝ is an ordered field
+:::{prf:assumption} ℝ is an ordered field {topics}`Real number; ordered field, Ordered field; the real numbers`
 :enumerated: false
 % lean: Real.commRing, Real.partialOrder, Real.linearOrder, Real.instField, Real.instIsStrictOrderedRing
 
@@ -653,7 +653,7 @@ There is an {term}`ordered field` $\mathbb R$.
 :::
 
 (interface-real-completeness)=
-:::{prf:assumption} ℝ is complete
+:::{prf:assumption} ℝ is complete {topics}`Real number; completeness, Complete ordered field; the real numbers, Least upper bound; existence`
 :enumerated: false
 % lean: Real.exists_isLUB
 
@@ -665,7 +665,7 @@ Every {term}`nonempty <Nonempty set>` {term}`subset` of $\mathbb R$ that is {ter
 ### Finite sums
 
 (interface-finite-sums-well-defined)=
-:::{prf:assumption} Finite sums are well defined
+:::{prf:assumption} Finite sums are well defined {topics}`Finite sum; is well defined`
 :enumerated: false
 % lean: Finset.sum, Multiset.sum, List.Perm.foldr_eq, Equiv.sum_comp, Fintype.card_congr, Fintype.card_fin
 
@@ -675,7 +675,7 @@ Let $S$ be a {term}`finite set`, and let $e$ from $\{k \in \mathbb N : k < n\}$ 
 :::
 
 (interface-finite-disjoint-unions)=
-:::{prf:assumption} Finite disjoint unions
+:::{prf:assumption} Finite disjoint unions {topics}`Finite set; disjoint union`
 :enumerated: false
 % lean: instFintypeSum
 
@@ -685,7 +685,7 @@ For all {term}`finite sets <Finite set>` $A$ and $B$, the {term}`disjoint union`
 :::
 
 (interface-finite-sum-laws)=
-:::{prf:assumption} Laws of finite sums
+:::{prf:assumption} Laws of finite sums {topics}`Finite sum; laws`
 :enumerated: false
 % lean: Finset.sum_add_distrib, Finset.sum_neg_distrib, Finset.sum_sub_distrib, Finset.mul_sum, Finset.sum_mul, Finset.sum_const_zero, Finset.sum_comm, Finset.sum_congr
 
@@ -701,7 +701,7 @@ For a {term}`commutative ring` $R$, all {term}`finite sets <Finite set>` $S$ and
 :::
 
 (interface-sums-over-disjoint-unions)=
-:::{prf:assumption} Sums over a disjoint union
+:::{prf:assumption} Sums over a disjoint union {topics}`Finite sum; over a disjoint union`
 :enumerated: false
 % lean: Fintype.sum_sum_type
 
@@ -711,7 +711,7 @@ For {term}`finite sets <Finite set>` $A$ and $B$, a {term}`commutative ring` $R$
 :::
 
 (interface-picking-one-term)=
-:::{prf:assumption} Picking one term
+:::{prf:assumption} Picking one term {topics}`Finite sum; picking one term`
 :enumerated: false
 % lean: Fintype.sum_ite_eq, Fintype.sum_ite_eq'
 

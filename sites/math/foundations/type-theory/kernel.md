@@ -6,7 +6,7 @@ label: page-type-theory-kernel
 description: "What the Lean kernel provides (universes, dependent functions, inductive types, definitional equality and quotients), the logical connectives, Booleans and decidability that Lean's core library builds on them, and the three axioms, Quot.sound, propext and Classical.choice, with function extensionality and the law of excluded middle that they prove."
 ---
 
-## Primitives: the Lean kernel
+## Primitives: the Lean kernel {topics}`Lean kernel, Inductive type, Dependent function type`
 
 Lean checks every definition and proof with a small program, its kernel. Everything in this chapter is built from five things the kernel provides. They are accepted without definition, so they have no definition boxes and no proofs.
 
@@ -41,7 +41,7 @@ Lean's core library defines equality, the logical connectives and the Booleans a
 Every rule for equality follows from its recursor.
 
 (type-theory-lemma-equality-laws)=
-::::{prf:lemma} Equality laws
+::::{prf:lemma} Equality laws {topics}`Equality; in Lean`
 :enumerated: false
 
 For all types $\alpha$ and $\beta$, all $a, b, c : \alpha$, every function $f : \alpha \to \beta$ and every type $P\,x$ for each $x : \alpha$:
@@ -248,7 +248,7 @@ A proof of $p$, or of its negation, therefore decides $p$.
 ::::
 
 (type-theory-lemma-if-then-else)=
-::::{prf:lemma} dite_eq_left, dite_eq_right, ite_eq_left, ite_eq_right
+::::{prf:lemma} dite_eq_left, dite_eq_right, ite_eq_left, ite_eq_right {topics}`Definition by cases; in Lean`
 :enumerated: false
 
 For every {term}`decidable proposition <Decidable proposition in Lean>` $c$ and all $t : c \to \alpha$ and $e : \lnot c \to \alpha$: for every proof $h$ of $c$, `dite c t e` $= t\,h$ (`dite_eq_left`), and for every proof $h$ of $\lnot c$, `dite c t e` $= e\,h$ (`dite_eq_right`). For all $a, b : \alpha$, $c$ implies (`if c then a else b`) $= a$ (`ite_eq_left`), and $\lnot c$ implies (`if c then a else b`) $= b$ (`ite_eq_right`).
@@ -343,7 +343,7 @@ By the kernel's computation rule, `Quotient.lift f h ⟦a⟧ ≡ f a`. Lean's th
 The kernel's computation rule says only how a lifted function acts on `Quot.mk r a`. It says nothing about when two elements of `Quot r` are equal. Two axioms fill that gap.
 
 (type-theory-axiom-quotient-soundness)=
-:::{prf:axiom} Quot.sound
+:::{prf:axiom} Quot.sound {topics}`Quotient in Lean; axiom`
 :enumerated: false
 
 For every relation $r$ on a type $\alpha$ and all $a, b : \alpha$, if $r\,a\,b$, then `Quot.mk r a = Quot.mk r b`.
@@ -352,7 +352,7 @@ For every relation $r$ on a type $\alpha$ and all $a, b : \alpha$, if $r\,a\,b$,
 The Quot.sound axiom above is what makes related elements equal in a quotient. Every law on $\mathbb R$ uses it, because two Cauchy sequences with the same limit give the same real number only through it. It also proves function extensionality, [funext](#type-theory-theorem-function-extensionality) below.
 
 (type-theory-axiom-propositional-extensionality)=
-:::{prf:axiom} propext
+:::{prf:axiom} propext {topics}`Propositional extensionality`
 :enumerated: false
 
 For all propositions $a$ and $b$, if $a \leftrightarrow b$, then $a = b$.
@@ -361,7 +361,7 @@ For all propositions $a$ and $b$, if $a \leftrightarrow b$, then $a = b$.
 The propext axiom lets us lift a function whose values are propositions to a quotient, as in the proof of [Quotient.eq](#type-theory-lemma-quotient-equality) below. Later propext lifts the order on Cauchy sequences to $\mathbb R$, in [the lemma that $<$ respects $\approx$](#type-theory-lemma-order-respects-equivalence). Quotient.eq itself is stated in Mathlib, though its two directions are Lean core's `Quotient.sound` and `Quotient.exact`.
 
 (type-theory-lemma-quotient-equality)=
-::::{prf:lemma} Quotient.eq
+::::{prf:lemma} Quotient.eq {topics}`Quotient in Lean; equal classes`
 :enumerated: false
 
 For every {term}`setoid <Setoid in Lean>` $s$ on a type $\alpha$ and all $a, b : \alpha$, `⟦a⟧ = ⟦b⟧` in the {term}`quotient <Quotient in Lean>` `Quotient s` if and only if $a \approx b$.
@@ -416,7 +416,7 @@ The proofs written `_` in the two maps are where [Quot.sound](#type-theory-axiom
 Two functions that agree at every argument are equal. Lean derives that from the quotient axiom.
 
 (type-theory-theorem-function-extensionality)=
-::::{prf:theorem} funext
+::::{prf:theorem} funext {topics}`Function extensionality; in Lean`
 :enumerated: false
 
 For every type $\alpha$, every type $\beta\,x$ for each $x : \alpha$, and all $f, g : (x : \alpha) \to \beta\,x$: if $f\,x = g\,x$ for every $x : \alpha$, then $f = g$.
@@ -447,7 +447,7 @@ The third axiom picks an element of a type that is known to have one.
 ::::
 
 (type-theory-axiom-choice)=
-:::{prf:axiom} Classical.choice
+:::{prf:axiom} Classical.choice {topics}`Axiom of choice; in Lean`
 :enumerated: false
 
 For every type $\alpha$, `Classical.choice : Nonempty α → α`.
@@ -478,7 +478,7 @@ The proof that `{x // p x}` is a nonempty type comes from $h$ by the recursor of
 Mathlib's floor function on $\mathbb R$ is `Classical.choose` of [exists_floor′](#type-theory-lemma-floor-exists), and the proof of exists_floor′ picks an upper bound with `Classical.indefiniteDescription`.
 
 (type-theory-lemma-choose-specification)=
-::::{prf:lemma} Classical.choose_spec
+::::{prf:lemma} Classical.choose_spec {topics}`Classical choose in Lean; law`
 :enumerated: false
 
 For every predicate $p$ on a type $\alpha$ and every proof $h$ of $\exists x, p\,x$, $p\,(\texttt{Classical.choose}\ h)$.
@@ -494,7 +494,7 @@ By the definition of {term}`Classical.choose <Classical choose in Lean>`, `Class
 A rule that gives each $a : A$ exactly one $b : B$ with $R\,a\,b$ becomes a function this way: for each $a$, the rule gives a proof $h_a$ of $\exists b, R\,a\,b$, and $f := a \mapsto$ `Classical.choose` $h_a$ has $R\,a\,(f\,a)$ for every $a$ by Classical.choose_spec. This proves the item [Functions from rules](#interface-functions-from-rules) of the interface. In type theory the step needs the axiom of choice, even though $b$ is unique: the recursor of the {term}`existential quantifier <Existential quantifier in Lean>` can only produce proofs, so nothing but Classical.choose turns a proof of $\exists b, R\,a\,b$ into an element of $B$.
 
 (type-theory-theorem-excluded-middle)=
-::::{prf:theorem} Classical.em
+::::{prf:theorem} Classical.em {topics}`Excluded middle; in Lean, Classical logic; in Lean`
 :enumerated: false
 
 For every proposition $p$, $p \lor \lnot p$.

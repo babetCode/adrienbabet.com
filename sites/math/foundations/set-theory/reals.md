@@ -42,7 +42,7 @@ A cut can be pictured as the set of the rational numbers below a real number. Th
 We write $\le$ for the non-strict order of this order. Then $\alpha \le \beta$ if and only if $\alpha \subseteq \beta$, by the definitions of $<$ and of {term}`equality <Equality in ZFC>`. Every element of a cut lies below every rational number outside it.
 
 (set-theory-lemma-cuts-below-complements)=
-::::{prf:lemma} Cuts lie below their complements
+::::{prf:lemma} Cuts lie below their complements {topics}`Dedekind cut in ZFC; laws`
 :enumerated: false
 
 For every cut $\alpha$, every $p \in \alpha$ and every $r \in \mathbb Q$ with $r \notin \alpha$: $p < r$ ({term}`Dedekind cut <Dedekind cut in ZFC>`).
@@ -76,7 +76,7 @@ The zero and the one of $\mathbb R$ are the cuts of $0$ and $1$.
 ::::
 
 (set-theory-lemma-zero-and-one-are-cuts)=
-::::{prf:lemma} Zero and one are cuts
+::::{prf:lemma} Zero and one are cuts {topics}`Dedekind cut in ZFC; zero and one`
 :enumerated: false
 
 $0^* \in \mathbb R$ and $1^* \in \mathbb R$ ({term}`zero <Real number zero in ZFC>`, {term}`one <Real number one in ZFC>`, {term}`real number <Real number in ZFC>`).
@@ -92,7 +92,7 @@ Every step uses [ℚ is an ordered field](#set-theory-theorem-rationals-ordered-
 The sum, the negative and the product of cuts are cuts, by the next three lemmas. Their proofs use the field laws of $\mathbb Q$.
 
 (set-theory-lemma-sums-of-cuts)=
-::::{prf:lemma} Sums of cuts
+::::{prf:lemma} Sums of cuts {topics}`Dedekind cut in ZFC; sums`
 :enumerated: false
 
 For all cuts $\alpha$ and $\beta$, the set $\{r \in \mathbb Q : r = p + q \text{ for some } p \in \alpha \text{ and some } q \in \beta\}$ is a cut ({term}`Dedekind cut <Dedekind cut in ZFC>`, {term}`addition on ℚ <Rational number addition in ZFC>`).
@@ -115,7 +115,7 @@ Every step uses [ℚ is an ordered field](#set-theory-theorem-rationals-ordered-
 ::::
 
 (set-theory-lemma-negatives-of-cuts)=
-::::{prf:lemma} Negatives of cuts
+::::{prf:lemma} Negatives of cuts {topics}`Dedekind cut in ZFC; negatives`
 :enumerated: false
 
 For every cut $\alpha$, the set $\{p \in \mathbb Q : -p - r \notin \alpha \text{ for some } r \in \mathbb Q \text{ with } 0 < r\}$ is a cut, and if $\alpha \le 0^*$, then it contains $0^*$ ({term}`Dedekind cut <Dedekind cut in ZFC>`, {term}`zero <Real number zero in ZFC>`, {term}`negation on ℚ <Rational number negation in ZFC>`).
@@ -142,7 +142,7 @@ If $\alpha \le 0^*$, then $\alpha \subseteq 0^*$, so no rational number $\ge 0$ 
 So, by [Negatives of cuts](#set-theory-lemma-negatives-of-cuts), $0^* \le -\alpha$ for every cut $\alpha \le 0^*$.
 
 (set-theory-lemma-products-of-cuts)=
-::::{prf:lemma} Products of cuts
+::::{prf:lemma} Products of cuts {topics}`Dedekind cut in ZFC; products`
 :enumerated: false
 
 For all cuts $\alpha$ and $\beta$ with $0^* \le \alpha$ and $0^* \le \beta$, the set $0^* \cup \{pq : p \in \alpha, q \in \beta, 0 \le p, 0 \le q\}$ is a cut ({term}`Dedekind cut <Dedekind cut in ZFC>`, {term}`zero <Real number zero in ZFC>`, {term}`order <Real number order in ZFC>`, {term}`multiplication on ℚ <Rational number multiplication in ZFC>`).
@@ -173,7 +173,7 @@ So $\alpha + \beta$ is a cut by [Sums of cuts](#set-theory-lemma-sums-of-cuts), 
 ## ℝ is an ordered field
 
 (set-theory-theorem-reals-ordered-field)=
-::::{prf:theorem} ℝ is an ordered field
+::::{prf:theorem} ℝ is an ordered field {topics}`Real number; ordered field, Ordered field; the real numbers`
 :enumerated: false
 
 $\mathbb R$, with zero $0^*$, one $1^*$ and the operations and order above, is an ordered integral domain in which every $\alpha \neq 0^*$ has an inverse ({term}`real number <Real number in ZFC>`, {term}`addition <Real number addition in ZFC>`, {term}`negation <Real number negation in ZFC>`, {term}`multiplication <Real number multiplication in ZFC>`, {term}`order <Real number order in ZFC>`, {term}`ordered integral domain <Ordered integral domain in ZFC>`).
@@ -216,7 +216,7 @@ With [Ordered fields from ordered integral domains](#set-theory-lemma-ordered-fi
 The interface's [least upper bound](#interface-def-least-upper-bound) of a set $S$ of real numbers is an upper bound $\sigma$ of $S$ with $\sigma \le \tau$ for every upper bound $\tau$ of $S$. For cuts, $\alpha \le \beta$ if and only if $\alpha \subseteq \beta$, so the least upper bound of a set of cuts is the smallest set that contains them all, their union.
 
 (set-theory-theorem-least-upper-bounds)=
-::::{prf:theorem} Least upper bounds in ZFC
+::::{prf:theorem} Least upper bounds in ZFC {topics}`Real number; completeness, Least upper bound; of a set of cuts`
 :enumerated: false
 
 Let $S \subseteq \mathbb R$ be nonempty, and let some $\beta \in \mathbb R$ have $\alpha \le \beta$ for every $\alpha \in S$. Then $\bigcup S$ is a cut; $\alpha \le \bigcup S$ for every $\alpha \in S$; and $\bigcup S \le \gamma$ for every $\gamma \in \mathbb R$ with $\alpha \le \gamma$ for every $\alpha \in S$ ({term}`real number <Real number in ZFC>`, {term}`order <Real number order in ZFC>`, {term}`non-strict order <Non-strict order in ZFC>`, {term}`union set <Union set in ZFC>`).

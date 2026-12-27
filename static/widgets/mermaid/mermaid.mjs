@@ -147,7 +147,22 @@ function placeTitles(titles, scale, bounds) {
         }
       }
     }
-    y = Math.min(y, bounds.y + bounds.height - size * 0.3);
+    // With no room left below, raise it above any it hits instead.
+    const lowest = bounds.y + bounds.height - size * 0.3;
+    if (y > lowest) {
+      y = Math.min(t.top + size * 1.1, lowest);
+      for (let moved = true; moved;) {
+        moved = false;
+        for (const o of placed) {
+          const b = box();
+          if (b.left < o.right && o.left < b.right && b.top < o.bottom && o.top < b.bottom) {
+            y = o.top - size * 0.31;
+            moved = true;
+          }
+        }
+      }
+      y = Math.max(y, bounds.y + size);
+    }
     t.el.setAttribute('x', cx);
     t.el.setAttribute('y', y);
     placed.push(box());

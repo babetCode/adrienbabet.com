@@ -33,7 +33,7 @@ Each natural number is built from the one before it by adding that number as a n
 None of the axioms so far gives an infinite set: from finite sets they build only finite sets. The Axiom of Infinity gives one.
 
 (set-theory-axiom-infinity)=
-:::{prf:axiom} Infinity
+:::{prf:axiom} Infinity {topics}`Axiom of infinity`
 :enumerated: false
 
 Some set is inductive ({term}`inductive set <Inductive set in ZFC>`).
@@ -42,7 +42,7 @@ Some set is inductive ({term}`inductive set <Inductive set in ZFC>`).
 The set of the natural numbers is cut out of an inductive set, and it doesn't depend on which one.
 
 (set-theory-lemma-natural-numbers-well-defined)=
-::::{prf:lemma} ℕ is well defined
+::::{prf:lemma} ℕ is well defined {topics}`Natural number; in ZFC`
 :enumerated: false
 
 For all inductive sets $I$ and $I'$, $\{n \in I : n \in J \text{ for every inductive set } J\} = \{n \in I' : n \in J \text{ for every inductive set } J\}$ ({term}`inductive set <Inductive set in ZFC>`, {term}`set-builder notation <Set-builder notation in ZFC>`).
@@ -91,7 +91,7 @@ So $1 = \emptyset \cup \{\emptyset\} = \{0\}$, and the next natural number, $S(1
 Induction says that $\mathbb N$ is the smallest inductive set. It is the definition of $\mathbb N$, read in two directions.
 
 (set-theory-theorem-induction)=
-::::{prf:theorem} Induction
+::::{prf:theorem} Induction {topics}`Mathematical induction; in ZFC`
 :enumerated: false
 
 $\mathbb N$ is inductive, and every inductive set $S \subseteq \mathbb N$ is $\mathbb N$ ({term}`natural number <Natural number in ZFC>`, {term}`inductive set <Inductive set in ZFC>`).
@@ -109,7 +109,7 @@ If $S \subseteq \mathbb N$ is inductive, then every $n \in \mathbb N$ is in $S$,
 A proof by induction shows that a property holds of every natural number by showing that the set of the natural numbers with the property is inductive: it holds of $0$, and of $S(n)$ whenever it holds of $n$. The first proofs by induction show how the natural numbers sit inside each other.
 
 (set-theory-lemma-successors)=
-::::{prf:lemma} Successors
+::::{prf:lemma} Successors {topics}`Successor in ZFC; laws`
 :enumerated: false
 
 For all $m, n \in \mathbb N$ ({term}`natural number <Natural number in ZFC>`, {term}`zero <Natural number zero in ZFC>`, {term}`successor <Successor in ZFC>`):
@@ -144,7 +144,7 @@ Parts 1 to 4 are by [Induction](#set-theory-theorem-induction), which also gives
 A sequence is often defined by its first term and a rule that gives each later term from the one before it. The Recursion Theorem says that such a definition defines exactly one function on $\mathbb N$. The rule may change from step to step: it is a family $(h_n)_{n \in \mathbb N}$ of functions $h_n : A \to A$, that is, a function $h$ on $\mathbb N$ whose value $h_n$ at each $n$ is a function $A \to A$.
 
 (set-theory-theorem-recursion)=
-::::{prf:theorem} Recursion Theorem
+::::{prf:theorem} Recursion Theorem {topics}`Recursion; in ZFC`
 :enumerated: false
 
 For every set $A$, every $a \in A$ and every family $(h_n)_{n \in \mathbb N}$ of functions $h_n : A \to A$, exactly one function $f : \mathbb N \to A$ has $f(0) = a$ and $f(S(n)) = h_n(f(n))$ for every $n \in \mathbb N$ ({term}`function <Function in ZFC>`, {term}`natural number <Natural number in ZFC>`, {term}`successor <Successor in ZFC>`).
@@ -191,7 +191,7 @@ Addition adds $1$ a given number of times, and multiplication adds a given numbe
 These definitions are instances of the [Recursion Theorem](#set-theory-theorem-recursion). For each $m \in \mathbb N$, it gives the function $a_m : \mathbb N \to \mathbb N$ with $a_m(0) = m$ and $a_m(S(n)) = S(a_m(n))$, taking every $h_n$ to be the function $x \mapsto S(x)$ on $\mathbb N$, and addition is the binary operation $\{((m, n), k) \in (\mathbb N \times \mathbb N) \times \mathbb N : k = a_m(n)\}$. Multiplication is built in the same way after addition, with the value $0$ at $0$ and $h_n(x) := x + m$.
 
 (set-theory-theorem-natural-number-arithmetic)=
-::::{prf:theorem} Arithmetic on ℕ in ZFC
+::::{prf:theorem} Arithmetic on ℕ in ZFC {topics}`Natural number; arithmetic in ZFC`
 :enumerated: false
 
 For all $k, m, n \in \mathbb N$ ({term}`addition <Natural number addition in ZFC>`, {term}`multiplication <Natural number multiplication in ZFC>`, {term}`one <Natural number one in ZFC>`):
@@ -259,7 +259,7 @@ The order on $\mathbb N$ is a strict total order, and each strict order comes wi
 The interface orders its sets by a non-strict order $\le$, and defines $<$ from it. A strict total order gives such a $\le$, and gives $<$ back.
 
 (set-theory-lemma-linear-orders)=
-::::{prf:lemma} Linear orders from strict total orders
+::::{prf:lemma} Linear orders from strict total orders {topics}`Linear order; in ZFC`
 :enumerated: false
 
 For a strict total order $<$ on a set $A$, its non-strict order $\le$ has, for all $a, b, c \in A$ ({term}`strict total order <Strict total order in ZFC>`, {term}`non-strict order <Non-strict order in ZFC>`):
@@ -281,7 +281,7 @@ Every rewriting step uses the [Equality laws in ZFC](#set-theory-theorem-equalit
 ::::
 
 (set-theory-theorem-natural-number-order)=
-::::{prf:theorem} Order on ℕ in ZFC
+::::{prf:theorem} Order on ℕ in ZFC {topics}`Natural number; order in ZFC`
 :enumerated: false
 
 For all $k, m, n \in \mathbb N$ ({term}`order <Natural number order in ZFC>`, {term}`strict total order <Strict total order in ZFC>`, {term}`non-strict order <Non-strict order in ZFC>`, {term}`addition <Natural number addition in ZFC>`, {term}`multiplication <Natural number multiplication in ZFC>`):

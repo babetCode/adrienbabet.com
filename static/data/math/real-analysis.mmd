@@ -62,6 +62,9 @@ flowchart TB
     CA_FACT["factorial: 0! := 1 and (n + 1)! := n! · (n + 1)"]
     CA_HDER["higher derivative: f⁽⁰⁾ := f and f⁽ⁿ⁺¹⁾ := (f⁽ⁿ⁾)′"]
     CA_DINV(["The derivative of an inverse function: (f⁻¹)′(f(x)) = 1/f′(x) when f′(x) ≠ 0"])
+    CA_LHOP(["Cauchy's mean value theorem and L'Hôpital's rule: if f(a) = g(a) = 0<br/>and f′/g′ → L at a, then f/g → L"])
+    CA_CONVEXTHM(["Convex functions: φ″ ≥ 0 → φ is convex; a convex φ lies above a line through each of its points,<br/>and is continuous"])
+    CA_CONVEX["convex function: φ(ta + (1 − t)b) ≤ tφ(a) + (1 − t)φ(b) for 0 ≤ t ≤ 1"]
     CA_MVTCONS(["Consequences of the mean value theorem, on an interval: f′ = 0 → f constant;<br/>f′ ≥ 0 → f increasing; |f(x + h) − f(x) − h f′(x)| ≤ B h² when |f″| ≤ B"])
     CA_MVT(["Mean value theorem: f(b) − f(a) = f′(ξ)(b − a) for some ξ with a #lt; ξ #lt; b,<br/>for f continuous on [a, b] and differentiable on (a, b)"])
     CA_FERMAT(["Fermat's theorem: f′(x) = 0 where f has a largest or least value near x"])
@@ -100,6 +103,9 @@ flowchart TB
     CA_CLOSED["closed set C ⊆ ℝ or ℝⁿ: its complement is open"]
     CA_OPEN["open set U ⊆ ℝ or ℝⁿ: each x ∈ U has some 0 #lt; δ<br/>with y ∈ U for every y with d(y, x) #lt; δ"]
     CA_BALL["open ball: B(x, r) := {y : d(y, x) #lt; r}"]
+    CA_LIMSUPTHM(["Limit superior and limit inferior: the largest and the least limit of a subsequence;<br/>aₙ converges ↔ they are equal"])
+    CA_LIMINFS["limit inferior: lim inf aₙ := supₙ inf {aₖ : k ≥ n}"]
+    CA_LIMSUP["limit superior: lim sup aₙ := infₙ sup {aₖ : k ≥ n}"]
     CA_BW(["Bolzano–Weierstrass theorem: every bounded sequence in ℝ or in ℝⁿ<br/>has a convergent subsequence"])
     CA_LSUBSEQ(["Subsequences: j ≤ k(j); a subsequence of a convergent sequence converges<br/>to the same limit; a subsequence of a subsequence is a subsequence"])
     CA_SUBSEQ["subsequence: (aₖ₍ⱼ₎)_(j ∈ ℕ) for k : ℕ → ℕ with k(j) #lt; k(j + 1)"]
@@ -141,7 +147,7 @@ flowchart TB
     CA_UNCOUNT["uncountable set: a set that is not countable"]
     CA_CUNION(["Countable unions of countable sets are countable"])
     CA_QCOUNT(["The integers and the rationals are countable, and so is ℚⁿ"])
-    CA_PAIRS(["The pairs of natural numbers are countable"])
+    CA_PAIRS(["The pairs of natural numbers are countable: some p : ℕ → ℕ² takes each pair exactly once"])
     CA_PAIR["pair of natural numbers: p : {1, 2} → ℕ, written (p(1), p(2)); ℕ² := ℕ^{1, 2}"]
     CA_LCOUNT(["Subsets and images of countable sets: every subset<br/>and every image f[A] of a countable set A is countable"])
     CA_COUNT["countable set: a set with no elements, or the range of some s : ℕ → A"]
@@ -243,6 +249,11 @@ flowchart TB
   CA_HDER --> CA_DER & CA_DIFF
   CA_DINV --> CA_CONT & CA_DER & CA_DIFF & CA_INTERVAL & CA_INVF & CA_LIMPT & CA_SEQ & CA_SINCR & IF_IMAGE
   CA_DINV -.-> CA_CINV & CA_CONTLAWS & CA_DIFFRULES & CA_FLIMSEQ
+  CA_LHOP --> CA_CLINT & CA_CONT & CA_DER & CA_DIFF & CA_FLIM & CA_INTERVAL & CA_OPINT
+  CA_LHOP -.-> CA_CONTLAWS & CA_DIFFRULES & CA_MVT
+  CA_CONVEXTHM --> CA_CONT & CA_CONVEX & CA_HDER & CA_INTERVAL & CA_OPEN & CA_SUP
+  CA_CONVEXTHM -.-> CA_MVT & CA_MVTCONS & IF_RCOMPLETE
+  CA_CONVEX --> CA_INTERVAL
   CA_MVTCONS --> CA_CONT & CA_DER & CA_DIFF & CA_INTERVAL & CA_SINCR
   CA_MVTCONS -.-> CA_CONTLAWS & CA_DIFFRULES & CA_MVT & IF_RFIELD
   CA_MVT --> CA_CLINT & CA_CONT & CA_DER & CA_DIFF & CA_OPINT & IF_MIN
@@ -296,6 +307,10 @@ flowchart TB
   CA_CLOSED --> CA_OPEN & CA_RN & IF_DIFF
   CA_OPEN --> CA_DIST & CA_RN & IF_SUBSETOF
   CA_BALL --> CA_DIST & CA_RN
+  CA_LIMSUPTHM --> CA_CONV & CA_DECR & CA_LIMINFS & CA_LIMSUP & CA_SUBSEQ & CA_SUP
+  CA_LIMSUPTHM -.-> CA_LIMLAWS & CA_LLEAST & CA_LSUBSEQ & CA_MONO & CA_STDLIM & CA_TAILS & IF_RCOMPLETE
+  CA_LIMINFS --> CA_BDD & CA_INF & CA_SEQ & CA_SUP & IF_RANGE
+  CA_LIMSUP --> CA_BDD & CA_INF & CA_SEQ & CA_SUP & IF_RANGE
   CA_BW --> CA_CONVN & CA_DECR & CA_DIST & CA_INCR & CA_SEQ & CA_SUBSEQ & IF_ABS
   CA_BW -.-> CA_LCOORD & CA_LDIST & CA_LLEAST & CA_LSUBSEQ & CA_MONO & IF_NAT
   CA_LSUBSEQ --> CA_CONV & CA_CONVN & CA_SUBSEQ
@@ -355,7 +370,7 @@ flowchart TB
   CA_QCOUNT --> CA_COUNT & CA_INT & CA_PAIR & CA_RAT & CA_RN & IF_IMAGE
   CA_QCOUNT -.-> CA_LCOUNT & CA_PAIRS
   CA_PAIRS --> CA_COUNT & CA_PAIR & IF_RANGE
-  CA_PAIRS -.-> CA_LNATR & CA_LORDN & IF_CASES & IF_FUNEXT & IF_NAT
+  CA_PAIRS -.-> CA_LNATR & IF_NAT
   CA_PAIR --> IF_FUNSETDEF & IF_NATDEF
   CA_LCOUNT --> CA_COUNT & IF_CASESDEF & IF_IMAGE & IF_RANGE & IF_SUBSETOF
   CA_LCOUNT -.-> IF_CASES & IF_FUNRULE
@@ -476,6 +491,6 @@ flowchart TB
   classDef goal fill:#ffe082,stroke:#b26a00,stroke-width:3px,color:#111
   classDef iface fill:#f1e6fb,stroke:#6a3d9a,stroke-width:2px,color:#111
   classDef ext fill:#fff3e0,stroke:#b26a00,stroke-dasharray:4 3,color:#111
-  class CA_PERIOD,CA_SINZERO,CA_TRIGLAWS,CA_TRIGDER,CA_TRIGSER,CA_RPOWLAWS,CA_LOGLAWS,CA_EXPIMG,CA_EXPLIM,CA_EXPLAWS,CA_EXPDER,CA_EXPSER,CA_PSERTHM,CA_MTEST,CA_ULIM,CA_SUBST,CA_RFTC,CA_RINTLAWS,CA_RINTFNS,CA_LUSUMS,CA_TAYLOR,CA_DINV,CA_MVTCONS,CA_MVT,CA_FERMAT,CA_DIFFRULES,CA_LDERUNIQ,CA_HC,CA_CINV,CA_ROOTTHM,CA_IVT,CA_EVT,CA_CIMG,CA_OPENCLOSED,CA_CONTLAWS,CA_FLIMSEQ,CA_HB,CA_CLSEQ,CA_OCLAWS,CA_BW,CA_LSUBSEQ,CA_RNCOMPL,CA_LCOORD,CA_TRI,CA_LDIST,CA_LSUMS,CA_REARR,CA_TESTS,CA_ABSCONV,CA_SERLAWS,CA_CAUCHYTHM,CA_TAILS,CA_STDLIM,CA_MONO,CA_LIMLAWS,CA_LLIMUNIQ,CA_RUNCOUNT,CA_CUNION,CA_QCOUNT,CA_PAIRS,CA_LCOUNT,CA_SQRTTHM,CA_DENSE,CA_FLOORTHM,CA_ARCH,CA_LINTFORMS,CA_LSUPINF,CA_LINT,CA_LLEAST,CA_LORDN,CA_LNATR thm
-  class CA_PI,CA_COS,CA_SIN,CA_RPOW,CA_LOG,CA_EXP,CA_RADIUS,CA_PSER,CA_UCONV,CA_PWCONV,CA_RINT,CA_RINTBL,CA_USUM,CA_LSUM,CA_PART,CA_GRAD,CA_PARTIAL,CA_FACT,CA_HDER,CA_DER,CA_DIFF,CA_UCONT,CA_SINCR,CA_INVF,CA_NROOT,CA_CONT,CA_LIMINF,CA_FLIM,CA_COMPACT,CA_BDD,CA_LIMPT,CA_CLOSED,CA_OPEN,CA_BALL,CA_SUBSEQ,CA_CONVN,CA_DIST,CA_RN,CA_ACSER,CA_SSUM,CA_CSER,CA_PSUM,CA_CAUCHY,CA_DECR,CA_INCR,CA_LIM,CA_CONV,CA_SEQ,CA_UNCOUNT,CA_PAIR,CA_COUNT,CA_SQRT,CA_FLOOR,CA_HOINT,CA_OPINT,CA_CLINT,CA_INTERVAL,CA_INF,CA_SUP,CA_RAT,CA_INT,CA_NATR,IF_REALDEF,IF_NATDEF,IF_FSUMDEF,IF_FINITE,IF_ABS,IF_DIV,IF_POWER,IF_MINUS,IF_GLB,IF_LUB,IF_BDDBELOW,IF_BDDABOVE,IF_LOWER,IF_UPPER,IF_MIN,IF_MAX,IF_LINORD,IF_CASESDEF,IF_IUNION,IF_RANGE,IF_IMAGE,IF_SINGLETON,IF_DIFF,IF_INTER,IF_UNION,IF_NONEMPTY,IF_FUNSETDEF,IF_FAMILY,IF_SUBSETOF,IF_SET defn
+  class CA_PERIOD,CA_SINZERO,CA_TRIGLAWS,CA_TRIGDER,CA_TRIGSER,CA_RPOWLAWS,CA_LOGLAWS,CA_EXPIMG,CA_EXPLIM,CA_EXPLAWS,CA_EXPDER,CA_EXPSER,CA_PSERTHM,CA_MTEST,CA_ULIM,CA_SUBST,CA_RFTC,CA_RINTLAWS,CA_RINTFNS,CA_LUSUMS,CA_TAYLOR,CA_DINV,CA_LHOP,CA_CONVEXTHM,CA_MVTCONS,CA_MVT,CA_FERMAT,CA_DIFFRULES,CA_LDERUNIQ,CA_HC,CA_CINV,CA_ROOTTHM,CA_IVT,CA_EVT,CA_CIMG,CA_OPENCLOSED,CA_CONTLAWS,CA_FLIMSEQ,CA_HB,CA_CLSEQ,CA_OCLAWS,CA_LIMSUPTHM,CA_BW,CA_LSUBSEQ,CA_RNCOMPL,CA_LCOORD,CA_TRI,CA_LDIST,CA_LSUMS,CA_REARR,CA_TESTS,CA_ABSCONV,CA_SERLAWS,CA_CAUCHYTHM,CA_TAILS,CA_STDLIM,CA_MONO,CA_LIMLAWS,CA_LLIMUNIQ,CA_RUNCOUNT,CA_CUNION,CA_QCOUNT,CA_PAIRS,CA_LCOUNT,CA_SQRTTHM,CA_DENSE,CA_FLOORTHM,CA_ARCH,CA_LINTFORMS,CA_LSUPINF,CA_LINT,CA_LLEAST,CA_LORDN,CA_LNATR thm
+  class CA_PI,CA_COS,CA_SIN,CA_RPOW,CA_LOG,CA_EXP,CA_RADIUS,CA_PSER,CA_UCONV,CA_PWCONV,CA_RINT,CA_RINTBL,CA_USUM,CA_LSUM,CA_PART,CA_GRAD,CA_PARTIAL,CA_FACT,CA_HDER,CA_CONVEX,CA_DER,CA_DIFF,CA_UCONT,CA_SINCR,CA_INVF,CA_NROOT,CA_CONT,CA_LIMINF,CA_FLIM,CA_COMPACT,CA_BDD,CA_LIMPT,CA_CLOSED,CA_OPEN,CA_BALL,CA_LIMINFS,CA_LIMSUP,CA_SUBSEQ,CA_CONVN,CA_DIST,CA_RN,CA_ACSER,CA_SSUM,CA_CSER,CA_PSUM,CA_CAUCHY,CA_DECR,CA_INCR,CA_LIM,CA_CONV,CA_SEQ,CA_UNCOUNT,CA_PAIR,CA_COUNT,CA_SQRT,CA_FLOOR,CA_HOINT,CA_OPINT,CA_CLINT,CA_INTERVAL,CA_INF,CA_SUP,CA_RAT,CA_INT,CA_NATR,IF_REALDEF,IF_NATDEF,IF_FSUMDEF,IF_FINITE,IF_ABS,IF_DIV,IF_POWER,IF_MINUS,IF_GLB,IF_LUB,IF_BDDBELOW,IF_BDDABOVE,IF_LOWER,IF_UPPER,IF_MIN,IF_MAX,IF_LINORD,IF_CASESDEF,IF_IUNION,IF_RANGE,IF_IMAGE,IF_SINGLETON,IF_DIFF,IF_INTER,IF_UNION,IF_NONEMPTY,IF_FUNSETDEF,IF_FAMILY,IF_SUBSETOF,IF_SET defn
   class IF_RCOMPLETE,IF_RFIELD,IF_NAT,IF_FSUM,IF_FSUMWD,IF_FUNRULE,IF_CCHOICE,IF_FUNEXT,IF_CASES iface

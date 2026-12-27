@@ -9,7 +9,7 @@ description: "When the m measurements of a step have uncorrelated noises, so tha
 The standard form of the [Kalman update](#theorem-kalman-forms) inverts the $m \times m$ matrix $R + H \tilde Q H^\top$. When the $m$ sensors have uncorrelated noises, so that $R$ is diagonal, the inverse can be avoided altogether: update with the first reading, then use the result as the prediction for the second, and so on. Each step divides by a number [@chiani-simple-derivation, box "Sequential Kalman filtering"].
 
 (theorem-sequential-updates)=
-::::{prf:theorem} Sequential updates
+::::{prf:theorem} Sequential updates {topics}`Kalman filter; one measurement at a time`
 :enumerated: false
 
 With the notation of [Prediction and measurement as one linear model](#theorem-stacked-model), suppose $R$ is the {term}`diagonal matrix` with diagonal entries $\sigma_1^2, \ldots, \sigma_m^2 > 0$, and let $h_i^\top$ be the $i$-th row of $H$, so that $z_i = h_i^\top x' + v_i$. Starting from $x_0 := \hat x'_-$ and $P_0 := \tilde Q$, define for $i = 1, \ldots, m$

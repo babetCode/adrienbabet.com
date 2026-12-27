@@ -32,7 +32,7 @@ $$F_k = F = \begin{bmatrix} 1 & 0.5 \\ 0 & 1 \end{bmatrix}, \quad c_k = 0, \quad
 so the position moves by half a second of velocity, the velocity stays the same up to the noise, and the sensor reads the position [@chiani-simple-derivation, p. 9]. In Masnadi-Shirazi's notation the noises are white: $E[w_k w_l^\top] = Q_k \delta_{kl}$ and $E[v_k v_l^\top] = R_k \delta_{kl}$ ({term}`white noise`, {term}`Kronecker delta`).
 
 (lemma-state-space-uncorrelated)=
-::::{prf:lemma} What the noise is uncorrelated with
+::::{prf:lemma} What the noise is uncorrelated with {topics}`Linear state-space model; noise, White noise; in a state-space model`
 :enumerated: false
 
 In a {term}`linear state-space model`, for every $k \ge 1$: $w_k$ is {term}`uncorrelated <Uncorrelated random vectors>` with $x_0, \ldots, x_{k - 1}$ and with $z_1, \ldots, z_{k - 1}$, and $v_k$ with $x_0, \ldots, x_k$ and with $z_1, \ldots, z_{k - 1}$. More generally, if a random vector is a fixed {term}`linear combination` of some of $x_0, w_1, w_2, \ldots, v_1, v_2, \ldots$ plus a constant, it is uncorrelated with each of these that it does not involve.
@@ -45,7 +45,7 @@ By induction on $k$, $x_k$ is $x_0$, $w_1, \ldots, w_k$ times fixed matrices plu
 :::
 ::::
 
-## The estimation problems
+## The estimation problems {topics}`Filtering, Smoothing, Prediction`
 
 The states are not observed; the measurements are. Estimating $x_k$ from the measurements $z_1, \ldots, z_j$, together with the prior knowledge of $x_0$, is
 
@@ -78,7 +78,7 @@ One step of the recursion starts from an estimate of the previous state and its 
 For example, from $\hat x_0 = (0, 4)$ the robot's no-data prediction is $F \hat x_0 = (2, 4)$, and the first reading $z_1 = 1.8$ has the innovation $1.8 - H F \hat x_0 = -0.2$: the robot is $0.2$ behind where it was predicted to be.
 
 (lemma-no-data-prediction-error)=
-::::{prf:lemma} The error of the no-data prediction
+::::{prf:lemma} The error of the no-data prediction {topics}`No-data prediction; error, Covariance matrix; of a prediction`
 :enumerated: false
 
 Let $x' = F x + c + w$, let $\hat x$ be an estimate of $x$ with error $e := \hat x - x$, and suppose $e$ and $w$ have {term}`square-integrable <Square-integrable function>` coordinates, mean $0$, covariances $P$ and $Q$, and $\operatorname{Cov}(e, w) = 0$. Then the {term}`no-data prediction` $\hat x'_- := F \hat x + c$ has error $\hat x'_- - x' = F e - w$, with mean $0$ and covariance $\tilde Q := F P F^\top + Q$.

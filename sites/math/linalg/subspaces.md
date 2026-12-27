@@ -130,7 +130,7 @@ For example, $e_1, \ldots, e_n$ is a basis of $\mathbb R^n$, the columns of $F$ 
 Let $V$ be a {term}`subspace` of $\mathbb R^n$.
 
 1. $V$ has a {term}`basis`, and every two bases of $V$ have the same number of vectors, which is at most $n$.
-2. If $W$ is a subspace of $\mathbb R^n$ with $V \subseteq W$, then a basis of $V$ has at most as many vectors as a basis of $W$.
+2. If $W$ is a subspace of $\mathbb R^n$ with $V \subseteq W$, then a basis of $V$ has at most as many vectors as a basis of $W$; if the two bases have the same number of vectors, then $V = W$.
 
 :::{prf:proof}
 :enumerated: false
@@ -142,7 +142,7 @@ Every {term}`linearly independent` list in $V$ lies in $\mathbb R^n$, the {term}
 
 *Equal sizes.* If $v_1, \ldots, v_k$ and $w_1, \ldots, w_l$ are bases of $V$, then the Steinitz exchange lemma gives $k \le l$ and $l \le k$.
 
-*Part 2.* A basis of $V$ is linearly independent and lies in $W$, the span of a basis of $W$, so the Steinitz exchange lemma applies.
+*Part 2.* A basis of $V$ is linearly independent and lies in $W$, the span of a basis of $W$, so the Steinitz exchange lemma applies. Suppose that both bases have $k$ vectors, but that some $w \in W$ is not in $V$, the span of the basis of $V$. Then this basis and $w$ together are $k + 1$ linearly independent vectors in $W$, as in the proof of existence, which contradicts the Steinitz exchange lemma.
 :::
 ::::
 

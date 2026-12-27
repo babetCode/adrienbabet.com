@@ -18,6 +18,12 @@ Abstract theory {tags}`math, logic`
 Accessibility in Lean {tags}`math, lean-lang, type theory`
 : For a relation $r$ on a type $\alpha$, `Acc r` is the inductive family of propositions with one constructor, `Acc.intro x : (∀ y, r y x → Acc r y) → Acc r x`: an element $x$ is accessible when every $y$ with $r\,y\,x$ is. The kernel adds the recursor `Acc.rec`.
 
+Almost everywhere {tags}`math, measure theory`
+: For a {term}`measure` on a {term}`measurable space` $(\Omega, \mathcal F)$, a property of the elements of $\Omega$ holds almost everywhere when the set of the $\omega \in \Omega$ without the property is a {term}`subset` of a {term}`null set`.
+
+Almost sure convergence {tags}`math, probability theory`
+: {term}`Random variables <Random variable>` $X_0, X_1, \ldots$ on a {term}`probability space` converge almost surely to a random variable $X$ on it when $X_n(\omega) \to X(\omega)$ for {term}`almost every <Almost everywhere>` $\omega$ ({term}`convergent sequence`).
+
 Archimedean in Lean {tags}`math, type theory`
 : A {term}`commutative ring <Commutative ring in Lean>` $\alpha$ with a {term}`partial order <Partial order in Lean>` is Archimedean, `Archimedean α`, when for all $x, y : \alpha$ with $0 < y$ there is a {term}`natural number <Natural number in Lean>` $n$ with $x \le n \bullet y$ (an {term}`existential quantifier <Existential quantifier in Lean>`), where $n \bullet y$ is the scalar multiple `nsmul n y` of the commutative ring.
 
@@ -86,6 +92,9 @@ Bounded below in Lean {tags}`math, type theory`
 
 Bounded set {tags}`math, real analysis`
 : A {term}`subset` $S$ of $X$, where $X$ is $\mathbb R$ or $\mathbb R^n$ ({term}`Euclidean space`), is bounded when some real number $R$ has $d(x, 0) \le R$ for every $x \in S$, where in $\mathbb R^n$ the $0$ is the point $(0, \ldots, 0)$ ({term}`Euclidean distance`).
+
+Cartesian product {tags}`math`
+: For {term}`sets <Set>` $A$ and $B$ with a {term}`disjoint union` $A \sqcup B$ and its functions $\iota_1$ and $\iota_2$, the Cartesian product $A \times B$ is the set of the functions $p : \{1, 2\} \to A \sqcup B$ ({term}`function set`) with $p(1) = \iota_1(a)$ for some $a \in A$ and $p(2) = \iota_2(b)$ for some $b \in B$; the function with these two values is written $(a, b)$.
 
 Cartesian product in ZFC {tags}`math, set theory`
 : For {term}`sets <Set in ZFC>` $A$ and $B$, $A \times B := \{p \in \mathcal P(\mathcal P(A \cup B)) : p = (a, b) \text{ for some } a \in A \text{ and some } b \in B\}$ ({term}`ordered pair <Ordered pair in ZFC>`, {term}`power set <Power set in ZFC>`, {term}`union <Union of two sets in ZFC>`).
@@ -189,6 +198,9 @@ Conditional density {tags}`math, probability theory`
 Conditional mean {tags}`math, probability theory`
 : For {term}`random vectors <Random vector>` $X$ and $Z$ with a {term}`conditional density` $f_{X|Z}(\cdot \mid z)$ at $z$ such that each function $x \mapsto x_i f_{X|Z}(x \mid z)$ is {term}`integrable <Integrable function>` for {term}`Lebesgue measure`, the conditional mean of $X$ given $Z = z$ is the vector $E[X \mid Z = z]$ with coordinates $E[X \mid Z = z]_i := \int x_i \, f_{X|Z}(x \mid z) \, dx$ ({term}`integral of an integrable function`).
 
+Conditional probability {tags}`math, probability theory`
+: For events $A$ and $B$ of a {term}`probability space` with $\mu(B) > 0$, the conditional probability of $A$ given $B$ is $\mu(A \mid B) := \mu(A \cap B)/\mu(B)$ ({term}`intersection`).
+
 Conditionally complete linear order in Lean {tags}`math, type theory`
 : For a type $\alpha$, an instance of the class `ConditionallyCompleteLinearOrder α` is a {term}`lattice <Lattice in Lean>` on $\alpha$ together with functions `sSup, sInf : Set α → α` on {term}`sets <Set in Lean>`, a proof of $a \le b \lor b \le a$ for all $a$ and $b$ (a {term}`disjunction <Disjunction in Lean>`), {term}`decisions <Decidable proposition in Lean>` of $a \le b$, $a = b$ and $a < b$, and a function `compare`, with these laws for every set $s$: if $s$ is {term}`nonempty <Nonempty set in Lean>` and {term}`bounded above <Bounded above in Lean>`, then `IsLUB s (sSup s)` ({term}`least upper bound <Least upper bound in Lean>`); if $s$ is nonempty and {term}`bounded below <Bounded below in Lean>`, then `IsGLB s (sInf s)` ({term}`greatest lower bound <Greatest lower bound in Lean>`); if $s$ is not bounded above, then `sSup s = sSup ∅`, and if $s$ is not bounded below, then `sInf s = sInf ∅` ({term}`negation <Negation in Lean>`, {term}`equality <Equality in Lean>`, {term}`empty set <Empty set in Lean>`); and `compare a b = compareOfLessAndEq a b` ({term}`comparison by less and equal <Comparison by less and equal in Lean>`).
 
@@ -207,6 +219,12 @@ Construction {tags}`math, logic`
 Continuous function {tags}`math, real analysis`
 : For {term}`subsets <Subset>` $S$ of $X$ and $T$ of $Y$, where each of $X$ and $Y$ is $\mathbb R$ or some $\mathbb R^n$ ({term}`Euclidean space`), a function $f : S \to T$ is continuous at $x \in S$ when for every real number $\varepsilon > 0$ some real number $\delta > 0$ has $d(f(y), f(x)) < \varepsilon$ for every $y \in S$ with $d(y, x) < \delta$ ({term}`Euclidean distance`); $f$ is continuous when it is continuous at every $x \in S$.
 
+Convergence in distribution {tags}`math, probability theory`
+: {term}`Random variables <Random variable>` $X_0, X_1, \ldots$, each on some {term}`probability space`, converge in distribution to a random variable $X$ when $F_{X_n}(t) \to F_X(t)$ for every $t \in \mathbb R$ at which $F_X$ is {term}`continuous <Continuous function>` ({term}`distribution function`, {term}`convergent sequence`).
+
+Convergence in probability {tags}`math, probability theory`
+: {term}`Random variables <Random variable>` $X_0, X_1, \ldots$ on a {term}`probability space` converge in probability to a random variable $X$ on it when $\mu(\{\omega : |X_n(\omega) - X(\omega)| \ge \varepsilon\}) \to 0$ for every real $\varepsilon > 0$ ({term}`convergent sequence`).
+
 Convergent sequence {tags}`math, real analysis`
 : A {term}`sequence` $(a_n)_{n \in \mathbb N}$ of {term}`real numbers <Real number>` converges to a real number $L$, written $a_n \to L$, when for every real number $\varepsilon > 0$ some $N \in \mathbb N$ has $|a_n - L| < \varepsilon$ for every $n \in \mathbb N$ with $n \ge N$ ({term}`absolute value`); it is convergent when it converges to some real number.
 
@@ -216,11 +234,17 @@ Convergent sequence in Euclidean space {tags}`math, real analysis`
 Convergent series {tags}`math, real analysis`
 : A {term}`sequence` $(a_n)_{n \in \mathbb N}$ of {term}`real numbers <Real number>` has a convergent series when its {term}`partial sums <Partial sum>` form a {term}`convergent sequence`.
 
+Convex function {tags}`math, real analysis`
+: For an {term}`interval` $I$, a {term}`function` $\varphi : I \to \mathbb R$ is convex when $\varphi(t a + (1 - t) b) \le t \varphi(a) + (1 - t) \varphi(b)$ for all $a, b \in I$ and every {term}`real number` $t$ with $0 \le t \le 1$.
+
 Copairing in ZFC {tags}`math, set theory`
 : For {term}`functions <Function in ZFC>` $f : A \to C$ and $g : B \to C$, $[f, g] := \{p \in (A \sqcup B) \times C : p = (\iota_1(a), f(a)) \text{ for some } a \in A, \text{ or } p = (\iota_2(b), g(b)) \text{ for some } b \in B\}$ ({term}`disjoint union <Disjoint union in ZFC>`, {term}`Cartesian product <Cartesian product in ZFC>`).
 
 Coprime in Lean {tags}`math, number systems, type theory`
 : {term}`Natural numbers <Natural number in Lean>` $m$ and $n$ are coprime (Lean's `Nat.Coprime m n`) when their {term}`greatest common divisor <Greatest common divisor in Lean>` is $\mathrm{succ}\,\mathrm{zero}$, that is, $1$.
+
+Correlation coefficient {tags}`math, probability theory`
+: For a {term}`probability measure` $\mu$ and {term}`square-integrable functions <Square-integrable function>` $X$ and $Y$ whose {term}`variances <Variance>` are not $0$, the correlation coefficient of $X$ and $Y$ is $\operatorname{Cov}_\mu(X, Y) \big/ \sqrt{\operatorname{Var}_\mu(X) \operatorname{Var}_\mu(Y)}$ ({term}`covariance`, {term}`square root`).
 
 Cosine {tags}`math, real analysis`
 : The cosine is the function $\cos : \mathbb R \to \mathbb R$ with $\cos(x) := \sum_{n = 0}^\infty (-1)^n \frac{x^{2n}}{(2n)!}$ for every {term}`real number` $x$ ({term}`sum of a series`, {term}`factorial`, {term}`power`).
@@ -350,6 +374,12 @@ Eigenvalue {tags}`math, linear algebra`
 
 Eigenvector {tags}`math, linear algebra`
 : For an $n \times n$ {term}`matrix` $M$, an eigenvector of $M$ is a {term}`vector` $v \in \mathbb R^n$ with $v \neq 0$ such that $M v = \lambda v$ for some real number $\lambda$ ({term}`matrix-vector product`, {term}`scalar multiple of a vector`).
+
+Elementary matrix {tags}`math, linear algebra`
+: For a {term}`natural number` $m$, an $m \times m$ {term}`matrix` is an elementary matrix when it is the result of one {term}`elementary row operation` on the {term}`identity matrix` $I_m$.
+
+Elementary row operation {tags}`math, linear algebra`
+: An elementary row operation on an $m \times n$ {term}`matrix` is one of the following: exchanging two of its rows; multiplying one of its rows by a real number $c \neq 0$; adding a real multiple of one of its rows to a different row.
 
 Eliminable {tags}`math, logic`
 : (Of a definition) every sentence that uses the defined term is, by the definition, provably equivalent to a sentence that does not use it.
@@ -489,6 +519,9 @@ Gaussian density {tags}`math, probability theory, kalman filtering`
 Gaussian random vector {tags}`math, probability theory, kalman filtering`
 : For a {term}`positive definite matrix` $P \in \mathbb R^{n \times n}$ and $m \in \mathbb R^n$, a {term}`random vector` $X$ in $\mathbb R^n$ is Gaussian with mean $m$ and covariance $P$, written $X \sim N(m, P)$, when it has the {term}`density <Density of a random vector>` $G(\cdot \, ; m, P)$ ({term}`Gaussian density`).
 
+Generated sigma-algebra {tags}`math, measure theory`
+: For a set $\mathcal C$ of {term}`subsets <Subset>` of a {term}`set <Set>` $\Omega$, the σ-algebra on $\Omega$ generated by $\mathcal C$ is the set $\sigma(\mathcal C)$ of the subsets $A$ of $\Omega$ with $A \in \mathcal A$ for every {term}`σ-algebra <Sigma-algebra>` $\mathcal A$ on $\Omega$ that contains every element of $\mathcal C$.
+
 Genus–differentia definition {tags}`math, logic`
 : (Of a term) an {term}`intensional definition` whose requirements are to belong to a broader category, the genus, and to have a property, the differentia, that sets the members of the category labeled by the term apart from the rest of the genus.
 
@@ -516,6 +549,9 @@ Half-open interval {tags}`math, real analysis`
 Higher derivative {tags}`math, real analysis`
 : For a {term}`subset` $D$ of $\mathbb R$, a function $f : D \to \mathbb R$ and a {term}`natural number` $n$, the $n$-th derivative $f^{(n)}$ of $f$ is defined by recursion on $n$: $f^{(0)} := f$, and $f^{(n + 1)} := (f^{(n)})'$ when $f^{(n)}$ is a {term}`differentiable function` ({term}`derivative`); $f$ is $n$ times differentiable when it has an $n$-th derivative.
 
+Identically distributed random vectors {tags}`math, probability theory`
+: {term}`Random vectors <Random vector>` in $\mathbb R^n$, on one or on several {term}`probability spaces <Probability space>`, are identically distributed when they have the same {term}`distribution <Distribution of a random vector>`.
+
 Identity matrix {tags}`math, linear algebra`
 : For a {term}`natural number` $n$, the identity matrix $I_n$ is the $n \times n$ {term}`matrix` with entries $(I_n)_{ij} := \delta_{ij}$ ({term}`Kronecker delta`).
 
@@ -531,6 +567,9 @@ Image in Lean {tags}`math, type theory`
 Image in ZFC {tags}`math, set theory`
 : For a {term}`function <Function in ZFC>` $f : A \to B$ and a {term}`subset <Subset in ZFC>` $S$ of $A$, $f[S] := \{b \in B : b = f(a) \text{ for some } a \in S\}$ ({term}`set-builder notation <Set-builder notation in ZFC>`).
 
+Image measure {tags}`math, measure theory`
+: For {term}`measurable spaces <Measurable space>` $(\Omega, \mathcal F)$ and $(\Lambda, \mathcal G)$, a {term}`measure` $\mu$ on $\mathcal F$ and a function $T : \Omega \to \Lambda$ with $T^{-1}[B] \in \mathcal F$ for every $B \in \mathcal G$ ({term}`preimage`), the image measure of $\mu$ under $T$ is the function $T_*\mu$ on $\mathcal G$ with $(T_*\mu)(B) := \mu\big(T^{-1}[B]\big)$.
+
 Implication in ZFC {tags}`math, logic, set theory`
 : For {term}`formulas <Formula in ZFC>` $\varphi$ and $\psi$, $\varphi \to \psi :\Leftrightarrow \lnot(\varphi \land \lnot\psi)$, read "if $\varphi$, then $\psi$".
 
@@ -545,6 +584,12 @@ Increasing sequence {tags}`math, real analysis`
 
 Indefinite description in Lean {tags}`math, lean-lang, logic, type theory`
 : For a predicate $p$ on a type $\alpha$ and a proof $h$ of the {term}`existential quantifier <Existential quantifier in Lean>` $\exists x, p\,x$, `Classical.indefiniteDescription p h` is `Classical.choice _`, the element of the {term}`subtype <Subtype in Lean>` `{x // p x}` that the axiom of choice picks, given a proof `_` that the subtype is a {term}`nonempty type <Nonempty type in Lean>`.
+
+Independent events {tags}`math, probability theory`
+: A {term}`family` $(A_i)_{i \in I}$ of events of a {term}`probability space` is independent when $\mu(A_{i_1} \cap \cdots \cap A_{i_k}) = \mu(A_{i_1}) \cdots \mu(A_{i_k})$ for all finitely many different $i_1, \ldots, i_k \in I$ ({term}`finite product`).
+
+Independent family of random vectors {tags}`math, probability theory`
+: A {term}`family` $(X_i)_{i \in I}$ of {term}`random vectors <Random vector>` on a {term}`probability space`, with $X_i$ in $\mathbb R^{n_i}$, is independent when $\mu\big(X_{i_1}^{-1}[B_1] \cap \cdots \cap X_{i_k}^{-1}[B_k]\big) = \mu\big(X_{i_1}^{-1}[B_1]\big) \cdots \mu\big(X_{i_k}^{-1}[B_k]\big)$ for all finitely many different $i_1, \ldots, i_k \in I$ and all {term}`Borel sets <Borel set of Euclidean space>` $B_j$ of $\mathbb R^{n_{i_j}}$ ({term}`preimage`, {term}`finite product`).
 
 Independent functions {tags}`math, probability theory`
 : For a {term}`probability measure` $\mu$ on a {term}`measurable space` $(\Omega, \mathcal F)$, two {term}`measurable functions <Measurable function>` $X, Y : \Omega \to \mathbb R$ are independent when $\mu\big(X^{-1}[A] \cap Y^{-1}[B]\big) = \mu\big(X^{-1}[A]\big) \cdot \mu\big(Y^{-1}[B]\big)$ for all {term}`Borel sets <Borel set>` $A$ and $B$ ({term}`preimage`, {term}`intersection`).
@@ -717,6 +762,9 @@ Justificational edge {tags}`math, logic`
 Kronecker delta {tags}`math, linear algebra`
 : For {term}`natural numbers <Natural number>` $i$ and $j$, the Kronecker delta is the real number $\delta_{ij} := \begin{cases} 1 & \text{if } i = j, \\ 0 & \text{otherwise} \end{cases}$ ({term}`definition by cases`).
 
+Lambda-system {tags}`math, measure theory`
+: For a {term}`set <Set>` $\Omega$, a λ-system on $\Omega$ is a set $\mathcal L$ of {term}`subsets <Subset>` of $\Omega$ such that $\Omega \in \mathcal L$; $B \setminus A \in \mathcal L$ for all $A, B \in \mathcal L$ with $A \subseteq B$ ({term}`difference`); and $\bigcup_{n \in \mathbb N} A_n \in \mathcal L$ for every {term}`family` $(A_n)_{n \in \mathbb N}$ of elements of $\mathcal L$ with $A_n \subseteq A_{n + 1}$ for every $n$ ({term}`indexed union`).
+
 Lattice absolute value in Lean {tags}`math, type theory`
 : On the {term}`rational numbers <Rational number in Lean>`, $\mathrm{abs}\,a := a \sqcup -a$ (Mathlib's $|a|$), where $\sqcup$ is the join of the {term}`lattice of a linear order <Lattice of a linear order in Lean>` for the {term}`rational linear order <Rational linear order in Lean>`, and $-a$ is the {term}`rational negation <Rational negation in Lean>`.
 
@@ -742,7 +790,10 @@ Lebesgue integral {tags}`math, measure theory`
 : For a {term}`measure` $\mu$ on a {term}`measurable space` $(\Omega, \mathcal F)$ and a function $f : \Omega \to [0, \infty]$, the integral $\int f \, d\mu$ is the {term}`least upper bound`, for the {term}`order <Extended nonnegative real order>` of $[0, \infty]$, of the set of the $x \in [0, \infty]$ such that $x = \int s \, d\mu$ ({term}`integral of a simple function`) for some {term}`simple function` $s$ with $0 \le s(\omega) \le f(\omega)$ for every $\omega \in \Omega$.
 
 Lebesgue measure {tags}`math, measure theory`
-: For a {term}`natural number` $n \ge 1$, Lebesgue measure $\lambda_n$ on the {term}`Borel sets <Borel set of Euclidean space>` of $\mathbb R^n$ is defined by recursion on $n$: $\lambda_1(E)$ is the {term}`greatest lower bound` in $[0, \infty]$ of the sums $\sum_{k \in \mathbb N} (b_k - a_k)$ ({term}`infinite sum <Infinite sum of extended nonnegative reals>`) over the families of {term}`open intervals <Open interval>` $(a_k, b_k)$ with $a_k < b_k$ whose {term}`union <Indexed union>` contains $E$, identifying $\mathbb R^1$ with $\mathbb R$; and for $n \ge 2$, $\lambda_n(E) := \int \lambda_1\big(\{t \in \mathbb R : (x, t) \in E\}\big) \, d\lambda_{n - 1}(x)$, where $(x, t)$ is the {term}`stacked vector` of $x \in \mathbb R^{n - 1}$ and $(t) \in \mathbb R^1$ ({term}`Lebesgue integral`).
+: For a {term}`natural number` $n \ge 1$, Lebesgue measure $\lambda_n$ on the {term}`Borel sets <Borel set of Euclidean space>` of $\mathbb R^n$ is defined by recursion on $n$: $\lambda_1(E)$ is the {term}`Lebesgue outer measure` of $E$, identifying $\mathbb R^1$ with $\mathbb R$; and for $n \ge 2$, $\lambda_n(E) := \int \lambda_1\big(\{t \in \mathbb R : (x, t) \in E\}\big) \, d\lambda_{n - 1}(x)$, where $(x, t)$ is the {term}`stacked vector` of $x \in \mathbb R^{n - 1}$ and $(t) \in \mathbb R^1$ ({term}`Lebesgue integral`).
+
+Lebesgue outer measure {tags}`math, measure theory`
+: The Lebesgue outer measure of a {term}`subset` $A$ of $\mathbb R$ is the {term}`greatest lower bound` $\lambda^*(A)$ in $[0, \infty]$ of the sums $\sum_{k \in \mathbb N} (b_k - a_k)$ ({term}`infinite sum <Infinite sum of extended nonnegative reals>`) over the families of {term}`open intervals <Open interval>` $(a_k, b_k)$ with real numbers $a_k < b_k$ whose {term}`union <Indexed union>` contains $A$.
 
 Left-commutative function in Lean {tags}`math, linear algebra, type theory`
 : For types $\alpha$ and $\beta$, a function $f : \alpha \to \beta \to \beta$ is left-commutative, `LeftCommutative f`, when $f\,a_1\,(f\,a_2\,b) = f\,a_2\,(f\,a_1\,b)$ for all $a_1, a_2 : \alpha$ and $b : \beta$ ({term}`equality <Equality in Lean>`).
@@ -753,6 +804,9 @@ Lexical definition {tags}`math, logic`
 Limit at infinity {tags}`math, real analysis`
 : For a {term}`subset` $S$ of $\mathbb R$ that is not {term}`bounded above`, a function $f : S \to \mathbb R$ has the limit $L \in \mathbb R$ at infinity, written $f(x) \to L$ as $x \to \infty$, when for every real number $\varepsilon > 0$ some real number $M$ has $|f(x) - L| < \varepsilon$ for every $x \in S$ with $x > M$ ({term}`absolute value`).
 
+Limit inferior {tags}`math, real analysis`
+: For a {term}`sequence` $(a_n)_{n \in \mathbb N}$ of {term}`real numbers <Real number>` whose {term}`range` is a {term}`bounded set`, the limit inferior of the sequence is $\liminf_n a_n := \sup_n \inf_{k \ge n} a_k$, the {term}`supremum` of the {term}`infima <Infimum>` of its tails.
+
 Limit of a function {tags}`math, real analysis`
 : For a {term}`subset` $S$ of $X$, a function $f : S \to Y$, where each of $X$ and $Y$ is $\mathbb R$ or some $\mathbb R^n$ ({term}`Euclidean space`), and a {term}`limit point` $a$ of $S$, $f$ has the limit $L \in Y$ at $a$, written $f(x) \to L$ as $x \to a$, when for every real number $\varepsilon > 0$ some real number $\delta > 0$ has $d(f(x), L) < \varepsilon$ for every $x \in S$ with $0 < d(x, a) < \delta$ ({term}`Euclidean distance`).
 
@@ -762,6 +816,9 @@ Limit of a sequence {tags}`math, real analysis`
 Limit point {tags}`math, real analysis`
 : For a {term}`subset` $S$ of $X$, where $X$ is $\mathbb R$ or $\mathbb R^n$ ({term}`Euclidean space`), a limit point of $S$ is an $x \in X$ such that for every real number $\delta > 0$ some $y \in S$ has $0 < d(y, x) < \delta$ ({term}`Euclidean distance`).
 
+Limit superior {tags}`math, real analysis`
+: For a {term}`sequence` $(a_n)_{n \in \mathbb N}$ of {term}`real numbers <Real number>` whose {term}`range` is a {term}`bounded set`, the limit superior of the sequence is $\limsup_n a_n := \inf_n \sup_{k \ge n} a_k$, the {term}`infimum` of the {term}`suprema <Supremum>` of its tails.
+
 Limit zero in Lean {tags}`math, number systems, type theory`
 : An element $f$ of the {term}`Cauchy sequence type <Cauchy sequence type in Lean>` tends to zero, `LimZero f`, when for every $\varepsilon > 0$ there is an index $i$ with $\mathrm{abs}\,(f\,j) < \varepsilon$ for all $j \ge i$ (an {term}`existential quantifier <Existential quantifier in Lean>`, with the {term}`natural number order <Natural number order in Lean>`, the {term}`lattice absolute value <Lattice absolute value in Lean>` and the {term}`rational linear order <Rational linear order in Lean>`).
 
@@ -770,6 +827,9 @@ Linear combination {tags}`math, linear algebra`
 
 Linear combination in a vector space {tags}`math, linear algebra`
 : For elements $v_1, \ldots, v_k$ of a {term}`real vector space` and real numbers $c_1, \ldots, c_k$, the linear combination $\sum_{j = 1}^k c_j v_j$ is defined by recursion on $k$: the combination of no elements is $0$, and $\sum_{j = 1}^{k + 1} c_j v_j := \sum_{j = 1}^k c_j v_j + c_{k + 1} v_{k + 1}$.
+
+Linear map {tags}`math, linear algebra`
+: For {term}`real vector spaces <Real vector space>` $V$ and $W$, a {term}`function` $f : V \to W$ is a linear map when $f(u + v) = f(u) + f(v)$ and $f(c v) = c f(v)$ for all $u, v \in V$ and every {term}`real number` $c$.
 
 Linear model {tags}`math, probability theory, kalman filtering`
 : For a {term}`matrix` $A \in \mathbb R^{m \times n}$, a linear model is an equation $y = A x + n$ between {term}`random vectors <Random vector>` $y$ and $n$ in $\mathbb R^m$ and a vector or random vector $x$ in $\mathbb R^n$ on one probability space, where the noise $n$ has {term}`square-integrable <Square-integrable function>` coordinates, $E n = 0$, and a {term}`positive definite <Positive definite matrix>` {term}`covariance matrix` $R := \operatorname{Cov}(n)$ ({term}`mean vector`, {term}`matrix-vector product`).
@@ -849,6 +909,9 @@ Matrix difference {tags}`math, linear algebra`
 Matrix multiplication {tags}`math, linear algebra`
 : For an $m \times n$ {term}`matrix` $A$ and an $n \times p$ matrix $B$, the product $A B$ is the $m \times p$ matrix with entries $(A B)_{ik} := \sum_{j = 1}^n A_{ij} B_{jk}$ ({term}`finite sum`).
 
+Matrix of a linear map {tags}`math, linear algebra`
+: For a {term}`linear map` $f : \mathbb R^n \to \mathbb R^m$, the matrix of $f$ is the $m \times n$ {term}`matrix <Matrix of columns>` $\begin{bmatrix} f(e_1) & \cdots & f(e_n) \end{bmatrix}$ ({term}`standard basis vector`).
+
 Matrix of columns {tags}`math, linear algebra`
 : For {term}`vectors <Vector>` $v_1, \ldots, v_k \in \mathbb R^n$, the matrix $\begin{bmatrix} v_1 & \cdots & v_k \end{bmatrix}$ is the $n \times k$ {term}`matrix` whose $j$-th {term}`column <Column of a matrix>` is $v_j$ for every $j \in \{1, \ldots, k\}$.
 
@@ -887,6 +950,9 @@ Measurable function to Euclidean space {tags}`math, measure theory, probability 
 
 Measurable function to the extended nonnegative reals {tags}`math, measure theory`
 : For a {term}`measurable space` $(\Omega, \mathcal F)$, a function $f : \Omega \to [0, \infty]$ is measurable when $\{\omega \in \Omega : f(\omega) \le t\} \in \mathcal F$ for every real number $t \ge 0$ ({term}`extended nonnegative real number`, {term}`extended nonnegative real order`).
+
+Measurable set for an outer measure {tags}`math, measure theory`
+: For an {term}`outer measure` $\mu^*$ on a set $\Omega$, a {term}`subset` $E$ of $\Omega$ is measurable for $\mu^*$ when $\mu^*(A) = \mu^*(A \cap E) + \mu^*(A \setminus E)$ for every subset $A$ of $\Omega$ ({term}`intersection`, {term}`difference`, {term}`extended nonnegative real addition`).
 
 Measurable space {tags}`math, measure theory`
 : A measurable space $(\Omega, \mathcal F)$ is a {term}`set <Set>` $\Omega$ together with a {term}`σ-algebra <Sigma-algebra>` $\mathcal F$ on $\Omega$.
@@ -1044,6 +1110,15 @@ Nonnegative real number {tags}`math, number systems`
 Nth root {tags}`math, real analysis`
 : For a {term}`natural number` $n \ge 1$ and a {term}`real number` $a \ge 0$, the $n$-th root $\sqrt[n]{a}$ of $a$ is the real number $b \ge 0$ with $b^n = a$ ({term}`power`).
 
+Null set {tags}`math, measure theory`
+: For a {term}`measure` $\mu$ on a {term}`measurable space` $(\Omega, \mathcal F)$, a null set is a set $N \in \mathcal F$ with $\mu(N) = 0$.
+
+Null space {tags}`math, linear algebra`
+: For a {term}`matrix` $A \in \mathbb R^{m \times n}$, the null space of $A$ is the set $\operatorname{null} A := \{x \in \mathbb R^n : A x = 0\}$ ({term}`matrix-vector product`).
+
+Observable pair {tags}`math, kalman filtering`
+: For {term}`matrices <Matrix>` $F \in \mathbb R^{s \times s}$ and $H \in \mathbb R^{m \times s}$ with $s \ge 1$, the pair $(F, H)$ is observable when only $x = 0$ in $\mathbb R^s$ has $H F^j x = 0$ for every {term}`natural number` $j < s$, where $F^0 = I$ and $F^{j + 1} = F F^j$ ({term}`matrix-vector product`, {term}`matrix multiplication`, {term}`identity matrix`).
+
 One-element set {tags}`math`
 : A {term}`set <Set>` $A$ has exactly one element when some $a \in A$ has $x = a$ for every $x \in A$.
 
@@ -1083,6 +1158,9 @@ Orthogonal vectors {tags}`math, linear algebra`
 Ostensive definition {tags}`math, logic`
 : A {term}`definition` whose {term}`definiens` supplies meaning by pointing out members of the category labeled by the {term}`definiendum`.
 
+Outer measure {tags}`math, measure theory`
+: For a {term}`set <Set>` $\Omega$, an outer measure on $\Omega$ is a function $\mu^*$ from the {term}`power set` of $\Omega$ to the {term}`extended nonnegative real numbers <Extended nonnegative real number>` such that $\mu^*(\emptyset) = 0$, $\mu^*(A) \le \mu^*(B)$ whenever $A \subseteq B$, and $\mu^*\big(\bigcup_{n \in \mathbb N} A_n\big) \le \sum_{n \in \mathbb N} \mu^*(A_n)$ ({term}`indexed union`, {term}`infinite sum <Infinite sum of extended nonnegative reals>`) for every {term}`family` $(A_n)_{n \in \mathbb N}$ of {term}`subsets <Subset>` of $\Omega$.
+
 Outer product {tags}`math, linear algebra`
 : For {term}`vectors <Vector>` $x \in \mathbb R^m$ and $y \in \mathbb R^n$, the outer product $x y^\top$ is the $m \times n$ {term}`matrix` with entries $(x y^\top)_{ij} := x_i y_j$.
 
@@ -1115,6 +1193,9 @@ Partition of an interval {tags}`math, real analysis`
 
 Pi {tags}`math, real analysis`
 : The number $\pi$ is the least {term}`real number` $x > 0$ with $\sin(x) = 0$ ({term}`sine`).
+
+Pi-system {tags}`math, measure theory`
+: For a {term}`set <Set>` $\Omega$, a π-system on $\Omega$ is a {term}`nonempty <Nonempty set>` set $\mathcal P$ of {term}`subsets <Subset>` of $\Omega$ such that $A \cap B \in \mathcal P$ for all $A, B \in \mathcal P$ ({term}`intersection`).
 
 Pointwise convergence {tags}`math, real analysis`
 : For a {term}`set <Set>` $S$, a {term}`sequence` $(f_n)_{n \in \mathbb N}$ of functions $S \to \mathbb R$ converges pointwise to a function $f : S \to \mathbb R$ when $f_n(x) \to f(x)$ for every $x \in S$ ({term}`convergent sequence`).
@@ -1166,6 +1247,15 @@ Probability density {tags}`math, probability theory`
 
 Probability measure {tags}`math, probability theory`
 : A {term}`measure` $\mu$ on a {term}`measurable space` $(\Omega, \mathcal F)$ is a probability measure when $\mu(\Omega) = 1$.
+
+Probability space {tags}`math, probability theory`
+: A probability space is a {term}`measurable space` $(\Omega, \mathcal F)$ with a {term}`probability measure` $\mu$ on it; the elements of $\Omega$ are its outcomes, and the sets in $\mathcal F$ are its events.
+
+Product measure {tags}`math, measure theory`
+: For {term}`σ-finite measures <Sigma-finite measure>` $\mu$ on $(\Omega, \mathcal F)$ and $\nu$ on $(\Lambda, \mathcal G)$, the product measure $\mu \times \nu$ is the function on the {term}`product σ-algebra <Product sigma-algebra>` $\mathcal F \otimes \mathcal G$ with $(\mu \times \nu)(E) := \int \nu\big(\{\lambda \in \Lambda : (\omega, \lambda) \in E\}\big) \, d\mu(\omega)$ ({term}`Lebesgue integral`).
+
+Product sigma-algebra {tags}`math, measure theory`
+: For {term}`measurable spaces <Measurable space>` $(\Omega, \mathcal F)$ and $(\Lambda, \mathcal G)$, the product σ-algebra $\mathcal F \otimes \mathcal G$ is the σ-algebra on $\Omega \times \Lambda$ ({term}`Cartesian product`) {term}`generated by <Generated sigma-algebra>` the sets $A \times B$ with $A \in \mathcal F$ and $B \in \mathcal G$.
 
 Quotient in Lean {tags}`math, lean-lang, type theory`
 : For a {term}`setoid <Setoid in Lean>` $s$ on a type $\alpha$, the quotient type `Quotient s` is `Quot s.r`, the kernel's quotient of $\alpha$ by the relation of $s$, and the element of `Quotient s` that $a : \alpha$ maps to, written `⟦a⟧`, is `Quot.mk s.r a`.
@@ -1383,6 +1473,9 @@ Real vector space {tags}`math, linear algebra`
 Recursive definition {tags}`math, logic`
 : (Of a function on the {term}`natural numbers <Natural number>`) a pair of requirements: its value at $0$, and its value at $n + 1$ in terms of its value at $n$.
 
+Reduced row echelon form {tags}`math, linear algebra`
+: A {term}`matrix` $R \in \mathbb R^{m \times n}$ is in reduced row echelon form, with the pivot columns $j_1 < \cdots < j_r$ in $\{1, \ldots, n\}$, when for every $i \le r$ the $j_i$-th {term}`column <Column of a matrix>` of $R$ is $e_i$ and $R_{ij} = 0$ for every $j < j_i$, and every row after the $r$-th is zero ({term}`standard basis vector`).
+
 Relation {tags}`math`
 : A relation on a {term}`set <Set>` $A$ is a property $R$ of two elements of $A$, and $a \mathrel{R} b$ says that $R$ holds of $a$ and $b$.
 
@@ -1391,6 +1484,9 @@ Relation in ZFC {tags}`math, set theory`
 
 Restriction in ZFC {tags}`math, set theory`
 : For a {term}`function <Function in ZFC>` $f : A \to B$ and a {term}`subset <Subset in ZFC>` $S$ of $A$, $f|_S := \{p \in f : p = (a, f(a)) \text{ for some } a \in S\}$ ({term}`ordered pair <Ordered pair in ZFC>`, {term}`set-builder notation <Set-builder notation in ZFC>`).
+
+Riccati equation {tags}`math, kalman filtering`
+: For matrices $F \in \mathbb R^{s \times s}$ and $H \in \mathbb R^{m \times s}$, a {term}`positive semidefinite matrix` $Q \in \mathbb R^{s \times s}$ and a {term}`positive definite matrix` $R \in \mathbb R^{m \times m}$, the (discrete algebraic) Riccati equation for a positive semidefinite $\Pi \in \mathbb R^{s \times s}$ is $\Pi = F \big( \Pi - \Pi H^\top (H \Pi H^\top + R)^{-1} H \Pi \big) F^\top + Q$ ({term}`matrix transpose`, {term}`inverse matrix`).
 
 Riemann integrable function {tags}`math, real analysis`
 : For {term}`real numbers <Real number>` $a < b$, a function $f : [a, b] \to \mathbb R$ whose {term}`image` is a {term}`bounded set` is Riemann integrable when the {term}`supremum` of its {term}`lower sums <Lower sum>` is equal to the {term}`infimum` of its {term}`upper sums <Upper sum>`.
@@ -1434,6 +1530,9 @@ Setoid in Lean {tags}`math, lean-lang, type theory`
 Sigma-algebra {tags}`math, measure theory`
 : For a {term}`set <Set>` $\Omega$, a σ-algebra on $\Omega$ is a set $\mathcal F$ of {term}`subsets <Subset>` of $\Omega$ such that $\Omega \in \mathcal F$, $\Omega \setminus A \in \mathcal F$ for every $A \in \mathcal F$ ({term}`difference`), and $\bigcup_{n \in \mathbb N} A_n \in \mathcal F$ for every family $(A_n)_{n \in \mathbb N}$ of elements of $\mathcal F$ ({term}`indexed union`, {term}`natural numbers <Natural number>`).
 
+Sigma-finite measure {tags}`math, measure theory`
+: A {term}`measure` $\mu$ on a {term}`measurable space` $(\Omega, \mathcal F)$ is σ-finite when some {term}`family` $(E_n)_{n \in \mathbb N}$ of elements of $\mathcal F$ has {term}`union <Indexed union>` $\Omega$ and $\mu(E_n) < \infty$ for every $n$.
+
 Simple function {tags}`math, measure theory`
 : For a {term}`measurable space` $(\Omega, \mathcal F)$, a function $s : \Omega \to \mathbb R$ is simple when its {term}`range` $\operatorname{ran} s$ is a {term}`finite set` and the {term}`preimage` $s^{-1}[\{a\}]$ of the {term}`singleton` of each $a \in \operatorname{ran} s$ is an element of $\mathcal F$.
 
@@ -1448,6 +1547,9 @@ Singleton in Lean {tags}`math, type theory`
 
 Singleton in ZFC {tags}`math, set theory`
 : For a {term}`set <Set in ZFC>` $a$, $\{a\} := \{a, a\}$ ({term}`pair set <Pair set in ZFC>`).
+
+Singular value {tags}`math, linear algebra`
+: For a {term}`matrix` $A \in \mathbb R^{m \times n}$, a singular value of $A$ is a number $\sqrt{\lambda}$ for an {term}`eigenvalue` $\lambda$ of $A^\top A$ ({term}`matrix transpose`, {term}`square root`).
 
 Span {tags}`math, linear algebra`
 : For {term}`vectors <Vector>` $v_1, \ldots, v_k \in \mathbb R^n$, their span is the set $\operatorname{span}(v_1, \ldots, v_k) := \{x \in \mathbb R^n : x = \sum_{j = 1}^k c_j v_j \text{ for some real numbers } c_1, \ldots, c_k\}$ of their {term}`linear combinations <Linear combination>`.
@@ -1466,6 +1568,9 @@ Stacked vector {tags}`math, linear algebra`
 
 Standard basis vector {tags}`math, linear algebra`
 : For a {term}`natural number` $n$ and $i \in \{1, \ldots, n\}$, the standard basis vector $e_i$ is the {term}`vector` in $\mathbb R^n$ with coordinates $(e_i)_j := \delta_{ij}$ ({term}`Kronecker delta`).
+
+Standard deviation {tags}`math, probability theory`
+: For a {term}`probability measure` $\mu$ and a {term}`square-integrable function` $X$, the standard deviation of $X$ is $\sqrt{\operatorname{Var}_\mu(X)}$ ({term}`variance`, {term}`square root`).
 
 Stipulative definition {tags}`math, logic`
 : A {term}`definition` that assigns a meaning by decision, without necessarily claiming that the meaning agrees with common use of the {term}`definiendum`.

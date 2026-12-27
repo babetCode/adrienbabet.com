@@ -97,7 +97,7 @@ A proof in ZFC starts from axioms and assumptions and takes steps by the rules b
 For every formula $p$, the formulas $\lnot\lnot p \to p$ and $\lnot(p \land \lnot p)$ are tautologies: whichever truth value $p$ has, each of them is true.
 
 (set-theory-axiom-classical-logic)=
-:::{prf:axiom} Rules of classical first-order logic
+:::{prf:axiom} Rules of classical first-order logic {topics}`Classical logic; in ZFC`
 :enumerated: false
 
 1. Every {term}`tautology <Tautology in ZFC>` is provable.
@@ -147,7 +147,7 @@ We write $x \neq y$ for $\lnot(x = y)$. Equality also says when exactly one set 
 ::::
 
 (set-theory-axiom-extensionality)=
-:::{prf:axiom} Extensionality
+:::{prf:axiom} Extensionality {topics}`Axiom of extensionality`
 :enumerated: false
 
 For all sets $x$, $y$ and $z$: if $x = y$ and $x \in z$, then $y \in z$ ({term}`equality <Equality in ZFC>`).
@@ -156,7 +156,7 @@ For all sets $x$, $y$ and $z$: if $x = y$ and $x \in z$, then $y \in z$ ({term}`
 Many books instead take $=$ as a symbol of the logic, with the laws below as rules, and state Extensionality as the converse: sets with the same elements are equal. The two presentations prove the same theorems. Here, sets with the same elements are equal by the definition of $=$, and the Extensionality axiom gives the laws of equality.
 
 (set-theory-theorem-equality-laws)=
-::::{prf:theorem} Equality laws in ZFC
+::::{prf:theorem} Equality laws in ZFC {topics}`Equality; in ZFC`
 :enumerated: false
 
 For all sets $x$, $y$ and $z$ ({term}`equality <Equality in ZFC>`):
@@ -188,7 +188,7 @@ Every later proof rewrites with equations by the Equality laws in ZFC, as when i
 ## Excluded middle
 
 (set-theory-theorem-excluded-middle)=
-::::{prf:theorem} Excluded middle in ZFC
+::::{prf:theorem} Excluded middle in ZFC {topics}`Excluded middle; in ZFC`
 :enumerated: false
 
 For every {term}`formula <Formula in ZFC>` $p$, $p \lor \lnot p$ ({term}`disjunction <Disjunction in ZFC>`).

@@ -13,7 +13,7 @@ Throughout, $\mu$ is a {term}`probability measure`, $E$ means $E_\mu$, and $\bet
 ## The minimum-variance estimate
 
 (theorem-minimum-variance-estimate)=
-::::{prf:theorem} The minimum-variance estimate
+::::{prf:theorem} The minimum-variance estimate {topics}`Minimum-variance estimate, Orthogonal projection; of a random vector, Mean squared error; least among linear estimates`
 :enumerated: false
 
 Suppose $E[y y^\top]$ is {term}`invertible <Invertible matrix>`, let $K^* := E[\beta y^\top] \, E[y y^\top]^{-1}$ and $\hat \beta := K^* y$ ({term}`mean matrix`, {term}`outer product`). Then:
@@ -51,7 +51,7 @@ For random vectors with mean $0$, the error matrix is the error covariance, and 
 ## A linear model with a random parameter
 
 (theorem-minimum-variance-linear-model)=
-::::{prf:theorem} Minimum-variance estimates in a linear model
+::::{prf:theorem} Minimum-variance estimates in a linear model {topics}`Minimum-variance estimate; in a linear model, Linear model; with a random parameter`
 :enumerated: false
 
 Suppose $y = W\beta + \varepsilon$ for a fixed $W \in \mathbb R^{m \times n}$ and a random vector $\varepsilon$ with square-integrable coordinates, where $E[\varepsilon \varepsilon^\top] = Q$, $E[\beta\beta^\top] = R$ and $E[\varepsilon \beta^\top] = 0$, and suppose $W R W^\top + Q$ is invertible. Then $E[yy^\top] = WRW^\top + Q$, and
@@ -72,7 +72,7 @@ By part 2 of [Laws of the mean vector](#theorem-mean-laws) and part 5 of [Laws o
 Part 2 shows how the Gauss–Markov estimate of the [Least squares](#page-linear-model) page arises: as $R^{-1}$ shrinks to $0$, which describes a parameter about which nothing is known in advance, $(W^\top Q^{-1} W + R^{-1})^{-1} W^\top Q^{-1}$ tends to $(W^\top Q^{-1} W)^{-1} W^\top Q^{-1}$ [@masnadi-shirazi-step-by-step, sec. 5.1].
 
 (theorem-minimum-variance-transforms)=
-::::{prf:theorem} Linear maps and weighted errors
+::::{prf:theorem} Linear maps and weighted errors {topics}`Minimum-variance estimate; under a linear map`
 :enumerated: false
 
 Under the hypotheses of [The minimum-variance estimate](#theorem-minimum-variance-estimate):
@@ -95,7 +95,7 @@ Under the hypotheses of [The minimum-variance estimate](#theorem-minimum-varianc
 Suppose $\beta$ has already been estimated from past measurements $y_p$, and a new measurement $y = W \beta + \varepsilon$ arrives. The update adds to the old estimate the minimum-variance estimate of $\beta$ from the innovation $y - W\hat\beta$, the part of the new measurement that the old estimate does not predict [@masnadi-shirazi-step-by-step, sec. 5.3].
 
 (theorem-minimum-variance-update)=
-::::{prf:theorem} Updating the estimate
+::::{prf:theorem} Updating the estimate {topics}`Minimum-variance estimate; updating, Innovation; updating with it`
 :enumerated: false
 
 Let $y_p \in \mathbb R^p$ be a random vector with square-integrable coordinates and $E[y_p y_p^\top]$ {term}`invertible <Invertible matrix>`, let $\hat\beta := E[\beta y_p^\top] E[y_p y_p^\top]^{-1} y_p$ be the minimum-variance estimate of $\beta$ from $y_p$, with error matrix $\Re := E[(\beta - \hat\beta)(\beta - \hat\beta)^\top]$, and let $y = W\beta + \varepsilon$ with $E[\varepsilon y_p^\top] = 0$, $E[\varepsilon \beta^\top] = 0$ and $E[\varepsilon\varepsilon^\top] = Q$, where $W \Re W^\top + Q$ is invertible. Then:

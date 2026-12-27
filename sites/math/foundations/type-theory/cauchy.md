@@ -61,7 +61,7 @@ and the second inequality is strict, since $|a_1| < M$ and $0 < \delta$. Then $\
 ::::
 
 (type-theory-lemma-cauchy-sequences-closed)=
-::::{prf:lemma} IsCauSeq.cauchy₂, cauchy₃, bounded, bounded', const, add, mul, neg
+::::{prf:lemma} IsCauSeq.cauchy₂, cauchy₃, bounded, bounded', const, add, mul, neg {topics}`Cauchy sequence; laws in Lean`
 :enumerated: false
 
 For all {term}`Cauchy sequences <Cauchy sequence in Lean>` $f, g : \mathbb N \to \mathbb Q$ and all $x : \mathbb Q$:
@@ -121,7 +121,7 @@ It is a Cauchy sequence by part 3 of the [closure properties of Cauchy sequences
 ::::
 
 (type-theory-theorem-cauchy-sequence-ring)=
-::::{prf:theorem} Cauchy sequences form a commutative ring
+::::{prf:theorem} Cauchy sequences form a commutative ring {topics}`Commutative ring; Cauchy sequences, Cauchy sequence; arithmetic in Lean`
 :enumerated: false
 
 For all $f, g, h$ in `CauSeq ℚ abs`, with the {term}`operations <Cauchy sequence operations in Lean>` and {term}`constants <Cauchy sequence constants in Lean>` of sequences: $+$ and $\cdot$ are associative and commutative, $f + 0 = 0 + f = f$, $-f + f = 0$, $f - g = f + -g$, $f \cdot 1 = 1 \cdot f = f$, $f \cdot 0 = 0 \cdot f = 0$, and $\cdot$ distributes over $+$ on both sides.
@@ -148,7 +148,7 @@ A sequence that tends to zero is one whose terms are eventually as small as we l
 ::::
 
 (type-theory-lemma-limit-zero)=
-::::{prf:lemma} zero_limZero, add_limZero, sub_limZero, mul_limZero_right, mul_limZero_left, neg_limZero, const_limZero
+::::{prf:lemma} zero_limZero, add_limZero, sub_limZero, mul_limZero_right, mul_limZero_left, neg_limZero, const_limZero {topics}`Limit zero in Lean; laws`
 :enumerated: false
 
 For all $f, g$ in `CauSeq ℚ abs` and $x : \mathbb Q$: `LimZero 0`; `LimZero f → LimZero g → LimZero (f + g)` and `LimZero (f − g)`; `LimZero g → LimZero (f · g)`; `LimZero f → LimZero (f · g)`; `LimZero f → LimZero (−f)`; and `LimZero (const x) ↔ x = 0`.
@@ -194,7 +194,7 @@ So the terms of a positive sequence are, from some index on, at least a fixed po
 ::::
 
 (type-theory-lemma-positive-cauchy-sequences)=
-::::{prf:lemma} not_limZero_of_pos, const_pos, add_pos, pos_add_limZero, CauSeq.mul_pos
+::::{prf:lemma} not_limZero_of_pos, const_pos, add_pos, pos_add_limZero, CauSeq.mul_pos {topics}`Positive Cauchy sequence in Lean; laws`
 :enumerated: false
 
 For all $f, g$ in `CauSeq ℚ abs` and $x : \mathbb Q$: `Pos f → ¬LimZero f`; `Pos (const x) ↔ 0 < x`; `Pos f → Pos g → Pos (f + g)`; `Pos f → LimZero g → Pos (f + g)`; and `Pos f → Pos g → Pos (f · g)`.
@@ -236,7 +236,7 @@ Let $\varepsilon > 0$. By `cauchy₃` in the [closure lemma](#type-theory-lemma-
 ::::
 
 (type-theory-theorem-trichotomy)=
-::::{prf:theorem} CauSeq.trichotomy
+::::{prf:theorem} CauSeq.trichotomy {topics}`Positive Cauchy sequence in Lean; trichotomy`
 :enumerated: false
 
 For every $f$ in `CauSeq ℚ abs`: `Pos f ∨ LimZero f ∨ Pos (−f)`.
@@ -272,7 +272,7 @@ If $f\,i \le 0$, then $K \le |f\,i| = -f\,i$ by `abs_of_nonpos`, and $f\,j - f\,
 ::::
 
 (type-theory-theorem-cauchy-sequence-order)=
-::::{prf:theorem} lt_of_lt_of_eq, lt_of_eq_of_lt, lt_trans, lt_irrefl, the Preorder on CauSeq, le_antisymm, lt_total, le_total, const_lt, const_le, le_of_exists
+::::{prf:theorem} lt_of_lt_of_eq, lt_of_eq_of_lt, lt_trans, lt_irrefl, the Preorder on CauSeq, le_antisymm, lt_total, le_total, const_lt, const_le, le_of_exists {topics}`Cauchy sequence; order in Lean`
 :enumerated: false
 
 For all $f, g, h$ in `CauSeq ℚ abs` and $x, y : \mathbb Q$: $<$ is transitive and irreflexive; $f < g \to g \approx h \to f < h$ and $f \approx g \to g < h \to f < h$; $\le$ is reflexive and transitive; $f \le g \to g \le f \to f \approx g$; $f < g \lor f \approx g \lor g < f$; $f \le g \lor g \le f$; $f < g \leftrightarrow f \le g \land \lnot(g \le f)$; `const x < const y ↔ x < y`; `const x ≤ const y ↔ x ≤ y`; and if $f\,j \le g\,j$ for all $j$ from some index on, then $f \le g$.
@@ -325,7 +325,7 @@ The results are Cauchy sequences by the [sup and inf continuity lemma](#type-the
 ::::
 
 (type-theory-theorem-cauchy-sequence-lattice)=
-::::{prf:theorem} le_sup_left, le_sup_right, sup_le, inf_le_left, inf_le_right, le_inf, sup_inf_distrib_left
+::::{prf:theorem} le_sup_left, le_sup_right, sup_le, inf_le_left, inf_le_right, le_inf, sup_inf_distrib_left {topics}`Cauchy sequence lattice operations in Lean; laws`
 :enumerated: false
 
 For all $f, g, h$ in `CauSeq ℚ abs`: $f \le f \sqcup g$, $g \le f \sqcup g$, and $f \le h \to g \le h \to f \sqcup g \le h$; $f \sqcap g \le f$, $f \sqcap g \le g$, and $f \le g \to f \le h \to f \le g \sqcap h$; and $f \sqcup (g \sqcap h) = (f \sqcup g) \sqcap (f \sqcup h)$.
@@ -351,7 +351,7 @@ On $\mathbb Q$, $\sqcup$ is $\max$ and $\sqcap$ is $\min$, and the facts about t
 The operations respect the equivalence of sequences, which is what lets them pass to the quotient.
 
 (type-theory-lemma-operations-respect-equivalence)=
-::::{prf:lemma} add_equiv_add, neg_equiv_neg, sub_equiv_sub, mul_equiv_mul, smul_equiv_smul, pow_equiv_pow, sup_equiv_sup, inf_equiv_inf, limZero_congr
+::::{prf:lemma} add_equiv_add, neg_equiv_neg, sub_equiv_sub, mul_equiv_mul, smul_equiv_smul, pow_equiv_pow, sup_equiv_sup, inf_equiv_inf, limZero_congr {topics}`Cauchy sequence equivalence in Lean; and the operations`
 :enumerated: false
 
 For all $f, f', g, g'$ in `CauSeq ℚ abs` with $f \approx f'$ and $g \approx g'$, every scalar $c$ and every $n : \mathbb N$: $f + g \approx f' + g'$, $-f \approx -f'$, $f - g \approx f' - g'$, $f \cdot g \approx f' \cdot g'$, $c \bullet f \approx c \bullet f'$, $f^n \approx f'^n$, $f \sqcup g \approx f' \sqcup g'$, $f \sqcap g \approx f' \sqcap g'$, and `LimZero f ↔ LimZero f'`.
@@ -371,7 +371,7 @@ $f \approx f'$ means `LimZero (f − f')`. Algebra on sequences uses [Cauchy seq
 ::::
 
 (type-theory-lemma-inverse-auxiliary)=
-::::{prf:lemma} inv_aux
+::::{prf:lemma} inv_aux {topics}`Cauchy sequence inverse in Lean; is a Cauchy sequence`
 :enumerated: false
 
 For every $f$ in `CauSeq ℚ abs`, if $\lnot$`LimZero f`, then $n \mapsto (f\,n)^{-1}$ is a {term}`Cauchy sequence <Cauchy sequence in Lean>`.
@@ -396,7 +396,7 @@ The result is a Cauchy sequence by [inv_aux](#type-theory-lemma-inverse-auxiliar
 ::::
 
 (type-theory-lemma-cauchy-sequence-inverse)=
-::::{prf:lemma} CauSeq.inv_mul_cancel, CauSeq.mul_inv_cancel
+::::{prf:lemma} CauSeq.inv_mul_cancel, CauSeq.mul_inv_cancel {topics}`Cauchy sequence inverse in Lean; laws`
 :enumerated: false
 
 For every $f$ in `CauSeq ℚ abs` and every proof $h_f$ of $\lnot$`LimZero f`: `inv f h_f · f ≈ 1` and `f · inv f h_f ≈ 1`.
@@ -452,7 +452,7 @@ Mathlib defines the Cauchy completion for every absolute value `abv`, and [abs_i
 ::::
 
 (type-theory-theorem-cauchy-completion-ring)=
-::::{prf:theorem} Cauchy.commRing
+::::{prf:theorem} Cauchy.commRing {topics}`Cauchy completion in Lean; commutative ring`
 :enumerated: false
 
 The Cauchy completion `Cauchy abs` satisfies the laws of [Cauchy sequences forming a commutative ring](#type-theory-theorem-cauchy-sequence-ring), with $+$, $\cdot$, $-x$ and $x - y$ from the {term}`Cauchy completion operations <Cauchy completion operations in Lean>` and $0$ and $1$ from the {term}`Cauchy completion constants <Cauchy completion constants in Lean>`.
@@ -468,7 +468,7 @@ Mathlib builds the instance with `Function.Surjective.commRing mk Quotient.mk'_s
 The inverse needs a case split on whether a sequence tends to zero, which no program can decide. The lemma below shows that the result doesn't depend on the chosen sequence.
 
 (type-theory-lemma-completion-inverse-well-defined)=
-::::{prf:lemma} The inverse is well defined
+::::{prf:lemma} The inverse is well defined {topics}`Cauchy completion inverse in Lean; is well defined`
 :enumerated: false
 
 For all $f, g$ in `CauSeq ℚ abs` with $f \approx g$,
@@ -503,7 +503,7 @@ $$F = F \cdot (\mathtt{mk}\,g \cdot G) = (F \cdot \mathtt{mk}\,g) \cdot G = (G \
 ::::
 
 (type-theory-theorem-cauchy-completion-field)=
-::::{prf:theorem} CauSeq.Completion.inv_zero, inv_mul_cancel, mul_inv_cancel, zero_ne_one, ofRat_injective, ofRat_inv, Cauchy.field
+::::{prf:theorem} CauSeq.Completion.inv_zero, inv_mul_cancel, mul_inv_cancel, zero_ne_one, ofRat_injective, ofRat_inv, Cauchy.field {topics}`Cauchy completion in Lean; field`
 :enumerated: false
 
 For all $x$ in `Cauchy abs` and $y, z : \mathbb Q$: $0^{-1} = 0$; $x \ne 0 \to x^{-1} \cdot x = 1$ and $x \cdot x^{-1} = 1$; $0 \ne 1$; $\mathtt{ofRat}\,y = \mathtt{ofRat}\,z \to y = z$; and $\mathtt{ofRat}\,(y^{-1}) = (\mathtt{ofRat}\,y)^{-1}$. So `Cauchy abs` is a {term}`field <Field in Lean>`, with `ratCast q := ofRat q` and $\mathtt{ratCast}\,q = \mathtt{intCast}\,q.\mathrm{num} / \mathtt{natCast}\,q.\mathrm{den}$.

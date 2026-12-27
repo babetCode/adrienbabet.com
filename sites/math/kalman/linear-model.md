@@ -57,7 +57,7 @@ Weighted least squares asks for the $\xi$ whose predicted measurements $A\xi$ ar
 ## The Gauss–Markov theorem
 
 (theorem-gauss-markov)=
-::::{prf:theorem} The Gauss–Markov theorem
+::::{prf:theorem} The Gauss–Markov theorem {topics}`Gauss–Markov theorem, Best linear unbiased estimator; formula, Weighted least-squares estimate; is best`
 :enumerated: false
 
 Let $y = Ax + n$ be a {term}`linear model` in which $A$ has {term}`full column rank`, with noise covariance $R$, and let $K^* := (A^\top R^{-1} A)^{-1} A^\top R^{-1}$ ({term}`inverse matrix`, {term}`matrix transpose`). Then:
@@ -87,7 +87,7 @@ since the cross terms are $D R K^{*\top}$ and its transpose. $D R D^\top$ is pos
 For $R = I$ this is ordinary least squares, $(A^\top A)^{-1} A^\top y$, with error covariance $(A^\top A)^{-1}$ [@chiani-simple-derivation, Tool 1]. Chiani, Petris and Win obtain the general case from this one by *whitening*: multiplying the model by $R^{-1/2}$ turns the noise into one with covariance $I$.
 
 (lemma-whitening-the-model)=
-::::{prf:lemma} Whitening a linear model
+::::{prf:lemma} Whitening a linear model {topics}`Whitening; of a linear model, Linear model; whitening`
 :enumerated: false
 
 Let $y = Ax + n$ be a {term}`linear model` with noise covariance $R$, and let $W := R^{-1/2}$ ({term}`inverse square root`). Then $Wy = (WA) x + Wn$ is a linear model whose noise has covariance $I$, $WA$ has {term}`full column rank` exactly when $A$ has, and the ordinary least-squares matrix of the whitened model is the $K^*$ of [The Gauss–Markov theorem](#theorem-gauss-markov): $\big((WA)^\top WA\big)^{-1} (WA)^\top W = (A^\top R^{-1} A)^{-1} A^\top R^{-1}$.
@@ -105,7 +105,7 @@ By [Whitening](#lemma-whitening), $W$ is symmetric with $W R W = I$ and $W W = R
 Masnadi-Shirazi, Masnadi-Shirazi and Dastgheib minimize the mean squared error directly. For a fixed unknown $\beta$, the mean squared error of $Ky$ splits into a bias term, which vanishes for every $\beta$ exactly when $KW = I$, and a variance term $\operatorname{tr}(K Q K^\top)$, which is a sum over the rows of $K$ [@masnadi-shirazi-step-by-step, sec. 4.1–4.3]. Each row is then the minimum-norm solution of a small linear system.
 
 (theorem-mean-squared-error-split)=
-::::{prf:theorem} Bias and variance of a linear estimate
+::::{prf:theorem} Bias and variance of a linear estimate {topics}`Mean squared error; bias and variance, Unbiased linear estimator; error`
 :enumerated: false
 
 Let $y = W\beta + \varepsilon$ be a {term}`linear model` with a fixed $\beta \in \mathbb R^n$ and noise covariance $Q$, and let $K \in \mathbb R^{n \times m}$. Then
@@ -127,7 +127,7 @@ $Ky$ has mean $KW\beta$ and covariance $K Q K^\top$ by [Laws of the mean vector]
 When the noise is Gaussian, the measurements have a density for each value of the unknown, and two classical facts hold [@kay-estimation-theory, ch. 3 and 6]: the least-squares estimate is the value of the unknown that makes the observed measurements most likely, and no unbiased estimator, linear or not, has a smaller error covariance.
 
 (lemma-gaussian-linear-model)=
-::::{prf:lemma} Densities in a Gaussian linear model
+::::{prf:lemma} Densities in a Gaussian linear model {topics}`Gaussian density; in a linear model, Linear model; with Gaussian noise`
 :enumerated: false
 
 Let $y = Ax + n$ with a fixed $x \in \mathbb R^n$ and $n \sim N(0, R)$ ({term}`Gaussian random vector`). Then $y \sim N(Ax, R)$, with density $p_x(y) := G(y; Ax, R)$ ({term}`Gaussian density`).
@@ -150,7 +150,7 @@ For a Borel set $B$, $\mu(y \in B) = \mu(n \in B - Ax) = \int 1_B(u + Ax) G(u; 0
 ::::
 
 (theorem-least-squares-maximum-likelihood)=
-::::{prf:theorem} Least squares is maximum likelihood under Gaussian noise
+::::{prf:theorem} Least squares is maximum likelihood under Gaussian noise {topics}`Maximum likelihood estimate; in a linear model, Weighted least-squares estimate; as maximum likelihood`
 :enumerated: false
 
 In the Gaussian linear model of [Densities in a Gaussian linear model](#lemma-gaussian-linear-model), with $A$ of {term}`full column rank`, the {term}`maximum likelihood estimate` of $x$ from the value $y$ is unique and equals $K^* y = (A^\top R^{-1} A)^{-1} A^\top R^{-1} y$.
@@ -175,7 +175,7 @@ For the Cramér–Rao bound we compare an estimator's behavior at two values $x$
 ::::
 
 (theorem-cramer-rao-bound)=
-::::{prf:theorem} The Cramér–Rao bound
+::::{prf:theorem} The Cramér–Rao bound {topics}`Cramér–Rao bound, Unbiased estimator; least covariance`
 :enumerated: false
 
 In the Gaussian linear model of [Densities in a Gaussian linear model](#lemma-gaussian-linear-model), with $A$ of {term}`full column rank` and $J := A^\top R^{-1} A$, every {term}`unbiased estimator` $T$ of $x$ has, for every $x$,

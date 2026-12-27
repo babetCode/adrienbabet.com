@@ -63,7 +63,7 @@ By [Order of the natural numbers](#lemma-order-of-natural-numbers), the elements
 ::::{prf:theorem} The pairs of natural numbers are countable
 :enumerated: false
 
-The set $\mathbb N^2$ of {term}`pairs of natural numbers <Pair of natural numbers>` is a {term}`countable set`.
+The set $\mathbb N^2$ of {term}`pairs of natural numbers <Pair of natural numbers>` is a {term}`countable set`. Moreover, some function $p : \mathbb N \to \mathbb N^2$ takes each pair as its value at exactly one natural number.
 
 :::{prf:proof}
 :enumerated: false
@@ -76,6 +76,8 @@ For a pair $(a, b)$, let its successor be $\sigma(a, b) := (b + 1, 0)$ if $a = 0
 3. *Every $(a, b)$ is reached.* By induction on $b$, for all $a$ at once. For $b = 0$ this is step 2. If every $(a, b)$ is reached, then for each $a$ so is $(a + 1, b)$, and so is $\sigma(a + 1, b) = (a, b + 1)$.
 
 So $p : \mathbb N \to \mathbb N^2$ has {term}`range` $\mathbb N^2$.
+
+*No pair is reached twice.* The two cases of $\sigma$ give pairs whose second coordinate is $0$ and pairs whose second coordinate is not $0$, and in each case $\sigma(a, b)$ determines $a$ and $b$. So $\sigma$ takes no value twice, and it never takes the value $(0, 0)$. If $p(m) = p(m + j + 1)$ for some $m$ and $j$, then removing $\sigma$ from both sides $m$ times, by induction on $m$, gives $(0, 0) = p(0) = p(j + 1) = \sigma(p(j))$, which is impossible.
 :::
 ::::
 

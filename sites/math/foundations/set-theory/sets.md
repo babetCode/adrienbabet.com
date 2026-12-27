@@ -13,7 +13,7 @@ Every object of ZFC is a set, so pairs, functions and equivalence classes are se
 The Axiom of Separation cuts a set out of a given one by a property. It never makes a set out of nothing: every set it gives is a subset of a set that is already there.
 
 (set-theory-axiom-separation)=
-:::{prf:axiom} Separation
+:::{prf:axiom} Separation {topics}`Axiom of separation`
 :enumerated: false
 
 For every {term}`set <Set in ZFC>` $A$ and every {term}`formula <Formula in ZFC>` $\varphi(x)$, which may mention other sets, some set $B$ has $x \in B \leftrightarrow (x \in A \land \varphi(x))$ for every $x$.
@@ -22,7 +22,7 @@ For every {term}`set <Set in ZFC>` $A$ and every {term}`formula <Formula in ZFC>
 A set that Separation gives is unique, because sets with the same elements are equal. So we can name it.
 
 (set-theory-lemma-uniqueness-of-sets)=
-::::{prf:lemma} Uniqueness of sets
+::::{prf:lemma} Uniqueness of sets {topics}`Axiom of extensionality; uniqueness of sets`
 :enumerated: false
 
 For every {term}`formula <Formula in ZFC>` $\varphi(x)$: if some set $B$ has $x \in B \leftrightarrow \varphi(x)$ for every $x$, then exactly one set does ({term}`unique existence <Unique existence in ZFC>`, {term}`equality <Equality in ZFC>`).
@@ -82,21 +82,21 @@ With the definition of equality, Separation proves the item [Sets](#interface-se
 Separation only makes sets smaller. Three axioms make larger ones: a set with two given elements, the union of the elements of a set, and the set of all subsets of a set.
 
 (set-theory-axiom-pairing)=
-:::{prf:axiom} Pairing
+:::{prf:axiom} Pairing {topics}`Axiom of pairing`
 :enumerated: false
 
 For all {term}`sets <Set in ZFC>` $a$ and $b$, some set $p$ has $x \in p \leftrightarrow (x = a \lor x = b)$ for every $x$.
 :::
 
 (set-theory-axiom-union)=
-:::{prf:axiom} Union
+:::{prf:axiom} Union {topics}`Axiom of union`
 :enumerated: false
 
 For every {term}`set <Set in ZFC>` $A$, some set $U$ has $x \in U \leftrightarrow \exists y\,(x \in y \land y \in A)$ for every $x$.
 :::
 
 (set-theory-axiom-power-set)=
-:::{prf:axiom} Power Set
+:::{prf:axiom} Power Set {topics}`Axiom of power set`
 :enumerated: false
 
 For every {term}`set <Set in ZFC>` $A$, some set $P$ has $x \in P \leftrightarrow x \subseteq A$ for every $x$ ({term}`subset <Subset in ZFC>`).
@@ -165,7 +165,7 @@ A value that depends on whether a statement holds is a set like every other: it 
 ::::
 
 (set-theory-theorem-definition-by-cases)=
-::::{prf:theorem} Definition by cases in ZFC
+::::{prf:theorem} Definition by cases in ZFC {topics}`Definition by cases; in ZFC`
 :enumerated: false
 
 For every {term}`formula <Formula in ZFC>` $p$ and all sets $a$ and $b$: if $p$, then $\begin{cases} a & \text{if } p, \\ b & \text{otherwise} \end{cases} = a$; and if $\lnot p$, then $\begin{cases} a & \text{if } p, \\ b & \text{otherwise} \end{cases} = b$ ({term}`definition by cases <Definition by cases in ZFC>`).
@@ -194,7 +194,7 @@ A pair $\{a, b\}$ forgets the order of $a$ and $b$. The ordered pair $(a, b)$ re
 ::::
 
 (set-theory-theorem-ordered-pairs)=
-::::{prf:theorem} Ordered pairs
+::::{prf:theorem} Ordered pairs {topics}`Ordered pair; in ZFC`
 :enumerated: false
 
 For all sets $a$, $b$, $c$ and $d$: $(a, b) = (c, d)$ if and only if $a = c$ and $b = d$ ({term}`ordered pair <Ordered pair in ZFC>`).
@@ -215,7 +215,7 @@ Conversely, suppose $(a, b) = (c, d)$. Since $\{a\} \in (a, b)$, also $\{a\} \in
 An ordered pair of elements of $A$ and $B$ is a subset of a subset of $A \cup B$, so the pairs can be cut out of $\mathcal P(\mathcal P(A \cup B))$.
 
 (set-theory-lemma-pairs-in-power-set)=
-::::{prf:lemma} Pairs lie in a power set
+::::{prf:lemma} Pairs lie in a power set {topics}`Cartesian product; in ZFC, Power set; contains the pairs`
 :enumerated: false
 
 For all sets $A$ and $B$, if $a \in A$ and $b \in B$, then $(a, b) \in \mathcal P(\mathcal P(A \cup B))$ ({term}`ordered pair <Ordered pair in ZFC>`, {term}`power set <Power set in ZFC>`, {term}`union <Union of two sets in ZFC>`).
@@ -275,7 +275,7 @@ A pair $(a, b)$ in $f$ determines its second entry $b$ by [Ordered pairs](#set-t
 A function is its set of pairs, so two functions with the same values are equal.
 
 (set-theory-theorem-function-extensionality)=
-::::{prf:theorem} Function extensionality in ZFC
+::::{prf:theorem} Function extensionality in ZFC {topics}`Function extensionality; in ZFC`
 :enumerated: false
 
 For all functions $f$ and $g$ on a set $A$: if $f(a) = g(a)$ for every $a \in A$, then $f = g$ ({term}`function <Function in ZFC>`, {term}`equality <Equality in ZFC>`).
@@ -291,7 +291,7 @@ Let $p \in f$. Then $p = (a, b)$ for some $a \in A$ and some $b$, and $b = f(a)$
 This proves the item [Function extensionality](#interface-function-extensionality) of the interface. A function can also be given by two rules, one where a property holds and one where it fails.
 
 (set-theory-lemma-functions-by-cases)=
-::::{prf:lemma} Functions by cases
+::::{prf:lemma} Functions by cases {topics}`Function; by cases`
 :enumerated: false
 
 For every set $A$, every property $p(x)$, every function $f : \{x \in A : p(x)\} \to B$ and every function $g : \{x \in A : \lnot p(x)\} \to C$, the set $f \cup g$ is a function $A \to B \cup C$ whose value is $f(x)$ where $p(x)$ and $g(x)$ where $\lnot p(x)$ ({term}`function <Function in ZFC>`, {term}`set-builder notation <Set-builder notation in ZFC>`, {term}`union <Union of two sets in ZFC>`).
@@ -343,7 +343,7 @@ Separation also cuts out of a function's sets its range, the image of a subset, 
 ::::
 
 (set-theory-lemma-restrictions)=
-::::{prf:lemma} Restrictions
+::::{prf:lemma} Restrictions {topics}`Function; restriction`
 :enumerated: false
 
 For every function $f : A \to B$ and every subset $S$ of $A$, $f|_S$ is a function $S \to B$ with $f|_S(x) = f(x)$ for every $x \in S$ ({term}`restriction <Restriction in ZFC>`, {term}`function <Function in ZFC>`).
@@ -361,7 +361,7 @@ With [Restrictions](#set-theory-lemma-restrictions), the item [Subsets are sets]
 A rule that gives each element of $A$ exactly one value in $B$ is a function: Separation cuts its set of pairs out of $A \times B$.
 
 (set-theory-lemma-functions-from-rules)=
-::::{prf:lemma} Functions from rules in ZFC
+::::{prf:lemma} Functions from rules in ZFC {topics}`Function; from a rule`
 :enumerated: false
 
 For all sets $A$ and $B$ and every formula $\varphi(a, b)$: if every $a \in A$ has exactly one $b \in B$ with $\varphi(a, b)$, then the set $f := \{p \in A \times B : p = (a, b) \text{ for some } a \text{ and } b \text{ with } \varphi(a, b)\}$ is a function $f : A \to B$ with $\varphi(a, f(a))$ for every $a \in A$ ({term}`function <Function in ZFC>`, {term}`Cartesian product <Cartesian product in ZFC>`, {term}`set-builder notation <Set-builder notation in ZFC>`, {term}`unique existence <Unique existence in ZFC>`).
@@ -386,7 +386,7 @@ This proves the item [Functions from rules](#interface-functions-from-rules) of 
 ::::
 
 (set-theory-lemma-function-sets)=
-::::{prf:lemma} Function sets in ZFC
+::::{prf:lemma} Function sets in ZFC {topics}`Function set; in ZFC`
 :enumerated: false
 
 For all sets $A$ and $B$ and every set $f$: $f \in B^A$ if and only if $f$ is a function $A \to B$ ({term}`function set <Function set in ZFC>`, {term}`function <Function in ZFC>`).
@@ -435,7 +435,7 @@ The functions $\iota_1$ and $\iota_2$ exist: $\iota_1$ is the set of the $p \in 
 ::::
 
 (set-theory-theorem-disjoint-unions)=
-::::{prf:theorem} Disjoint unions in ZFC
+::::{prf:theorem} Disjoint unions in ZFC {topics}`Disjoint union; in ZFC`
 :enumerated: false
 
 For all sets $A$ and $B$ ({term}`disjoint union <Disjoint union in ZFC>`, {term}`copairing <Copairing in ZFC>`, {term}`singleton <Singleton in ZFC>`):
@@ -498,7 +498,7 @@ A quotient merges the elements that an equivalence relation relates, by replacin
 ::::
 
 (set-theory-lemma-equivalence-classes)=
-::::{prf:lemma} Equivalence classes
+::::{prf:lemma} Equivalence classes {topics}`Equivalence class in ZFC; laws`
 :enumerated: false
 
 For an equivalence relation $\sim$ on a set $A$ and all $a, b \in A$: $[a] = [b]$ if and only if $a \sim b$ ({term}`equivalence class <Equivalence class in ZFC>`, {term}`equivalence relation <Equivalence relation in ZFC>`).
@@ -514,7 +514,7 @@ If $[a] = [b]$: since $a \sim a$ by reflexivity, $a \in [a]$, so $a \in [b]$ by 
 An operation on $A$ that doesn't distinguish related elements passes to the quotient. The integers and the rational numbers get their operations this way.
 
 (set-theory-lemma-well-defined-operations)=
-::::{prf:lemma} Well-defined operations
+::::{prf:lemma} Well-defined operations {topics}`Quotient in ZFC; operations on it`
 :enumerated: false
 
 Let $\sim$ be an equivalence relation on a set $A$ ({term}`quotient <Quotient in ZFC>`, {term}`binary operation <Binary operation in ZFC>`, {term}`function <Function in ZFC>`, {term}`relation <Relation in ZFC>`).
@@ -534,7 +534,7 @@ Let $\sim$ be an equivalence relation on a set $A$ ({term}`quotient <Quotient in
 ::::
 
 (set-theory-theorem-quotients)=
-::::{prf:theorem} Quotients in ZFC
+::::{prf:theorem} Quotients in ZFC {topics}`Quotient in ZFC; functions on it`
 :enumerated: false
 
 Let $\sim$ be an equivalence relation on a set $A$ ({term}`quotient <Quotient in ZFC>`, {term}`equivalence class <Equivalence class in ZFC>`, {term}`function <Function in ZFC>`):
@@ -558,7 +558,7 @@ The [integers](#page-set-theory-integers) and the [rational numbers](#page-set-t
 The last axiom of this page is the only one that asserts a set that no formula describes: a function that picks an element from each set of a family.
 
 (set-theory-axiom-choice)=
-:::{prf:axiom} Choice
+:::{prf:axiom} Choice {topics}`Axiom of choice; in ZFC`
 :enumerated: false
 
 For every {term}`function <Function in ZFC>` $A$ on a set $I$ with $A(i) \neq \emptyset$ for every $i \in I$, some function $c$ on $I$ has $c(i) \in A(i)$ for every $i \in I$ ({term}`empty set <Empty set in ZFC>`).

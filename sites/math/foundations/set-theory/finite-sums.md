@@ -33,7 +33,7 @@ A list of the elements of a set takes each element as its value exactly once.
 Since $n \subseteq \mathbb N$ by [Successors](#set-theory-lemma-successors), and $i < n$ means $i \in n$, the natural number $n$ is the set $\{i \in \mathbb N : i < n\} = \{0, 1, \ldots, n - 1\}$. So a bijection $e : n \to s$ lists the elements of $s$ as $e(0), \ldots, e(n - 1)$, which is what the interface's [finite set](#interface-def-finite-set) asks for. A finite set has only one number of elements: two lists of it have the same length. That follows from the pigeonhole principle.
 
 (set-theory-lemma-pigeonhole)=
-::::{prf:lemma} Pigeonhole principle
+::::{prf:lemma} Pigeonhole principle {topics}`Pigeonhole principle, Finite set; number of elements`
 :enumerated: false
 
 For all $m, n \in \mathbb N$, if some bijection $f : n \to m$ exists, then $n = m$ ({term}`bijection <Bijection in ZFC>`, {term}`natural number <Natural number in ZFC>`).
@@ -72,7 +72,7 @@ A sum over $\{0, \ldots, n - 1\}$ adds the values one at a time, from $g(0)$ to 
 This definition is an instance of the [Recursion Theorem](#set-theory-theorem-recursion): $\sum_{i < n} g(i) := F(n)$ for the function $F : \mathbb N \to R$ with $F(0) = 0$ and $F(k + 1) = F(k) + g(k)$, taking $h_k(x) := x + g(k)$. So $\sum_{i < 3} g(i) = ((0 + g(0)) + g(1)) + g(2)$, and the values of $g$ at $i \ge n$ don't enter $\sum_{i < n} g(i)$. The sums below $n$ follow the laws of addition in $R$, and they let a sum be split at every point.
 
 (set-theory-lemma-sums-below-natural-number)=
-::::{prf:lemma} Sums below n
+::::{prf:lemma} Sums below n {topics}`Finite sum; from 0 to n − 1`
 :enumerated: false
 
 For a commutative ring $R$, all $n, m \in \mathbb N$, all functions $g, h : \mathbb N \to R$, every function $f : \mathbb N \times \mathbb N \to R$ and every $a \in R$, all sums below $n$ or $m$ ({term}`sum below a natural number <Sum below a natural number in ZFC>`, {term}`commutative ring <Commutative ring in ZFC>`):
@@ -107,7 +107,7 @@ Each part is by [Induction](#set-theory-theorem-induction), on $m$ for part 1 an
 The order in which the values are added doesn't change the sum. A bijection $\sigma : n \to n$ reorders $\{0, \ldots, n - 1\}$, and $g'$ lists the values of $g$ in the new order.
 
 (set-theory-lemma-generalized-commutativity)=
-::::{prf:lemma} Generalized commutativity
+::::{prf:lemma} Generalized commutativity {topics}`Finite sum; in every order`
 :enumerated: false
 
 For every $n \in \mathbb N$, every bijection $\sigma : n \to n$ and all functions $g, g' : \mathbb N \to R$ to a commutative ring with $g'(i) = g(\sigma(i))$ for every $i < n$: $\sum_{i < n} g'(i) = \sum_{i < n} g(i)$ ({term}`sum below a natural number <Sum below a natural number in ZFC>`, {term}`bijection <Bijection in ZFC>`).
@@ -150,7 +150,7 @@ A sum over a finite set $s$ lists $s$ by a bijection $e : n \to s$ and sums alon
 The function $g$ in this definition exists by [Functions by cases](#set-theory-lemma-functions-by-cases), since $n = \{i \in \mathbb N : i < n\}$. Its sum below $n$ is the interface's $s_n$, with $s_0 = 0$ and $s_{k + 1} = s_k + f(e(k))$, so the sum along $e$ is the interface's [finite sum](#interface-def-finite-sum) along $e$. The sum doesn't depend on the list $e$.
 
 (set-theory-theorem-finite-sums-well-defined)=
-::::{prf:theorem} Finite sums are well defined in ZFC
+::::{prf:theorem} Finite sums are well defined in ZFC {topics}`Finite sum; is well defined`
 :enumerated: false
 
 For a finite set $s$, bijections $e : n \to s$ and $e' : n' \to s$, and every function $f : s \to R$ to a commutative ring: $n = n'$, and the sum of $f$ over $s$ along $e$ equals the sum of $f$ over $s$ along $e'$ ({term}`finite sum <Finite sum in ZFC>`, {term}`bijection <Bijection in ZFC>`).
@@ -168,7 +168,7 @@ Let $g$ and $g'$ be the functions of the definition for $e$ and for $e'$. For $i
 So we write $\sum_{x \in s} f(x)$ without naming the list, and [Finite sums are well defined in ZFC](#set-theory-theorem-finite-sums-well-defined) proves the item [Finite sums are well defined](#interface-finite-sums-well-defined) of the interface.
 
 (set-theory-theorem-finite-disjoint-unions)=
-::::{prf:theorem} Finite disjoint unions in ZFC
+::::{prf:theorem} Finite disjoint unions in ZFC {topics}`Finite set; disjoint union`
 :enumerated: false
 
 For all finite sets $A$ and $B$, $A \sqcup B$ is finite: if $e : n \to A$ and $e' : m \to B$ are bijections, then the function $h : n + m \to A \sqcup B$ with $h(i) = \iota_1(e(i))$ for $i < n$ and $h(n + j) = \iota_2(e'(j))$ for $j < m$ is a bijection ({term}`finite set <Finite set in ZFC>`, {term}`disjoint union <Disjoint union in ZFC>`).
@@ -188,7 +188,7 @@ Every step uses the [Equality laws in ZFC](#set-theory-theorem-equality-laws), a
 This proves the item [Finite disjoint unions](#interface-finite-disjoint-unions) of the interface.
 
 (set-theory-theorem-finite-sum-laws)=
-::::{prf:theorem} Laws of finite sums in ZFC
+::::{prf:theorem} Laws of finite sums in ZFC {topics}`Finite sum; laws`
 :enumerated: false
 
 For a commutative ring $R$, all finite sets $s$ and $t$, all functions $f, g : s \to R$, every family $(h_x)_{x \in s}$ of functions $h_x : t \to R$ and every $a \in R$ ({term}`finite sum <Finite sum in ZFC>`, {term}`commutative ring <Commutative ring in ZFC>`):
@@ -216,7 +216,7 @@ Every step uses the [Equality laws in ZFC](#set-theory-theorem-equality-laws). F
 The interface's [subtraction](#interface-def-subtraction) writes $a + (-b)$ as $a - b$, so [Laws of finite sums in ZFC](#set-theory-theorem-finite-sum-laws) proves the item [Laws of finite sums](#interface-finite-sum-laws) of the interface.
 
 (set-theory-theorem-sums-over-disjoint-unions)=
-::::{prf:theorem} Sums over a disjoint union in ZFC
+::::{prf:theorem} Sums over a disjoint union in ZFC {topics}`Finite sum; over a disjoint union`
 :enumerated: false
 
 For all finite sets $A$ and $B$ and every function $f : A \sqcup B \to R$ to a commutative ring, $\sum_{x \in A \sqcup B} f(x) = \sum_{a \in A} f(\iota_1(a)) + \sum_{b \in B} f(\iota_2(b))$ ({term}`finite sum <Finite sum in ZFC>`, {term}`disjoint union <Disjoint union in ZFC>`).
@@ -232,7 +232,7 @@ Every step uses the [Equality laws in ZFC](#set-theory-theorem-equality-laws). T
 This proves the item [Sums over a disjoint union](#interface-sums-over-disjoint-unions) of the interface.
 
 (set-theory-theorem-picking-one-term)=
-::::{prf:theorem} Picking one term in ZFC
+::::{prf:theorem} Picking one term in ZFC {topics}`Finite sum; picking one term`
 :enumerated: false
 
 For a finite set $I$, every $i \in I$ and every function $f : I \to R$ to a commutative ring, $\sum_{j \in I} \begin{cases} f(j) & \text{if } j = i, \\ 0 & \text{otherwise} \end{cases} = f(i)$ ({term}`finite sum <Finite sum in ZFC>`, {term}`definition by cases <Definition by cases in ZFC>`).
