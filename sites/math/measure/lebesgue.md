@@ -1,9 +1,9 @@
 ---
 title: Lebesgue measure
-subtitle: Length, area and volume; iterated integrals; substitutions; the fundamental theorem of calculus; π and the Gaussian integral
+subtitle: Length, area and volume; iterated integrals; substitutions; the fundamental theorem of calculus; the area of a disk and the Gaussian integral
 label: page-lebesgue-measure
 # subject: Measure theory
-description: "Lebesgue measure on ℝ and ℝⁿ, its translation and dilation rules, Tonelli's theorem for iterated integrals, linear substitutions with a triangular matrix, the fundamental theorem of calculus, the integrals of e⁻ᵘ and u e⁻ᵘ, the number π as the area of the unit disk, and the Gaussian integral ∫ exp(−½ (x − m)ᵀ P⁻¹ (x − m)) dx = √det(2πP)."
+description: "Lebesgue measure on ℝ and ℝⁿ, its translation and dilation rules, Tonelli's theorem for iterated integrals, linear substitutions with a triangular matrix, the fundamental theorem of calculus, the integrals of e⁻ᵘ and u e⁻ᵘ, the agreement with the Riemann integral, the area π of the unit disk, and the Gaussian integral ∫ exp(−½ (x − m)ᵀ P⁻¹ (x − m)) dx = √det(2πP)."
 ---
 
 Lebesgue measure gives each Borel set of real numbers its length, each Borel set of the plane its area, and each Borel set of $\mathbb R^n$ its volume. Probability densities, the language of the [Bayesian derivation](#page-bayesian-filter) of the Kalman filter, are functions whose integrals with respect to Lebesgue measure are probabilities. This page defines Lebesgue measure, computes the integrals the derivation needs, and ends with the Gaussian integral, the normalizing constant of the Gaussian density.
@@ -12,16 +12,7 @@ Two results here are long constructions that the rest of the book only uses: tha
 
 ## Lebesgue measure
 
-(def-interval)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-interval
-```
-:::
-::::
-
-The length of an interval is the distance between its ends. Lebesgue measure extends length to every Borel set of $\mathbb R$: the measure of a set is the least total length of countably many open intervals that cover it. Area and volume are then built one coordinate at a time, as integrals of lengths of slices.
+The length of an [interval](#def-interval) is the distance between its ends. Lebesgue measure extends length to every Borel set of $\mathbb R$: the measure of a set is the least total length of countably many open intervals that cover it. Area and volume are then built one coordinate at a time, as integrals of lengths of slices.
 
 (def-lebesgue-measure)=
 ::::{div}
@@ -41,7 +32,7 @@ For example, $\{0 \le t \le 1\}$ is covered by the single interval $(-\varepsilo
 Let $n \ge 1$ ({term}`Lebesgue measure`, {term}`Borel set of Euclidean space`).
 
 1. $\lambda_n$ is a {term}`measure` on the Borel sets of $\mathbb R^n$; in its definition, the slices $\{t : (x, t) \in E\}$ are Borel sets and $x \mapsto \lambda_1(\{t : (x, t) \in E\})$ is a {term}`measurable function to the extended nonnegative reals`.
-2. For real numbers $a \le b$, the {term}`intervals <Interval>` $[a, b]$, $(a, b)$, $[a, b)$ and $(a, b]$ have $\lambda_1$-measure $b - a$.
+2. For real numbers $a \le b$, the intervals $[a, b]$, $(a, b)$, $[a, b)$ and $(a, b]$ ({term}`closed interval`, {term}`open interval`, {term}`half-open interval`) have $\lambda_1$-measure $b - a$.
 3. For every Borel set $E$ of $\mathbb R$ and real $c$, $E + c := \{t + c : t \in E\}$ is Borel and $\lambda_1(E + c) = \lambda_1(E)$. For every Borel set $E$ of $\mathbb R^n$ and real $t > 0$, $tE := \{tx : x \in E\}$ is Borel and $\lambda_n(tE) = t^n \lambda_n(E)$ ({term}`scalar multiple of a vector`).
 
 :::{prf:proof}
@@ -138,6 +129,28 @@ which is $\frac{1}{\prod_{i \le n + 1} L_{ii}} \int f(x) \, dx$ by Tonelli's the
 :::
 ::::
 
+## Riemann integrals
+
+The [Riemann integral](#page-riemann-integral) of the Real analysis chapter and the integral of this chapter are both written $\int_a^b f(t) \, dt$. The next theorem says that they are the same number whenever both exist, so the notation is safe, and integrals can be computed with the rules of either chapter.
+
+(theorem-riemann-integrals-are-lebesgue-integrals)=
+::::{prf:theorem} Riemann integrals are Lebesgue integrals
+:enumerated: false
+
+Let $f : [a, b] \to \mathbb R$ be a {term}`Riemann integrable function`, and let $g : \mathbb R \to \mathbb R$ be the function that is $f$ on $[a, b]$ and $0$ elsewhere ({term}`closed interval`). If $g$ is Borel measurable, then it is {term}`integrable <Integrable function>` for {term}`Lebesgue measure`, and $\int g \, d\lambda_1$ is the {term}`Riemann integral` $\int_a^b f(t) \, dt$ ({term}`integral of an integrable function`). If $f$ is a {term}`continuous function`, then $g$ is Borel measurable.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Some $B$ has $|g| \le B \, 1_{[a, b]}$ ({term}`indicator function`), whose integral is $B (b - a)$ by part 2 of [Lebesgue measure is a measure](#theorem-lebesgue-measure). So $g$ is integrable, by part 3 of [Laws of the integral](#theorem-integral-laws).
+
+Let $(t_0, \ldots, t_n)$ be a {term}`partition <Partition of an interval>` $P$ of $[a, b]$. Let $E_1 := [t_0, t_1]$ and $E_i := (t_{i - 1}, t_i]$ for $i \ge 2$, and let $m_i$ be the {term}`infimum` and $M_i$ the {term}`supremum` of $f$ on $[t_{i - 1}, t_i]$. Then $\sum_i m_i 1_{E_i} \le g \le \sum_i M_i 1_{E_i}$. By parts 1 and 2 of Laws of the integral, part 3 of [Integrals of simple functions](#lemma-simple-integrals) and part 2 of Lebesgue measure is a measure, $L(f, P) \le \int g \, d\lambda_1 \le U(f, P)$ ({term}`lower sum`, {term}`upper sum`). This holds for every $P$, so $\int g \, d\lambda_1$ is the Riemann integral of $f$, by part 3 of [Comparing lower and upper sums](#lemma-lower-and-upper-sums).
+
+If $f$ is continuous, then for every real $s$ the set $\{t \in [a, b] : f(t) \le s\}$ is closed: if a sequence of its elements converges to $t$, then $t \in [a, b]$ and $f(t) \le s$, by part 4 of [Laws of continuity](#theorem-continuity-laws) and part 6 of [the limit laws](#theorem-limit-laws), so part 2 of [Closed sets and limit points by sequences](#theorem-closed-sets-by-sequences) applies. So $\{g \le s\}$, which is this set or its {term}`union` with the complement of $[a, b]$, is Borel, by [Borel sets](#lemma-borel-sets), and $g$ is Borel measurable by part 1 of [Tests for measurability](#lemma-measurability-tests).
+:::
+::::
+
 ## The fundamental theorem of calculus
 
 Integration undoes differentiation: the integral of a slope over an interval is the total change.
@@ -146,7 +159,7 @@ Integration undoes differentiation: the integral of a slope over an interval is 
 ::::{prf:theorem} Fundamental theorem of calculus
 :enumerated: false
 
-Let $f : \mathbb R \to \mathbb R$ be a {term}`continuous function`, and let $F : \mathbb R \to \mathbb R$ be a {term}`differentiable function` with $F' = f$ ({term}`derivative`). For real numbers $a \le b$, $f \, 1_{[a, b]}$ is {term}`integrable <Integrable function>` for Lebesgue measure, and $\int_a^b f(t) \, dt = F(b) - F(a)$ ({term}`interval`, {term}`integral over a set`).
+Let $f : \mathbb R \to \mathbb R$ be a {term}`continuous function`, and let $F : \mathbb R \to \mathbb R$ be a {term}`differentiable function` with $F' = f$ ({term}`derivative`). For real numbers $a \le b$, $f \, 1_{[a, b]}$ is {term}`integrable <Integrable function>` for Lebesgue measure, and $\int_a^b f(t) \, dt = F(b) - F(a)$ ({term}`closed interval`, {term}`integral over a set`).
 
 :::{prf:proof}
 :enumerated: false
@@ -178,30 +191,25 @@ By [exp is its own derivative](#theorem-derivative-of-exponential) and [Rules of
 :::
 ::::
 
-## π and the Gaussian integral
-
-(def-pi)=
-::::{div}
-:::{admonition}
-:class: dictionary
-```{embed} #term-pi
-```
-:::
-::::
-
-Analysis textbooks usually define $\pi$ through the cosine function [@rudin-principles, ch. 8], and then prove that the unit disk has area $\pi$; the area itself is the definition of the ancient geometers, and the one this book uses, because the Gaussian integral needs nothing else.
+## The area of a disk and the Gaussian integral
 
 (lemma-pi)=
 ::::{prf:lemma} The area of a disk
 :enumerated: false
 
-$\pi$ is a real number with $1 \le \pi \le 4$, and for every real $r > 0$, the disk $\{x \in \mathbb R^2 : x_1^2 + x_2^2 < r^2\}$ is a Borel set with $\lambda_2$-measure $r^2 \pi$ ({term}`pi`, {term}`Lebesgue measure`).
+For every real $r > 0$, the disk $\{x \in \mathbb R^2 : x_1^2 + x_2^2 < r^2\}$ is a Borel set with $\lambda_2$-measure $r^2 \pi$ ({term}`pi`, {term}`Lebesgue measure`).
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-The disk $D_r := \{x : x_1^2 + x_2^2 < r^2\}$ is open by part 1 of [Sets given by inequalities](#lemma-open-and-closed-sets), hence Borel by [Borel sets](#lemma-borel-sets). It is $r D_1$, so $\lambda_2(D_r) = r^2 \pi$ by part 3 of [Lebesgue measure is a measure](#theorem-lebesgue-measure). $D_1$ contains the square $\{|x_1| < \tfrac12, |x_2| < \tfrac12\}$, whose points have $x_1^2 + x_2^2 < \tfrac12$, and lies in the square $\{|x_1| \le 1, |x_2| \le 1\}$; by the example after [Tonelli's theorem](#theorem-tonelli), these squares have areas $1$ and $4$, so $1 \le \pi \le 4$ by part 2 of [Properties of measures](#lemma-measure-properties).
+The disk $D_r := \{x : x_1^2 + x_2^2 < r^2\}$ is open by part 1 of [Sets given by inequalities](#lemma-open-and-closed-sets), hence Borel by [Borel sets](#lemma-borel-sets). It is $r D_1$, so $\lambda_2(D_r) = r^2 \lambda_2(D_1)$ by part 3 of [Lebesgue measure is a measure](#theorem-lebesgue-measure). It remains to show that $\lambda_2(D_1) = \pi$.
+
+By the definition of $\lambda_2$, $\lambda_2(D_1)$ is the integral over $s \in \mathbb R$ of the length of the slice $\{t : s^2 + t^2 < 1\}$. For $|s| < 1$ the slice is the {term}`open interval` $(-\sqrt{1 - s^2}, \sqrt{1 - s^2})$, of length $2\sqrt{1 - s^2}$ by part 2 of Lebesgue measure is a measure, and for $|s| \ge 1$ it has no elements ({term}`square root`). So by [Riemann integrals are Lebesgue integrals](#theorem-riemann-integrals-are-lebesgue-integrals), $\lambda_2(D_1) = \int_{-1}^1 2 \sqrt{1 - s^2} \, ds$. Substitute $s = \sin(t)$, by part 1 of [Substitution and integration by parts](#theorem-substitution-and-parts), for $t \in [-\pi/2, \pi/2]$, where $\sin(\pm\pi/2) = \pm 1$ by [Values and periods of sine and cosine](#theorem-periods-of-sine-and-cosine), and $\sin' = \cos$ by [The derivatives of sine and cosine](#theorem-derivatives-of-sine-and-cosine). Since $\cos(t) \ge 0$ there, by [The first zero of sine](#lemma-first-zero-of-sine), $\sqrt{1 - \sin(t)^2} = \cos(t)$, by part 2 of [Laws of sine and cosine](#theorem-sine-and-cosine-laws). So by part 4 of the same laws and part 2 of the [Fundamental theorem of calculus for the Riemann integral](#theorem-fundamental-theorem-of-calculus-for-the-riemann-integral),
+
+$$\lambda_2(D_1) = \int_{-\pi/2}^{\pi/2} 2 \cos(t)^2 \, dt = \int_{-\pi/2}^{\pi/2} (1 + \cos(2t)) \, dt = \Big( \frac{\pi}{2} + \frac{\sin(\pi)}{2} \Big) - \Big( -\frac{\pi}{2} + \frac{\sin(-\pi)}{2} \Big) = \pi,$$
+
+since $t + \tfrac12 \sin(2t)$ has derivative $1 + \cos(2t)$, by [Rules of differentiation](#theorem-differentiation-rules).
 :::
 ::::
 

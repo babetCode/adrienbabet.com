@@ -89,7 +89,7 @@ flowchart TB
   PR_GDENSLEM --> PR_GDENS & PR_DENS & LA_PD
   PR_GDENSLEM -.-> LA_DETPROD & LA_PDINV & CA_EXPLAWS & MI_MEASTESTS & MI_GAUSSINT & MI_LINLINT
   PR_GVEC --> PR_RVEC & PR_DENSRV & PR_GDENS & LA_PD
-  PR_GDENS --> LA_PD & CA_EXP & LA_DET & MI_PIDEF & CA_SQRT & LA_BIL & LA_INV
+  PR_GDENS --> CA_PI & LA_PD & CA_EXP & LA_DET & CA_SQRT & LA_BIL & LA_INV
 
   PR_MMSE --> PR_DENSRV & PR_CONDMEAN & LA_NORM & PR_DENS & PR_CONDDENS
   PR_MMSE -.-> PR_DENSINT & MI_TONELLI & MI_MONO & PR_MARG & MI_MCT & LA_CS & LA_DOTLAWS & MI_INTLAWS & MI_MEASARITH
@@ -159,11 +159,12 @@ flowchart TB
   PR_PROBLE1 -.-> IF_CASES & IF_EM & IF_SETS & MI_ENNLUB
 
   subgraph X_ANALYSIS["From the Real analysis chapter"]
-    CA_EXPLIM(["Limits of the exponential: exp(−N) → 0 and (N + 1) exp(−N) → 0;<br/>(exp(sₖ) − 1)/sₖ → 1 when sₖ → 0 with sₖ ≠ 0"])
+    CA_PI["pi: π := the least x > 0 with sin(x) = 0"]
+    CA_EXPLIM(["Limits of the exponential: exp(−N) → 0 and (N + 1) exp(−N) → 0;<br/>(exp(sₖ) − 1)/sₖ → 1 when sₖ → 0 with sₖ ≠ 0; xⁿ/exp(x) → 0 as x → ∞"])
     CA_EXPLAWS(["Laws of the exponential function: exp(0) = 1, exp(x + y) = exp(x) exp(y),<br/>0 #lt; exp(x), exp(−x) = 1/exp(x), x #lt; y → exp(x) #lt; exp(y),<br/>exp(x) ≥ 1 + x + x²/2 for x ≥ 0"])
     CA_EXPDER(["exp is its own derivative: exp′ = exp"])
     CA_EXP["exponential function: exp(x) := Σ xⁿ/n!, also written eˣ"]
-    CA_DIFFRULES(["Rules of differentiation: constants and t ↦ t; sums, multiples and products;<br/>the chain rule; differentiable → continuous; (tⁿ)′ = n tⁿ⁻¹;<br/>difference quotients along hₖ → 0"])
+    CA_DIFFRULES(["Rules of differentiation: constants and t ↦ t; sums, multiples, products and quotients;<br/>the chain rule; differentiable → continuous; (tⁿ)′ = n tⁿ⁻¹;<br/>difference quotients along hₖ → 0; restrictions"])
     CA_STDLIM(["Standard limits: 1/(n + 1) → 0, and rⁿ → 0 for 0 ≤ r #lt; 1"])
     CA_MONO(["Monotone convergence for sequences: an increasing sequence bounded above converges<br/>to its supremum, and a decreasing one bounded below to its infimum"])
     CA_LIMLAWS(["The limit laws: constants and shifts converge; convergent sequences are bounded;<br/>sums, multiples, products and absolute values of limits; ≤ passes to limits; squeeze"])
@@ -210,7 +211,6 @@ flowchart TB
 
   subgraph X_MEASURE["From the Measure and integration chapter"]
     MI_GAUSSINT(["The Gaussian integral: ∫ e^(−t²/2) dt = √(2π); ∫ e^(−uᵀu/2) du = (√(2π))ⁿ;<br/>∫ exp(−½ (x − m)ᵀP⁻¹(x − m)) dx = √det(2πP)"])
-    MI_PIDEF["π := λ₂({x ∈ ℝ² : x₁² + x₂² #lt; 1}), the area of the unit disk"]
     MI_FTC(["Fundamental theorem of calculus: the integral of f from a to b is F(b) − F(a)<br/>when F′ = f is continuous"])
     MI_TRISUB(["Triangular substitution: ∫ f(Lu + b) du = (1/∏ Lᵢᵢ) ∫ f(x) dx<br/>for L lower triangular with positive diagonal"])
     MI_SCALESUB(["Substitutions that scale measure: λ(T⁻¹[E]) = c λ(E) for every E gives ∫ f ∘ T = c ∫ f"])
@@ -273,6 +273,6 @@ flowchart TB
   classDef ext fill:#fff3e0,stroke:#b26a00,stroke-dasharray:4 3,color:#111
   class PR_GOAL goal
   class PR_GPROD,PR_GMEANCOV,PR_GMOM,PR_GDENSLEM,PR_MMSE,PR_BAYES,PR_MARG,PR_DENSINT,PR_L2SIP,PR_INDUNC,PR_COVLAWS,PR_MEANLAWS,PR_TRANSFER,PR_VARSUM,PR_COVZERO,PR_COVDIFF,PR_VARMEAN,PR_INDEPMEAN,PR_FUNINDEP,PR_L2LIN,PR_L2INT,PR_MEANLIN,PR_PROBLE1,CA_EXPLIM,CA_EXPLAWS,CA_EXPDER,CA_DIFFRULES,CA_STDLIM,CA_MONO,CA_LIMLAWS,LA_CSSIP,LA_QUADMIN,LA_PDINV,LA_CHOL,LA_SQUARE,LA_CONGR,LA_LOEWNERLAWS,LA_DETLEMMA,LA_PUSH,LA_WOODBURY,LA_DETPROD,LA_BLOCKPROD,LA_LSTACK,LA_CS,LA_DOTLAWS,MI_GAUSSINT,MI_FTC,MI_TRISUB,MI_SCALESUB,MI_INTLAWS,MI_PARTS,MI_LINLINT,MI_MCT,MI_APPROX,MI_MONO,MI_SINTLEM,MI_MEASARITH,MI_MEASTESTS,MI_SIGMAOPS,MI_ENNARITH,MI_ENNLUB thm
-  class PR_GVEC,PR_GDENS,PR_MAP,PR_CONDMEAN,PR_CONDDENS,PR_DENSRV,PR_DENS,PR_WHITE,PR_UNCORR,PR_INDEPVEC,PR_XCOV,PR_COVMAT,PR_MEANMAT,PR_MEANVEC,PR_CDF,PR_DIST,PR_RMAT,PR_RVEC,PR_RV,PR_COV,PR_VAR,PR_INDEP,PR_L2,PR_MEAN,CA_EXP,CA_SQRT,CA_FLOOR,LA_GRAMM,LA_SNORM,LA_SIP,LA_VS,LA_TRACE,LA_PD,LA_PSD,LA_DET,LA_LINCOMB,LA_INV,LA_BLOCK,LA_STACK,LA_NORM,LA_BIL,LA_OUTER,LA_DOT,LA_ZERO,LA_MAT,LA_VDIFF,MI_PIDEF,MI_LEB,MI_INTX,MI_INTEGRABLE,MI_NEG,MI_POS,MI_INTSET,MI_LINT,MI_SIMPLE,MI_MEASFNE,MI_MEASFNN,MI_MEASFN,MI_BORELN,MI_BOREL,MI_PROB,MI_MSPACE,MI_ENNSUM,MI_ENNADD,MI_ENNORD,IF_POWER,IF_MIN,IF_PAIRWISE,IF_PREIMAGE,IF_INTER defn
+  class PR_GVEC,PR_GDENS,PR_MAP,PR_CONDMEAN,PR_CONDDENS,PR_DENSRV,PR_DENS,PR_WHITE,PR_UNCORR,PR_INDEPVEC,PR_XCOV,PR_COVMAT,PR_MEANMAT,PR_MEANVEC,PR_CDF,PR_DIST,PR_RMAT,PR_RVEC,PR_RV,PR_COV,PR_VAR,PR_INDEP,PR_L2,PR_MEAN,CA_EXP,CA_SQRT,CA_FLOOR,LA_GRAMM,LA_SNORM,LA_SIP,LA_VS,LA_TRACE,LA_PD,LA_PSD,LA_DET,LA_LINCOMB,LA_INV,LA_BLOCK,LA_STACK,LA_NORM,LA_BIL,LA_OUTER,LA_DOT,LA_ZERO,LA_MAT,LA_VDIFF,MI_LEB,MI_INTX,MI_INTEGRABLE,MI_NEG,MI_POS,MI_INTSET,MI_LINT,MI_SIMPLE,MI_MEASFNE,MI_MEASFNN,MI_MEASFN,MI_BORELN,MI_BOREL,MI_PROB,MI_MSPACE,MI_ENNSUM,MI_ENNADD,MI_ENNORD,IF_POWER,IF_MIN,IF_PAIRWISE,IF_PREIMAGE,IF_INTER,CA_PI defn
   class MI_TONELLI ext
   class IF_RFIELD,IF_FSUM,IF_FUNEXT,IF_SETS,IF_CASES,IF_EM iface

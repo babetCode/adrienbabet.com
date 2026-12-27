@@ -15,9 +15,9 @@ flowchart TB
 
   subgraph MI_S_LEB["Lebesgue measure"]
     MI_GAUSSINT(["The Gaussian integral: ∫ e^(−t²/2) dt = √(2π); ∫ e^(−uᵀu/2) du = (√(2π))ⁿ;<br/>∫ exp(−½ (x − m)ᵀP⁻¹(x − m)) dx = √det(2πP)"])
-    MI_PI(["The area of a disk: 1 ≤ π ≤ 4, and the disk of radius r has area r²π"])
-    MI_PIDEF["π := λ₂({x ∈ ℝ² : x₁² + x₂² #lt; 1}), the area of the unit disk"]
+    MI_PI(["The area of a disk: the disk of radius r has area r²π"])
     MI_EXPINT(["Integrals of the exponential: the integral of e⁻ᵘ from c to ∞ is e⁻ᶜ,<br/>that of eᵘ from −∞ to 0 is 1, and that of u e⁻ᵘ from 0 to ∞ is 1"])
+    MI_RIEMANN(["Riemann integrals are Lebesgue integrals: for a Riemann integrable f on [a, b]<br/>that is Borel measurable, such as a continuous one, the two integrals agree"])
     MI_FTC(["Fundamental theorem of calculus: the integral of f from a to b is F(b) − F(a)<br/>when F′ = f is continuous"])
     MI_TRISUB(["Triangular substitution: ∫ f(Lu + b) du = (1/∏ Lᵢᵢ) ∫ f(x) dx<br/>for L lower triangular with positive diagonal"])
     MI_AFFINE(["Affine substitution on the line: ∫ f(at + b) dt = (1/a) ∫ f(t) dt for 0 #lt; a"])
@@ -25,7 +25,6 @@ flowchart TB
     MI_TONELLI[/"Tonelli's theorem: ∫ f dλₘ₊ₙ = ∫∫ f(x, y) dy dx = ∫∫ f(x, y) dx dy<br/>for measurable f ≥ 0  (Axler 5.28, 5.39, 5.40)"/]
     MI_LEBTHM[/"Lebesgue measure is a measure: λₙ is a measure on the Borel sets of ℝⁿ; intervals have their lengths;<br/>λ₁(E + c) = λ₁(E) and λₙ(tE) = tⁿ λₙ(E)  (Axler 2.7, 2.14, 2.68, 5.27, 5.39, 5.41)"/]
     MI_LEB["Lebesgue measure: λ₁(E) := the greatest lower bound of the total lengths of covers of E by open intervals;<br/>λₙ(E) := ∫ λ₁({t : (x, t) ∈ E}) dλₙ₋₁(x), by recursion on n"]
-    MI_INTERVAL["interval: [a, b] := {t : a ≤ t ≤ b}, and likewise (a, b), [a, ∞) and the others"]
   end
 
   subgraph MI_S_INT["The integral"]
@@ -77,14 +76,15 @@ flowchart TB
     MI_NNREAL["nonnegative real numbers: [0, ∞) := {r ∈ ℝ : 0 ≤ r}"]
   end
 
-  MI_GAUSSINT --> CA_EXP & MI_PIDEF & CA_SQRT & LA_DOT & LA_PD & LA_BIL & LA_INV & LA_DET
+  MI_GAUSSINT --> CA_EXP & CA_PI & CA_SQRT & LA_DOT & LA_PD & LA_BIL & LA_INV & LA_DET
   MI_GAUSSINT -.-> MI_MEASTESTS & CA_EXPLAWS & MI_EXPINT & MI_TONELLI & MI_PI & MI_LINLINT & CA_SQRTTHM & LA_LSTACK & LA_CHOL & LA_INVLAWS & LA_DOTLAWS & MI_TRISUB & LA_DETPROD & LA_DETTRI
-  MI_PI --> MI_PIDEF & MI_LEB
-  MI_PI -.-> CA_OPENCLOSED & MI_BORELLEM & MI_LEBTHM & MI_TONELLI & MI_MEASPROPS
-  MI_PIDEF --> MI_LEB & IF_POWER
+  MI_PI --> CA_PI & MI_LEB & CA_OPINT & CA_SQRT
+  MI_PI -.-> CA_OPENCLOSED & MI_BORELLEM & MI_LEBTHM & MI_RIEMANN & CA_SUBST & CA_PERIOD & CA_TRIGDER & CA_SINZERO & CA_TRIGLAWS & CA_RFTC & CA_DIFFRULES
+  MI_RIEMANN --> CA_RINTBL & CA_RINT & CA_CLINT & MI_INTEGRABLE & MI_INTX & MI_LEB & MI_INDIC & CA_PART & CA_LSUM & CA_USUM & CA_SUP & CA_INF & CA_CONT & IF_UNION
+  MI_RIEMANN -.-> MI_LEBTHM & MI_INTLAWS & MI_SINTLEM & CA_LUSUMS & CA_CONTLAWS & CA_LIMLAWS & CA_CLSEQ & MI_BORELLEM & MI_MEASTESTS
   MI_EXPINT --> CA_EXP & MI_INTSET
   MI_EXPINT -.-> CA_EXPDER & CA_DIFFRULES & MI_FTC & MI_MCT & CA_EXPLIM & MI_ENNARITH
-  MI_FTC --> CA_CONT & CA_DIFF & CA_DER & MI_INTEGRABLE & MI_INTERVAL & MI_INTSET & MI_INTX
+  MI_FTC --> CA_CONT & CA_DIFF & CA_DER & MI_INTEGRABLE & CA_CLINT & MI_INTSET & MI_INTX
   MI_FTC -.-> MI_MEASTESTS & CA_EVT & MI_INTLAWS & MI_LEBTHM & CA_DIFFRULES & CA_MVTCONS
   MI_TRISUB --> LA_LOWER & LA_FPROD & LA_MV & MI_LEB & MI_MEASFNE & IF_NATDEF
   MI_TRISUB -.-> MI_AFFINE & LA_BLOCKT & LA_BLOCKPROD & MI_MEASTESTS & MI_TONELLI & MI_LINLINT
@@ -94,10 +94,9 @@ flowchart TB
   MI_SCALESUB -.-> MI_SINTLEM & MI_APPROX & MI_MCT & MI_ENNARITH
   MI_TONELLI --> MI_LEB & MI_MEASFNE & MI_BORELN & MI_LINT & LA_STACK
   MI_TONELLI -.-> MI_LEBTHM & MI_BORELLEM
-  MI_LEBTHM --> MI_LEB & MI_MEASURE & MI_BORELN & MI_INTERVAL & MI_MEASFNE & LA_VSCAL
+  MI_LEBTHM --> MI_LEB & MI_MEASURE & MI_BORELN & CA_CLINT & CA_OPINT & CA_HOINT & MI_MEASFNE & LA_VSCAL
   MI_LEBTHM -.-> MI_BORELLEM & MI_SINTLEM & MI_MEASPROPS
-  MI_LEB --> MI_BORELN & MI_BOREL & MI_INTERVAL & MI_ENNSUM & IF_GLB & IF_IUNION & MI_LINT & LA_STACK & IF_NAT
-  MI_INTERVAL --> IF_REALDEF
+  MI_LEB --> MI_BORELN & MI_BOREL & CA_OPINT & MI_ENNSUM & IF_GLB & IF_IUNION & MI_LINT & LA_STACK & IF_NAT
 
   MI_DCT --> MI_MEASFN & MI_INTEGRABLE & MI_INTX & CA_CONV
   MI_DCT -.-> CA_LIMLAWS & MI_INTLAWS & CA_TAILS & MI_SIGMAOPS & MI_MEASTESTS & MI_MCT & MI_ENNARITH
@@ -110,7 +109,7 @@ flowchart TB
   MI_INTEGRABLE --> MI_MEASURE & MI_MEASFN & IF_ABS & MI_LINT & MI_ENNORD
   MI_NEG --> IF_MAX
   MI_POS --> IF_MAX
-  MI_INTSET --> MI_MEASURE & MI_INDIC & MI_LINT & MI_INTX & MI_INTEGRABLE & MI_INTERVAL
+  MI_INTSET --> MI_MEASURE & MI_INDIC & MI_LINT & MI_INTX & MI_INTEGRABLE & CA_CLINT
   MI_LINLINT --> MI_MEASFNE & MI_LINT & MI_ENNADD & MI_ENNMUL & MI_PROB
   MI_LINLINT -.-> MI_APPROX & MI_EXTMEAS & MI_MCT & MI_SINTLEM & MI_ENNARITH
   MI_MCT --> MI_MEASFNE & MI_LINT
@@ -162,20 +161,38 @@ flowchart TB
   MI_NNREAL --> IF_REALDEF
 
   subgraph X_ANALYSIS["From the Real analysis chapter"]
-    CA_EXPLIM(["Limits of the exponential: exp(−N) → 0 and (N + 1) exp(−N) → 0;<br/>(exp(sₖ) − 1)/sₖ → 1 when sₖ → 0 with sₖ ≠ 0"])
+    CA_PERIOD(["Values and periods of sine and cosine: sin(π/2) = 1, cos(π) = −1; period 2π;<br/>(cos t, sin t) goes once around the unit circle"])
+    CA_PI["pi: π := the least x > 0 with sin(x) = 0"]
+    CA_SINZERO(["The first zero of sine: some p #lt; 4 has sin(p) = 0, sin > 0 on (0, p) and cos(p/2) = 0"])
+    CA_TRIGLAWS(["Laws of sine and cosine: sin² + cos² = 1; the addition formulas;<br/>sin(2x) = 2 sin(x) cos(x)"])
+    CA_TRIGDER(["The derivatives of sine and cosine: sin′ = cos and cos′ = −sin"])
+    CA_SUBST(["Substitution and integration by parts: ∫ f(φ(t)) φ′(t) dt = ∫ f(u) du;<br/>∫ f g′ = [f g] − ∫ f′ g"])
+    CA_RFTC(["Fundamental theorem of calculus for the Riemann integral:<br/>the derivative of ∫ₐˣ f(t) dt is f(x) where f is continuous; ∫ₐᵇ F′(t) dt = F(b) − F(a)"])
+    CA_RINT["Riemann integral: ∫ₐᵇ f(t) dt := sup L(f, P)"]
+    CA_RINTBL["Riemann integrable function: f bounded on [a, b] with sup L(f, P) = inf U(f, P)"]
+    CA_LUSUMS(["Comparing lower and upper sums: L(f, P) ≤ U(f, Q);<br/>sup L = inf U ↔ U(f, P) − L(f, P) #lt; ε for some P, for every 0 #lt; ε"])
+    CA_USUM["upper sum: U(f, P) := Σᵢ Mᵢ (tᵢ − tᵢ₋₁), with Mᵢ the supremum of f on [tᵢ₋₁, tᵢ]"]
+    CA_LSUM["lower sum: L(f, P) := Σᵢ mᵢ (tᵢ − tᵢ₋₁), with mᵢ the infimum of f on [tᵢ₋₁, tᵢ]"]
+    CA_PART["partition of an interval: a = t₀ #lt; t₁ #lt; … #lt; tₙ = b"]
+    CA_CLSEQ(["Closed sets and limit points by sequences: closed ↔ contains its limit points<br/>↔ contains the limit of each convergent sequence of its elements"])
+    CA_INF["infimum: inf S := the greatest lower bound of S"]
+    CA_HOINT["half-open interval: [a, b) := {t : a ≤ t #lt; b} and (a, b] := {t : a #lt; t ≤ b},<br/>also [a, ∞) and (−∞, b]"]
+    CA_OPINT["open interval: (a, b) := {t : a #lt; t #lt; b}, also with a = −∞ or b = ∞"]
+    CA_CLINT["closed interval: [a, b] := {t : a ≤ t ≤ b}"]
+    CA_EXPLIM(["Limits of the exponential: exp(−N) → 0 and (N + 1) exp(−N) → 0;<br/>(exp(sₖ) − 1)/sₖ → 1 when sₖ → 0 with sₖ ≠ 0; xⁿ/exp(x) → 0 as x → ∞"])
     CA_EXPLAWS(["Laws of the exponential function: exp(0) = 1, exp(x + y) = exp(x) exp(y),<br/>0 #lt; exp(x), exp(−x) = 1/exp(x), x #lt; y → exp(x) #lt; exp(y),<br/>exp(x) ≥ 1 + x + x²/2 for x ≥ 0"])
     CA_EXPDER(["exp is its own derivative: exp′ = exp"])
     CA_EXP["exponential function: exp(x) := Σ xⁿ/n!, also written eˣ"]
-    CA_MVTCONS(["Consequences of the mean value theorem: f′ = 0 → f constant;<br/>f′ ≥ 0 → f increasing; |f(x + h) − f(x) − h f′(x)| ≤ B h² when |f″| ≤ B"])
-    CA_DIFFRULES(["Rules of differentiation: constants and t ↦ t; sums, multiples and products;<br/>the chain rule; differentiable → continuous; (tⁿ)′ = n tⁿ⁻¹;<br/>difference quotients along hₖ → 0"])
+    CA_MVTCONS(["Consequences of the mean value theorem, on an interval: f′ = 0 → f constant;<br/>f′ ≥ 0 → f increasing; |f(x + h) − f(x) − h f′(x)| ≤ B h² when |f″| ≤ B"])
+    CA_DIFFRULES(["Rules of differentiation: constants and t ↦ t; sums, multiples, products and quotients;<br/>the chain rule; differentiable → continuous; (tⁿ)′ = n tⁿ⁻¹;<br/>difference quotients along hₖ → 0; restrictions"])
     CA_DER["derivative: f′(x) := the L such that f has derivative L at x"]
-    CA_DIFF["differentiable function: f has derivative L at x when for every 0 #lt; ε some 0 #lt; δ<br/>has |(f(x + h) − f(x))/h − L| #lt; ε for 0 #lt; |h| #lt; δ"]
-    CA_EVT(["Extreme value theorem: a continuous function on a nonempty closed bounded subset of ℝⁿ,<br/>or on {t : a ≤ t ≤ b}, attains a largest and a least value"])
-    CA_OPENCLOSED(["Sets given by inequalities: {f #lt; c} and {c #lt; f} are open; {f ≤ c}, {c ≤ f} and {f = c} are closed;<br/>a closed set contains the limit of each convergent sequence of its points"])
-    CA_CONTLAWS(["Laws of continuity: constants, coordinates, sums, products, finite sums<br/>and 1/f are continuous; f(xₖ) → f(x) when xₖ → x"])
-    CA_CONT["continuous function f : S → ℝ: for x ∈ S and 0 #lt; ε, some 0 #lt; δ has<br/>|f(y) − f(x)| #lt; ε for every y ∈ S with d(y, x) #lt; δ"]
-    CA_CLOSED["closed set C ⊆ ℝⁿ: ℝⁿ ∖ C is open"]
-    CA_OPEN["open set U ⊆ ℝⁿ: each x ∈ U has some 0 #lt; δ<br/>with y ∈ U for every y with d(y, x) #lt; δ"]
+    CA_DIFF["differentiable function f : D → ℝ, D ⊆ ℝ: f has derivative L at a limit point x ∈ D when for every 0 #lt; ε<br/>some 0 #lt; δ has |(f(x + h) − f(x))/h − L| #lt; ε for 0 #lt; |h| #lt; δ with x + h ∈ D"]
+    CA_EVT(["Extreme value theorem: a continuous function on a nonempty closed bounded subset of ℝ or ℝⁿ<br/>attains a largest and a least value"])
+    CA_OPENCLOSED(["Sets given by inequalities: {f #lt; c} and {c #lt; f} are open; {f ≤ c}, {c ≤ f} and {f = c} are closed;<br/>[a, b] is closed and bounded"])
+    CA_CONTLAWS(["Laws of continuity: constants, coordinates, sums, products, finite sums, 1/f, compositions<br/>and restrictions are continuous; f(xₖ) → f(x) when xₖ → x"])
+    CA_CONT["continuous function f : S → ℝ or ℝᵐ: for x ∈ S and 0 #lt; ε, some 0 #lt; δ has<br/>d(f(y), f(x)) #lt; ε for every y ∈ S with d(y, x) #lt; δ"]
+    CA_CLOSED["closed set C ⊆ ℝ or ℝⁿ: its complement is open"]
+    CA_OPEN["open set U ⊆ ℝ or ℝⁿ: each x ∈ U has some 0 #lt; δ<br/>with y ∈ U for every y with d(y, x) #lt; δ"]
     CA_LDIST(["Distance and coordinates: d(x, y) = d(y, x) ≥ 0, d(x, y) = 0 ↔ x = y,<br/>|xᵢ − yᵢ| ≤ d(x, y) ≤ Σᵢ |xᵢ − yᵢ|"])
     CA_RN["Euclidean space: ℝⁿ, the functions x : {1, …, n} → ℝ, with coordinates xᵢ := x(i)"]
     CA_QCOUNT(["The integers and the rationals are countable, and so is ℚⁿ"])
@@ -287,7 +304,7 @@ flowchart TB
   classDef goal fill:#ffe082,stroke:#b26a00,stroke-width:3px,color:#111
   classDef iface fill:#f1e6fb,stroke:#6a3d9a,stroke-width:2px,color:#111
   classDef ext fill:#fff3e0,stroke:#b26a00,stroke-dasharray:4 3,color:#111
-  class MI_GAUSSINT,MI_PI,MI_EXPINT,MI_FTC,MI_TRISUB,MI_AFFINE,MI_SCALESUB,MI_DCT,MI_INTLAWS,MI_PARTS,MI_LINLINT,MI_MCT,MI_APPROX,MI_MONO,MI_SINTLEM,MI_EXTMEAS,MI_MEASARITH,MI_MEASTESTS,MI_BORELLEM,MI_MEASPROPS,MI_SIGMAOPS,MI_ENNARITH,MI_ENNLUB,CA_EXPLIM,CA_EXPLAWS,CA_EXPDER,CA_MVTCONS,CA_DIFFRULES,CA_EVT,CA_OPENCLOSED,CA_CONTLAWS,CA_LDIST,CA_QCOUNT,CA_LCOUNT,CA_TAILS,CA_STDLIM,CA_MONO,CA_LIMLAWS,CA_LLIMUNIQ,CA_SQRTTHM,CA_DENSE,CA_FLOORTHM,CA_ARCH,LA_CHOL,LA_DETPROD,LA_DETTRI,LA_INVLAWS,LA_BLOCKT,LA_BLOCKPROD,LA_LSTACK,LA_SPLIT,LA_DOTLAWS thm
-  class MI_PIDEF,MI_LEB,MI_INTERVAL,MI_INTX,MI_INTEGRABLE,MI_NEG,MI_POS,MI_INTSET,MI_LINT,MI_SINT,MI_SIMPLE,MI_INDIC,MI_MEASFNE,MI_MEASFNN,MI_MEASFN,MI_BORELN,MI_BOREL,MI_PROB,MI_MEASURE,MI_MSPACE,MI_SIGMA,MI_ENNSUM,MI_ENNMUL,MI_ENNADD,MI_ENNORD,MI_ENNREAL,MI_NNREAL,CA_EXP,CA_DER,CA_DIFF,CA_CONT,CA_CLOSED,CA_OPEN,CA_RN,CA_COUNT,CA_INCR,CA_CONV,CA_SUP,CA_SQRT,CA_FLOOR,LA_PD,LA_DET,LA_FPROD,LA_LOWER,LA_INV,LA_STACK,LA_BIL,LA_DOT,LA_MV,LA_VSCAL,IF_REALDEF,IF_NATDEF,IF_FSUMDEF,IF_FINITE,IF_ABS,IF_POWER,IF_GLB,IF_LUB,IF_MAX,IF_LINORD,IF_DISJDEF,IF_CASESDEF,IF_PAIRWISE,IF_IUNION,IF_RANGE,IF_PREIMAGE,IF_SINGLETON,IF_DIFF,IF_INTER,IF_UNION,IF_FAMILY,IF_SUBSETOF,IF_SET defn
+  class MI_GAUSSINT,MI_PI,MI_RIEMANN,MI_EXPINT,MI_FTC,MI_TRISUB,MI_AFFINE,MI_SCALESUB,MI_DCT,MI_INTLAWS,MI_PARTS,MI_LINLINT,MI_MCT,MI_APPROX,MI_MONO,MI_SINTLEM,MI_EXTMEAS,MI_MEASARITH,MI_MEASTESTS,MI_BORELLEM,MI_MEASPROPS,MI_SIGMAOPS,MI_ENNARITH,MI_ENNLUB,CA_EXPLIM,CA_EXPLAWS,CA_EXPDER,CA_MVTCONS,CA_DIFFRULES,CA_EVT,CA_OPENCLOSED,CA_CONTLAWS,CA_LDIST,CA_QCOUNT,CA_LCOUNT,CA_TAILS,CA_STDLIM,CA_MONO,CA_LIMLAWS,CA_LLIMUNIQ,CA_SQRTTHM,CA_DENSE,CA_FLOORTHM,CA_ARCH,LA_CHOL,LA_DETPROD,LA_DETTRI,LA_INVLAWS,LA_BLOCKT,LA_BLOCKPROD,LA_LSTACK,LA_SPLIT,LA_DOTLAWS,CA_PERIOD,CA_SINZERO,CA_TRIGLAWS,CA_TRIGDER,CA_SUBST,CA_RFTC,CA_LUSUMS,CA_CLSEQ thm
+  class MI_LEB,MI_INTX,MI_INTEGRABLE,MI_NEG,MI_POS,MI_INTSET,MI_LINT,MI_SINT,MI_SIMPLE,MI_INDIC,MI_MEASFNE,MI_MEASFNN,MI_MEASFN,MI_BORELN,MI_BOREL,MI_PROB,MI_MEASURE,MI_MSPACE,MI_SIGMA,MI_ENNSUM,MI_ENNMUL,MI_ENNADD,MI_ENNORD,MI_ENNREAL,MI_NNREAL,CA_EXP,CA_DER,CA_DIFF,CA_CONT,CA_CLOSED,CA_OPEN,CA_RN,CA_COUNT,CA_INCR,CA_CONV,CA_SUP,CA_SQRT,CA_FLOOR,LA_PD,LA_DET,LA_FPROD,LA_LOWER,LA_INV,LA_STACK,LA_BIL,LA_DOT,LA_MV,LA_VSCAL,IF_REALDEF,IF_NATDEF,IF_FSUMDEF,IF_FINITE,IF_ABS,IF_POWER,IF_GLB,IF_LUB,IF_MAX,IF_LINORD,IF_DISJDEF,IF_CASESDEF,IF_PAIRWISE,IF_IUNION,IF_RANGE,IF_PREIMAGE,IF_SINGLETON,IF_DIFF,IF_INTER,IF_UNION,IF_FAMILY,IF_SUBSETOF,IF_SET,CA_PI,CA_RINT,CA_RINTBL,CA_USUM,CA_LSUM,CA_PART,CA_INF,CA_HOINT,CA_OPINT,CA_CLINT defn
   class MI_TONELLI,MI_LEBTHM ext
   class IF_RCOMPLETE,IF_RFIELD,IF_NAT,IF_SUMPICK,IF_FSUM,IF_POWSET,IF_ONE,IF_DISJ,IF_FUNEXT,IF_SETS,IF_CASES,IF_EM iface

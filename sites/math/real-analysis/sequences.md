@@ -1,14 +1,14 @@
 ---
 title: Sequences and series
-subtitle: Limits of sequences of real numbers, monotone sequences, and sums of infinitely many terms
+subtitle: Limits of sequences of real numbers, monotone and Cauchy sequences, and sums of infinitely many terms
 label: page-sequences-and-series
 # subject: Real analysis
-description: "Sequences of real numbers and their limits: uniqueness, the limit laws, the monotone convergence theorem for sequences, the limits of tails, standard limits such as rⁿ → 0, and series: partial sums, comparison, geometric series and absolute convergence."
+description: "Sequences of real numbers and their limits: uniqueness, the limit laws, the monotone convergence theorem for sequences, the limits of tails, standard limits such as rⁿ → 0, Cauchy sequences, and series: partial sums, comparison, geometric series, absolute convergence, the ratio, root and alternating series tests, and rearrangements."
 ---
 
-A sequence lists infinitely many real numbers in order, and its limit is the number that the list settles down to. Limits are how analysis talks about the infinite: an integral is a limit of sums, a derivative is a limit of slopes, and the exponential function is a sum of infinitely many terms. This page defines limits, proves the rules for computing them, and shows that every increasing sequence that stays below some bound has a limit, which is where [ℝ is complete](#interface-real-completeness) does its work. It ends with series, the sums of infinitely many terms.
+A sequence lists infinitely many real numbers in order, and its limit is the number that the list settles down to. Limits are how analysis talks about the infinite: an integral is a limit of sums, a derivative is a limit of slopes, and the exponential function is a sum of infinitely many terms. This page defines limits, proves the rules for computing them, and shows that every increasing sequence that stays below some bound has a limit, which is where [ℝ is complete](#interface-real-completeness) does its work. It then shows how to recognize a convergent sequence without knowing its limit, and ends with series, the sums of infinitely many terms.
 
-As on the page [The real numbers](#page-numbers-inside-the-reals), a law of the ordered field $\mathbb R$, such as $|a + b| \le |a| + |b|$ or $|a b| = |a| \, |b|$ ({term}`absolute value`), is cited as [ℝ is an ordered field](#interface-real-ordered-field).
+As on the page [The real numbers](#page-real-numbers), a law of the ordered field $\mathbb R$, such as $|a + b| \le |a| + |b|$ or $|a b| = |a| \, |b|$ ({term}`absolute value`), is cited as [ℝ is an ordered field](#interface-real-ordered-field).
 
 ## Sequences and their limits
 
@@ -21,7 +21,7 @@ As on the page [The real numbers](#page-numbers-inside-the-reals), a law of the 
 :::
 ::::
 
-For example, $a_n := 1/(n + 1)$ gives the sequence $1, \tfrac12, \tfrac13, \ldots$, and $b_n := (-1)^n$ gives $1, -1, 1, -1, \ldots$ ({term}`power`).
+On this page every sequence is a sequence of real numbers; the [next page](#page-points-and-sets-in-euclidean-space) turns to sequences of points. For example, $a_n := 1/(n + 1)$ gives the sequence $1, \tfrac12, \tfrac13, \ldots$, and $b_n := (-1)^n$ gives $1, -1, 1, -1, \ldots$ ({term}`power`).
 
 A sequence converges to $L$ when its terms eventually stay as close to $L$ as we like: however small a tolerance $\varepsilon$ we name, from some index on, every term is within $\varepsilon$ of $L$.
 
@@ -40,7 +40,7 @@ For example, $1/(n + 1) \to 0$: for $\varepsilon > 0$, [the Archimedean property
 ::::{prf:lemma} Limits are unique
 :enumerated: false
 
-If a {term}`sequence` $(a_n)_{n \in \mathbb N}$ converges to $L$ and to $L'$ ({term}`convergent sequence`), then $L = L'$.
+If a {term}`sequence` $(a_n)_{n \in \mathbb N}$ of real numbers converges to $L$ and to $L'$ ({term}`convergent sequence`), then $L = L'$.
 
 :::{prf:proof}
 :enumerated: false
@@ -69,7 +69,7 @@ Limits can be computed term by term: the limit of a sum is the sum of the limits
 ::::{prf:theorem} The limit laws {topics}`Squeeze theorem`
 :enumerated: false
 
-Let $(a_n)$ and $(b_n)$ be {term}`sequences <Sequence>` with $a_n \to a$ and $b_n \to b$ ({term}`convergent sequence`), and let $c$ be a real number. Then:
+Let $(a_n)$ and $(b_n)$ be {term}`sequences <Sequence>` of real numbers with $a_n \to a$ and $b_n \to b$ ({term}`convergent sequence`), and let $c$ be a real number. Then:
 
 1. the constant sequence $(c)_{n \in \mathbb N}$ converges to $c$, and $(a_{n + 1})_{n \in \mathbb N}$ converges to $a$;
 2. some real number $B$ has $|a_n| \le B$ for every $n$;
@@ -77,7 +77,7 @@ Let $(a_n)$ and $(b_n)$ be {term}`sequences <Sequence>` with $a_n \to a$ and $b_
 4. $a_n b_n \to a b$;
 5. $|a_n| \to |a|$;
 6. if $a_n \le b_n$ for every $n$, then $a \le b$;
-7. if $a = b$ and a sequence $(x_n)$ has $a_n \le x_n \le b_n$ for every $n$, then $x_n \to a$.
+7. if $a = b$ and a sequence $(x_n)$ of real numbers has $a_n \le x_n \le b_n$ for every $n$, then $x_n \to a$.
 
 :::{prf:proof}
 :enumerated: false
@@ -176,6 +176,41 @@ By part 2 of [the limit laws](#theorem-limit-laws), some $B$ has $|a_k| \le B$ f
 :::
 ::::
 
+## Cauchy sequences
+
+To show that a sequence converges, the definition asks us to know its limit first. A Cauchy sequence is one whose terms eventually stay close to each other, which can be checked from the terms alone.
+
+(def-cauchy-sequence)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-cauchy sequence
+```
+:::
+::::
+
+For real numbers, $d(a_m, a_n)$ is $|a_m - a_n|$. It is not enough that consecutive terms get close: the partial sums $s_n$ of $1 + \tfrac12 + \tfrac13 + \cdots$ have $s_{n + 1} - s_n = 1/(n + 1) \to 0$, but [Convergence tests](#theorem-convergence-tests), below, shows that they grow without bound.
+
+(theorem-cauchy-criterion)=
+::::{prf:theorem} The Cauchy criterion {topics}`Cauchy sequence; convergence, Complete ordered field; convergence of Cauchy sequences`
+:enumerated: false
+
+A {term}`sequence` $(a_n)$ of real numbers is a {term}`convergent sequence` exactly when it is a {term}`Cauchy sequence`.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+The estimates use the laws of [ℝ as an ordered field](#interface-real-ordered-field).
+
+*Convergent sequences are Cauchy.* If $a_n \to L$ and $\varepsilon > 0$, some $N$ has $|a_n - L| < \varepsilon/2$ for every $n \ge N$. For $m, n \ge N$, $|a_m - a_n| \le |a_m - L| + |L - a_n| < \varepsilon$ ({term}`Euclidean distance`).
+
+*Cauchy sequences converge.* Let $S$ be the set of the real numbers $s$ that are at most $a_n$ from some index on: some $N$ has $s \le a_n$ for every $n \ge N$. For $\varepsilon > 0$, take $N$ with $|a_m - a_n| < \varepsilon/2$ for all $m, n \ge N$. Then $a_N - \varepsilon/2 < a_n < a_N + \varepsilon/2$ for every $n \ge N$. So $a_N - \varepsilon/2 \in S$, and $a_N + \varepsilon/2$ is an {term}`upper bound` of $S$, since each $s \in S$ has $s \le a_n < a_N + \varepsilon/2$ for some $n \ge N$. So $S$ is {term}`nonempty <Nonempty set>` and {term}`bounded above`, and by [ℝ is complete](#interface-real-completeness) it has a {term}`supremum` $L$, a number that does not depend on $\varepsilon$, with $|L - a_N| \le \varepsilon/2$. For $n \ge N$, $|a_n - L| \le |a_n - a_N| + |a_N - L| < \varepsilon$. So $a_n \to L$.
+:::
+::::
+
+This is another face of completeness: the decimal approximations $1,\ 1.4,\ 1.41,\ \ldots$ of $\sqrt 2$ form a Cauchy sequence of rational numbers without a rational limit.
+
 ## Series
 
 A series adds the terms of a sequence one at a time. Its sum, when it has one, is the limit of these running totals.
@@ -213,7 +248,7 @@ The partial sum $s_N$ is the {term}`finite sum` $\sum_{n < N} a_n$, since the de
 ::::{prf:theorem} Laws of series {topics}`Comparison test, Geometric series`
 :enumerated: false
 
-Let $(a_n)$ and $(b_n)$ be {term}`sequences <Sequence>` and $c$ a real number ({term}`convergent series`, {term}`sum of a series`).
+Let $(a_n)$ and $(b_n)$ be {term}`sequences <Sequence>` of real numbers and $c$ a real number ({term}`convergent series`, {term}`sum of a series`).
 
 1. If both series converge, so do those of $(a_n + b_n)$ and $(c \, a_n)$, with sums $\sum a_n + \sum b_n$ and $c \sum a_n$.
 2. If $0 \le a_n$ for every $n$, then the series of $(a_n)$ converges exactly when its partial sums are {term}`bounded above`, and then its sum is the {term}`supremum` of its partial sums.
@@ -256,7 +291,7 @@ For example, the series of $(-1)^n/2^n$ is absolutely convergent, since $|(-1)^n
 ::::{prf:theorem} Absolutely convergent series converge {topics}`Triangle inequality; for series`
 :enumerated: false
 
-If a {term}`sequence` $(a_n)$ has an {term}`absolutely convergent series`, then its series converges ({term}`convergent series`), and $\left| \sum a_n \right| \le \sum |a_n|$ ({term}`sum of a series`). If moreover $|a_n| \le b_n$ for every $n$, for a sequence $(b_n)$ whose series converges, then $\left|\sum a_n\right| \le \sum b_n$.
+If a {term}`sequence` $(a_n)$ of real numbers has an {term}`absolutely convergent series`, then its series converges ({term}`convergent series`), and $\left| \sum a_n \right| \le \sum |a_n|$ ({term}`sum of a series`). If moreover $|a_n| \le b_n$ for every $n$, for a sequence $(b_n)$ of real numbers whose series converges, then $\left|\sum a_n\right| \le \sum b_n$.
 
 :::{prf:proof}
 :enumerated: false
@@ -265,3 +300,59 @@ If a {term}`sequence` $(a_n)$ has an {term}`absolutely convergent series`, then 
 Let $a_n^+ := \max(a_n, 0)$ and $a_n^- := \max(-a_n, 0)$ ({term}`maximum`), so that $a_n = a_n^+ - a_n^-$ and $0 \le a_n^\pm \le |a_n|$ ({term}`absolute value`). By part 3 of [Laws of series](#theorem-series-laws), the series of $(a_n^+)$ and $(a_n^-)$ converge, with sums at most $\sum |a_n|$, and by part 1 the series of $(a_n) = (a_n^+ - a_n^-)$ converges to $\sum a_n^+ - \sum a_n^-$. Its absolute value is at most $\sum a_n^+ + \sum a_n^- = \sum |a_n|$, since $a_n^+ + a_n^- = |a_n|$. By part 3 of the Laws of series, $\sum |a_n| \le \sum b_n$ in the last claim.
 :::
 ::::
+
+## Tests for convergence
+
+Few series have partial sums with a simple formula, so whether a series converges is usually decided by a test on its terms.
+
+(theorem-convergence-tests)=
+::::{prf:theorem} Convergence tests {topics}`Ratio test, Root test, Alternating series test, Harmonic series, Convergent series; tests`
+:enumerated: false
+
+Let $(a_n)$ be a {term}`sequence` of real numbers ({term}`convergent series`, {term}`absolutely convergent series`).
+
+1. If the series of $(a_n)$ converges, then $a_n \to 0$ ({term}`convergent sequence`).
+2. *Root test.* If some real number $r$ and some $N \in \mathbb N$ have $0 \le r < 1$ and $|a_n| \le r^n$ for every $n \ge N$, then the series of $(a_n)$ is absolutely convergent ({term}`power`).
+3. *Ratio test.* If some real number $r$ and some $N \in \mathbb N$ have $0 \le r < 1$ and $|a_{n + 1}| \le r \, |a_n|$ for every $n \ge N$, then the series of $(a_n)$ is absolutely convergent. If instead $a_N \neq 0$ and $|a_{n + 1}| \ge |a_n|$ for every $n \ge N$, then it does not converge.
+4. *Alternating series.* If $(a_n)$ is a {term}`decreasing sequence` with $a_n \to 0$, then the series of $((-1)^n a_n)$ converges, and its sum $s$ has $s_{2N} \le s \le s_{2N + 1}$ for every $N \in \mathbb N$, where $s_N$ are its {term}`partial sums <Partial sum>` ({term}`sum of a series`).
+5. The *harmonic series* $\sum_{n = 0}^\infty \frac{1}{n + 1}$ does not converge, and for every natural number $p \ge 2$ the series $\sum_{n = 0}^\infty \frac{1}{(n + 1)^p}$ converges.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+The inequalities use the laws of [ℝ as an ordered field](#interface-real-ordered-field). By part 5 of [Laws of series](#theorem-series-laws), applied $N$ times, the series of $(a_n)$ converges exactly when that of $(a_{N + m})_m$ does, and the same holds for $(|a_n|)$.
+
+*Part 1.* If $s_N \to s$, then $a_N = s_{N + 1} - s_N \to s - s = 0$, by parts 1 and 3 of [the limit laws](#theorem-limit-laws).
+
+*Part 2.* $|a_{N + m}| \le r^{N + m} \le r^m$, and the series of $(r^m)$ converges by part 4 of Laws of series, so that of $(|a_{N + m}|)_m$ converges by part 3.
+
+*Part 3.* In the first case $|a_{N + m}| \le |a_N| \, r^m$ by induction on $m$, and the series of $(|a_N| \, r^m)$ converges by parts 1 and 4 of Laws of series, so part 3 applies again. In the second case $|a_n| \ge |a_N| > 0$ for every $n \ge N$, so $a_n \to 0$ fails, and part 1 above shows that the series does not converge.
+
+*Part 4.* Since $(a_n)$ is decreasing with limit $0$, each $a_n \ge 0$, by [Monotone convergence for sequences](#theorem-monotone-convergence-for-sequences) and [Limits are unique](#lemma-limits-unique). Now $s_{2N + 2} = s_{2N} + (a_{2N} - a_{2N + 1}) \ge s_{2N}$ and $s_{2N + 3} = s_{2N + 1} - (a_{2N + 1} - a_{2N + 2}) \le s_{2N + 1}$, and $s_{2N + 1} = s_{2N} + a_{2N} \ge s_{2N}$. So $(s_{2N})_N$ is an {term}`increasing sequence` bounded above by $s_1$, and $(s_{2N + 1})_N$ is decreasing and bounded below by $s_0$, and by Monotone convergence for sequences they converge to a supremum $s$ and an infimum $s'$. Given $\varepsilon > 0$, some $K$ has $a_n < \varepsilon$ for $n \ge K$, so $s_{2N + 1} - s_{2N} = a_{2N} < \varepsilon$ for $2N \ge K$. So $s = s'$, by the limit laws, and $s_{2N} \le s \le s_{2N + 1}$. Every $s_n$ with $n \ge 2N$ lies between $s_{2N}$ and $s_{2N + 1}$, hence within $a_{2N}$ of $s$, so $s_n \to s$.
+
+*Part 5.* The terms $\frac{1}{n + 1}$ with $2^k \le n + 1 < 2^{k + 1}$ are $2^k$ in number, and each is greater than $1/2^{k + 1}$, so together they exceed $\tfrac12$. So the partial sum over $n + 1 < 2^k$ is at least $k/2$, by induction on $k$, and by [the Archimedean property](#theorem-archimedean-property) no real number bounds the partial sums; the series does not converge, by part 2 of Laws of series. For $p \ge 2$ and $n \ge 1$, $\frac{1}{(n + 1)^p} \le \frac{1}{n (n + 1)} = \frac1n - \frac{1}{n + 1}$, so by induction every partial sum is at most $2$, and the series converges by the same part.
+:::
+::::
+
+For example, the series of $x^n/n!$ passes the ratio test for every real number $x$, since the ratio $|x|/(n + 1)$ of consecutive terms is eventually below $\tfrac12$. The series $1 - \tfrac12 + \tfrac13 - \tfrac14 + \cdots$ converges by part 4, but by part 5 it is not absolutely convergent.
+
+A finite sum doesn't depend on the order of its terms. The sum of a series can, but not when the series is absolutely convergent.
+
+(theorem-rearrangement)=
+::::{prf:theorem} Rearrangements {topics}`Absolutely convergent series; rearrangement`
+:enumerated: false
+
+Let $(a_n)$ be a {term}`sequence` of real numbers with an {term}`absolutely convergent series`, and let $\sigma : \mathbb N \to \mathbb N$ take every natural number as its value at exactly one natural number. Then the series of $(a_{\sigma(n)})_{n \in \mathbb N}$ is absolutely convergent, with the same {term}`sum <Sum of a series>`.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Every partial sum of $(|a_{\sigma(n)}|)$ adds finitely many different terms of $(|a_n|)$, so it is at most $\sum |a_n|$, by part 2 of [Laws of series](#theorem-series-laws), and the same part shows that the series of $(|a_{\sigma(n)}|)$ converges. By [Absolutely convergent series converge](#theorem-absolute-convergence), both series converge. Let $s$ and $t$ be the sums, and let $\varepsilon > 0$. Some $N$ has $\sum |a_n| - \sum_{n < N} |a_n| < \varepsilon$ ({term}`convergent sequence`), so every {term}`finite sum` of terms $|a_n|$ with different indices $n \ge N$ is less than $\varepsilon$. In particular $|s - s_N| \le \varepsilon$ for the {term}`partial sum` $s_N$ of $(a_n)$, by part 6 of [the limit laws](#theorem-limit-laws).
+
+Let $M$ be larger than each of the finitely many indices at which $\sigma$ takes the values $0, \ldots, N - 1$. For $m \ge M$, the partial sum $t_m$ of $(a_{\sigma(n)})$ contains every $a_n$ with $n < N$, and its other terms have indices at least $N$, so $|t_m - s_N| < \varepsilon$, by the triangle inequality of [ℝ as an ordered field](#interface-real-ordered-field). By part 6 of the limit laws again, $|t - s_N| \le \varepsilon$, so $|t - s| \le 2\varepsilon$. This holds for every $\varepsilon > 0$, so $t = s$.
+:::
+::::
+
+Absolute convergence cannot be left out: the terms of $1 - \tfrac12 + \tfrac13 - \tfrac14 + \cdots$ can be reordered so that the series has any sum we like [@rudin-principles, thm. 3.54].

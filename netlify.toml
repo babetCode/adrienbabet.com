@@ -42,6 +42,16 @@
   status = 301
 
 [[redirects]]
+  from = "/math/calculus/numbers"
+  to = "/math/real-analysis/real-numbers"
+  status = 301
+
+[[redirects]]
   from = "/math/calculus/*"
   to = "/math/real-analysis/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/math/real-analysis/numbers"
+  to = "/math/real-analysis/real-numbers"
   status = 301

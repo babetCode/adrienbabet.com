@@ -36,12 +36,14 @@ project:
             - file: foundations/type-theory/finsets.md
     - file: real-analysis.md
       children:
-        - file: real-analysis/numbers.md
+        - file: real-analysis/real-numbers.md
         - file: real-analysis/countable.md
         - file: real-analysis/sequences.md
         - file: real-analysis/points.md
         - file: real-analysis/continuity.md
         - file: real-analysis/derivatives.md
+        - file: real-analysis/riemann-integral.md
+        - file: real-analysis/sequences-of-functions.md
         - file: real-analysis/exponential.md
     - file: linalg.md
       children:

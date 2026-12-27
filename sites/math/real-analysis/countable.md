@@ -1,12 +1,12 @@
 ---
 title: Countable sets
-subtitle: Sets whose elements can be listed in a sequence, among them the pairs of natural numbers and the rational numbers
+subtitle: Sets whose elements can be listed in a sequence, among them the rational numbers, and why the real numbers are not one of them
 label: page-countable-sets
 # subject: Real analysis
-description: "Countable sets, those whose elements can be listed as the terms of a sequence: subsets and images of countable sets are countable, and so are the pairs of natural numbers, the integers and the rational numbers."
+description: "Countable sets, those whose elements can be listed as the terms of a sequence: subsets and images of countable sets are countable, and so are the pairs of natural numbers, the integers, the rational numbers and countable unions of countable sets; but the real numbers are not countable."
 ---
 
-A set is countable when its elements can be listed as $a_0, a_1, a_2, \ldots$, repetitions allowed. Measure theory needs this notion because a σ-algebra is closed under unions of sequences of sets, so a union of sets indexed by a countable set can be rewritten as a union indexed by $\mathbb N$. The main example in this book is $\mathbb Q$: the [measurability of a sum](#lemma-measurable-function-arithmetic) of two measurable functions rests on the fact that the rational numbers can be listed.
+A set is countable when its elements can be listed as $a_0, a_1, a_2, \ldots$, repetitions allowed. Measure theory needs this notion because a σ-algebra is closed under unions of sequences of sets, so a union of sets indexed by a countable set can be rewritten as a union indexed by $\mathbb N$. The main example in this book is $\mathbb Q$: the [measurability of a sum](#lemma-measurable-function-arithmetic) of two measurable functions rests on the fact that the rational numbers can be listed. Not every set can: the page ends with the proof that no sequence lists all the real numbers.
 
 ## Countable sets
 
@@ -100,3 +100,54 @@ For $\mathbb Q^n$ we argue by induction on $n$. Let $p : \mathbb N \to \mathbb N
 ::::
 
 So we may list the rational numbers as $q_0, q_1, q_2, \ldots$, and we fix such a listing where a proof needs one.
+
+## Countable unions {topics}`Countable set; union of countably many, Indexed union; of countable sets`
+
+(theorem-countable-unions)=
+::::{prf:theorem} Countable unions of countable sets
+:enumerated: false
+
+If $(A_n)_{n \in \mathbb N}$ is a {term}`family` of {term}`subsets <Subset>` of a set $X$ and each $A_n$ is a {term}`countable set`, then the {term}`union <Indexed union>` $\bigcup_{n \in \mathbb N} A_n$ is countable.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+If the union has no elements, it is countable. Otherwise fix an element $a$ of it. For each $n$, some function $s : \mathbb N \to X$ has {term}`range` $A_n \cup \{a\}$ ({term}`union`, {term}`singleton`): the constant function with value $a$ if $A_n$ has no elements, and otherwise the function with $s(0) := a$ and $s(k + 1) := s'(k)$, where $s'$ has range $A_n$. So by [Countable choice](#interface-countable-choice), applied to subsets of the {term}`function set` $X^{\mathbb N}$, there are functions $s_n$, one for each $n \in \mathbb N$, such that $s_n$ has range $A_n \cup \{a\}$. The union is the {term}`image` of $\mathbb N^2$ under $(n, k) \mapsto s_n(k)$ ({term}`pair of natural numbers`), so it is countable by [The pairs of natural numbers are countable](#theorem-pairs-countable) and part 2 of [Subsets and images of countable sets](#lemma-countable-sets).
+:::
+::::
+
+For example, the set of the real numbers of the form $q \sqrt n$, with $q$ rational and $n$ a natural number, is countable: for each $n$, the numbers $q \sqrt n$ form an image of $\mathbb Q$.
+
+## The real numbers are not countable
+
+(def-uncountable-set)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-uncountable set
+```
+:::
+::::
+
+An uncountable set has too many elements for any sequence to list them all.
+
+(theorem-reals-uncountable)=
+::::{prf:theorem} ℝ is uncountable {topics}`Real number; uncountability, Uncountable set; the real numbers, Interval; uncountability`
+:enumerated: false
+
+For all real numbers $a < b$, the {term}`closed interval` $[a, b]$ is an {term}`uncountable set`. So $\mathbb R$ is uncountable, and $[a, b]$ contains a real number that is not a {term}`rational number`.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Let $s : \mathbb N \to [a, b]$ be a function. We find an element of $[a, b]$ that is not in the {term}`range` of $s$, by shrinking the interval so that it avoids $s(0)$, then $s(1)$, and so on. By recursion ([The natural numbers](#interface-natural-numbers)), let $a_0 := a$ and $b_0 := b$, and cut $[a_n, b_n]$ into three equal parts of length $w_n := (b_n - a_n)/3$: if $s(n) \le (a_n + b_n)/2$, keep the right part, $a_{n + 1} := b_n - w_n$ and $b_{n + 1} := b_n$; otherwise keep the left part, $a_{n + 1} := a_n$ and $b_{n + 1} := a_n + w_n$ ({term}`definition by cases`). In both cases $a_n \le a_{n + 1} < b_{n + 1} \le b_n$, and $s(n)$ is not in $[a_{n + 1}, b_{n + 1}]$, by the laws of [ℝ as an ordered field](#interface-real-ordered-field).
+
+For all $m$ and $n$, $a_m \le a_k < b_k \le b_n$ with $k := \max(m, n)$ ({term}`maximum`). So the set of the numbers $a_m$ is {term}`nonempty <Nonempty set>` and {term}`bounded above` by every $b_n$. Let $x$ be its {term}`supremum`, which exists by [ℝ is complete](#interface-real-completeness). Then $a_n \le x \le b_n$ for every $n$. So $x \in [a, b]$, and $x \neq s(n)$ for every $n$, since $x \in [a_{n + 1}, b_{n + 1}]$. So $s$ does not have range $[a, b]$, and since $[a, b]$ has an element, it is not countable.
+
+If $\mathbb R$ were countable, so would be its {term}`subset` $[a, b]$, by part 1 of [Subsets and images of countable sets](#lemma-countable-sets). If every element of $[a, b]$ were rational, $[a, b]$ would be a subset of the set of the rational numbers, and countable by [The integers and the rationals are countable](#theorem-rationals-countable) and the same lemma.
+:::
+::::
+
+So there are irrational numbers between every two real numbers, although the proof names none of them. The theorem also shows that a sequence, however cleverly chosen, always leaves out most real numbers: by [Countable unions of countable sets](#theorem-countable-unions), the numbers that it leaves out form an uncountable set, since $\mathbb R$ is the union of them and the range of the sequence.

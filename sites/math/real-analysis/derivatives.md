@@ -1,12 +1,12 @@
 ---
 title: Derivatives
-subtitle: Slopes of functions of a real variable, the rules for computing them, and the mean value theorem
+subtitle: Slopes of functions of a real variable, the rules for computing them, the mean value theorem and Taylor's theorem
 label: page-derivatives
 # subject: Real analysis
-description: "Derivatives of functions from ℝ to ℝ: uniqueness, the sum, product and chain rules, the derivative of a power, Fermat's theorem on extreme points, the mean value theorem and its consequences, and partial derivatives and gradients of functions on ℝⁿ."
+description: "Derivatives of functions on subsets of ℝ: uniqueness, the sum, product, quotient and chain rules, the derivative of a power and of an inverse function, Fermat's theorem on extreme points, the mean value theorem and its consequences, Taylor's theorem, and partial derivatives and gradients of functions on open subsets of ℝⁿ."
 ---
 
-The derivative of a function at a point is the slope of its graph there: the limit of the slopes of the lines through $(x, f(x))$ and nearby points $(x + h, f(x + h))$. This book needs derivatives for three things: to show that the [exponential function](#def-exponential-function) is its own derivative, to compute integrals with the [fundamental theorem of calculus](#theorem-fundamental-theorem-of-calculus), and to state the remark of Chiani, Petris and Win that setting the gradient of a quadratic function to zero finds its minimum. The tool behind all three is the mean value theorem, which turns a fact about slopes into a fact about values.
+The derivative of a function at a point is the slope of its graph there: the limit of the slopes of the lines through $(x, f(x))$ and nearby points $(x + h, f(x + h))$. It tells how fast the value changes as the input does, as a velocity tells how fast a position changes with time. This page proves the rules for computing derivatives. Its main theorem, the [mean value theorem](#theorem-mean-value), then goes the other way, from facts about slopes to facts about values: a function whose slope is never negative never goes down, and a function is close to the polynomial that has the same first few derivatives at a point.
 
 As before, a law of the ordered field $\mathbb R$ is cited as [ℝ is an ordered field](#interface-real-ordered-field).
 
@@ -21,19 +21,19 @@ As before, a law of the ordered field $\mathbb R$ is cited as [ℝ is an ordered
 :::
 ::::
 
-For example, $f(t) := t^2$ has derivative $2x$ at every $x$: for $h \neq 0$, $(f(x + h) - f(x))/h = (2xh + h^2)/h = 2x + h$, which is within $\varepsilon$ of $2x$ when $0 < |h| < \delta := \varepsilon$. The function $t \mapsto |t|$ is not differentiable at $0$: its difference quotients there are $1$ for $h > 0$ and $-1$ for $h < 0$, so no $L$ is within $\varepsilon = 1$ of both.
+For example, $f(t) := t^2$ has derivative $2x$ at every $x$: for $h \neq 0$, $(f(x + h) - f(x))/h = (2xh + h^2)/h = 2x + h$, which is within $\varepsilon$ of $2x$ when $0 < |h| < \delta := \varepsilon$. For a function on a {term}`closed interval` $[a, b]$, only $h > 0$ counts at $x = a$, and only $h < 0$ at $x = b$. In the words of the [previous page](#page-continuity), $L$ is the limit of the difference quotient $(f(x + h) - f(x))/h$ as $h \to 0$. The condition that $x$ is a limit point of $D$ makes sure that there are such $h$, however small. The function $t \mapsto |t|$ is not differentiable at $0$: its difference quotients there are $1$ for $h > 0$ and $-1$ for $h < 0$, so no $L$ is within $\varepsilon = 1$ of both.
 
 (lemma-derivative-unique)=
 ::::{prf:lemma} Derivatives are unique
 :enumerated: false
 
-If $f : \mathbb R \to \mathbb R$ has derivative $L$ and derivative $L'$ at $x$ ({term}`differentiable function`), then $L = L'$.
+If a function $f$ on a {term}`subset` $D$ of $\mathbb R$ has derivative $L$ and derivative $L'$ at $x$ ({term}`differentiable function`), then $L = L'$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Suppose $L \neq L'$, and let $\varepsilon := |L - L'|/2$. Take $\delta$ and $\delta'$ for $\varepsilon$ from the two derivatives, and $h := \min(\delta, \delta')/2$ ({term}`minimum`). Then the difference quotient $q$ at $h$ has $|L - L'| \le |L - q| + |q - L'| < 2\varepsilon = |L - L'|$, by the triangle inequality of [ℝ as an ordered field](#interface-real-ordered-field), which is impossible.
+Suppose $L \neq L'$, and let $\varepsilon := |L - L'|/2$. Take $\delta$ and $\delta'$ for $\varepsilon$ from the two derivatives. Since $x$ is a {term}`limit point` of $D$, some $h$ with $0 < |h| < \min(\delta, \delta')$ has $x + h \in D$ ({term}`minimum`). Then the difference quotient $q$ at $h$ has $|L - L'| \le |L - q| + |q - L'| < 2\varepsilon = |L - L'|$, by the triangle inequality of [ℝ as an ordered field](#interface-real-ordered-field), which is impossible.
 :::
 ::::
 
@@ -51,41 +51,47 @@ Suppose $L \neq L'$, and let $\varepsilon := |L - L'|/2$. Take $\delta$ and $\de
 ## Rules of differentiation {topics}`Derivative; rules`
 
 (theorem-differentiation-rules)=
-::::{prf:theorem} Rules of differentiation {topics}`Chain rule, Product rule, Power; derivative, Differentiable function; continuity`
+::::{prf:theorem} Rules of differentiation {topics}`Chain rule, Product rule, Quotient rule, Power; derivative, Differentiable function; continuity`
 :enumerated: false
 
-Let $f, g : \mathbb R \to \mathbb R$ and let $x$ be a real number ({term}`differentiable function`, {term}`derivative`).
+Let $D$ be a {term}`subset` of $\mathbb R$, let $f, g : D \to \mathbb R$, and let $x \in D$ be a {term}`limit point` of $D$ ({term}`differentiable function`, {term}`derivative`).
 
-1. A constant function has derivative $0$ at $x$, and $t \mapsto t$ has derivative $1$.
+1. A constant function on $D$ has derivative $0$ at $x$, and $t \mapsto t$ has derivative $1$.
 2. If $f$ and $g$ are differentiable at $x$, then so are $f + g$, $c f$ for every real number $c$, and $f g$, with $(f + g)'(x) = f'(x) + g'(x)$, $(c f)'(x) = c f'(x)$ and $(f g)'(x) = f'(x) g(x) + f(x) g'(x)$.
-3. *Chain rule.* If $g$ is differentiable at $x$ and $f$ is differentiable at $g(x)$, then $f \circ g$ is differentiable at $x$, with $(f \circ g)'(x) = f'(g(x)) \, g'(x)$.
-4. If $f$ is differentiable at $x$, then $f$ is continuous at $x$: for every $\varepsilon > 0$ some $\delta > 0$ has $|f(y) - f(x)| < \varepsilon$ for every $y$ with $|y - x| < \delta$ ({term}`continuous function`). So a differentiable function is continuous.
-5. For every natural number $n \ge 1$, $t \mapsto t^n$ is differentiable, with derivative $n t^{n - 1}$ at every $t$ ({term}`power`).
-6. If $f$ is differentiable at $x$ and $(h_k)_{k \in \mathbb N}$ is a {term}`sequence` with $h_k \neq 0$ for every $k$ and $h_k \to 0$ ({term}`convergent sequence`), then $(f(x + h_k) - f(x))/h_k \to f'(x)$.
+3. *Chain rule.* If $g$ is differentiable at $x$ and has its values in a set $E \subseteq \mathbb R$, and $k : E \to \mathbb R$ is differentiable at $g(x)$, then $k \circ g : t \mapsto k(g(t))$ is differentiable at $x$, with $(k \circ g)'(x) = k'(g(x)) \, g'(x)$.
+4. If $f$ is differentiable at $x$, then $f$ is continuous at $x$ ({term}`continuous function`). So a differentiable function is continuous.
+5. For every natural number $n \ge 1$, $t \mapsto t^n$ on $\mathbb R$ is differentiable, with derivative $n t^{n - 1}$ at every $t$ ({term}`power`).
+6. $f$ has derivative $L$ at $x$ exactly when $(f(x + h_k) - f(x))/h_k \to L$ for every {term}`sequence` $(h_k)_{k \in \mathbb N}$ of real numbers with $h_k \neq 0$ and $x + h_k \in D$ for every $k$ and $h_k \to 0$ ({term}`convergent sequence`).
+7. *Restriction.* If $f$ is differentiable at $x$ and $x$ is a limit point of a set $E \subseteq D$ with $x \in E$, then the restriction of $f$ to $E$ has the same derivative at $x$. Conversely, if the restriction of $f$ to $E$ is differentiable at $x$, and $E$ contains every $y \in D$ with $|y - x| < r$, for some $r > 0$, then $f$ is differentiable at $x$ with the same derivative.
+8. *Quotient rule.* If $f$ and $g$ are differentiable at $x$ and $g(t) \neq 0$ for every $t \in D$, then $f/g$ is differentiable at $x$, with $(f/g)'(x) = \dfrac{f'(x) g(x) - f(x) g'(x)}{g(x)^2}$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Write $q_f(h) := (f(x + h) - f(x))/h$ for $h \neq 0$. The estimates use the laws of [ℝ as an ordered field](#interface-real-ordered-field).
+Write $q_f(h) := (f(x + h) - f(x))/h$ for $h \neq 0$ with $x + h \in D$, and let $h$ stand for such numbers throughout. The estimates use the laws of [ℝ as an ordered field](#interface-real-ordered-field).
 
 *Part 1.* The difference quotients are $0$ and $1$.
 
 *Part 4.* Take $\delta_1 \le 1$ with $|q_f(h) - f'(x)| < 1$ for $0 < |h| < \delta_1$. Then $|f(x + h) - f(x)| = |h| \, |q_f(h)| < |h| (|f'(x)| + 1)$, which is less than $\varepsilon$ when also $|h| < \varepsilon/(|f'(x)| + 1)$.
 
-*Part 2.* $q_{f + g} = q_f + q_g$ and $q_{cf} = c \, q_f$, and the estimates are those of parts 3 of [the limit laws](#theorem-limit-laws), with $\varepsilon/2$ for each term. For the product, $q_{fg}(h) = q_f(h) \, g(x + h) + f(x) \, q_g(h)$. By part 4, $g(x + h)$ is close to $g(x)$ for small $|h|$, and the estimate of part 4 of the limit laws gives $q_{fg}(h) \to f'(x) g(x) + f(x) g'(x)$: given $\varepsilon$, choose $\delta$ so small that $|q_f(h) - f'(x)|$, $|g(x + h) - g(x)|$ and $|q_g(h) - g'(x)|$ are below $\varepsilon/(3B)$, where $B := 1 + |f'(x)| + |g(x)| + |f(x)|$, and expand $q_f g(x + h) - f'(x) g(x) = (q_f - f'(x)) g(x + h) + f'(x)(g(x + h) - g(x))$.
+*Part 2.* $q_{f + g} = q_f + q_g$, $q_{cf} = c \, q_f$ and $q_{fg}(h) = q_f(h) \, g(x + h) + f(x) \, q_g(h)$. As $h \to 0$, $q_f(h) \to f'(x)$ and $q_g(h) \to g'(x)$, and $g(x + h) \to g(x)$ by part 4 ({term}`limit of a function`). So part 3 of [Limits of functions by sequences](#theorem-limits-by-sequences) gives the three limits.
 
-*Part 3.* Let $u := g(x)$ and define $\varphi(y) := (f(y) - f(u))/(y - u)$ for $y \neq u$ and $\varphi(u) := f'(u)$ ({term}`definition by cases`). Then $f(y) - f(u) = \varphi(y)(y - u)$ for every $y$, and $\varphi$ is continuous at $u$ by the definition of $f'(u)$. So $f(g(x + h)) - f(g(x)) = \varphi(g(x + h)) (g(x + h) - g(x))$, and $q_{f \circ g}(h) = \varphi(g(x + h)) \, q_g(h)$. As $h \to 0$, $g(x + h) \to g(x) = u$ by part 4, so $\varphi(g(x + h)) \to f'(u)$, and $q_g(h) \to g'(x)$; the product estimate of part 2 gives $q_{f \circ g}(h) \to f'(u) g'(x)$.
+*Part 3.* Let $u := g(x)$ and define $\varphi : E \to \mathbb R$ by $\varphi(y) := (k(y) - k(u))/(y - u)$ for $y \neq u$ and $\varphi(u) := k'(u)$ ({term}`definition by cases`). Then $k(y) - k(u) = \varphi(y)(y - u)$ for every $y \in E$, and $\varphi$ is continuous at $u$ by the definition of $k'(u)$. So $k(g(x + h)) - k(g(x)) = \varphi(g(x + h)) (g(x + h) - g(x))$, and $q_{k \circ g}(h) = \varphi(g(x + h)) \, q_g(h)$. The function $h \mapsto \varphi(g(x + h))$ is continuous at $0$ by part 4 and part 5 of [Laws of continuity](#theorem-continuity-laws), so it goes to $\varphi(u) = k'(u)$ as $h \to 0$, and $q_g(h) \to g'(x)$. The product goes to $k'(u) \, g'(x)$, as in part 2.
 
 *Part 5.* By induction on $n$: for $n = 1$ this is part 1. If $t^n$ has derivative $n t^{n - 1}$, then $t^{n + 1} = t^n \cdot t$ has derivative $n t^{n - 1} \cdot t + t^n \cdot 1 = (n + 1) t^n$ by part 2.
 
-*Part 6.* Take $\delta$ for $\varepsilon$ in the definition of the derivative, and $N$ with $|h_k| < \delta$ for $k \ge N$. Then $|q_f(h_k) - f'(x)| < \varepsilon$ for $k \ge N$, since $0 < |h_k| < \delta$.
+*Part 6* is part 1 of Limits of functions by sequences for the function $q_f$, whose limit at $0$ is the derivative by definition.
+
+*Part 7.* The restriction has fewer difference quotients, so the $\delta$ for $f$ works for it. Conversely, if $\delta$ works for the restriction, then $\min(\delta, r)$ works for $f$ ({term}`minimum`), since every $h$ with $|h| < r$ and $x + h \in D$ has $x + h \in E$.
+
+*Part 8.* The difference quotient of $1/g$ is $\frac1h \big( \frac{1}{g(x + h)} - \frac{1}{g(x)} \big) = -\frac{q_g(h)}{g(x + h) \, g(x)}$, which goes to $-g'(x)/g(x)^2$ by part 4 and part 3 of Limits of functions by sequences. Part 2 for $f \cdot (1/g)$ gives the claim.
 :::
 ::::
 
-For example, $t \mapsto 3t^2 + 1$ has derivative $6t$, by parts 1, 2 and 5, and $t \mapsto (2t + 1)^2$ has derivative $2(2t + 1) \cdot 2 = 8t + 4$ by the chain rule.
+For example, $t \mapsto 3t^2 + 1$ has derivative $6t$, by parts 1, 2 and 5, and $t \mapsto (2t + 1)^2$ has derivative $2(2t + 1) \cdot 2 = 8t + 4$ by the chain rule. By the quotient rule, $t \mapsto 1/t$ on $\{t \in \mathbb R : t \neq 0\}$ has derivative $-1/t^2$.
 
-## The mean value theorem {topics}`Mean value theorem`
+## The mean value theorem {topics}`Mean value theorem, Rolle's theorem`
 
 At a peak or a valley of a smooth graph, the tangent line is horizontal.
 
@@ -93,7 +99,7 @@ At a peak or a valley of a smooth graph, the tangent line is horizontal.
 ::::{prf:lemma} Fermat's theorem {topics}`Fermat's theorem, Derivative; at a largest or least value`
 :enumerated: false
 
-Let $f : \mathbb R \to \mathbb R$ be differentiable at $x$ ({term}`differentiable function`), and suppose that some $r > 0$ has $f(y) \le f(x)$ for every $y$ with $|y - x| < r$, or $f(y) \ge f(x)$ for every such $y$. Then $f'(x) = 0$ ({term}`derivative`).
+Let $f$ be a function on a {term}`subset` $D$ of $\mathbb R$ that is differentiable at $x$ ({term}`differentiable function`). Suppose that some $r > 0$ is such that every real number $y$ with $|y - x| < r$ is in $D$ and has $f(y) \le f(x)$, or that every such $y$ is in $D$ and has $f(y) \ge f(x)$. Then $f'(x) = 0$ ({term}`derivative`).
 
 :::{prf:proof}
 :enumerated: false
@@ -103,43 +109,123 @@ Suppose $f(y) \le f(x)$ near $x$; the other case is the same with $-f$, by part 
 :::
 ::::
 
+The condition that $D$ contains all numbers near $x$ matters: $t \mapsto t$ on $[0, 1]$ has its largest value at $1$, where its derivative is $1$.
+
 (theorem-mean-value)=
 ::::{prf:theorem} Mean value theorem
 :enumerated: false
 
-Let $f : \mathbb R \to \mathbb R$ be a {term}`differentiable function`, and let $a < b$. Some $\xi$ with $a < \xi < b$ has $f(b) - f(a) = f'(\xi)(b - a)$ ({term}`derivative`).
+Let $a < b$ be real numbers, and let $f : [a, b] \to \mathbb R$ be a {term}`continuous function` that is differentiable at every $t \in (a, b)$ ({term}`closed interval`, {term}`open interval`, {term}`differentiable function`). Some $\xi$ with $a < \xi < b$ has $f(b) - f(a) = f'(\xi)(b - a)$ ({term}`derivative`).
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Let $g(t) := f(t) - f(a) - \frac{f(b) - f(a)}{b - a}(t - a)$. By parts 1 and 2 of [Rules of differentiation](#theorem-differentiation-rules), $g$ is differentiable with $g'(t) = f'(t) - \frac{f(b) - f(a)}{b - a}$, and $g(a) = g(b) = 0$. By part 4, $g$ is continuous, so by the [Extreme value theorem](#theorem-extreme-value) on $\{t : a \le t \le b\}$, $g$ attains a largest value at some $t^*$ and a least value at some $t_*$ there.
+Let $g(t) := f(t) - f(a) - \frac{f(b) - f(a)}{b - a}(t - a)$. Then $g(a) = g(b) = 0$, and by parts 1 and 2 of [Rules of differentiation](#theorem-differentiation-rules), $g'(t) = f'(t) - \frac{f(b) - f(a)}{b - a}$ for $t \in (a, b)$. By parts 1 and 2 of [Laws of continuity](#theorem-continuity-laws), $g$ is continuous. The interval $[a, b]$ is closed and bounded, by part 3 of [Sets given by inequalities](#lemma-open-and-closed-sets), so by the [Extreme value theorem](#theorem-extreme-value) $g$ attains a largest value at some $t^*$ and a least value at some $t_*$ there.
 
 If $g(t^*) > 0$, then $t^*$ is neither $a$ nor $b$, so $a < t^* < b$, and $g(y) \le g(t^*)$ for $|y - t^*| < r := \min(t^* - a, b - t^*)$ ({term}`minimum`); [Fermat's theorem](#lemma-fermat) gives $g'(t^*) = 0$. If $g(t_*) < 0$, the same argument gives $g'(t_*) = 0$ at some $a < t_* < b$. Otherwise $g(t) = 0$ for every $t$ between $a$ and $b$, and $\xi := (a + b)/2$ has $g(\xi + h) = g(\xi)$ for small $|h|$, so $g'(\xi) = 0$. In each case some $\xi$ with $a < \xi < b$ has $g'(\xi) = 0$, which is the claim.
 :::
 ::::
 
+If $f(a) = f(b)$, the theorem says that $f'(\xi) = 0$ for some $\xi$. This case is known as Rolle's theorem, and the proof above reduces the general case to it. In terms of motion, a car that covers a distance in some time has, at some moment, exactly its average velocity.
+
 (lemma-consequences-of-mean-value)=
 ::::{prf:lemma} Consequences of the mean value theorem {topics}`Derivative; sign, Derivative; linear approximation`
 :enumerated: false
 
-Let $f : \mathbb R \to \mathbb R$ be a {term}`differentiable function` ({term}`derivative`).
+Let $I$ be an {term}`interval` with more than one element, and let $f : I \to \mathbb R$ be a {term}`continuous function` that is differentiable at every inner point of $I$, that is, at every $t \in I$ with $r < t < s$ for some $r, s \in I$ ({term}`differentiable function`, {term}`derivative`).
 
-1. If $f'(t) = 0$ for every $t$, then $f$ is constant.
-2. If $f'(t) \ge 0$ for every $t$, then $f(s) \le f(t)$ whenever $s \le t$; if $f'(t) > 0$ for every $t$, then $f(s) < f(t)$ whenever $s < t$.
-3. If $f'$ is differentiable too, and some $B$ has $|f''(\eta)| \le B$ for every $\eta$ between $x$ and $x + h$, where $f'' := (f')'$, then $|f(x + h) - f(x) - h f'(x)| \le B h^2$.
+1. If $f'(t) = 0$ at every inner point $t$, then $f$ is constant.
+2. If $f'(t) \ge 0$ at every inner point $t$, then $f(s) \le f(t)$ whenever $s \le t$; if $f'(t) > 0$ at every inner point $t$, then $f$ is a {term}`strictly increasing function`.
+3. If $f$ and $f'$ are differentiable on all of $I$, $x$ and $x + h$ are in $I$, and some $B$ has $|f''(\eta)| \le B$ for every $\eta$ between $x$ and $x + h$, where $f'' := (f')'$, then $|f(x + h) - f(x) - h f'(x)| \le B h^2$.
 
 :::{prf:proof}
 :enumerated: false
 :class: dropdown
 
-Each part applies the [Mean value theorem](#theorem-mean-value).
+Each part applies the [Mean value theorem](#theorem-mean-value) to the restriction of $f$ or $f'$ to a closed interval in $I$. By part 7 of [Laws of continuity](#theorem-continuity-laws) and part 7 of [Rules of differentiation](#theorem-differentiation-rules), the restriction is continuous and has the same derivatives.
 
-*Parts 1 and 2.* For $s < t$, $f(t) - f(s) = f'(\xi)(t - s)$ for some $\xi$, which is $0$, $\ge 0$ or $> 0$ in the three cases, since $t - s > 0$ ([ℝ is an ordered field](#interface-real-ordered-field)).
+*Parts 1 and 2.* For $s < t$ in $I$, $f(t) - f(s) = f'(\xi)(t - s)$ for some $\xi$ with $s < \xi < t$, which is $0$, $\ge 0$ or $> 0$ in the three cases, since $t - s > 0$ ([ℝ is an ordered field](#interface-real-ordered-field)).
 
-*Part 3.* For $h = 0$ there is nothing to show. Otherwise $f(x + h) - f(x) = h f'(\xi)$ for some $\xi$ between $x$ and $x + h$, and $f'(\xi) - f'(x) = (\xi - x) f''(\eta)$ for some $\eta$ between $x$ and $\xi$, by the theorem applied to $f'$ (or $f'(\xi) = f'(x)$ if $\xi = x$). So $|f(x + h) - f(x) - h f'(x)| = |h| \, |\xi - x| \, |f''(\eta)| \le B h^2$, since $|\xi - x| \le |h|$.
+*Part 3.* For $h = 0$ there is nothing to show. Otherwise $f(x + h) - f(x) = h f'(\xi)$ for some $\xi$ between $x$ and $x + h$, and $f'(\xi) - f'(x) = (\xi - x) f''(\eta)$ for some $\eta$ between $x$ and $\xi$, by the theorem applied to $f'$, which is continuous by part 4 of Rules of differentiation. So $|f(x + h) - f(x) - h f'(x)| = |h| \, |\xi - x| \, |f''(\eta)| \le B h^2$, since $|\xi - x| \le |h|$.
 :::
 ::::
+
+The interval matters in part 1: the function on $\{t \in \mathbb R : t \neq 0\}$ with value $0$ for $t < 0$ and $1$ for $t > 0$ has derivative $0$ everywhere and is not constant.
+
+A function whose derivative is positive has an inverse, and the slope of the inverse is the reciprocal of the slope, since exchanging the two axes turns a line of slope $m$ into one of slope $1/m$.
+
+(theorem-derivative-of-inverse)=
+::::{prf:theorem} The derivative of an inverse function {topics}`Inverse function; derivative, Derivative; of an inverse function`
+:enumerated: false
+
+Let $I$ be an {term}`interval` with more than one element, and let $f : I \to \mathbb R$ be a {term}`continuous function` that is a {term}`strictly increasing function`. If $f$ is differentiable at $x \in I$ with $f'(x) \neq 0$, then the {term}`inverse function` $f^{-1} : f[I] \to I$ is differentiable at $y := f(x)$, with $(f^{-1})'(y) = 1/f'(x)$ ({term}`differentiable function`, {term}`derivative`, {term}`image`).
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+By [Inverses of strictly increasing functions](#theorem-continuous-inverse), $f[I]$ is an interval and $g := f^{-1}$ is continuous. The interval $f[I]$ has more than one element, so $y$ is a {term}`limit point` of it. Let $(h_k)$ be a {term}`sequence` of real numbers with $h_k \neq 0$, $y + h_k \in f[I]$ and $h_k \to 0$, and let $x_k := g(y + h_k)$. Then $x_k \neq x$, since $f(x_k) = y + h_k \neq y$, and $x_k \to x$ by part 4 of [Laws of continuity](#theorem-continuity-laws). So
+
+$$\frac{g(y + h_k) - g(y)}{h_k} = \frac{x_k - x}{f(x_k) - f(x)} = \left( \frac{f(x_k) - f(x)}{x_k - x} \right)^{-1} \to \frac{1}{f'(x)},$$
+
+by part 6 of [Rules of differentiation](#theorem-differentiation-rules) with the sequence $(x_k - x)$, and part 3 of [Limits of functions by sequences](#theorem-limits-by-sequences) for the quotient. By part 6 again, $g'(y) = 1/f'(x)$.
+:::
+::::
+
+For example, for $f(t) := t^2$ on $[0, \infty)$ and $x > 0$, the derivative of the square root at $y = x^2$ is $1/(2x) = 1/(2\sqrt y)$.
+
+## Taylor's theorem {topics}`Taylor's theorem`
+
+The tangent line at $a$ is the line that fits the graph of $f$ best near $a$: it has the same value and the same slope there. A polynomial of higher degree can fit better still, by matching more derivatives.
+
+(def-higher-derivative)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-higher derivative
+```
+:::
+::::
+
+We write $f''$ for $f^{(2)}$. For example, $f(t) := t^3$ has $f'(t) = 3t^2$, $f''(t) = 6t$, $f^{(3)}(t) = 6$ and $f^{(4)}(t) = 0$. In general, $n$ derivatives turn $t^n$ into the constant $n \cdot (n - 1) \cdots 1$, which has a name of its own.
+
+(def-factorial)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-factorial
+```
+:::
+::::
+
+For example, $3! = ((1 \cdot 1) \cdot 2) \cdot 3 = 6$, and $n! \ge 1$ for every $n$, by induction.
+
+(theorem-taylor)=
+::::{prf:theorem} Taylor's theorem
+:enumerated: false
+
+Let $I$ be an {term}`interval` with more than one element, let $n$ be a {term}`natural number`, and let $f : I \to \mathbb R$ be $n + 1$ times differentiable ({term}`higher derivative`). For all $a, x \in I$ with $x \neq a$, some $\xi$ strictly between $a$ and $x$ has
+
+$$f(x) = \sum_{k = 0}^{n} \frac{f^{(k)}(a)}{k!} (x - a)^k + \frac{f^{(n + 1)}(\xi)}{(n + 1)!} (x - a)^{n + 1}$$
+
+({term}`factorial`, {term}`power`, {term}`finite sum`).
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Let $T(t) := \sum_{k = 0}^n \frac{f^{(k)}(a)}{k!} (t - a)^k$, and let $M$ be the real number with $f(x) = T(x) + M (x - a)^{n + 1}$. We show that $M = f^{(n + 1)}(\xi)/(n + 1)!$ for some $\xi$. Let
+
+$$g(t) := f(t) - T(t) - M (t - a)^{n + 1} \qquad \text{for } t \in I,$$
+
+so that $g(x) = 0$. By [Rules of differentiation](#theorem-differentiation-rules) and induction on $j$, the $j$-th derivative of $(t - a)^k$ is $\frac{k!}{(k - j)!}(t - a)^{k - j}$ for $j \le k$, and $0$ for $j > k$. So $T^{(j)}(a) = f^{(j)}(a)$ for $j \le n$, which gives $g^{(j)}(a) = 0$ for $j \le n$, and $g^{(n + 1)}(t) = f^{(n + 1)}(t) - (n + 1)! \, M$.
+
+Let $\xi_0 := x$. For $j = 0, \ldots, n$ in turn, $g^{(j)}(a) = 0 = g^{(j)}(\xi_j)$, so the [Mean value theorem](#theorem-mean-value) for $g^{(j)}$ on the {term}`closed interval` between $a$ and $\xi_j$ gives $\xi_{j + 1}$ strictly between them with $g^{(j + 1)}(\xi_{j + 1}) = 0$. So $\xi := \xi_{n + 1}$ is strictly between $a$ and $x$ and has $0 = f^{(n + 1)}(\xi) - (n + 1)! \, M$.
+:::
+::::
+
+For $n = 0$ this is the mean value theorem. For example, for $f(t) := \sqrt t$ on $(0, \infty)$, $a := 1$ and $n := 1$, $f'(1) = \tfrac12$ and $f''(t) = -\tfrac{1}{4 t \sqrt t}$, so $\sqrt{1.1}$ differs from $1 + \tfrac12 \cdot 0.1 = 1.05$ by at most $\tfrac18 \cdot 0.1^2 = 0.00125$.
 
 ## Partial derivatives and gradients
 
@@ -163,4 +249,4 @@ A function of several variables has a slope in each coordinate direction: freeze
 :::
 ::::
 
-For example, for $f(x) := x_1^2 + 3 x_1 x_2$ on $\mathbb R^2$, $\partial f / \partial x_1 (x) = 2 x_1 + 3 x_2$ and $\partial f / \partial x_2 (x) = 3 x_1$, by [Rules of differentiation](#theorem-differentiation-rules), so $\nabla f(x) = (2 x_1 + 3 x_2, 3 x_1)$. The gradient is $0$ exactly at $x = 0$, which is where $f$ has a horizontal tangent plane. The [Linear algebra](#page-linear-algebra) chapter computes the gradient of every quadratic function, in [Minimizing a quadratic function](#theorem-quadratic-minimum).
+For example, for $f(x) := x_1^2 + 3 x_1 x_2$ on $\mathbb R^2$, $\partial f / \partial x_1 (x) = 2 x_1 + 3 x_2$ and $\partial f / \partial x_2 (x) = 3 x_1$, by [Rules of differentiation](#theorem-differentiation-rules), so $\nabla f(x) = (2 x_1 + 3 x_2, 3 x_1)$. The gradient is $0$ exactly at $x = 0$. At a point where a function on an open set has a largest or least value, every partial derivative that exists is $0$, by [Fermat's theorem](#lemma-fermat). The [Linear algebra](#page-linear-algebra) chapter computes the gradient of every quadratic function, in [Minimizing a quadratic function](#theorem-quadratic-minimum).

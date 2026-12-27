@@ -3,7 +3,7 @@ title: Measure and integration
 subtitle: Measures, measurable functions, the integral and Lebesgue measure, from the interface and the Real analysis chapter
 label: page-measure-and-integration
 # subject: Measure theory
-description: "Builds measures and the integral from the interface and the Real analysis chapter: [0, ∞], σ-algebras, measures, Borel sets of ℝ and ℝⁿ, measurable functions, simple functions, the integral, the monotone and dominated convergence theorems, Lebesgue measure with Tonelli's theorem and substitutions, the fundamental theorem of calculus, π and the Gaussian integral."
+description: "Builds measures and the integral from the interface and the Real analysis chapter: [0, ∞], σ-algebras, measures, Borel sets of ℝ and ℝⁿ, measurable functions, simple functions, the integral, the monotone and dominated convergence theorems, Lebesgue measure with Tonelli's theorem and substitutions, the fundamental theorem of calculus, the area of a disk and the Gaussian integral."
 ---
 
 :::{figure}
@@ -12,7 +12,7 @@ description: "Builds measures and the integral from the interface and the Real a
 
 ```{anywidget} ../../static/widgets/mermaid/mermaid.mjs
 :css: ../../static/widgets/mermaid/mermaid.css
-{ "src": "/data/math/measure.mmd", "label": "Dependency graph of the Measure and integration chapter: the Gaussian integral, π, the fundamental theorem of calculus, substitutions, Tonelli's theorem and Lebesgue measure, the dominated and monotone convergence theorems, the integral, measurable functions and Borel sets, measures and σ-algebras, and the extended nonnegative real numbers, down to the Real analysis and Linear algebra results and the interface items they use" }
+{ "src": "/data/math/measure.mmd", "label": "Dependency graph of the Measure and integration chapter: the Gaussian integral, the area of a disk, the agreement with the Riemann integral, the fundamental theorem of calculus, substitutions, Tonelli's theorem and Lebesgue measure, the dominated and monotone convergence theorems, the integral, measurable functions and Borel sets, measures and σ-algebras, and the extended nonnegative real numbers, down to the Real analysis and Linear algebra results and the interface items they use" }
 ```
 
 The Measure and integration chapter. Rectangles are definitions and rounded boxes are lemmas and theorems; the dashed orange boxes are results proved in Axler's *Measure, Integration & Real Analysis* and cited here; the nodes taken from earlier chapters are drawn in their own boxes, and the purple rounded boxes are the [interface](#page-foundations)'s items. A solid arrow goes from a node to a definition that it uses, and a dashed arrow to a result that its proof uses. Drag to pan, pinch or hold Ctrl/⌘ and scroll to zoom, and press Fit to see the whole graph again.
@@ -27,4 +27,4 @@ The pages follow the diagram from the bottom up. Every definition is shown in a 
 1. [Measures](#page-measures): the extended nonnegative real numbers $[0, \infty]$, σ-algebras, measures and their properties.
 2. [Measurable functions](#page-measurable-functions): Borel sets of $\mathbb R$ and $\mathbb R^n$, measurable functions and random vectors, and the operations that preserve measurability.
 3. [The integral](#page-the-integral): simple functions, the integral of nonnegative functions, the monotone convergence theorem, linearity, integrable functions and the dominated convergence theorem.
-4. [Lebesgue measure](#page-lebesgue-measure): length, area and volume, Tonelli's theorem, substitutions, the fundamental theorem of calculus, $\pi$ and the Gaussian integral.
+4. [Lebesgue measure](#page-lebesgue-measure): length, area and volume, Tonelli's theorem, substitutions, the agreement with the Riemann integral, the fundamental theorem of calculus, the area of a disk and the Gaussian integral.

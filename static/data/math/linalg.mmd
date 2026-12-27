@@ -340,16 +340,16 @@ flowchart TB
 
   subgraph X_ANALYSIS["From the Real analysis chapter"]
     CA_GRAD["gradient: ∇f(x) := (∂f/∂x₁(x), …, ∂f/∂xₙ(x))"]
-    CA_PARTIAL["partial derivative: ∂f/∂xᵢ(x) := g′(0) for g(t) := f(x with xᵢ + t as its i-th coordinate)"]
-    CA_DIFFRULES(["Rules of differentiation: constants and t ↦ t; sums, multiples and products;<br/>the chain rule; differentiable → continuous; (tⁿ)′ = n tⁿ⁻¹;<br/>difference quotients along hₖ → 0"])
-    CA_EVT(["Extreme value theorem: a continuous function on a nonempty closed bounded subset of ℝⁿ,<br/>or on {t : a ≤ t ≤ b}, attains a largest and a least value"])
-    CA_OPENCLOSED(["Sets given by inequalities: {f #lt; c} and {c #lt; f} are open; {f ≤ c}, {c ≤ f} and {f = c} are closed;<br/>a closed set contains the limit of each convergent sequence of its points"])
-    CA_CONTLAWS(["Laws of continuity: constants, coordinates, sums, products, finite sums<br/>and 1/f are continuous; f(xₖ) → f(x) when xₖ → x"])
-    CA_CONT["continuous function f : S → ℝ: for x ∈ S and 0 #lt; ε, some 0 #lt; δ has<br/>|f(y) − f(x)| #lt; ε for every y ∈ S with d(y, x) #lt; δ"]
-    CA_BDD["bounded set S ⊆ ℝⁿ: d(x, 0) ≤ R for every x ∈ S, for some R"]
-    CA_CLOSED["closed set C ⊆ ℝⁿ: ℝⁿ ∖ C is open"]
+    CA_PARTIAL["partial derivative: ∂f/∂xᵢ(x) := g′(0) for g(t) := f(x with xᵢ + t as its i-th coordinate),<br/>for f on an open subset of ℝⁿ"]
+    CA_DIFFRULES(["Rules of differentiation: constants and t ↦ t; sums, multiples, products and quotients;<br/>the chain rule; differentiable → continuous; (tⁿ)′ = n tⁿ⁻¹;<br/>difference quotients along hₖ → 0; restrictions"])
+    CA_EVT(["Extreme value theorem: a continuous function on a nonempty closed bounded subset of ℝ or ℝⁿ<br/>attains a largest and a least value"])
+    CA_OPENCLOSED(["Sets given by inequalities: {f #lt; c} and {c #lt; f} are open; {f ≤ c}, {c ≤ f} and {f = c} are closed;<br/>[a, b] is closed and bounded"])
+    CA_CONTLAWS(["Laws of continuity: constants, coordinates, sums, products, finite sums, 1/f, compositions<br/>and restrictions are continuous; f(xₖ) → f(x) when xₖ → x"])
+    CA_CONT["continuous function f : S → ℝ or ℝᵐ: for x ∈ S and 0 #lt; ε, some 0 #lt; δ has<br/>d(f(y), f(x)) #lt; ε for every y ∈ S with d(y, x) #lt; δ"]
+    CA_BDD["bounded set S ⊆ ℝ or ℝⁿ: d(x, 0) ≤ R for every x ∈ S, for some R"]
+    CA_CLOSED["closed set C ⊆ ℝ or ℝⁿ: its complement is open"]
     CA_LDIST(["Distance and coordinates: d(x, y) = d(y, x) ≥ 0, d(x, y) = 0 ↔ x = y,<br/>|xᵢ − yᵢ| ≤ d(x, y) ≤ Σᵢ |xᵢ − yᵢ|"])
-    CA_DIST["Euclidean distance: d(x, y) := √(Σᵢ (xᵢ − yᵢ)²)"]
+    CA_DIST["Euclidean distance: d(x, y) := √(Σᵢ (xᵢ − yᵢ)²) in ℝⁿ, and |x − y| in ℝ"]
     CA_LSUMS(["Sums from 1 to n: {1, …, n} is finite,<br/>and Σ_(i = 1)^(n + 1) f(i) = Σ_(i = 1)^n f(i) + f(n + 1)"])
     CA_RN["Euclidean space: ℝⁿ, the functions x : {1, …, n} → ℝ, with coordinates xᵢ := x(i)"]
     CA_SQRT["square root: √a := the b with 0 ≤ b and b² = a"]

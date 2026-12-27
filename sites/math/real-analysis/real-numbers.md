@@ -1,9 +1,9 @@
 ---
 title: The real numbers
-subtitle: The natural numbers, integers and rationals as real numbers, suprema, the Archimedean property, floors and square roots
-label: page-numbers-inside-the-reals
+subtitle: The natural numbers, integers and rationals as real numbers, suprema, intervals, the Archimedean property, floors and square roots
+label: page-real-numbers
 # subject: Real analysis
-description: "Places the natural numbers, the integers and the rational numbers inside the real numbers, and proves the existence of suprema and infima, the Archimedean property, the existence of floors, the density of the rationals and the existence and uniqueness of square roots, all from the completeness of ℝ."
+description: "Places the natural numbers, the integers and the rational numbers inside the real numbers, and proves the existence of suprema and infima, the forms of intervals, the Archimedean property, the existence of floors, the density of the rationals and the existence and uniqueness of square roots, all from the completeness of ℝ."
 ---
 
 The [interface](#page-foundations) provides the natural numbers $\mathbb N$ and the real numbers $\mathbb R$ as two separate sets. In analysis we constantly use a natural number as a real number: we divide a real number by $2$, we let $n$ grow so that $1/n$ shrinks, and we cut the real line at whole numbers. This page connects the two sets. It then proves the facts about $\mathbb R$ that the rest of the chapter uses most often, each a consequence of [ℝ is complete](#interface-real-completeness): every set of real numbers with an element and a lower bound has a greatest lower bound, no real number lies beyond every natural number, every real number lies between two consecutive integers, a fraction lies between every two real numbers, and every nonnegative real number has exactly one nonnegative square root. {topics}`Complete ordered field; consequences of completeness`
@@ -189,6 +189,69 @@ If $S$ is nonempty and bounded below by $v$, then $-S := \{x \in \mathbb R : -x 
 ::::
 
 For example, the set $\{x \in \mathbb R : 0 < x < 1\}$ has supremum $1$ and infimum $0$, neither of which is in the set, while $\{x \in \mathbb R : 0 \le x \le 1\}$ contains both. The defining property is used in this form: if $s = \sup S$ and $\varepsilon > 0$, then $s - \varepsilon$ is not an upper bound of $S$, so some $x \in S$ has $s - \varepsilon < x \le s$.
+
+## Intervals
+
+A stretch of the real line without gaps is an interval. Most functions of one real variable in this book are defined on one.
+
+(def-interval)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-interval
+```
+:::
+::::
+
+The intervals with given ends have names and notations of their own. A square bracket says that the end belongs to the interval, and a parenthesis says that it does not.
+
+(def-closed-interval)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-closed interval
+```
+:::
+::::
+
+(def-open-interval)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-open interval
+```
+:::
+::::
+
+(def-half-open-interval)=
+::::{div}
+:::{admonition}
+:class: dictionary
+```{embed} #term-half-open interval
+```
+:::
+::::
+
+For example, $[0, 1]$ contains its largest element $1$, while $(0, 1)$ has no largest element: if $0 < t < 1$, then $t < (t + 1)/2 < 1$. The set $\{0, 1\}$ is not an interval, since it misses $\tfrac12$. The next lemma says that there are no intervals besides the ones with a name.
+
+(lemma-forms-of-intervals)=
+::::{prf:lemma} Forms of intervals {topics}`Interval; determined by its ends`
+:enumerated: false
+
+1. For all real numbers $a$ and $b$, each {term}`closed interval`, {term}`open interval` and {term}`half-open interval` with these ends is an {term}`interval`, and so is $\mathbb R$.
+2. Every {term}`nonempty <Nonempty set>` interval $I$ is one of these. If $I$ is {term}`bounded below`, its left end is its {term}`infimum`, and otherwise it has none; if $I$ is {term}`bounded above`, its right end is its {term}`supremum`, and otherwise it has none.
+
+:::{prf:proof}
+:enumerated: false
+:class: dropdown
+
+Both parts use the laws of [ℝ as an ordered field](#interface-real-ordered-field).
+
+*Part 1.* If $r$ and $s$ satisfy the conditions that define the set, and $r \le t \le s$, then $t$ satisfies them too: $a \le r$ gives $a \le t$, $a < r$ gives $a < t$, and in the same way on the right.
+
+*Part 2.* Let $t$ be a real number that is larger than $\inf I$ if $I$ is bounded below, and smaller than $\sup I$ if $I$ is bounded above; these exist by [Suprema and infima exist](#lemma-suprema-and-infima) and [ℝ is complete](#interface-real-completeness). Then $t$ is neither a {term}`lower bound` nor an {term}`upper bound` of $I$, so some $r, s \in I$ have $r < t < s$, and $t \in I$. So $I$ contains every real number strictly between its ends, it contains none beyond them, and it is determined by which of its ends it contains.
+:::
+::::
 
 ## The Archimedean property {topics}`Archimedean property`
 
