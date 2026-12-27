@@ -10,7 +10,7 @@ A sequence lists infinitely many real numbers in order, and its limit is the num
 
 As on the [previous page](#page-numbers-inside-the-reals), a law of the ordered field $\mathbb R$, such as $|a + b| \le |a| + |b|$ or $|a b| = |a| \, |b|$ ({term}`absolute value`), is cited as [ℝ is an ordered field](#interface-real-ordered-field).
 
-## Suprema and infima
+## Suprema and infima {topics}`Least upper bound; uniqueness, Greatest lower bound; existence and uniqueness`
 
 A {term}`least upper bound` of a set of real numbers is unique, so it deserves a name, and completeness also gives greatest lower bounds.
 
@@ -101,12 +101,12 @@ Suppose $L \neq L'$, and let $\varepsilon := |L - L'|/2 > 0$. Some $N$ has $|a_n
 
 [Limits are unique](#lemma-limits-unique) is what makes this definition name one number. For example, $\lim_{n \to \infty} 1/(n + 1) = 0$, while $\lim_{n \to \infty} (-1)^n$ is not defined.
 
-## The limit laws
+## The limit laws {topics}`Limit of a sequence; laws, Convergent sequence; laws`
 
 Limits can be computed term by term: the limit of a sum is the sum of the limits, and so on. Each law below has the same kind of proof, which splits the tolerance $\varepsilon$ among the sequences involved.
 
 (theorem-limit-laws)=
-::::{prf:theorem} The limit laws
+::::{prf:theorem} The limit laws {topics}`Squeeze theorem`
 :enumerated: false
 
 Let $(a_n)$ and $(b_n)$ be {term}`sequences <Sequence>` with $a_n \to a$ and $b_n \to b$ ({term}`convergent sequence`), and let $c$ be a real number. Then:
@@ -166,7 +166,7 @@ A sequence that only goes up, and never passes some bound, must settle down. The
 For example, $1 - 1/(n + 1)$ is increasing, $1/(n + 1)$ is decreasing, and a constant sequence is both.
 
 (theorem-monotone-convergence-for-sequences)=
-::::{prf:theorem} Monotone convergence for sequences
+::::{prf:theorem} Monotone convergence for sequences {topics}`Monotone convergence theorem; for sequences, Supremum; as a limit, Infimum; as a limit`
 :enumerated: false
 
 If an {term}`increasing sequence` $(a_n)$ has a {term}`range` that is {term}`bounded above`, then $a_n \to \sup_{n} a_n$, the {term}`supremum` of its range. If a {term}`decreasing sequence` $(a_n)$ has a range that is {term}`bounded below`, then $a_n \to \inf_n a_n$, the {term}`infimum` of its range ({term}`convergent sequence`).
@@ -184,7 +184,7 @@ For a decreasing sequence $(a_n)$, the sequence $(-a_n)$ is increasing with rang
 Two standard limits follow.
 
 (lemma-standard-limits)=
-::::{prf:lemma} Standard limits
+::::{prf:lemma} Standard limits {topics}`Limit of a sequence; standard examples, Power; limit as the exponent grows`
 :enumerated: false
 
 1. $1/(n + 1) \to 0$ ({term}`convergent sequence`).
@@ -203,7 +203,7 @@ Two standard limits follow.
 The tails of a convergent sequence, $a_n, a_{n + 1}, a_{n + 2}, \ldots$, crowd ever more tightly around its limit. The [dominated convergence theorem](#theorem-dominated-convergence) will need this in the following form.
 
 (lemma-tails-of-convergent-sequences)=
-::::{prf:lemma} Tails of a convergent sequence
+::::{prf:lemma} Tails of a convergent sequence {topics}`Convergent sequence; tails, Supremum; of the tails of a sequence, Infimum; of the tails of a sequence`
 :enumerated: false
 
 If $a_n \to a$ ({term}`convergent sequence`), then for each $n$ the tail $\{a_k : k \ge n\}$ has a {term}`supremum` $S_n$ and an {term}`infimum` $I_n$, and $S_n \to a$ and $I_n \to a$.
@@ -250,7 +250,7 @@ A series adds the terms of a sequence one at a time. Its sum, when it has one, i
 The partial sum $s_N$ is the {term}`finite sum` $\sum_{n < N} a_n$, since the definition of a finite sum adds the terms in the same order along the listing $k \mapsto k$ of $\{k \in \mathbb N : k < N\}$. So the [laws of finite sums](#interface-finite-sum-laws) apply to partial sums. For example, for $a_n := 1/2^{n + 1}$, the partial sums are $s_N = 1 - 1/2^N$, by induction on $N$, so the series converges and $\sum_{n = 0}^\infty 1/2^{n+1} = 1$ by [Standard limits](#lemma-standard-limits) and [the limit laws](#theorem-limit-laws).
 
 (theorem-series-laws)=
-::::{prf:theorem} Laws of series
+::::{prf:theorem} Laws of series {topics}`Comparison test, Geometric series`
 :enumerated: false
 
 Let $(a_n)$ and $(b_n)$ be {term}`sequences <Sequence>` and $c$ a real number ({term}`convergent series`, {term}`sum of a series`).
@@ -293,7 +293,7 @@ The terms of a series may have both signs, and then the series may converge only
 For example, the series of $(-1)^n/2^n$ is absolutely convergent, since $|(-1)^n / 2^n| = (1/2)^n$ and the geometric series converges by part 4 of [Laws of series](#theorem-series-laws).
 
 (theorem-absolute-convergence)=
-::::{prf:theorem} Absolutely convergent series converge
+::::{prf:theorem} Absolutely convergent series converge {topics}`Triangle inequality; for series`
 :enumerated: false
 
 If a {term}`sequence` $(a_n)$ has an {term}`absolutely convergent series`, then its series converges ({term}`convergent series`), and $\left| \sum a_n \right| \le \sum |a_n|$ ({term}`sum of a series`). If moreover $|a_n| \le b_n$ for every $n$, for a sequence $(b_n)$ whose series converges, then $\left|\sum a_n\right| \le \sum b_n$.

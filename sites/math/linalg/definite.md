@@ -250,7 +250,7 @@ A quadratic function with a positive definite matrix has exactly one lowest poin
 For example, $t \mapsto (t - 3)^2$ on $\mathbb R$ has exactly one minimizer, $\operatorname{argmin}_t (t - 3)^2 = 3$, and $t \mapsto 0$ has every $t$ as a minimizer, so $\operatorname{argmin}$ is not defined for it.
 
 (theorem-quadratic-minimum)=
-::::{prf:theorem} Minimizing a quadratic function
+::::{prf:theorem} Minimizing a quadratic function {topics}`Gradient; of a quadratic function`
 :enumerated: false
 
 Let $M \in \mathbb R^{n \times n}$ be a {term}`positive definite matrix` with $n \ge 1$, let $b \in \mathbb R^n$ and $c \in \mathbb R$, and let $J(\xi) := \xi^\top M \xi - 2 b^\top \xi + c$ for $\xi \in \mathbb R^n$ ({term}`bilinear form`, {term}`dot product`). Let $\xi^* := M^{-1} b$ ({term}`inverse matrix`). Then:

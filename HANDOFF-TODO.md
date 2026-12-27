@@ -26,7 +26,7 @@ Everything works, and nothing is committed. Don't commit unless Adrien asks.
 
 In this suggested order, which leaves the foundations until last:
 
-- [ ] **Calculus** (`calculus/`): 27 headings, 36 results
+- [x] **Calculus** (`calculus/`): 27 headings, 36 results
 - [ ] **Measure and integration** (`measure/`): 15 headings, 25 results
 - [ ] **Probabilities** (`probabilities/`): 14 headings, 24 results
 - [ ] **Kalman filter** (`kalman.md`, `kalman/`): 27 headings, 33 results

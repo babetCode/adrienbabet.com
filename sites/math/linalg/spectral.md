@@ -84,7 +84,7 @@ so $Q^\top Q = Q Q^\top = I$. Finally $Q e_1 = e_1 - \frac{2 (q_1 - 1)}{2(1 - q_
 :::
 ::::
 
-## Every symmetric matrix has an eigenvector {topics}`Symmetric matrix; eigenvectors, Eigenvector; of a symmetric matrix`
+## Every symmetric matrix has an eigenvector {topics}`Symmetric matrix; eigenvectors, Eigenvector; of a symmetric matrix, Extreme value theorem; used to find an eigenvector`
 
 The direction in which a symmetric matrix stretches the most is an eigenvector. That direction exists because the unit vectors form a closed and bounded set, on which the stretch $x^\top M x$ attains a largest value by the [Extreme value theorem](#theorem-extreme-value).
 

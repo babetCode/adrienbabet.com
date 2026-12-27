@@ -6,11 +6,11 @@ label: page-numbers-inside-the-reals
 description: "Places the natural numbers, the integers and the rational numbers inside the real numbers, and proves the Archimedean property, the existence of floors, the density of the rationals and the existence and uniqueness of square roots, all from the completeness of ℝ."
 ---
 
-The [interface](#page-foundations) provides the natural numbers $\mathbb N$ and the real numbers $\mathbb R$ as two separate sets. In calculus we constantly use a natural number as a real number: we divide a real number by $2$, we let $n$ grow so that $1/n$ shrinks, and we cut the real line at whole numbers. This page connects the two sets. It then proves the facts about $\mathbb R$ that the rest of the chapter uses most often, each a consequence of [ℝ is complete](#interface-real-completeness): no real number lies beyond every natural number, every real number lies between two consecutive integers, a fraction lies between every two real numbers, and every nonnegative real number has exactly one nonnegative square root.
+The [interface](#page-foundations) provides the natural numbers $\mathbb N$ and the real numbers $\mathbb R$ as two separate sets. In calculus we constantly use a natural number as a real number: we divide a real number by $2$, we let $n$ grow so that $1/n$ shrinks, and we cut the real line at whole numbers. This page connects the two sets. It then proves the facts about $\mathbb R$ that the rest of the chapter uses most often, each a consequence of [ℝ is complete](#interface-real-completeness): no real number lies beyond every natural number, every real number lies between two consecutive integers, a fraction lies between every two real numbers, and every nonnegative real number has exactly one nonnegative square root. {topics}`Complete ordered field; consequences of completeness`
 
 Throughout, a law of the ordered field $\mathbb R$, such as $0 < 1$ or "$a < b$ and $0 < c$ imply $ac < bc$", is cited as [ℝ is an ordered field](#interface-real-ordered-field), from whose laws it follows.
 
-## Natural numbers as real numbers
+## Natural numbers as real numbers {topics}`Natural number; inside the real numbers`
 
 Counting in $\mathbb R$ means adding $1$ again and again. The function that does this is defined by recursion, the way the interface defines functions on $\mathbb N$.
 
@@ -59,7 +59,7 @@ By part 4, distinct natural numbers stay distinct as real numbers. From now on w
 Part 3 also describes the order of $\mathbb N$, which the interface characterizes only by its laws. We use it to list the elements of sets such as $\{k \in \mathbb N : 1 \le k \le n\}$.
 
 (lemma-order-of-natural-numbers)=
-::::{prf:lemma} Order of the natural numbers
+::::{prf:lemma} Order of the natural numbers {topics}`Natural number; order`
 :enumerated: false
 
 For all {term}`natural numbers <Natural number>` $k$, $m$ and $n$:
@@ -87,7 +87,7 @@ By part 2 and induction on $n$, the elements of $\{k \in \mathbb N : 1 \le k \le
 The order of $\mathbb N$ has one more property that the order of $\mathbb R$ lacks: every set of natural numbers with an element has a smallest one. Proofs use it to pick "the first index with some property".
 
 (lemma-least-element-principle)=
-::::{prf:lemma} Least element principle
+::::{prf:lemma} Least element principle {topics}`Least element principle`
 :enumerated: false
 
 Every {term}`nonempty <Nonempty set>` {term}`subset` $S$ of $\mathbb N$ has a least element: some $m \in S$ has $m \le k$ for every $k \in S$.
@@ -150,7 +150,7 @@ Write $k = a - b$ and $l = a' - b'$ with $a, b, a', b' \in \mathbb N$. The compu
 
 For example, $\tfrac{1}{2}$, $-\tfrac{7}{3}$ and $5 = \tfrac{5}{1}$ are rational numbers. The rational numbers are not all of $\mathbb R$: the [square root](#def-square-root) of $2$, below, is not one, as Euclid's proof shows, although nothing in this book depends on that.
 
-## The Archimedean property
+## The Archimedean property {topics}`Archimedean property`
 
 No real number is larger than every natural number. This is where completeness first matters: an ordered field can be built in which some elements are larger than every natural number, but none of them is complete.
 
@@ -201,7 +201,7 @@ For every {term}`real number` $x$, exactly one {term}`integer` $k$ has $k \le x 
 
 [Floors exist](#theorem-floor) is what makes this definition name exactly one integer. For example, $\lfloor 2.5 \rfloor = 2$, $\lfloor 3 \rfloor = 3$ and $\lfloor -0.5 \rfloor = -1$.
 
-## Rationals between every two reals
+## Rationals between every two reals {topics}`Rational number; density in the real numbers`
 
 (theorem-rationals-dense)=
 ::::{prf:theorem} The rationals are dense

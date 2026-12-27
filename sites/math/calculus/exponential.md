@@ -22,7 +22,7 @@ The exponential function is the function that is its own derivative and takes th
 For example, $3! = ((1 \cdot 1) \cdot 2) \cdot 3 = 6$, and $n! \ge 1$ for every $n$, by induction.
 
 (lemma-exponential-series-converges)=
-::::{prf:lemma} The exponential series converges
+::::{prf:lemma} The exponential series converges {topics}`Absolutely convergent series; for the exponential function`
 :enumerated: false
 
 For every {term}`real number` $x$, the {term}`sequence` $(x^n / n!)_{n \in \mathbb N}$ has an {term}`absolutely convergent series` ({term}`factorial`, {term}`power`). If $0 \le x \le y$, then $\sum_{n = 0}^\infty x^n/n! \le \sum_{n = 0}^\infty y^n / n!$ ({term}`sum of a series`).
@@ -46,7 +46,7 @@ By [the Archimedean property](#theorem-archimedean-property), some natural numbe
 
 [The exponential series converges](#lemma-exponential-series-converges) is what makes $\exp(x)$ a real number for every $x$. For example, $\exp(0) = 1 + 0 + 0 + \cdots = 1$, and $\exp(1) = 1 + 1 + \tfrac12 + \tfrac16 + \cdots \approx 2.718$, the number $e$. For $x \ge 0$ the terms are nonnegative, so $\exp(x)$ is at least each partial sum: $\exp(x) \ge 1 + x + x^2/2$, by part 2 of [Laws of series](#theorem-series-laws).
 
-## The derivative of exp
+## The derivative of exp {topics}`Exponential function; derivative, Derivative; of the exponential function`
 
 (theorem-derivative-of-exponential)=
 ::::{prf:theorem} exp is its own derivative
@@ -74,7 +74,7 @@ which is less than $\varepsilon$ when $|h| < \min(1, \varepsilon/\exp(r))$ ({ter
 :::
 ::::
 
-## The laws of exponents
+## The laws of exponents {topics}`Exponential function; laws`
 
 (theorem-exponential-laws)=
 ::::{prf:theorem} Laws of the exponential function
@@ -105,7 +105,7 @@ The algebra uses the laws of [ℝ as an ordered field](#interface-real-ordered-f
 
 For example, $\exp(2) = \exp(1)^2 = e^2$, and in general $\exp(n) = e^n$ for every natural number $n$, by induction with part 1. This is why $\exp(x)$ is also written $e^x$.
 
-## Limits of the exponential
+## Limits of the exponential {topics}`Exponential function; limits`
 
 The integrals of the [Measure and integration](#page-measure-and-integration) chapter need two limits: $e^{-N}$ and $(N + 1)e^{-N}$ vanish as $N$ grows, because the exponential grows faster than every polynomial. The [Cramér–Rao bound](#theorem-cramer-rao-bound) needs the slope of $\exp$ at $0$.
 

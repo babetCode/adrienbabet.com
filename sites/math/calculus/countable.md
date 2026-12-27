@@ -44,7 +44,7 @@ If $A$ has no elements, then neither has a subset of $A$ nor $f[A]$. Otherwise s
 :::
 ::::
 
-## Pairs of natural numbers
+## Pairs of natural numbers {topics}`Countable set; pairs of natural numbers`
 
 The pairs $(a, b)$ of natural numbers can be listed by walking along the diagonals $a + b = 0, 1, 2, \ldots$ in turn: $(0, 0)$, then $(1, 0), (0, 1)$, then $(2, 0), (1, 1), (0, 2)$, and so on. This is Cantor's listing.
 
@@ -79,7 +79,7 @@ So $p : \mathbb N \to \mathbb N^2$ has {term}`range` $\mathbb N^2$.
 :::
 ::::
 
-## Integers and rationals
+## Integers and rationals {topics}`Countable set; integers and rational numbers, Integer; countability, Rational number; countability`
 
 (theorem-rationals-countable)=
 ::::{prf:theorem} The integers and the rationals are countable

@@ -48,10 +48,10 @@ Suppose $L \neq L'$, and let $\varepsilon := |L - L'|/2$. Take $\delta$ and $\de
 
 [Derivatives are unique](#lemma-derivative-unique) is what makes $f'(x)$ name one number. For example, for $f(t) := t^2$, $f'(x) = 2x$ for every $x$, so $f'$ is the function $t \mapsto 2t$.
 
-## Rules of differentiation
+## Rules of differentiation {topics}`Derivative; rules`
 
 (theorem-differentiation-rules)=
-::::{prf:theorem} Rules of differentiation
+::::{prf:theorem} Rules of differentiation {topics}`Chain rule, Product rule, Power; derivative, Differentiable function; continuity`
 :enumerated: false
 
 Let $f, g : \mathbb R \to \mathbb R$ and let $x$ be a real number ({term}`differentiable function`, {term}`derivative`).
@@ -85,12 +85,12 @@ Write $q_f(h) := (f(x + h) - f(x))/h$ for $h \neq 0$. The estimates use the laws
 
 For example, $t \mapsto 3t^2 + 1$ has derivative $6t$, by parts 1, 2 and 5, and $t \mapsto (2t + 1)^2$ has derivative $2(2t + 1) \cdot 2 = 8t + 4$ by the chain rule.
 
-## The mean value theorem
+## The mean value theorem {topics}`Mean value theorem`
 
 At a peak or a valley of a smooth graph, the tangent line is horizontal.
 
 (lemma-fermat)=
-::::{prf:lemma} Fermat's theorem
+::::{prf:lemma} Fermat's theorem {topics}`Fermat's theorem, Derivative; at a largest or least value`
 :enumerated: false
 
 Let $f : \mathbb R \to \mathbb R$ be differentiable at $x$ ({term}`differentiable function`), and suppose that some $r > 0$ has $f(y) \le f(x)$ for every $y$ with $|y - x| < r$, or $f(y) \ge f(x)$ for every such $y$. Then $f'(x) = 0$ ({term}`derivative`).
@@ -120,7 +120,7 @@ If $g(t^*) > 0$, then $t^*$ is neither $a$ nor $b$, so $a < t^* < b$, and $g(y) 
 ::::
 
 (lemma-consequences-of-mean-value)=
-::::{prf:lemma} Consequences of the mean value theorem
+::::{prf:lemma} Consequences of the mean value theorem {topics}`Derivative; sign, Derivative; linear approximation`
 :enumerated: false
 
 Let $f : \mathbb R \to \mathbb R$ be a {term}`differentiable function` ({term}`derivative`).

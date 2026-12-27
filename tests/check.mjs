@@ -1839,12 +1839,15 @@ async function checkTaggedGlossary() {
 
 // Topics the index lists that are not glossary terms, spelled as readers see them.
 const INDEX_TOPICS = [
-  'Block LDU factorization', 'Cauchy–Schwarz inequality', 'Cholesky factorization',
-  'Completing the square', 'Congruence', 'Householder reflection', 'Linear system',
-  'Matrix determinant lemma', 'Minimum-norm solution', 'Normal equations',
-  'Orthogonality principle', 'Push-through identity', 'Quadratic function',
-  'Schur complement theorem', 'Spectral theorem', 'Steinitz exchange lemma', 'Triangle inequality',
-  'Whitening', 'Woodbury matrix identity',
+  'Archimedean property', 'Block LDU factorization', 'Bolzano–Weierstrass theorem',
+  'Cauchy–Schwarz inequality', 'Chain rule', 'Cholesky factorization', 'Comparison test',
+  'Completing the square', 'Congruence', 'Extreme value theorem', "Fermat's theorem",
+  'Geometric series', 'Householder reflection', 'Least element principle', 'Linear system',
+  'Matrix determinant lemma', 'Mean value theorem', 'Minimum-norm solution',
+  'Monotone convergence theorem', 'Normal equations', 'Orthogonality principle', 'Product rule',
+  'Push-through identity', 'Quadratic function', 'Schur complement theorem', 'Spectral theorem',
+  'Squeeze theorem', 'Steinitz exchange lemma', 'Triangle inequality', 'Whitening',
+  'Woodbury matrix identity',
 ];
 
 const kebab = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

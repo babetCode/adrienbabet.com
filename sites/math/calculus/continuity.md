@@ -26,7 +26,7 @@ For example, $(3, -1) \in \mathbb R^2$ is the function with value $3$ at $1$ and
 Sums over the coordinates are {term}`finite sums <Finite sum>`, and the next lemma says that they add from $1$ up to $n$ in order.
 
 (lemma-sums-from-one)=
-::::{prf:lemma} Sums from 1 to n
+::::{prf:lemma} Sums from 1 to n {topics}`Finite sum; from 1 to n`
 :enumerated: false
 
 For every {term}`natural number` $n$, the set $\{1, \ldots, n\}$ is a {term}`finite set`, and for every function $f$ from $\{1, \ldots, n + 1\}$ to a {term}`commutative ring`, $\sum_{i = 1}^{n + 1} f(i) = \sum_{i = 1}^{n} f(i) + f(n + 1)$, where $\sum_{i = 1}^{n} f(i)$ denotes the {term}`finite sum` of $f$ over $\{1, \ldots, n\}$.
@@ -143,7 +143,7 @@ Let $k : \mathbb N \to \mathbb N$ have $k(j) < k(j + 1)$ for every $j$ ({term}`s
 A bounded sequence need not converge, but it always has a convergent subsequence.
 
 (theorem-bolzano-weierstrass)=
-::::{prf:theorem} Bolzano–Weierstrass theorem
+::::{prf:theorem} Bolzano–Weierstrass theorem {topics}`Bolzano–Weierstrass theorem, Subsequence; of a bounded sequence`
 :enumerated: false
 
 Every {term}`sequence` $(a_n)$ of real numbers with $|a_n| \le R$ for every $n$, for some real number $R$, has a convergent {term}`subsequence`. Every family $(x_k)_{k \in \mathbb N}$ of points of $\mathbb R^n$ with $d(x_k, 0) \le R$ for every $k$ has a subsequence that converges in $\mathbb R^n$ ({term}`convergent sequence in Euclidean space`, {term}`Euclidean distance`).
@@ -209,7 +209,7 @@ For example, in $\mathbb R^2$ the open disk $\{x : d(x, 0) < 1\}$ is open, since
 For example, $f(t) := 2t$ on $\mathbb R$ is continuous: given $\varepsilon > 0$, take $\delta := \varepsilon/2$, so that $|y - x| < \delta$ gives $|f(y) - f(x)| = 2|y - x| < \varepsilon$. The function on $\mathbb R$ with value $0$ for $t < 0$ and $1$ for $t \ge 0$ is not continuous at $0$: points just left of $0$ have values $1$ apart from the value at $0$.
 
 (theorem-continuity-laws)=
-::::{prf:theorem} Laws of continuity
+::::{prf:theorem} Laws of continuity {topics}`Convergent sequence; under a continuous function`
 :enumerated: false
 
 Let $S$ be a {term}`subset` of $\mathbb R^n$ or of $\mathbb R$, and let $f, g : S \to \mathbb R$ be {term}`continuous functions <Continuous function>`. Then:
@@ -242,7 +242,7 @@ which is less than $\varepsilon$ when $|g(y) - g(x)| < \varepsilon/(2B)$ and $|f
 For example, every polynomial in the coordinates, such as $x \mapsto x_1^2 + x_2^2$ or $x \mapsto \sum_{i, j} M_{ij} x_i x_j$ for fixed real numbers $M_{ij}$, is continuous on $\mathbb R^n$, by parts 1 and 2.
 
 (lemma-open-and-closed-sets)=
-::::{prf:lemma} Sets given by inequalities
+::::{prf:lemma} Sets given by inequalities {topics}`Open set; given by an inequality, Closed set; given by an inequality`
 :enumerated: false
 
 Let $f : \mathbb R^n \to \mathbb R$ be a {term}`continuous function` and $c$ a real number.
@@ -263,7 +263,7 @@ Let $f : \mathbb R^n \to \mathbb R$ be a {term}`continuous function` and $c$ a r
 :::
 ::::
 
-## The extreme value theorem
+## The extreme value theorem {topics}`Extreme value theorem, Continuous function; on a closed and bounded set, Minimizer; of a continuous function`
 
 A continuous function on an open interval need not have a largest value: $t \mapsto t$ on $\{t : 0 < t < 1\}$ comes as close to $1$ as we like and never reaches it. On a closed and bounded set this cannot happen.
 

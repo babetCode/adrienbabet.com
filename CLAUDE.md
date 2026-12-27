@@ -11,3 +11,5 @@
   - It drives a headless browser through every book.
 - **Add a check with every new feature.** Add a check to `tests/check.mjs` that fails without the
   feature, then run it once before the fix to see it fail.
+
+- never stash, stage, commit, or push anything. If there is a modifying git action that needs to be done then you should tell me to do it manually.
