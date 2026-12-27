@@ -40,6 +40,7 @@ scripts/
   serve.py          Serves the built _site/ (`make serve`)
   render_diagrams.mjs  Lays out each Mermaid diagram into a .svg (`make diagrams`)
   tagged-glossary.mjs  MyST plugin: glossary tags and lists of terms by tag
+  book-index.mjs    MyST plugin: the topic index, and {term} links to definition boxes
 tests/check.mjs     End-to-end checks in headless Chrome (`make check`)
 lean_proofs/        A Lake project of Lean proofs (`make lean-check`)
 pyproject.toml      Python, MyST and Node versions, locked in uv.lock (`make setup`)
@@ -179,6 +180,7 @@ A definition is a glossary term shown in a box with a dictionary icon. Leave out
 - **Introduce each term before its box, and give an example after it,** as `math/index.md` does: say in plain words what the notion is for, show the box, then start a paragraph "For example, …" with a concrete instance.
 - **To link to a definition box, wrap it in a `div` with a label above:** `(def-matrix)=`, then `::::{div}` around the admonition. A label on the admonition itself doesn't become an HTML id. Link to it with text, as in `[matrices](#def-matrix)`, since an empty link shows nothing useful.
 - **Each box shows one term,** and the term defines one notion (see "Glossary terms").
+- **Each term has one box in the book, with a label,** because every `{term}` link to it leads there. `make check` fails a box without a label and a term with two boxes.
 
 Lemmas, theorems and axioms use MyST's [proof directives](https://mystmd.org/guide/proofs-and-theorems), with the proof folded inside:
 
@@ -211,7 +213,10 @@ Every definition box and every result has a label of its own. The labels are the
 - `def-` for a definition, and `theorem-`, `lemma-` or `axiom-` for a result;
 - `interface-` for the items of the interface in `math/foundations.md`, and `interface-def-` for its definitions, as in `interface-real-ordered-field` and `interface-def-finite-sum`;
 - `set-theory-` and `type-theory-` before the kind, for the definitions and results of each foundation, as in `set-theory-theorem-induction` and `type-theory-def-natural-number`;
-- `section-` for a heading that other text links to, as in `section-writing-process-plan`.
+- `section-` for a heading, then the page and the heading, as in `section-determinants-rules-for-rows`;
+- `intro-` for a paragraph above a page's first heading, then the page, as in `intro-determinants`.
+
+In the last two, the page is its label without `page-`. **Every heading gets its `section-` label automatically,** and so does an introduction with `{topics}` (see "Topic index"). Write one yourself only when other text links to it, because the automatic label changes when the heading does.
 
 `make check` fails a label without one of these prefixes, but only reading the list shows whether its words are spelled out.
 
@@ -261,7 +266,7 @@ All terms live in **`shared/glossary.md`**, and every book's `glossary.md` inclu
 A {term}`well-founded` structure has no infinite chain of {term}`definitions <definition>`.
 ```
 
-The link goes to the glossary page of the book the reader is in.
+In the math book, the link goes to the term's definition box, wherever in the book it is, and its preview shows the definition without the box. A term with no box in the reader's book links to that book's glossary page.
 
 To add a term, put it in `shared/glossary.md`, in alphabetical order, and tag it with a `{tags}` role after its name:
 
@@ -284,6 +289,30 @@ To list every term with some tag on a page, use the `tagged-glossary` directive.
 ```
 
 The plugin that provides `{tags}` and `tagged-glossary` is `scripts/tagged-glossary.mjs`, which `shared/base.yml` loads for every book.
+
+## Topic index
+
+`math/term-index.md` is the math book's index: every topic, with links to the places that discuss it. MyST's `{show-index}` directive shows it, and `scripts/book-index.mjs` fills it in.
+
+**Definition boxes are in the index automatically.** A foundation's version of a term is there twice: "Natural number in Lean" has an entry of its own, and is under "Natural number" as the subtopic "in Lean". File anything else under its topics with the `{topics}` role, at the end of a heading, a result's title or a paragraph. Readers don't see it:
+
+```markdown
+## Block-triangular matrices {topics}`Determinant; of a block matrix, Block matrix; block-triangular`
+
+(theorem-gauss-markov)=
+::::{prf:theorem} The Gauss–Markov theorem {topics}`Gauss–Markov theorem, Best linear unbiased estimator`
+```
+
+Commas separate topics, and `topic; subtopic` puts the place under a subtopic. Neither can contain a comma or a semicolon.
+
+- **Tag a place where the topic is discussed,** not every place that mentions it. Ask whether a reader who looks the topic up would want to land there.
+- **Tag only the start of a discussion.** When several paragraphs or sections in a row discuss a topic, tag the first. A definition box already marks its section, so don't tag that section with the term it defines.
+- **File a result under the concepts it's about,** not under its title. Only a result known by name, such as the Gauss–Markov theorem, is a topic of its own. A minor lemma under a tagged heading needs no tag.
+- **A topic is a glossary term, or is listed in `INDEX_TOPICS`** in `tests/check.mjs`, spelled the same everywhere. `make check` fails any other.
+- **Headings, and one introductory paragraph per page, get their labels automatically** (see "Labels"). Any other tagged paragraph, such as a second introduction or one under a heading, needs a label written above it.
+- **`make dev` keeps the index up to date** as you edit. Renaming a tagged heading makes MyST warn once that it can't find the old label; ignore that.
+
+`{topics}` is not `{tags}`: tags sort the glossary's terms by broad subject, for `tagged-glossary`.
 
 ## Adding a book
 

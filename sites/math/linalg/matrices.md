@@ -125,7 +125,7 @@ with $F_{11} = 1$, $F_{12} = 0.5$, $F_{21} = 0$ and $F_{22} = 1$. Its first row 
 For example, the robot's process noise has covariance $Q = 0.01 \, I_2$, the scalar multiple of the identity matrix defined below, and $F - I_2 = \begin{bmatrix} 0 & 0.5 \\ 0 & 0 \end{bmatrix}$.
 
 (theorem-vector-and-matrix-arithmetic)=
-::::{prf:theorem} Arithmetic of vectors and matrices
+::::{prf:theorem} Arithmetic of vectors and matrices {topics}`Vector sum, Scalar multiple of a vector`
 :enumerated: false
 
 For all {term}`vectors <Vector>` $x, y, z \in \mathbb R^n$ and real numbers $a, b$ ({term}`vector sum`, {term}`vector difference`, {term}`scalar multiple of a vector`):
@@ -380,7 +380,7 @@ Each side is a {term}`finite sum`, or a matrix of them, and the [laws of finite 
 :::
 ::::
 
-## Length
+## Length {topics}`Euclidean distance`
 
 The length of a vector is its distance from $0$, in the sense of the [Euclidean distance](#def-euclidean-distance).
 
@@ -396,7 +396,7 @@ The length of a vector is its distance from $0$, in the sense of the [Euclidean 
 For example, $\|\hat x_0\| = \sqrt{16} = 4$, the robot's estimated speed, since its estimated position is $0$.
 
 (theorem-cauchy-schwarz)=
-::::{prf:theorem} Cauchy–Schwarz and triangle inequalities
+::::{prf:theorem} Cauchy–Schwarz and triangle inequalities {topics}`Cauchy–Schwarz inequality; for the dot product, Triangle inequality`
 :enumerated: false
 
 For vectors $x, y \in \mathbb R^n$ and a real number $c$ ({term}`Euclidean norm`, {term}`dot product`, {term}`Euclidean distance`):

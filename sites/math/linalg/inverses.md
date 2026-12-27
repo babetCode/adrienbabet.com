@@ -86,7 +86,7 @@ Each part checks the two products in the definition of an {term}`invertible matr
 
 By part 7, a $1 \times 1$ matrix behaves like the number it contains, so we write $a$ for $\begin{bmatrix} a \end{bmatrix}$ when nothing is lost. For example, in the robot's filter, $H \tilde Q_1 H^\top + R = 1.26 + 0.04 = 1.3$, and its inverse is $1/1.3$.
 
-## Block-triangular matrices
+## Block-triangular matrices {topics}`Block matrix; block-triangular, Inverse matrix; of a block matrix`
 
 A block matrix whose block above or below the diagonal is zero can be inverted block by block. The [Schur complement](#page-schur-complement) page reduces every invertible block matrix to this case.
 
@@ -135,7 +135,7 @@ which is $I_{m + n}$ by part 4 of [Transposes and equality of block matrices](#l
 For example, $F$ is upper triangular, $F^\top$ is lower triangular, and $L$ is lower triangular exactly when $L^\top$ is upper triangular, by the definition of the {term}`transpose <Matrix transpose>`. A triangular system $Lx = b$ is solved one coordinate at a time, from the top: the first equation involves $x_1$ only, the second $x_1$ and $x_2$, and so on. The next theorem says that this always works when no diagonal entry is $0$.
 
 (theorem-triangular-inverses)=
-::::{prf:theorem} Inverses of triangular matrices
+::::{prf:theorem} Inverses of triangular matrices {topics}`Inverse matrix; of a triangular matrix`
 :enumerated: false
 
 Every {term}`lower triangular matrix` $L \in \mathbb R^{n \times n}$ with $L_{ii} \neq 0$ for every $i$ is {term}`invertible <Invertible matrix>`, and $L^{-1}$ is lower triangular, with diagonal entries $1/L_{ii}$. The same holds for {term}`upper triangular matrices <Upper triangular matrix>`, with upper triangular inverses ({term}`inverse matrix`).

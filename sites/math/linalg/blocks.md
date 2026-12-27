@@ -6,13 +6,13 @@ label: page-block-matrices
 description: "Stacked vectors and block matrices: how sums over 1, …, m + n split in two, the 2 × 2 block matrix [A B; C D], its products with vectors and with other block matrices, its transpose, and matrices built from p × q blocks of equal size, among them block-diagonal and block-tridiagonal matrices."
 ---
 
-A Kalman filter often has two kinds of information about the same state: a prediction from the past and a fresh measurement. The derivation of Chiani, Petris and Win stacks them into one vector and one matrix [@chiani-simple-derivation, eq. 11],
+A Kalman filter often has two kinds of information about the same state: a prediction from the past and a fresh measurement. The derivation of Chiani, Petris and Win stacks them into one vector and one matrix [@chiani-simple-derivation, eq. 11], {topics}`Linear model`
 
 $$\begin{bmatrix} F \hat x + B u \\ z \end{bmatrix} = \begin{bmatrix} I \\ H \end{bmatrix} x' + \begin{bmatrix} F e - w \\ v \end{bmatrix},$$
 
 and then computes with the pieces. A matrix assembled from smaller matrices is a *block matrix*, and its products can be computed block by block, as if the blocks were numbers, provided the order of the factors is kept. This page proves that, first for $2 \times 2$ blocks and then for many blocks of equal size, which the [batch least-squares](#page-batch-and-smoothing) derivation of the Kalman smoother needs.
 
-## Splitting a sum
+## Splitting a sum {topics}`Finite sum; split in two`
 
 The coordinates of a stacked vector are numbered $1, \ldots, m$ for its top part and $m + 1, \ldots, m + n$ for its bottom part, so every sum over the coordinates splits in two.
 
@@ -92,7 +92,7 @@ A block may have no rows or no columns: with $n_2 = 0$, the blocks $B$ and $D$ h
 $$\begin{bmatrix} I_2 \\ H \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 0 \end{bmatrix}, \qquad \begin{bmatrix} I_2 & 0 \\ 0 & 0.04 \end{bmatrix} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 0.04 \end{bmatrix}.$$
 
 (lemma-block-vector-products)=
-::::{prf:lemma} Products with block matrices
+::::{prf:lemma} Products with block matrices {topics}`Matrix multiplication; in blocks`
 :enumerated: false
 
 Let $M := \begin{bmatrix} A & B \\ C & D \end{bmatrix}$ with $A \in \mathbb R^{m_1 \times n_1}$, $B \in \mathbb R^{m_1 \times n_2}$, $C \in \mathbb R^{m_2 \times n_1}$ and $D \in \mathbb R^{m_2 \times n_2}$ ({term}`block matrix`), and let $x \in \mathbb R^{n_1}$ and $y \in \mathbb R^{n_2}$. Then ({term}`matrix-vector product`, {term}`matrix multiplication`, {term}`stacked vector`):
@@ -124,7 +124,7 @@ Entries are compared, by [Function extensionality](#interface-function-extension
 The transpose of a block matrix transposes each block and exchanges the two blocks off the diagonal. Two block matrices are equal exactly when their blocks are.
 
 (lemma-block-transpose)=
-::::{prf:lemma} Transposes and equality of block matrices
+::::{prf:lemma} Transposes and equality of block matrices {topics}`Matrix transpose; of a block matrix`
 :enumerated: false
 
 For blocks as in [Products with block matrices](#lemma-block-vector-products) and blocks $A', B', C', D'$ of the same sizes ({term}`block matrix`, {term}`matrix transpose`, {term}`identity matrix`, {term}`zero matrix`):
@@ -182,7 +182,7 @@ $$\begin{bmatrix} D_1 & E_2^\top & 0 \\ E_2 & D_2 & E_3^\top \\ 0 & E_3 & D_3 \e
 is block tridiagonal, and it is block diagonal exactly when $E_2 = 0$ and $E_3 = 0$. This is the shape of the matrix of the normal equations for three time steps in the batch derivation [@chiani-simple-derivation, eq. 28].
 
 (lemma-many-blocks)=
-::::{prf:lemma} Computing with many blocks
+::::{prf:lemma} Computing with many blocks {topics}`Matrix multiplication; in blocks`
 :enumerated: false
 
 Let $M \in \mathbb R^{ps \times qt}$ and $N \in \mathbb R^{qt \times ru}$, and $x \in \mathbb R^{qt}$ ({term}`block of a matrix`). Then, for every $k \le p$ and $l \le r$ ({term}`matrix multiplication`, {term}`matrix-vector product`, {term}`matrix transpose`):

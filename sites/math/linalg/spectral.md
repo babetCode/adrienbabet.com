@@ -6,7 +6,7 @@ label: page-spectral-theorem
 description: "Eigenvalues and eigenvectors, orthogonal matrices and Householder reflections, the existence of an eigenvector of every symmetric matrix by the extreme value theorem, the spectral theorem M = QΛQᵀ, and the unique positive semidefinite square root of a positive semidefinite matrix, with the inverse square root that whitens noise."
 ---
 
-Every symmetric matrix acts on space by stretching it along perpendicular directions: in suitable coordinates it is a diagonal matrix. This is the spectral theorem. The Kalman derivations use it for one thing: to take the square root of a covariance matrix. Chiani, Petris and Win reduce noise with a general covariance $R_n$ to noise with covariance $I$ by multiplying by $R_n^{-1/2}$, which they call whitening [@chiani-simple-derivation, Tool 1], and Masnadi-Shirazi, Masnadi-Shirazi and Dastgheib use $P^{1/2}$ to weight an estimation error [@masnadi-shirazi-step-by-step, Theorem 5.3]. A number has a square root when it is nonnegative; a matrix has one when it is positive semidefinite, and the spectral theorem is how we find it.
+Every symmetric matrix acts on space by stretching it along perpendicular directions: in suitable coordinates it is a diagonal matrix. This is the spectral theorem. The Kalman derivations use it for one thing: to take the square root of a covariance matrix. Chiani, Petris and Win reduce noise with a general covariance $R_n$ to noise with covariance $I$ by multiplying by $R_n^{-1/2}$, which they call whitening [@chiani-simple-derivation, Tool 1], and Masnadi-Shirazi, Masnadi-Shirazi and Dastgheib use $P^{1/2}$ to weight an estimation error [@masnadi-shirazi-step-by-step, Theorem 5.3]. A number has a square root when it is nonnegative; a matrix has one when it is positive semidefinite, and the spectral theorem is how we find it. {topics}`Symmetric matrix, Covariance matrix; square root`
 
 ## Eigenvalues and orthogonal matrices
 
@@ -67,7 +67,7 @@ $Q^\top$ is orthogonal because $(Q^\top)^\top = Q$, by part 1 of the [Laws of th
 A *Householder reflection* is the mirror image across a plane. It can carry $e_1$ to every unit vector, which lets us put any chosen eigenvector first.
 
 (lemma-householder)=
-::::{prf:lemma} Householder reflections
+::::{prf:lemma} Householder reflections {topics}`Householder reflection`
 :enumerated: false
 
 For every vector $q \in \mathbb R^n$ with $\|q\| = 1$, some {term}`symmetric <Symmetric matrix>` {term}`orthogonal matrix` $Q$ has $Q e_1 = q$ ({term}`Euclidean norm`, {term}`standard basis vector`).
@@ -84,7 +84,7 @@ so $Q^\top Q = Q Q^\top = I$. Finally $Q e_1 = e_1 - \frac{2 (q_1 - 1)}{2(1 - q_
 :::
 ::::
 
-## Every symmetric matrix has an eigenvector
+## Every symmetric matrix has an eigenvector {topics}`Symmetric matrix; eigenvectors, Eigenvector; of a symmetric matrix`
 
 The direction in which a symmetric matrix stretches the most is an eigenvector. That direction exists because the unit vectors form a closed and bounded set, on which the stretch $x^\top M x$ attains a largest value by the [Extreme value theorem](#theorem-extreme-value).
 
@@ -106,7 +106,7 @@ The set $S := \{x \in \mathbb R^n : x^\top x = 1\}$ contains $e_1$, is a {term}`
 :::
 ::::
 
-## The spectral theorem
+## The spectral theorem {topics}`Spectral theorem, Orthogonal matrix, Diagonal matrix`
 
 (theorem-spectral)=
 ::::{prf:theorem} The spectral theorem
@@ -129,7 +129,7 @@ by part 2 of [Products with block matrices](#lemma-block-vector-products) and th
 For example, $\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix} = Q \begin{bmatrix} 3 & 0 \\ 0 & 1 \end{bmatrix} Q^\top$ with $Q = \frac{1}{\sqrt 2} \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$.
 
 (theorem-definite-eigenvalues)=
-::::{prf:theorem} Eigenvalues of positive semidefinite matrices
+::::{prf:theorem} Eigenvalues of positive semidefinite matrices {topics}`Eigenvalue; of a positive semidefinite matrix, Positive semidefinite matrix; eigenvalues, Positive definite matrix; eigenvalues`
 :enumerated: false
 
 Let $M = Q \Lambda Q^\top$ as in [the spectral theorem](#theorem-spectral). Then $M$ is a {term}`positive semidefinite matrix` exactly when every $\Lambda_{jj} \ge 0$, and a {term}`positive definite matrix` exactly when every $\Lambda_{jj} > 0$.
@@ -142,7 +142,7 @@ For $x \in \mathbb R^n$, let $y := Q^\top x$; then $x = Q y$, and $x^\top M x = 
 :::
 ::::
 
-## Square roots of positive semidefinite matrices
+## Square roots of positive semidefinite matrices {topics}`Positive semidefinite matrix; square root`
 
 (theorem-psd-square-root)=
 ::::{prf:theorem} Square roots of positive semidefinite matrices
@@ -185,7 +185,7 @@ by the [Laws of the dot product](#theorem-dot-product-laws). If $\mu \neq 0$, th
 For example, $\begin{bmatrix} 4 & 0 \\ 0 & 9 \end{bmatrix}^{1/2} = \begin{bmatrix} 2 & 0 \\ 0 & 3 \end{bmatrix}$ and $(0.04)^{-1/2} = 5$, the factor that turns the robot's position reading, with noise of variance $0.04$, into one with noise of variance $1$.
 
 (lemma-whitening)=
-::::{prf:lemma} Whitening
+::::{prf:lemma} Whitening {topics}`Whitening`
 :enumerated: false
 
 For a {term}`positive definite matrix` $R$, $R^{-1/2}$ is symmetric and positive definite, $R^{-1/2} R^{-1/2} = R^{-1}$, and $R^{-1/2} R R^{-1/2} = I$ ({term}`inverse square root`, {term}`matrix square root`, {term}`inverse matrix`).

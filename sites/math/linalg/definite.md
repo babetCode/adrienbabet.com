@@ -6,7 +6,7 @@ label: page-positive-definite-matrices
 description: "Positive semidefinite and positive definite matrices, the Loewner order and the trace, congruence, completing the square in a block matrix, the Schur complement theorem, the Cholesky factorization, the invertibility of positive definite matrices and of AᵀRA, and the minimum of a quadratic function and its gradient."
 ---
 
-A covariance matrix $P$ measures uncertainty: for every direction $x$, the variance of the error in that direction is $x^\top P x$, which is never negative. Matrices with this property are *positive semidefinite*, and the Kalman filter is built from them. This page proves the facts about them that the filter needs: that the inverses in its formulas exist, that its updated covariance is again a covariance (the Schur complement theorem), how to compare two covariances (the Loewner order), and that its estimate minimizes a quadratic function, which is the variational form of Chiani, Petris and Win [@chiani-simple-derivation, eq. 26].
+A covariance matrix $P$ measures uncertainty: for every direction $x$, the variance of the error in that direction is $x^\top P x$, which is never negative. Matrices with this property are *positive semidefinite*, and the Kalman filter is built from them. This page proves the facts about them that the filter needs: that the inverses in its formulas exist, that its updated covariance is again a covariance (the Schur complement theorem), how to compare two covariances (the Loewner order), and that its estimate minimizes a quadratic function, which is the variational form of Chiani, Petris and Win [@chiani-simple-derivation, eq. 26]. {topics}`Covariance matrix`
 
 ## Positive semidefinite and positive definite matrices
 
@@ -54,7 +54,7 @@ If $y^\top M x \neq 0$, then $t := -y^\top M x / (1 + y^\top M y)$ makes the rig
 :::
 ::::
 
-## The trace and the Loewner order
+## The trace and the Loewner order {topics}`Covariance matrix; comparing two`
 
 Two estimators of the same state can be compared by their error covariances. The Loewner order calls $A$ at most $B$ when $A$'s variance in every direction is at most $B$'s, and the trace adds up the variances of the coordinates.
 
@@ -100,7 +100,7 @@ For $A, B, C \in \mathbb R^{n \times n}$, $K \in \mathbb R^{m \times n}$, $G \in
 :::
 ::::
 
-## Congruence
+## Congruence {topics}`Congruence, Covariance matrix; carried through a matrix, Positive definite matrix; congruence`
 
 Carrying a covariance $P$ through a matrix $K$ gives $K P K^\top$, the covariance of $K$ times the uncertain vector. This keeps it a covariance, and the next theorem says when it keeps it positive definite.
 
@@ -129,12 +129,12 @@ Symmetry follows from part 3 of the [Laws of the transpose](#theorem-transpose-l
 :::
 ::::
 
-## The Schur complement theorem
+## The Schur complement theorem {topics}`Schur complement theorem, Schur complement, Positive definite matrix; in blocks`
 
 Completing the square in the quadratic form of a block matrix splits it into the quadratic form of one diagonal block and that of its Schur complement. For numbers, this is $a s^2 + 2 b s t + d t^2 = a (s + \tfrac{b}{a} t)^2 + (d - \tfrac{b^2}{a}) t^2$.
 
 (theorem-schur-complement-identity)=
-::::{prf:theorem} Completing the square
+::::{prf:theorem} Completing the square {topics}`Completing the square`
 :enumerated: false
 
 Let $M = \begin{bmatrix} A & B \\ B^\top & D \end{bmatrix}$ be {term}`symmetric <Symmetric matrix>`, and let $x$ and $y$ be vectors of the sizes of $A$ and $D$ ({term}`block matrix`, {term}`Schur complement`, {term}`bilinear form`). If $A$ is {term}`invertible <Invertible matrix>`, then
@@ -183,7 +183,7 @@ This is the algebra behind the update step of a Kalman filter. For a prior covar
 Every positive definite matrix is the product of a lower triangular matrix and its transpose, as a positive number is the square of its square root.
 
 (theorem-cholesky)=
-::::{prf:theorem} Cholesky factorization
+::::{prf:theorem} Cholesky factorization {topics}`Cholesky factorization, Lower triangular matrix`
 :enumerated: false
 
 For every {term}`positive definite matrix` $P \in \mathbb R^{n \times n}$ with $n \ge 1$, some {term}`lower triangular matrix` $L \in \mathbb R^{n \times n}$ with $L_{ii} > 0$ for every $i$ has $P = L L^\top$ ({term}`matrix transpose`).
@@ -201,7 +201,7 @@ $$L L^\top = \begin{bmatrix} a & b^\top \\ b & b b^\top/a + L' L'^\top \end{bmat
 For example, the robot's $\tilde Q_1$ has $L = \begin{bmatrix} \sqrt{1.26} & 0 \\ 0.5/\sqrt{1.26} & \sqrt{1.01 - 0.25/1.26} \end{bmatrix} \approx \begin{bmatrix} 1.1225 & 0 \\ 0.4454 & 0.9009 \end{bmatrix}$.
 
 (theorem-positive-definite-invertible)=
-::::{prf:theorem} Positive definite matrices are invertible
+::::{prf:theorem} Positive definite matrices are invertible {topics}`Positive definite matrix; inverse, Invertible matrix, Determinant; of a positive definite matrix`
 :enumerated: false
 
 Let $P \in \mathbb R^{n \times n}$ be a {term}`positive definite matrix` with $n \ge 1$. Then $P$ is {term}`invertible <Invertible matrix>`, $P^{-1}$ is positive definite, and $\det P > 0$ ({term}`inverse matrix`, {term}`determinant`). Conversely, a symmetric $2 \times 2$ matrix with positive diagonal entries and positive determinant is positive definite.
@@ -219,7 +219,7 @@ For the converse, $\begin{bmatrix} a & b \\ b & d \end{bmatrix}$ with $a > 0$ an
 So the hypothesis "positive definite and invertible" in [The Schur complement theorem](#theorem-positive-definite-blocks-lower-right) can be shortened to "positive definite". The least-squares estimate needs one more case.
 
 (theorem-full-column-rank-gram)=
-::::{prf:theorem} Weighted Gram matrices
+::::{prf:theorem} Weighted Gram matrices {topics}`Weighted least-squares estimate, Full column rank, Gram matrix`
 :enumerated: false
 
 If $A \in \mathbb R^{m \times n}$ has {term}`full column rank` and $R \in \mathbb R^{m \times m}$ is a {term}`positive definite matrix`, then $A^\top R^{-1} A$ is positive definite, hence invertible ({term}`inverse matrix`, {term}`matrix transpose`).
@@ -234,7 +234,7 @@ $R^{-1}$ is positive definite by [Positive definite matrices are invertible](#th
 
 For example, in the stacked model of the Kalman filter, $A = \begin{bmatrix} I \\ H \end{bmatrix}$ has full column rank, so $A^\top R_n^{-1} A = \tilde Q^{-1} + H^\top R^{-1} H$ is invertible whenever $\tilde Q$ and $R$ are positive definite [@chiani-simple-derivation, eq. 16].
 
-## Minimizing a quadratic function
+## Minimizing a quadratic function {topics}`Quadratic function, Completing the square`
 
 A quadratic function with a positive definite matrix has exactly one lowest point, and completing the square finds it. This is how the Kalman estimate minimizes the weighted squared distance to the prediction and to the measurement.
 

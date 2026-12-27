@@ -6,7 +6,7 @@ label: page-orthogonal-projections
 description: "Real vector spaces and semi-inner products, the Cauchy–Schwarz inequality, Gram matrices, the orthogonal projection onto the span of finitely many vectors as the best approximation and the unique solution of the orthogonality principle, the update of a projection with new vectors orthogonalized against the old ones, and minimum-norm solutions of linear equations."
 ---
 
-The second derivation of the Kalman filter, by Masnadi-Shirazi, Masnadi-Shirazi and Dastgheib, treats random variables as vectors and the best estimate as the vector of the span of the measurements that is closest to the unknown [@masnadi-shirazi-step-by-step, Part I]. Closeness is measured by $E[(X - Y)^2]$, which behaves like the square of a length, so the geometry of perpendicular projections applies to random variables just as it applies to arrows in the plane. This page develops that geometry for every real vector space with a *semi-inner product*, so that the [Probabilities](#page-probabilities) chapter can apply it to random variables, and proves the two results the derivation rests on: the best approximation is the unique combination whose error is orthogonal to every measurement, and new measurements update it through their components orthogonal to the old ones.
+The second derivation of the Kalman filter, by Masnadi-Shirazi, Masnadi-Shirazi and Dastgheib, treats random variables as vectors and the best estimate as the vector of the span of the measurements that is closest to the unknown [@masnadi-shirazi-step-by-step, Part I]. Closeness is measured by $E[(X - Y)^2]$, which behaves like the square of a length, so the geometry of perpendicular projections applies to random variables just as it applies to arrows in the plane. This page develops that geometry for every real vector space with a *semi-inner product*, so that the [Probabilities](#page-probabilities) chapter can apply it to random variables, and proves the two results the derivation rests on: the best approximation is the unique combination whose error is orthogonal to every measurement, and new measurements update it through their components orthogonal to the old ones. {topics}`Random variable; as a vector`
 
 ## Vector spaces and semi-inner products
 
@@ -53,7 +53,7 @@ For example, the {term}`dot product` $\langle x, y \rangle := x^\top y$ is an in
 For example, for the dot product on $\mathbb R^n$, $\|x\|$ is the {term}`Euclidean norm`, and the columns of $\frac{1}{\sqrt 2} \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$ are orthogonal.
 
 (theorem-cauchy-schwarz-semi-inner-product)=
-::::{prf:theorem} Cauchy–Schwarz inequality
+::::{prf:theorem} Cauchy–Schwarz inequality {topics}`Cauchy–Schwarz inequality; for a semi-inner product`
 :enumerated: false
 
 For every {term}`semi-inner product` on a {term}`real vector space` $V$ and all $u, v \in V$: $\langle u, v \rangle^2 \le \langle u, u \rangle \langle v, v \rangle$, so $|\langle u, v \rangle| \le \|u\| \, \|v\|$ ({term}`seminorm`). If $\|v\| = 0$, then $\langle u, v \rangle = 0$.
@@ -66,7 +66,7 @@ For every real $t$, $0 \le \langle u + t v, u + t v \rangle = \langle u, u \rang
 :::
 ::::
 
-## Gram matrices
+## Gram matrices {topics}`Covariance matrix; as a Gram matrix`
 
 (def-linear-combination-in-a-vector-space)=
 ::::{div}
@@ -119,7 +119,7 @@ Let $v_1, \ldots, v_k$ be elements of a {term}`real vector space` with a {term}`
 :::
 ::::
 
-## The orthogonal projection
+## The orthogonal projection {topics}`Orthogonality principle, Normal equations`
 
 Of all the vectors in the span of $v_1, \ldots, v_k$, the one closest to $u$ is the one that leaves an error orthogonal to every $v_j$. This *orthogonality principle* turns a minimization into a linear system, the normal equations $G c = b$.
 
@@ -161,7 +161,7 @@ The computations use part 1 of [Gram matrices](#lemma-gram-matrices) and the lin
 :::
 ::::
 
-## Updating with new vectors
+## Updating with new vectors {topics}`Innovation, Orthogonal projection; updating`
 
 When new vectors $w_1, \ldots, w_l$ join $v_1, \ldots, v_k$, the projection does not have to be recomputed from scratch. Only the part of each $w_j$ that the old vectors cannot explain, $\tilde w_j := w_j - (\text{projection of } w_j)$, carries new information, and the new projection adds the projection onto these parts to the old one. In estimation, $\tilde w_j$ is the *innovation*.
 
@@ -181,7 +181,7 @@ Let $q := P_V(u) + P_{\tilde W}(u)$. Each $\tilde w_j$ is a combination of the $
 :::
 ::::
 
-## Minimum-norm solutions
+## Minimum-norm solutions {topics}`Minimum-norm solution, Linear system; with more unknowns than equations, Best linear unbiased estimator`
 
 A linear system with more unknowns than equations has many solutions; the one with the smallest weighted length is given by a formula of the same shape as the least-squares estimate. Masnadi-Shirazi, Masnadi-Shirazi and Dastgheib derive the Gauss–Markov estimator this way, one row of the gain at a time [@masnadi-shirazi-step-by-step, sec. 4.3].
 

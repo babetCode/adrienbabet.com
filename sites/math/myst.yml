@@ -79,6 +79,7 @@ project:
         - file: kalman/batch-and-smoothing.md
         - file: kalman/bayesian.md
         - file: kalman/examples.md
+    - file: term-index.md
     - file: glossary.md
       hidden: true
 site:

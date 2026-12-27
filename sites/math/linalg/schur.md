@@ -6,7 +6,7 @@ label: page-schur-complement
 description: "The Schur complement of an invertible block of a block matrix, the block LDU factorization, the inverse and determinant of a block matrix, the Woodbury matrix identity, the push-through identity, the matrix determinant lemma, and the solution of block-tridiagonal systems by forward elimination and back substitution."
 ---
 
-Solving two equations in two unknowns, we eliminate one unknown and are left with one equation in the other. Done with blocks instead of numbers, elimination leaves behind a smaller matrix, the *Schur complement*, and almost every identity of the Kalman filter is a statement about it. This page proves the four that the derivation of Chiani, Petris and Win calls its tools: the inverse of a block matrix, the Woodbury matrix identity (their Tool 2), the push-through identity (their Tool 3), and block elimination for block-tridiagonal systems, which turns batch least squares into the Kalman filter and smoother [@chiani-simple-derivation]. It also proves the matrix determinant lemma, which the [Bayesian derivation](#page-bayesian-filter) needs.
+Solving two equations in two unknowns, we eliminate one unknown and are left with one equation in the other. Done with blocks instead of numbers, elimination leaves behind a smaller matrix, the *Schur complement*, and almost every identity of the Kalman filter is a statement about it. This page proves the four that the derivation of Chiani, Petris and Win calls its tools: the inverse of a block matrix, the Woodbury matrix identity (their Tool 2), the push-through identity (their Tool 3), and block elimination for block-tridiagonal systems, which turns batch least squares into the Kalman filter and smoother [@chiani-simple-derivation]. It also proves the matrix determinant lemma, which the [Bayesian derivation](#page-bayesian-filter) needs. {topics}`Linear system; block elimination`
 
 Throughout, $M = \begin{bmatrix} A & B \\ C & D \end{bmatrix}$ is a {term}`block matrix` with $A \in \mathbb R^{m \times m}$, $B \in \mathbb R^{m \times n}$, $C \in \mathbb R^{n \times m}$ and $D \in \mathbb R^{n \times n}$, and products of block matrices are computed by part 2 of [Products with block matrices](#lemma-block-vector-products).
 
@@ -24,7 +24,7 @@ Throughout, $M = \begin{bmatrix} A & B \\ C & D \end{bmatrix}$ is a {term}`block
 For example, for numbers, $\begin{bmatrix} a & b \\ c & d \end{bmatrix} / a = d - cb/a$, which is what remains of the second equation of $a x + b y = 0$, $c x + d y = 0$ after the first is used to eliminate $x$. For the robot, with the predicted covariance $\tilde Q_1$, the measurement matrix $H = \begin{bmatrix} 1 & 0 \end{bmatrix}$ and $S := H \tilde Q_1 H^\top + R = 1.3$, the joint covariance of the state and the predicted measurement is $\begin{bmatrix} \tilde Q_1 & \tilde Q_1 H^\top \\ H \tilde Q_1 & S \end{bmatrix}$, and its Schur complement of $S$ is $\tilde Q_1 - \tilde Q_1 H^\top S^{-1} H \tilde Q_1$, the covariance after the measurement update [@chiani-simple-derivation, eq. 17].
 
 (theorem-block-factorization)=
-::::{prf:theorem} Block LDU factorization
+::::{prf:theorem} Block LDU factorization {topics}`Block LDU factorization`
 :enumerated: false
 
 If $D$ is {term}`invertible <Invertible matrix>`, then ({term}`Schur complement`, {term}`block matrix`, {term}`identity matrix`, {term}`zero matrix`)
@@ -46,7 +46,7 @@ Multiply out with part 2 of [Products with block matrices](#lemma-block-vector-p
 The outer factors are block-triangular with identity blocks on the diagonal, so they are invertible, by [Inverses of block-triangular matrices](#theorem-block-triangular-inverses), with determinant $1$, by [Determinants of block-triangular matrices](#theorem-block-determinants) and [Determinants of triangular matrices](#lemma-triangular-determinants). So everything about inverting $M$, or taking its determinant, is decided by the middle factor.
 
 (theorem-block-inverse)=
-::::{prf:theorem} Inverse and determinant of a block matrix
+::::{prf:theorem} Inverse and determinant of a block matrix {topics}`Inverse matrix; of a block matrix, Determinant; of a block matrix, Block matrix`
 :enumerated: false
 
 1. If $A$ is {term}`invertible <Invertible matrix>`, then $M$ is invertible exactly when $M/A$ is, and then, with $S := (M/A)^{-1}$,
@@ -78,7 +78,7 @@ We prove the parts for $A$; those for $D$ are the same with the other factorizat
 A block matrix is symmetric when its diagonal blocks are and its two other blocks are transposes of each other. Its Schur complements are then symmetric too.
 
 (lemma-symmetric-block-matrices)=
-::::{prf:lemma} Symmetric block matrices
+::::{prf:lemma} Symmetric block matrices {topics}`Symmetric matrix`
 :enumerated: false
 
 $M$ is {term}`symmetric <Symmetric matrix>` exactly when $A$ and $D$ are symmetric and $C = B^\top$. In that case, if $D$ is {term}`invertible <Invertible matrix>`, $M/D = A - B D^{-1} B^\top$ is symmetric, and if $A$ is invertible, $M/A = D - B^\top A^{-1} B$ is symmetric ({term}`Schur complement`, {term}`matrix transpose`).
@@ -91,12 +91,12 @@ By part 1 of [Transposes and equality of block matrices](#lemma-block-transpose)
 :::
 ::::
 
-## Identities for inverses
+## Identities for inverses {topics}`Inverse matrix; identities`
 
 Comparing the two formulas for the same block of $M^{-1}$ gives the identity that turns an inverse of a large matrix into an inverse of a small one.
 
 (theorem-woodbury-identity)=
-::::{prf:theorem} Woodbury matrix identity
+::::{prf:theorem} Woodbury matrix identity {topics}`Woodbury matrix identity`
 :enumerated: false
 
 Let $A \in \mathbb R^{n \times n}$ and $C \in \mathbb R^{k \times k}$ be {term}`invertible <Invertible matrix>`, let $U \in \mathbb R^{n \times k}$ and $V \in \mathbb R^{k \times n}$, and suppose that $C^{-1} + V A^{-1} U$ is invertible. Then $A + U C V$ is invertible, and ({term}`inverse matrix`)
@@ -114,7 +114,7 @@ Let $N := \begin{bmatrix} A & U \\ V & -C^{-1} \end{bmatrix}$. Its {term}`Schur 
 For example, with $n = k = 1$ and numbers, $(a + u c v)^{-1} = a^{-1} - a^{-1} u (c^{-1} + v a^{-1} u)^{-1} v a^{-1}$: for $a = 2$, $u = v = 1$ and $c = 2$, both sides are $1/4$.
 
 (theorem-push-through-identity)=
-::::{prf:theorem} Push-through identity
+::::{prf:theorem} Push-through identity {topics}`Push-through identity`
 :enumerated: false
 
 Let $A \in \mathbb R^{n \times n}$ and $C \in \mathbb R^{k \times k}$ be {term}`invertible <Invertible matrix>`, let $U \in \mathbb R^{n \times k}$, and suppose that $A + U C U^\top$ and $C^{-1} + U^\top A^{-1} U$ are invertible. Then ({term}`inverse matrix`, {term}`matrix transpose`)
@@ -134,7 +134,7 @@ Multiplying on the left by $(C^{-1} + U^\top A^{-1} U)^{-1}$ and on the right by
 ::::
 
 (theorem-matrix-determinant-lemma)=
-::::{prf:theorem} Matrix determinant lemma
+::::{prf:theorem} Matrix determinant lemma {topics}`Matrix determinant lemma, Determinant; of a sum`
 :enumerated: false
 
 For {term}`invertible <Invertible matrix>` matrices $R \in \mathbb R^{m \times m}$ and $P \in \mathbb R^{n \times n}$ with $m, n \ge 1$, and every $H \in \mathbb R^{m \times n}$ ({term}`determinant`, {term}`inverse matrix`, {term}`matrix transpose`),
@@ -149,7 +149,7 @@ Let $N := \begin{bmatrix} P^{-1} & -H^\top \\ H & R \end{bmatrix}$. Its {term}`S
 :::
 ::::
 
-## Block-tridiagonal systems
+## Block-tridiagonal systems {topics}`Block tridiagonal matrix, Linear system; block elimination, Schur complement`
 
 A block-tridiagonal system $Mx = b$, in which each block equation involves only its own unknown and its neighbors, can be solved by eliminating the unknowns one block at a time from the top, and then substituting back from the bottom. Each elimination step replaces the next diagonal block by a Schur complement. In the batch derivation of the Kalman filter, the forward sweep is the filter and the backward sweep is the smoother [@chiani-simple-derivation, eqs. 30–32 and 37–38].
 

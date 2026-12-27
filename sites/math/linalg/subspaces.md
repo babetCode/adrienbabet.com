@@ -6,7 +6,7 @@ label: page-subspaces-and-rank
 description: "Linear combinations, subspaces of ℝⁿ, span, linear independence, the Steinitz exchange lemma, bases and dimension, and the rank of a matrix: full column rank means that Ax = 0 only for x = 0, and a matrix and its transpose have the same rank."
 ---
 
-Least-squares estimation asks for the parameters $x$ that best explain measurements $y \approx Ax$. Both derivations of the Kalman filter assume that the matrix $A$ has *full column rank*, which guarantees that different parameters predict different measurements, so that the measurements determine the parameters [@chiani-simple-derivation, Tool 1; @masnadi-shirazi-step-by-step, sec. 4.3]. This page defines rank, the standard way, as the dimension of the set of vectors that $A$ can produce, and proves the two facts about it that the derivations use: $A$ has full column rank exactly when $Ax = 0$ forces $x = 0$, and $A$ and $A^\top$ have the same rank.
+Least-squares estimation asks for the parameters $x$ that best explain measurements $y \approx Ax$. Both derivations of the Kalman filter assume that the matrix $A$ has *full column rank*, which guarantees that different parameters predict different measurements, so that the measurements determine the parameters [@chiani-simple-derivation, Tool 1; @masnadi-shirazi-step-by-step, sec. 4.3]. This page defines rank, the standard way, as the dimension of the set of vectors that $A$ can produce, and proves the two facts about it that the derivations use: $A$ has full column rank exactly when $Ax = 0$ forces $x = 0$, and $A$ and $A^\top$ have the same rank. {topics}`Full column rank, Weighted least-squares estimate`
 
 ## Linear combinations and subspaces
 
@@ -79,7 +79,7 @@ For example, the columns of $F$ are linearly independent: $c_1 \begin{bmatrix} 1
 A system of linear equations with more unknowns than equations always has a solution other than $0$. This is the engine of the theory of dimension.
 
 (lemma-homogeneous-systems)=
-::::{prf:lemma} More unknowns than equations
+::::{prf:lemma} More unknowns than equations {topics}`Linear system; with more unknowns than equations`
 :enumerated: false
 
 For {term}`natural numbers <Natural number>` $l < k$ and every {term}`matrix` $B \in \mathbb R^{l \times k}$, some vector $x \in \mathbb R^k$ with $x \neq 0$ has $Bx = 0$ ({term}`matrix-vector product`).
@@ -93,7 +93,7 @@ By induction on $l$, for all $k > l$ at once. For $l = 0$, $B$ has no rows, so $
 ::::
 
 (theorem-steinitz-exchange)=
-::::{prf:theorem} Steinitz exchange lemma
+::::{prf:theorem} Steinitz exchange lemma {topics}`Steinitz exchange lemma, Span`
 :enumerated: false
 
 If vectors $v_1, \ldots, v_k \in \mathbb R^n$ are {term}`linearly independent` and each of them is in the {term}`span` of vectors $w_1, \ldots, w_l \in \mathbb R^n$, then $k \le l$.
@@ -189,7 +189,7 @@ Every {term}`linearly independent` list in $V$ lies in $\mathbb R^n$, the {term}
 For example, $F$ has rank $2$, full column rank and full row rank; $H = \begin{bmatrix} 1 & 0 \end{bmatrix}$ has rank $1$ and full row rank, but not full column rank, since $H \begin{bmatrix} 0 \\ 1 \end{bmatrix} = 0$: a position sensor alone cannot tell velocities apart. The stacked matrix $\begin{bmatrix} I_2 \\ H \end{bmatrix}$ of the Kalman derivation has full column rank, since its first two rows already force $x = 0$ when it sends $x$ to $0$.
 
 (theorem-rank)=
-::::{prf:theorem} Rank
+::::{prf:theorem} Rank {topics}`Linearly independent`
 :enumerated: false
 
 For every {term}`matrix` $A \in \mathbb R^{m \times n}$ ({term}`rank`, {term}`full column rank`, {term}`full row rank`, {term}`matrix transpose`):

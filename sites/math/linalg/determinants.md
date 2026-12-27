@@ -6,7 +6,7 @@ label: page-determinants
 description: "Defines the determinant of a square matrix by cofactor expansion along the first row, proves that it is linear in each row and vanishes when two rows are equal, that these properties determine it, and that det(AB) = det(A) det(B), with the determinants of triangular and block-triangular matrices."
 ---
 
-The determinant of a square matrix is the factor by which the matrix scales volumes. It enters the Kalman filter through the Gaussian density, whose normalizing constant is $1/\sqrt{\det(2 \pi P)}$ for the covariance $P$, and through the identity $\det(R + H P H^\top) = \det(R) \det(P) \det(P^{-1} + H^\top R^{-1} H)$, which the [Bayesian derivation](#page-bayesian-filter) uses to split a product of two Gaussian densities [@masnadi-shirazi-step-by-step, sec. 8]. This page defines the determinant by expanding along the first row, a definition of many introductory textbooks[^determinant-definitions], and proves the rules that those two uses need.
+The determinant of a square matrix is the factor by which the matrix scales volumes. It enters the Kalman filter through the Gaussian density, whose normalizing constant is $1/\sqrt{\det(2 \pi P)}$ for the covariance $P$, and through the identity $\det(R + H P H^\top) = \det(R) \det(P) \det(P^{-1} + H^\top R^{-1} H)$, which the [Bayesian derivation](#page-bayesian-filter) uses to split a product of two Gaussian densities [@masnadi-shirazi-step-by-step, sec. 8]. This page defines the determinant by expanding along the first row, a definition of many introductory textbooks[^determinant-definitions], and proves the rules that those two uses need. {topics}`Gaussian density`
 
 [^determinant-definitions]: Textbooks define the determinant in three equivalent ways: by cofactor expansion, as here; by the Leibniz formula, a sum over all permutations of $\{1, \ldots, n\}$ [@horn-johnson-matrix-analysis, sec. 0.3]; or as the unique function that is linear in each row, vanishes when two rows are equal and takes the value $1$ at the identity [@axler-ladr, ch. 9]. [Determinants are determined by their rules](#theorem-determinant-uniqueness) below shows that the first and last agree. The Leibniz formula needs products over permutations, which this book does not build.
 
@@ -47,7 +47,7 @@ The determinant is defined one size at a time, each size from the one below: del
 
 For example, $\det \begin{bmatrix} a & b \\ c & d \end{bmatrix} = a \det[d] - b \det[c] = ad - bc$, so $\det F = 1 \cdot 1 - 0.5 \cdot 0 = 1$: the robot's motion over half a second shears the plane of states without changing areas. And $\det \tilde Q_1 = 1.26 \cdot 1.01 - 0.5^2 = 1.0226$.
 
-## Rules for rows
+## Rules for rows {topics}`Determinant; rules for rows`
 
 (theorem-determinant-rows)=
 ::::{prf:theorem} Rules for rows
@@ -86,7 +86,7 @@ so $\det A = 0$, by the laws of [ℝ as an ordered field](#interface-real-ordere
 For example, $\det \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix} = -2$, and exchanging the rows gives $\det \begin{bmatrix} 3 & 4 \\ 1 & 2 \end{bmatrix} = 6 - 4 = 2$.
 
 (lemma-triangular-determinants)=
-::::{prf:lemma} Determinants of triangular matrices
+::::{prf:lemma} Determinants of triangular matrices {topics}`Determinant; of a triangular matrix, Lower triangular matrix, Upper triangular matrix`
 :enumerated: false
 
 1. $\det I_n = 1$ ({term}`identity matrix`, {term}`determinant`).
@@ -109,7 +109,7 @@ Each part is by induction on $n$, from the definition of the {term}`determinant`
 :::
 ::::
 
-## Determinants are determined by their rules
+## Determinants are determined by their rules {topics}`Determinant; characterized by its rules`
 
 The rules for rows already determine the determinant. This is how the product rule below is proved: $A \mapsto \det(AB)$ obeys the same rules.
 
@@ -136,7 +136,7 @@ by part 2 of the [laws of finite sums](#interface-finite-sum-laws) and the defin
 ::::
 
 (theorem-determinant-product)=
-::::{prf:theorem} Determinants of products
+::::{prf:theorem} Determinants of products {topics}`Determinant; of a product, Invertible matrix`
 :enumerated: false
 
 For $n \ge 1$, matrices $A, B \in \mathbb R^{n \times n}$ and a real number $c$ ({term}`determinant`, {term}`matrix multiplication`, {term}`scalar multiple of a matrix`, {term}`power`):
@@ -159,7 +159,7 @@ For $n \ge 1$, matrices $A, B \in \mathbb R^{n \times n}$ and a real number $c$ 
 
 For example, $\det(2 \pi P) = (2\pi)^n \det P$ for an $n \times n$ covariance matrix $P$, which is the form in which the Gaussian density's constant appears.
 
-## Block-triangular matrices
+## Block-triangular matrices {topics}`Determinant; of a block matrix, Block matrix; block-triangular`
 
 (theorem-block-determinants)=
 ::::{prf:theorem} Determinants of block-triangular matrices

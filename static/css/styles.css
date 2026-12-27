@@ -142,6 +142,11 @@ body:has(.myst-toc a:is([href="/snowboarding/"], [href="/snowboarding"])) a.myst
 
    `:class: primitive` shows the same icon, with a hammer and brick to its left.
    Icon: andrsrxn "hammer-brick", MIT, github.com/andrsrxn/icons */
+/* A link to a definition leads to the list inside the box (scripts/book-index.mjs): stop far
+   enough above it to show the top of the box. */
+.myst-admonition:is(.dictionary, .primitive) dl {
+  scroll-margin-top: 3rem;
+}
 .myst-admonition:is(.dictionary, .primitive) dt > strong {
   color: inherit;
 }

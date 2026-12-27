@@ -44,7 +44,7 @@
 //   - every page of every book but home has a title, subtitle, label (page-…, unique in its
 //     book) and description (≤ 500)
 //   - in every book but home, every label follows the scheme (page-, def-, theorem-, lemma-,
-//     axiom-, figure-, interface-, set-theory-, type-theory-, section-), pages link to each
+//     axiom-, figure-, interface-, set-theory-, type-theory-, section-, intro-), pages link to each
 //     other by label and never by file path, and every link to a label finds it; in the
 //     browser, each link to a page label leads to that page
 //   - every `% lean:` blueprint marker is the first line inside a labeled definition or result
@@ -54,6 +54,14 @@
 //   - every glossary term has tags, all from GLOSSARY_TAGS
 //   - the tagged-glossary plugin (scripts/tagged-glossary.mjs), on a throwaway MyST project:
 //     tags leave terms and anchors as they were, and a list shows the terms with its tags
+//   - the index plugin (scripts/book-index.mjs), on a throwaway MyST project: {term} links
+//     lead to definition boxes, {topics} never show, and the index lists each topic's places
+//   - every term in the math book has one definition box, with a label; every topic in
+//     {topics} is a glossary term or in INDEX_TOPICS; and the labels the plugin makes for
+//     headings and tagged introductions are unique, and name their page
+//   - as served, every math link to a glossary term or label finds its anchor on the
+//     page it leads to, only terms without a box link to the glossary, a term link's
+//     preview shows the bare definition, and the index lists every boxed term
 //   - dev only: edits a page and styles.css and times the open tab's live
 //     reload, checks only the edited book rebuilds, runs `make dev BOOKS=<one>`,
 //     and checks Ctrl+C-style shutdown leaves nothing running
@@ -711,6 +719,7 @@ async function checkContent(mode, tab, report, { pages, books }) {
     }
   }
   await checkSearchBox(mode, tab, report, { page: pages[0] });
+  await checkTermLinks(mode, tab, report);
   report(`${mode}: links to page labels lead to those pages`, labelLinksSeen > 0 && labelProblems.length === 0,
     labelProblems.slice(0, 8).join('; ') || `${labelLinksSeen} links`);
   report(`${mode}: the navbar marks the book each page is in`, navProblems.length === 0,
@@ -1424,7 +1433,7 @@ function checkOneDefinitionPerTerm() {
 // ------------------------------- pages, labels and links in every book but home (rules 4–6)
 
 // Every label starts with one of these, and the rest spells out what it labels.
-const LABEL_PREFIXES = ['page-', 'def-', 'theorem-', 'lemma-', 'axiom-', 'figure-', 'interface-', 'set-theory-', 'type-theory-', 'section-'];
+const LABEL_PREFIXES = ['page-', 'def-', 'theorem-', 'lemma-', 'axiom-', 'figure-', 'interface-', 'set-theory-', 'type-theory-', 'section-', 'intro-'];
 // Every page's frontmatter has these, with MyST's length limits.
 const FRONTMATTER_FIELDS = { title: 500, subtitle: 500, label: 500, description: 500 };
 const bookOf_ = (page) => page.split('/')[1];
@@ -1455,6 +1464,9 @@ function labelsOf(text) {
     ...(own ? [own] : []),
   ];
 }
+
+/** A page's name in the labels of its headings and introduction: its label without `page-`. */
+const pageNameOf = (page) => (frontmatter(readFileSync(join(ROOT, page), 'utf8')).label || '').replace(/^page-/, '');
 
 /** The URL path MyST serves a page at, from its path in the repo. */
 const urlOf = (page) => {
@@ -1566,16 +1578,20 @@ function checkLabelsAndLinks() {
   const terms = glossaryTerms();
   const labels = new Map();
   const scheme = [];
+  const unnamed = [];
   for (const page of pages) {
     const book = bookOf_(page);
     if (!labels.has(book)) labels.set(book, new Set());
     for (const label of labelsOf(readFileSync(join(ROOT, page), 'utf8'))) {
       labels.get(book).add(label);
       if (!LABEL_PREFIXES.some((p) => label.startsWith(p))) scheme.push(`${label} (${page})`);
+      const [, kind] = label.match(/^(section|intro)-/) || [];
+      if (kind && !label.startsWith(`${kind}-${pageNameOf(page)}-`)) unnamed.push(`${label} (${page})`);
     }
   }
-  record('every label starts with page-, def-, theorem-, lemma-, axiom-, figure-, interface-, set-theory-, type-theory- or section-',
+  record('every label starts with page-, def-, theorem-, lemma-, axiom-, figure-, interface-, set-theory-, type-theory-, section- or intro-',
     !scheme.length, cap(scheme, 12, ', '));
+  record('every section- and intro- label goes on with the name of its page', !unnamed.length, cap(unnamed, 8, ', '));
 
   const paths = [];
   const broken = [];
@@ -1750,11 +1766,17 @@ title: Lists
 `,
 };
 
-/** Build TAGGED_FIXTURE with MyST and check what the plugin made of it. */
-async function checkTaggedGlossary() {
-  const dir = await mkdtemp(join(tmpdir(), 'tagged-glossary-'));
+/** Every node of a MyST tree, in document order. */
+const walk = (node, out = []) => (out.push(node), (node.children || []).forEach((c) => walk(c, out)), out);
+const textOf = (node) => node.value ?? (node.children || []).map(textOf).join('');
+
+/** Build a throwaway MyST project from `files` ({ name: text }), then call
+ *  `check({ tree, output })`: `tree(slug)` is a built page's tree, `output` what MyST printed.
+ *  Records a failure of `name` instead if the page `last` wasn't built. */
+async function withFixture(name, files, last, check) {
+  const dir = await mkdtemp(join(tmpdir(), 'myst-fixture-'));
   try {
-    for (const [file, text] of Object.entries(TAGGED_FIXTURE)) writeFileSync(join(dir, file), text);
+    for (const [file, text] of Object.entries(files)) writeFileSync(join(dir, file), text);
     // Share the books' theme cache, as scripts/build.py does, so MyST doesn't download it again.
     mkdirSync(join(ROOT, '_build', 'templates'), { recursive: true });
     mkdirSync(join(dir, '_build'));
@@ -1762,13 +1784,20 @@ async function checkTaggedGlossary() {
     const build = spawnSync('myst', ['build', '--site'], { cwd: dir, encoding: 'utf8', timeout: 240000 });
     const output = `${build.stdout}${build.stderr}`;
     const content = join(dir, '_build', 'site', 'content');
-    if (!existsSync(join(content, 'lists.json'))) {
-      record('tagged-glossary: MyST builds a page that uses it', false, output.trim().split('\n').slice(-5).join(' | '));
+    if (!existsSync(join(content, `${last}.json`))) {
+      record(`${name}: MyST builds a page that uses it`, false, output.trim().split('\n').slice(-5).join(' | '));
       return;
     }
-    const walk = (node, out = []) => (out.push(node), (node.children || []).forEach((c) => walk(c, out)), out);
-    const textOf = (node) => node.value ?? (node.children || []).map(textOf).join('');
-    const page = (name) => walk(JSON.parse(readFileSync(join(content, `${name}.json`), 'utf8')).mdast);
+    check({ output, tree: (slug) => JSON.parse(readFileSync(join(content, `${slug}.json`), 'utf8')).mdast });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+/** Build TAGGED_FIXTURE with MyST and check what the plugin made of it. */
+async function checkTaggedGlossary() {
+  await withFixture('tagged-glossary', TAGGED_FIXTURE, 'lists', ({ tree, output }) => {
+    const page = (name) => walk(tree(name));
     const glossary = page('index');
     const lists = page('lists');
 
@@ -1803,11 +1832,304 @@ async function checkTaggedGlossary() {
     record('tagged-glossary: a list for a tag no term has says so, and MyST warns',
       textOf(empty || {}) === 'No terms tagged nosuch.' && output.includes('No glossary terms tagged: nosuch'),
       empty ? textOf(empty) : 'no message on the page');
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
+  });
 }
 
+// ------------------------------------------- topic index and term links (scripts/book-index.mjs)
+
+// Topics the index lists that are not glossary terms, spelled as readers see them.
+const INDEX_TOPICS = [
+  'Block LDU factorization', 'Cauchy–Schwarz inequality', 'Cholesky factorization',
+  'Completing the square', 'Congruence', 'Householder reflection', 'Linear system',
+  'Matrix determinant lemma', 'Minimum-norm solution', 'Normal equations',
+  'Orthogonality principle', 'Push-through identity', 'Quadratic function',
+  'Schur complement theorem', 'Spectral theorem', 'Steinitz exchange lemma', 'Triangle inequality',
+  'Whitening', 'Woodbury matrix identity',
+];
+
+const kebab = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/** The math book's definition boxes, from its source: { page, line, term, label }. */
+function definitionBoxes() {
+  const boxes = [];
+  for (const page of bookPages().filter((p) => bookOf_(p) === 'math')) {
+    const lines = readFileSync(join(ROOT, page), 'utf8').split('\n');
+    lines.forEach((text, i) => {
+      const term = text.match(/^```\{embed\}\s+#term-(.*?)\s*$/)?.[1].toLowerCase();
+      if (!term) return;
+      // Back over the box's own lines to the label above it.
+      let j = i - 1;
+      while (j >= 0 && /^(?::{3,}\{(?:div|admonition)\}|:class:|%)/.test(lines[j])) j--;
+      boxes.push({ page, line: i + 1, term, label: lines[j]?.match(/^\(([^)\s]+)\)=\s*$/)?.[1] });
+    });
+  }
+  return boxes;
+}
+
+/** Every term has one box in the book, with a label, so a {term} link has one place to go. */
+function checkDefinitionBoxes() {
+  const seen = new Map();
+  const problems = [];
+  const boxes = definitionBoxes();
+  for (const { page, line, term, label } of boxes) {
+    if (!label) problems.push(`${page}:${line} the box for ${term} has no label`);
+    if (seen.has(term)) problems.push(`${page}:${line} ${term} already has a box at ${seen.get(term)}`);
+    seen.set(term, `${page}:${line}`);
+  }
+  record('every math definition box has a label, and no term has two boxes', boxes.length > 0 && !problems.length,
+    cap(problems, 6) || `${boxes.length} boxes`);
+}
+
+/** {topics} name glossary terms or INDEX_TOPICS and sit where the index can link to, and the
+ *  labels the plugin gives headings and introductions are labels nothing else in the book has. */
+function checkTopics() {
+  const terms = glossaryTerms();
+  const pages = labeledPages().filter((p) => bookOf_(p) === 'math');
+  const labels = new Map(pages.flatMap((p) => labelsOf(readFileSync(join(ROOT, p), 'utf8')).map((l) => [l, p])));
+  const unknown = [];
+  const places = [];
+  const used = new Set();
+  let count = 0;
+  for (const page of pages) {
+    const text = readFileSync(join(ROOT, page), 'utf8');
+    const pageName = pageNameOf(page);
+    // Blank out code, whose comments can look like headings, but keep the line numbers.
+    const lines = text.replace(/^(`{3,})[\s\S]*?^\1/gm, (code) => code.replace(/[^\n]/g, '')).split('\n');
+    const make = (label, where) => {
+      if (labels.has(label)) places.push(`${where} would get the label ${label}, which ${labels.get(label)} has`);
+      labels.set(label, page);
+    };
+    let headingSeen = false;
+    lines.forEach((line, i) => {
+      const where = `${page}:${i + 1}`;
+      const heading = line.match(/^#{2,6}\s+(.*?)\s*(?:\{topics\}`[^`]*`\s*)?$/);
+      const labeled = /^\([^)\s]+\)=\s*$/.test(lines[i - 1] || '');
+      if (heading) headingSeen = true;
+      if (heading && !labeled) make(`section-${pageName}-${kebab(heading[1])}`, where);
+      const marks = [...line.matchAll(/\{topics\}`([^`]*)`/g)];
+      if (!marks.length) return;
+      count++;
+      for (const topic of marks.flatMap(([, body]) => body.split(',')).map((t) => t.split(';')[0].trim())) {
+        used.add(topic);
+        if (!terms.has(topic.toLowerCase()) && !INDEX_TOPICS.includes(topic)) unknown.push(`${where} ${topic}`);
+      }
+      if (marks.length > 1 || !/`\s*$/.test(line)) places.push(`${where}: {topics} goes once, at the end of the line`);
+      if (labeled || heading) return;
+      if (/^:{3,}\{prf:/.test(line)) places.push(`${where}: the result has no label`);
+      else if (headingSeen) places.push(`${where}: a paragraph under a heading needs a label, or tag the heading`);
+      else make(`intro-${pageName}`, where);
+    });
+  }
+  for (const topic of INDEX_TOPICS) {
+    if (terms.has(topic.toLowerCase())) unknown.push(`INDEX_TOPICS has ${topic}, which is a glossary term`);
+    else if (!used.has(topic)) unknown.push(`INDEX_TOPICS has ${topic}, which no page uses`);
+  }
+  record('every index topic is a glossary term or in INDEX_TOPICS', !unknown.length, cap(unknown, 8) || `${used.size} topics`);
+  record('every {topics} is on a heading, a labeled result or a paragraph with a label of its own, and no two headings share a label', !places.length,
+    cap(places, 6) || `${count} places`);
+}
+
+const box = (label, term) => `(${label})=
+::::{div}
+:::{admonition}
+:class: dictionary
+\`\`\`{embed} #term-${term}
+\`\`\`
+:::
+::::
+`;
+// A small book that uses the plugin the way the math book does. Alpha's box is on a later
+// page than links to it, Gamma has no box, two pages have a heading "The goal", and Beta has
+// a foundation's version too.
+const INDEX_FIXTURE = {
+  'myst.yml': `version: 1
+project:
+  plugins:
+    - ${join(ROOT, 'scripts', 'tagged-glossary.mjs')}
+    - ${join(ROOT, 'scripts', 'book-index.mjs')}
+  toc:
+    - file: home.md
+    - file: second.md
+    - file: first.md
+    - file: term-index.md
+    - file: glossary.md
+site:
+  title: Fixture
+`,
+  'home.md': `---
+title: Home
+label: page-home
+---
+Nothing here.
+`,
+  'glossary.md': `---
+title: Glossary
+label: page-glossary
+---
+:::{glossary}
+Alpha two {tags}\`a\`
+: First.
+
+Beta {tags}\`a\`
+: After {term}\`Alpha two\`.
+
+Beta in Lean {tags}\`a\`
+: A foundation's own.
+
+Gamma {tags}\`a\`
+: In no box.
+:::
+`,
+  'second.md': `---
+title: Second, a page
+label: page-second
+---
+An introduction. {topics}\`Beta\`
+
+A use of {term}\`alphas <Alpha two>\` and {term}\`Gamma\`.
+
+${box('def-beta', 'beta')}
+## The goal {topics}\`Alpha two; use of, Beta\`
+
+(theorem-named)=
+::::{prf:theorem} A result on $\\mathbb N$ {topics}\`alpha two, Named result\`
+:enumerated: false
+Text.
+::::
+
+## Not tagged
+
+Text.
+`,
+  'first.md': `---
+title: First
+label: page-first
+---
+## The goal {topics}\`Beta\`
+
+${box('def-alpha-two', 'alpha two')}
+(section-by-hand)=
+## Another heading {topics}\`Alpha two\`
+
+Text.
+
+${box('def-beta-in-lean', 'beta in lean')}`,
+  'term-index.md': `---
+title: Index
+label: page-index
+---
+\`\`\`{show-index}
+\`\`\`
+`,
+};
+
+/** Build INDEX_FIXTURE with MyST and check its links, labels and index. */
+async function checkBookIndex() {
+  await withFixture('book-index', INDEX_FIXTURE, 'term-index', ({ tree, output }) => {
+    const second = walk(tree('second'));
+    const first = walk(tree('first'));
+    const goes = (n) => `${textOf(n)} → ${n.url || ''}#${n.html_id}`;
+    const same = (name, got, want) => record(`book-index: ${name}`, JSON.stringify(got) === JSON.stringify(want),
+      JSON.stringify(got) === JSON.stringify(want) ? '' : `got ${got.join(' | ') || 'nothing'}`);
+
+    // The second link is in the definition the box copies from the glossary.
+    same('{term} links lead to the term\'s box, or to the glossary if it has none',
+      second.filter((n) => n.type === 'crossReference').map(goes),
+      ['alphas → /first#def-alpha-two', 'Gamma → /glossary#term-gamma', 'Alpha two → /first#def-alpha-two']);
+    same('a box\'s label is on the bare definition, so previews leave out the box',
+      [...second, ...first].filter((n) => n.html_id?.startsWith('def-') && n.type !== 'crossReference').map((n) => `${n.type} ${n.html_id}`),
+      ['definitionList def-beta', 'definitionList def-alpha-two', 'definitionList def-beta-in-lean']);
+
+    const labels = [...second, ...first].filter((n) => ['heading', 'proof'].includes(n.type) || n.identifier?.startsWith('intro-'))
+      .map((n) => `${n.identifier}${n.html_id === n.identifier ? '' : ` at #${n.html_id}`}: ${textOf(n.type === 'proof' ? n.children[0] : n)}`);
+    same('headings and tagged introductions get labels, which are their anchors, and topics never show', labels, [
+      'intro-second: An introduction.', 'section-second-the-goal: The goal', 'theorem-named: A result on \\mathbb N', 'section-second-not-tagged: Not tagged',
+      'section-first-the-goal: The goal', 'section-by-hand: Another heading']);
+
+    // Each letter, then each topic: its places by page, in the order of the TOC, but the page
+    // with the definition first, and the definition first on it.
+    const index = walk(tree('term-index'));
+    const list = index.find((n) => n.type === 'definitionList') || { children: [] };
+    const lines = list.children.flatMap((n) => (n.type === 'definitionTerm' ? [textOf(n)]
+      : walk(n).filter((i) => i.type === 'listItem').map((i) => i.children.filter((c) => c.type !== 'list').map(textOf).join('').trim())));
+    same('the index lists each topic with its places by page, the definition first', lines, [
+      'A', 'Alpha two: First (definition, Another heading); Second, a page (A result on \\mathbb N)', 'use of: Second, a page (The goal)',
+      'B', 'Beta: Second, a page (definition, introduction, The goal); First (The goal)', 'in Lean: First (definition)',
+      'Beta in Lean: First (definition)',
+      'N', 'Named result: Second, a page (A result on \\mathbb N)']);
+    const links = index.filter((n) => n.type === 'crossReference').map((n) => `${n.url}#${n.html_id}`);
+    same('each place in the index links to its label', links, [
+      '/first#def-alpha-two', '/first#section-by-hand', '/second#theorem-named', '/second#section-second-the-goal',
+      '/second#def-beta', '/second#intro-second', '/second#section-second-the-goal', '/first#section-first-the-goal',
+      '/first#def-beta-in-lean', '/first#def-beta-in-lean',
+      '/second#theorem-named']);
+    const math = index.filter((n) => n.type === 'crossReference').flatMap((n) => walk(n)).filter((n) => n.type === 'inlineMath');
+    same('math in a title is math in the index', math.map((n) => (n.html ? 'rendered' : 'not rendered')), ['rendered', 'rendered']);
+    const warnings = output.split('\n').filter((l) => /⚠|⛔/.test(l));
+    same('MyST builds it without warnings', warnings, []);
+  });
+}
+
+/** The links to anchors in a served page's content, and all its anchors, from its HTML. */
+async function anchorsOf(url) {
+  const html = await (await fetch(ORIGIN + url)).text();
+  const article = html.slice(html.indexOf('<article'), html.lastIndexOf('</article>'));
+  const all = (text, pattern) => [...new Set([...text.matchAll(pattern)].map(([, value]) => value))];
+  return { links: all(article, /<a\b[^>]*?\shref="([/#][^"]*#[^"]+|#[^"]+)"/g), ids: all(html, /\sid="([^"]+)"/g) };
+}
+
+/** As served: every link on a math page to an anchor finds it, term links reach boxes, a link's
+ *  preview leaves out the box, and the index lists every boxed term. */
+async function checkTermLinks(mode, tab, report) {
+  const seen = new Map();
+  for (const page of labeledPages().filter((p) => bookOf_(p) === 'math')) seen.set(urlOf(page), await anchorsOf(urlOf(page)));
+  const boxes = definitionBoxes();
+  const byTerm = new Map(boxes.map((b) => [`term-${b.term.replace(/[^a-z0-9]+/g, '-')}`, b]));
+  const lost = new Set();
+  const toGlossary = new Set();
+  let count = 0;
+  for (const [page, { links }] of seen) {
+    for (const href of links) {
+      const [path, id] = href.split('#');
+      const target = path.replace(/\/$/, '') || page;
+      if (!seen.has(target)) continue;
+      count++;
+      if (!seen.get(target).ids.includes(decodeURIComponent(id))) lost.add(`${page} → ${href}`);
+      if (byTerm.has(id)) toGlossary.add(`${page} → ${href}`);
+    }
+  }
+  report(`${mode}: every math link to a label finds it on the page it leads to`, count > 0 && !lost.size,
+    cap([...lost], 6) || `${count} links`);
+  report(`${mode}: a {term} link leads to the term's box, not the glossary`, count > 0 && !toGlossary.size,
+    cap([...toGlossary], 6));
+
+  // Hover over a link to a box: the preview is the term and its definition, without the box.
+  const from = boxes.find((b) => b.page === 'sites/math/linalg/definite.md') || boxes[0];
+  await tab.goto(ORIGIN + urlOf(from.page));
+  const at = await tab.eval(`(() => {
+    const link = [...document.querySelectorAll('article p a[href*="#def-"]')].find((a) => !a.getAttribute('href').startsWith('#') && a.checkVisibility());
+    if (!link) return null;
+    link.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const r = link.getClientRects()[0];
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  })()`);
+  let card = null;
+  if (at) {
+    await tab.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x - 1, y: at.y });
+    await tab.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...at });
+    await tab.waitFor(`document.querySelector('.hover-card-content dt')`, 10000);
+    card = await tab.eval(`(() => {
+      const card = document.querySelector('.hover-card-content');
+      return card && { term: card.querySelector('dt')?.textContent, definition: !!card.querySelector('dd')?.textContent, box: !!card.querySelector('.myst-admonition') };
+    })()`);
+  }
+  report(`${mode}: a term link's preview is the bare term and definition`, !!card?.term && card.definition && !card.box, JSON.stringify(card));
+
+  const index = [...seen.keys()].find((page) => page.endsWith('/term-index'));
+  const listed = new Set(index ? seen.get(index).links.map((href) => href.split('#')[1]) : []);
+  const missing = boxes.filter((b) => !listed.has(b.label)).map((b) => b.term);
+  report(`${mode}: the index links to every definition box`, !!index && !missing.length, index ? cap(missing, 8, ', ') || `${boxes.length} boxes` : 'no index page');
+}
 // --------------------------------------------------------------------- main
 
 async function main() {
@@ -1830,10 +2152,13 @@ async function main() {
   checkLeanMarkers();
   checkDefinitionEmbeds();
   checkGlossaryTags();
+  checkDefinitionBoxes();
+  checkTopics();
   checkSepArticles();
   checkWikipediaArticles();
   if (modes.length === 1 && modes[0] === 'files') return;
   await checkTaggedGlossary();
+  await checkBookIndex();
 
   const busy = await busyPorts();
   if (busy.length) throw new Error(`Port(s) ${busy.join(', ')} in use. Stop make dev / make serve first.`);
