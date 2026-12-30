@@ -363,7 +363,7 @@ export class StillDetector {
 const ease = (dt, tau) => (dt > 0 ? 1 - Math.exp(-dt / tau) : 0);
 
 /** Double-integrated linear acceleration, held in check by velocity damping, zero-velocity
- *  updates and a slow return to the centre. */
+ *  updates and a slow return to the center. */
 export class PositionEstimator {
   constructor() { this.reset(); }
   reset() {

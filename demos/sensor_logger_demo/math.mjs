@@ -2,7 +2,7 @@
 //
 // Hamilton quaternions [w, x, y, z]; q rotates body -> world, so v_world = R(q) v_body. The
 // world frame is ENU: x east, y north, z up. The phone (body) frame is Sensor Logger's
-// standardised one: x right, y towards the top edge, z out of the screen.
+// standardized one: x right, y toward the top edge, z out of the screen.
 
 export const G0 = 9.80665;
 const SQ12 = Math.SQRT1_2;

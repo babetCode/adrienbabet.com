@@ -28,7 +28,7 @@ function gaussian(seed) {
   return () => Math.sqrt(-2 * Math.log(1 - uniform())) * Math.cos(2 * Math.PI * uniform());
 }
 
-// Where the phone is at time t, as [orientation, position in metres].
+// Where the phone is at time t, as [orientation, position in meters].
 const MOTIONS = {
   /** 7 s of waving, then 2 s held still. */
   normal(t) {

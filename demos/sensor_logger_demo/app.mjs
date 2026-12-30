@@ -278,7 +278,7 @@ function initControls() {
   for (const id of ['#help-close', '#help-x']) on(id, 'click', () => $('#dlg-help').close());
 
   on('#btn-zero', 'click', () => engine.zeroHeading());
-  on('#btn-recentre', 'click', () => engine.resetPosition());
+  on('#btn-recenter', 'click', () => engine.resetPosition());
   on('#btn-view', 'click', () => scene?.resetView());
   on('#btn-restart', 'click', () => engine.resetOrientation());
   for (const r of $$('input[name=mode]')) r.addEventListener('change', () => engine.setMode(r.value));

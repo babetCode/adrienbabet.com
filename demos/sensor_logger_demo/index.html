@@ -62,7 +62,7 @@
       </div>
       <div class="view-actions">
         <button type="button" class="btn small" id="btn-zero" title="Turn the view so the phone faces into the screen">Zero heading</button>
-        <button type="button" class="btn small" id="btn-recentre">Re-centre</button>
+        <button type="button" class="btn small" id="btn-recenter">Re-center</button>
         <button type="button" class="btn small" id="btn-view">Reset view</button>
       </div>
       <section class="card" id="card-start" hidden>
@@ -122,7 +122,7 @@
         <div class="seg" id="seg-filter"></div>
       </fieldset>
       <p class="filter-desc" id="filter-desc"></p>
-      <div class="btn-row"><button type="button" class="btn small" id="btn-restart" title="Re-initialise the orientation from the current accelerometer and magnetometer readings">Restart filter</button></div>
+      <div class="btn-row"><button type="button" class="btn small" id="btn-restart" title="Re-initialize the orientation from the current accelerometer and magnetometer readings">Restart filter</button></div>
     </section>
 
     <details class="panel" open>
@@ -229,7 +229,7 @@
     <h3>Where the data goes</h3>
     <p>From the phone to this page, encrypted, and nowhere else: nothing is recorded or uploaded. The public <a href="https://peerjs.com" target="_blank" rel="noopener">PeerJS</a> server introduces the two devices to each other. If the network won't let them connect directly, a PeerJS relay passes the encrypted stream along.</p>
     <h3>About the position</h3>
-    <p>An IMU has no absolute position reference: integrating acceleration twice turns tiny errors into drift within seconds. The model follows quick movements, then velocity damping and the return to centre pull it back. Tune both under Position.</p>
+    <p>An IMU has no absolute position reference: integrating acceleration twice turns tiny errors into drift within seconds. The model follows quick movements, then velocity damping and the return to center pull it back. Tune both under Position.</p>
     <h3>Moving the view</h3>
     <p>Drag to orbit, right-drag or Shift-drag to pan, scroll to zoom, double-click to reset. Zero heading turns the scene so the phone faces into the screen.</p>
   </div>

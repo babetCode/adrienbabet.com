@@ -59,8 +59,8 @@ export const PARAMS = {
     { name: 'gain', label: 'Motion scale', default: 1, min: 0.1, max: 5, step: 0.1, unit: '×',
       help: 'Multiplies the displayed translation (1 = true size).' },
     { name: 'vel_tau', label: 'Velocity damping', default: 0.6, min: 0.05, max: 10, step: 0.05, unit: 's', log: true,
-      help: 'Velocity decays to zero with this time constant; the main defence against drift.' },
-    { name: 'pos_tau', label: 'Return to centre', default: 1.5, min: 0, max: 30, step: 0.1, unit: 's',
+      help: 'Velocity decays to zero with this time constant; the main defense against drift.' },
+    { name: 'pos_tau', label: 'Return to center', default: 1.5, min: 0, max: 30, step: 0.1, unit: 's',
       help: 'Position eases back to the origin with this time constant. 0 turns it off.' },
     { name: 'deadband', label: 'Accel deadband', default: 0.12, min: 0, max: 1, step: 0.01, unit: 'm/s²',
       help: 'Linear accelerations smaller than this are ignored.' },
@@ -75,7 +75,7 @@ export const PARAMS = {
     { name: 'still_time', label: 'Still time', default: 0.2, min: 0.02, max: 2, step: 0.01, unit: 's',
       help: 'How long both thresholds must hold before the phone counts as still.' },
     { name: 'max_range', label: 'Range limit', default: 0.8, min: 0.1, max: 5, step: 0.1, unit: 'm',
-      help: 'The model never wanders further than this from the centre.' },
+      help: 'The model never wanders further than this from the center.' },
   ],
   calibration: [
     { name: 'learn_gyro', label: 'Refine gyro bias when resting', default: true, kind: 'bool',
@@ -93,7 +93,7 @@ export const FILTER_INFO = [
   { key: 'madgwick', title: 'Madgwick', short: 'Gradient descent',
     description: 'Gradient-descent fusion (Madgwick 2010): one gain, cheap, popular on microcontrollers.' },
   { key: 'ekf', title: 'EKF', short: 'Extended Kalman',
-    description: 'Error-state extended Kalman filter: orientation plus gyro bias, linearised corrections.' },
+    description: 'Error-state extended Kalman filter: orientation plus gyro bias, linearized corrections.' },
   { key: 'ukf', title: 'UKF', short: 'Unscented Kalman',
     description: 'Unscented Kalman filter on the same error state; sigma points instead of Jacobians.' },
 ];

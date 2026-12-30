@@ -85,7 +85,7 @@ export function fitSphere(points) {
 }
 /** Least-squares ellipsoid with its axes along x, y and z: { center, scale, radius, residual }, or null. */
 function fitEllipsoid(points) {
-  // Solve around a rough centre, so the origin lies inside the ellipsoid: a phone's
+  // Solve around a rough center, so the origin lies inside the ellipsoid: a phone's
   // hard-iron offset is often larger than Earth's field itself.
   const rough = fitSphere(points)?.center ?? centroid(points);
   const s = leastSquares(points.map((p) => { const [x, y, z] = sub(p, rough); return [x * x, y * y, z * z, x, y, z]; }),
