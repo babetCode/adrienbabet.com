@@ -30,12 +30,14 @@ sites/
   math/             → /math/
   kinesiology/      → /kinesiology/
   snowboarding/     → /snowboarding/
+  demos/            → /demos/              A dropdown in the navbar. No glossary page.
 static/             Images, PDFs, sounds, favicons, msu-menu page
   css/styles.css    Site-wide CSS (shared by every book)
   widgets/          Interactive figures (MyST anywidgets), one folder per widget
   data/             Data files pages fetch at runtime, served at /data/
-demos/              Interactive pages outside MyST. `DEMOS` in scripts/build.py lists the published ones.
-  sensor_logger_demo/  → /demos/sensor-logger/  Follows a phone's motion live, in the browser
+demos/              Bigger interactive programs. `DEMOS` in scripts/build.py lists the published ones.
+  sensor_logger_demo/  Follows a phone's motion live. `widget.mjs` puts it in the page
+                    sites/demos/sensor-logger-demo.md; the rest is served at /demos/sensor-logger/
   phyphox_demo.py   The same for phyphox. Runs on your own computer, not on the site.
 scripts/
   build.py          Builds every book and assembles _site/
@@ -337,6 +339,14 @@ Commas separate topics, and `topic; subtopic` puts the place under a subtopic. N
 6. Run `make check`.
 
 To remove a book, delete its folder, its line in `BOOKS` and its lines in `styles.css`.
+
+## Adding a demo
+
+Demos are the pages of the `demos` book. The navbar shows that book as a dropdown.
+
+1. Create `sites/demos/<name>-demo.md` and add it to the TOC, as for any page (see "Writing a new page"), and to the list in `sites/demos/index.md`. If the demo is a widget made of several modules, see `demos/sensor_logger_demo/` for how to arrange it.
+2. Add `("<name>-demo", "<Menu Title>")` to the `DEMO_PAGES` list in `scripts/build.py`. The list's order is the dropdown's order.
+3. Restart `make dev`, which writes the navbar when it starts.
 
 ## Styling
 

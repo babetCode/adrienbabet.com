@@ -1,6 +1,8 @@
 // Live strip charts of the raw sensor streams and the estimated attitude.
 import { clamp } from './math.mjs';
-import { $, app, C, decimalsOf, el, fmtNum, FONT, MONO, niceStep, O3, RAD, view, Z3 } from './ui.mjs';
+import { $, app, C, decimalsOf, el, fmtNum, FONT, niceStep, O3, RAD, view, Z3 } from './ui.mjs';
+
+const AXES = ['x', 'y', 'z']; // each chart's three lines take the phone axes' colors
 
 class StripChart {
   constructor(host, o) {
@@ -13,7 +15,7 @@ class StripChart {
     this.legend = el('ul', {class: 'legend'});
     this.vals = o.names.map((nm, i) => {
       const val = el('span', {class: 'lg-val'}, '—');
-      this.legend.append(el('li', null, el('span', {class: 'key', style: `--c:${o.colors[i]}`}), nm, val));
+      this.legend.append(el('li', null, el('span', {class: 'key', style: `--c:var(--axis-${AXES[i]})`}), nm, val));
       return val;
     });
     this.box = el('div', {class: 'chart-canvas'});
@@ -65,7 +67,7 @@ class StripChart {
     const dec = tf && tf.dec != null ? tf.dec : this.o.dec;
     const t1 = tEnd != null ? tEnd : this.latest();
     if (t1 == null || this.n === 0) {
-      ctx.fillStyle = C.ink3; ctx.font = `12px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = C.ink3; ctx.font = `14px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('Waiting for data', L + pw / 2, T + ph / 2);
       return;
     }
@@ -93,20 +95,20 @@ class StripChart {
     const X = t => L + (t - t0) / win * pw;
     const Y = v => T + (hi - v) / (hi - lo) * ph;
     ctx.lineWidth = 1;
-    ctx.font = `10.5px ${MONO}`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.ink2;
+    ctx.font = `12px ${FONT}`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.ink2;
     const step = this.o.fixedStep || niceStep((hi - lo) / 4);
     const td = decimalsOf(step);
     for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-6; v += step) {
       const y = Math.round(Y(v)) + 0.5;
-      ctx.strokeStyle = Math.abs(v) < step * 1e-6 ? C.axis : C.grid;
+      ctx.strokeStyle = Math.abs(v) < step * 1e-6 ? C.ink3 : C.line;
       ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke();
       ctx.fillText(fmtNum(v, td), L - 6, y);
     }
     const xs = win <= 6 ? 1 : win <= 12 ? 2 : 5;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.font = `10.5px ${FONT}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.font = `12px ${FONT}`;
     for (let s = 0; s <= win + 1e-9; s += xs) {
       const x = Math.round(X(t1 - s)) + 0.5;
-      ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, T + ph); ctx.stroke();
+      ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, T + ph); ctx.stroke();
       ctx.fillText(s === 0 ? 'now' : `−${s} s`, x, T + ph + 5);
     }
     ctx.save();
@@ -114,7 +116,7 @@ class StripChart {
     ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     const dense = (k1 - k0) > pw * 2.5;
     for (let s = 0; s < 3 && k1 >= k0; s++) {
-      ctx.strokeStyle = this.o.colors[s];
+      ctx.strokeStyle = C[AXES[s]];
       ctx.beginPath();
       let started = false, prev = null, colX = null, fV = 0, mn = 0, mx = 0, lV = 0;
       const flush = () => {
@@ -139,13 +141,13 @@ class StripChart {
     ctx.restore();
     const dot = (x, y, color) => {
       ctx.beginPath(); ctx.arc(x, y, 4, 0, 2 * Math.PI); ctx.fillStyle = color; ctx.fill();
-      ctx.lineWidth = 2; ctx.strokeStyle = C.surface; ctx.stroke();
+      ctx.lineWidth = 2; ctx.strokeStyle = C.bg; ctx.stroke();
     };
     const last = this.at(Math.max(k0, k1));
     const ends = [0, 1, 2].map(s => ({s, x: X(this.t[last]), y: Y(val(s, last))})).filter(e => e.y >= T - 1 && e.y <= T + ph + 1);
-    for (const e of ends) dot(e.x, e.y, this.o.colors[e.s]);
+    for (const e of ends) dot(e.x, e.y, C[AXES[e.s]]);
     ends.sort((a, b) => a.y - b.y);
-    ctx.font = `11px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.ink2;
+    ctx.font = `13px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.ink2;
     ends.forEach((e, j) => {
       const crowded = (j > 0 && e.y - ends[j - 1].y < 11) || (j < ends.length - 1 && ends[j + 1].y - e.y < 11);
       if (!crowded) ctx.fillText(this.o.short[e.s], e.x + 8, e.y);
@@ -162,7 +164,7 @@ class StripChart {
       ctx.strokeStyle = C.ink3; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, T + ph); ctx.stroke();
       const vals = [0, 1, 2].map(s => val(s, i));
-      vals.forEach((v, s) => dot(x, Y(v), this.o.colors[s]));
+      vals.forEach((v, s) => dot(x, Y(v), C[AXES[s]]));
       this.showTip(x, vals, t1 - this.t[i], dec);
       this.setValsDec(vals, dec);
     } else {
@@ -177,7 +179,7 @@ class StripChart {
       this.tip.append(this.tipTime);
       this.tipRows = this.o.names.map((nm, s) => {
         const b = el('b');
-        this.tip.append(el('div', {class: 'tip-row'}, el('span', {class: 'key', style: `--c:${this.o.colors[s]}`}), b, el('span', null, nm)));
+        this.tip.append(el('div', {class: 'tip-row'}, el('span', {class: 'key', style: `--c:var(--axis-${AXES[s]})`}), b, el('span', null, nm)));
         return b;
       });
     }
@@ -194,12 +196,13 @@ class StripChart {
 export const plots = {
   charts: null, paused: false, pauseT: null,
   init() {
-    const host = $('#plots-grid'), xyz = [C.x, C.y, C.z];
+    const host = $('#plots-grid');
+    this.paused = false;
     this.charts = {
-      acc: new StripChart(host, {title: 'Accelerometer', unit: 'm/s²', names: ['x', 'y', 'z'], short: ['x', 'y', 'z'], colors: xyz, dec: 2, minSpan: 0.5}),
-      gyr: new StripChart(host, {title: 'Gyroscope', unit: 'rad/s', names: ['x', 'y', 'z'], short: ['x', 'y', 'z'], colors: xyz, dec: 3, minSpan: 0.06}),
-      mag: new StripChart(host, {title: 'Magnetometer', unit: 'µT', names: ['x', 'y', 'z'], short: ['x', 'y', 'z'], colors: xyz, dec: 1, minSpan: 6}),
-      att: new StripChart(host, {title: 'Estimated attitude', unit: 'degrees', names: ['Pitch', 'Roll', 'Yaw'], short: ['P', 'R', 'Y'], colors: xyz, dec: 1, fixed: [-180, 180], fixedStep: 90, wrap: true}),
+      acc: new StripChart(host, {title: 'Accelerometer', unit: 'm/s²', names: AXES, short: AXES, dec: 2, minSpan: 0.5}),
+      gyr: new StripChart(host, {title: 'Gyroscope', unit: 'rad/s', names: AXES, short: AXES, dec: 3, minSpan: 0.06}),
+      mag: new StripChart(host, {title: 'Magnetometer', unit: 'µT', names: AXES, short: AXES, dec: 1, minSpan: 6}),
+      att: new StripChart(host, {title: 'Estimated attitude', unit: 'degrees', names: ['Pitch', 'Roll', 'Yaw'], short: ['P', 'R', 'Y'], dec: 1, fixed: [-180, 180], fixedStep: 90, wrap: true}),
     };
     this.units();
   },

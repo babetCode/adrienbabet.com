@@ -1,26 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Phone pose from Sensor Logger</title>
-<meta name="description" content="Stream your phone’s motion sensors to this page and watch four orientation filters, from complementary to unscented Kalman, follow it live in 3D.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=B612+Mono:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css">
-<script type="module" src="app.mjs"></script>
-</head>
-<body>
+// The demo's HTML. app.mjs fills it in and responds to its controls.
+export default `
 <div class="app">
   <header class="topbar">
-    <div class="brand">
-      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#d0a650" stroke-width="1.6">
-        <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="10" ry="4.2"/><ellipse cx="12" cy="12" rx="4.2" ry="10"/>
-        <rect x="9.6" y="7.2" width="4.8" height="9.6" rx="1.2" fill="#ece6d6" stroke="none"/>
-      </svg>
-      <span class="brand-name">Phone pose</span>
-    </div>
+    <h1>Phone pose</h1>
     <div class="connect">
       <button type="button" class="btn primary" id="btn-connect">Connect phone</button>
       <button type="button" class="btn" id="btn-pause" hidden>Pause</button>
@@ -36,7 +18,7 @@
     </div>
   </header>
 
-  <main class="stage">
+  <div class="stage">
     <div class="viewport" id="viewport">
       <canvas id="scene" tabindex="0" aria-label="3D view of the phone. Drag to orbit, right-drag to pan, scroll to zoom, double-click to reset the view."></canvas>
       <div class="scene-fallback" id="scene-fallback" hidden>
@@ -44,9 +26,9 @@
       </div>
       <div class="hud" aria-label="Current estimate">
         <div class="readouts">
-          <div class="read"><span class="read-label"><i style="--c:var(--x)"></i>Pitch</span><span class="read-val" id="r-pitch">—</span></div>
-          <div class="read"><span class="read-label"><i style="--c:var(--y)"></i>Roll</span><span class="read-val" id="r-roll">—</span></div>
-          <div class="read"><span class="read-label"><i style="--c:var(--z)"></i>Yaw</span><span class="read-val" id="r-yaw">—</span></div>
+          <div class="read"><span class="read-label"><i style="--c:var(--axis-x)"></i>Pitch</span><span class="read-val" id="r-pitch">—</span></div>
+          <div class="read"><span class="read-label"><i style="--c:var(--axis-y)"></i>Roll</span><span class="read-val" id="r-roll">—</span></div>
+          <div class="read"><span class="read-label"><i style="--c:var(--axis-z)"></i>Yaw</span><span class="read-val" id="r-yaw">—</span></div>
         </div>
         <div class="readouts pos">
           <div class="read"><span class="read-label">x, cm</span><span class="read-val" id="r-px">—</span></div>
@@ -67,7 +49,7 @@
       </div>
       <section class="card" id="card-start" hidden>
         <h2>Hold a phone, see it here</h2>
-        <p>This page follows your phone in 3D from its motion sensors alone. The free app <a href="https://www.tszheichoi.com/sensorlogger" target="_blank" rel="noopener">Sensor Logger</a>, for iPhone and Android, streams them straight to this page.</p>
+        <p>This demo follows your phone in 3D from its motion sensors alone. The free app <a href="https://www.tszheichoi.com/sensorlogger" target="_blank" rel="noopener">Sensor Logger</a>, for iPhone and Android, streams them straight to this page.</p>
         <p class="small-screen">Open this page on a computer or tablet. The phone only streams while Sensor Logger is on its screen.</p>
         <div class="btn-row">
           <button type="button" class="btn primary" id="card-connect">Connect phone</button>
@@ -95,17 +77,17 @@
     <section class="plots" id="plots" hidden aria-label="Live sensor plots">
       <div class="plots-bar">
         <h2>Sensor streams</h2>
-        <fieldset class="field" style="margin:0">
+        <fieldset class="field inline">
           <legend class="visually-hidden">Time window</legend>
-          <div class="seg" id="seg-win" style="grid-template-columns:repeat(4,auto)"></div>
+          <div class="seg four" id="seg-win"></div>
         </fieldset>
-        <label class="switch"><input type="checkbox" id="opt-calibrated"><span class="switch-ui" aria-hidden="true"></span>Calibrated values</label>
-        <label class="switch"><input type="checkbox" id="opt-deg"><span class="switch-ui" aria-hidden="true"></span>Gyro in °/s</label>
+        <label class="switch"><input type="checkbox" id="opt-calibrated">Calibrated values</label>
+        <label class="switch"><input type="checkbox" id="opt-deg">Gyro in °/s</label>
         <button type="button" class="btn small" id="btn-plot-pause" aria-pressed="false">Pause</button>
       </div>
       <div class="plots-grid" id="plots-grid"></div>
     </section>
-  </main>
+  </div>
 
   <aside class="rail" aria-label="Settings">
     <section class="panel">
@@ -151,11 +133,11 @@
     <details class="panel">
       <summary><h2>View</h2></summary>
       <div class="view-opts">
-        <label class="switch"><input type="checkbox" data-view="axes"><span class="switch-ui" aria-hidden="true"></span>Phone axes</label>
-        <label class="switch"><input type="checkbox" data-view="trail"><span class="switch-ui" aria-hidden="true"></span>Motion trail</label>
-        <label class="switch"><input type="checkbox" data-view="ghost"><span class="switch-ui" aria-hidden="true"></span>Reference phone (demo truth, or the phone's own estimate)</label>
-        <label class="switch"><input type="checkbox" data-view="compass"><span class="switch-ui" aria-hidden="true"></span>Compass floor</label>
-        <label class="switch"><input type="checkbox" data-view="follow"><span class="switch-ui" aria-hidden="true"></span>Camera follows the phone</label>
+        <label class="switch"><input type="checkbox" data-view="axes">Phone axes</label>
+        <label class="switch"><input type="checkbox" data-view="trail">Motion trail</label>
+        <label class="switch"><input type="checkbox" data-view="ghost">Reference phone (demo truth, or the phone's own estimate)</label>
+        <label class="switch"><input type="checkbox" data-view="compass">Compass floor</label>
+        <label class="switch"><input type="checkbox" data-view="follow">Camera follows the phone</label>
         <div class="param">
           <div class="param-head"><label for="opt-smooth">Display smoothing</label><input class="num" id="opt-smooth-num" type="number" min="0" max="300" step="5" aria-label="Display smoothing in milliseconds"><span class="unit">ms</span></div>
           <input type="range" id="opt-smooth" min="0" max="300" step="5">
@@ -166,7 +148,7 @@
 
     <section class="panel">
       <h2>Filter health</h2>
-      <dl class="stats" style="margin-top:8px">
+      <dl class="stats">
         <dt>Sample rates</dt><dd id="s-rates">—</dd>
         <dt>Round trip</dt><dd id="s-rtt">—</dd>
         <dt>Late samples</dt><dd id="s-late">—</dd>
@@ -196,7 +178,7 @@
         <div class="step-num" aria-hidden="true">2</div>
         <div>
           <h3>Turn it every way</h3>
-          <p>Pick the phone up and slowly turn it through every orientation for about 15 seconds: flip it over, roll it, spin it. Stay away from laptops, magnets and metal. This measures the magnetometer's offset, for <span style="white-space:nowrap">9-axis</span>.</p>
+          <p>Pick the phone up and slowly turn it through every orientation for about 15 seconds: flip it over, roll it, spin it. Stay away from laptops, magnets and metal. This measures the magnetometer's offset, for 9-axis.</p>
           <div class="meter" role="progressbar" aria-label="Magnetometer coverage" aria-valuemin="0" aria-valuemax="100" id="m-mag"><div class="meter-fill"></div></div>
           <p class="step-msg" id="msg-mag"></p>
           <dl class="results" id="res-mag"></dl>
@@ -237,5 +219,4 @@
 </dialog>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
-</body>
-</html>
+`;

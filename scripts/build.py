@@ -38,8 +38,14 @@ BOOKS = [
     ("kinesiology", "Kinesiology"),
     ("math", "Math"),
     ("snowboarding", "Snowboarding"),
+    ("demos", "Demos"),
 ]
-# Interactive pages served as they are, outside MyST: /demos/<name>/ -> folder
+# (page in sites/demos/, title): the navbar shows that book as a dropdown of these, in this order
+DEMO_PAGES = [
+    ("sensor-logger-demo", "Phone pose"),
+    ("chimera-voice-demo", "Chimera voice"),
+]
+# Modules that a page's widget imports, served as they are: /demos/<name>/ -> folder
 DEMOS = {
     "sensor-logger": ROOT / "demos" / "sensor_logger_demo",
 }
@@ -71,7 +77,13 @@ def write_nav(url: str) -> None:
         "  nav:",
     ]
     for folder, title in BOOKS:
-        lines += [f"    - title: {title}", f"      url: {url}/{folder}/"]
+        lines += [f"    - title: {title}"]
+        if folder == "demos":
+            lines += ["      children:"]
+            for page, page_title in DEMO_PAGES:
+                lines += [f"        - title: {page_title}", f"          url: {url}/{folder}/{page}/"]
+        else:
+            lines += [f"      url: {url}/{folder}/"]
     (ROOT / "shared" / "site-url.yml").write_text("\n".join(lines) + "\n")
 
 

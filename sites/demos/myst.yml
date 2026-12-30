@@ -1,0 +1,12 @@
+version: 1
+extends:
+  - ../../shared/base.yml
+  - ../../shared/site-url.yml
+project:
+  title: Demos
+  toc:
+    - file: index.md
+    - file: sensor-logger-demo.md
+    - file: chimera-voice-demo.md
+site:
+  title: Demos

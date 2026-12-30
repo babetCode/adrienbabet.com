@@ -430,7 +430,8 @@ async function checkPages(mode, tabs, alongside) {
 
   // Home first: its navbar says which books there are. Then the books, side by side.
   recordLoad('/', await load(tab, '/'));
-  const books = ['/', ...linksIn.get('/').navbar.map((href) => new URL(href).pathname).filter((p) => p !== '/')];
+  const demos = await openDemos(tab, '/');
+  const books = [...new Set(['/', ...linksIn.get('/').navbar.map((href) => new URL(href).pathname), ...demos.map((page) => `/${page.split('/')[1]}/`)])];
   record(`${mode}: navbar lists the books`, books.length > 1, books.slice(1).join(' '));
   const loaded = await onTabs(tabs, books.slice(1), load);
   books.slice(1).forEach((book, i) => recordLoad(book, loaded[i]));
@@ -605,11 +606,82 @@ const NAV_MARKED = `(() => {
   const marked = (selector, test) => [...document.querySelectorAll(selector)]
     .filter((a) => a.href.startsWith(${JSON.stringify(ORIGIN + '/')}) && test(getComputedStyle(a)))
     .map((a) => new URL(a.href).pathname);
+  // The demos book is a dropdown: its name isn't a link to the book.
+  const demos = (selector, test) => [...document.querySelectorAll(selector)].filter((e) => test(getComputedStyle(e))).map(() => '/demos/');
+  const underlined = (s) => s.borderBottomStyle !== 'none' && parseFloat(s.borderBottomWidth) > 0, bold = (s) => Number(s.fontWeight) >= 700;
   return {
-    top: marked('.myst-top-nav-item a', (s) => s.borderBottomStyle !== 'none' && parseFloat(s.borderBottomWidth) > 0),
-    drawer: marked('a.myst-primary-sidebar-item-short', (s) => Number(s.fontWeight) >= 700),
+    top: [...marked('.myst-top-nav-item a', underlined), ...demos('.myst-top-nav-dropdown button', underlined)],
+    drawer: [...marked('a.myst-primary-sidebar-item-short', bold), ...demos('.myst-primary-sidebar-item-title', bold)],
   };
 })()`;
+
+// ------------------------------------------------------------ the "Demos" dropdown
+
+const DEMO_ITEMS = `[...document.querySelectorAll('.myst-top-nav-dropdown-item')]`;
+async function press(tab, key, code) {
+  for (const type of ['keyDown', 'keyUp']) await tab.send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: code });
+}
+
+/** Open the navbar's "Demos" dropdown, on `page` if given; returns the paths it lists. */
+async function openDemos(tab, page) {
+  if (page) await tab.goto(ORIGIN + page);
+  await tab.eval(`document.querySelector('.myst-top-nav-dropdown button')?.focus()`);
+  await press(tab, 'ArrowDown', 40);
+  await tab.waitFor(`${DEMO_ITEMS}.length > 0`, 3000);
+  return (await tab.eval(`${DEMO_ITEMS}.map((a) => new URL(a.href).pathname)`)) || [];
+}
+
+/** The navbar's "Demos" dropdown must list every page of the demos book and lead to it from
+ *  any book, and show which item the arrow keys are on. On a phone, where the navbar is a list
+ *  in the sidebar drawer, a tap on the word "Demos" must open its list, not reload the page.
+ *  The demos must be in their own book's sidebar and on its landing page, and not in home's
+ *  sidebar. */
+async function checkDemosMenu(mode, tab, report, { books }) {
+  const demos = bookPages().filter((page) => bookOf_(page) === 'demos').map(urlOf).filter((url) => url !== '/demos').map((url) => `${url}/`);
+  const problems = [];
+  const from = books.find((book) => book !== '/');
+  const listed = await openDemos(tab, from);
+  for (const demo of demos) if (!listed.includes(demo)) problems.push(`${demo} is not listed`);
+  for (const page of listed) {
+    await openDemos(tab, from);
+    const result = await tab.click(ORIGIN + page);
+    if (!result.found || !result.settled) problems.push(`${page} ${result.found ? `led to ${result.state?.path}` : 'has no link'}`);
+    else problems.push(...pageProblems(result.state, tab, '/demos/').map((problem) => `${page}: ${problem}`));
+  }
+  await openDemos(tab, '/');
+  await press(tab, 'ArrowDown', 40);
+  await sleep(100);
+  const shades = (await tab.eval(`${DEMO_ITEMS}.map((a) => getComputedStyle(a).backgroundColor)`)) || [];
+  if (new Set(shades).size !== 2) problems.push('the item the arrow keys are on looks like the others');
+  report(`${mode}: the navbar's Demos dropdown leads to every demo`, listed.length > 0 && !problems.length, cap(problems, 4) || listed.join(' '));
+
+  const linksOn = async (page, part) => {
+    await tab.goto(ORIGIN + page);
+    return (await tab.eval(`[...document.querySelectorAll('${part} a')].map((a) => new URL(a.href).pathname.replace(/\\/$/, '') || '/')`)) || [];
+  };
+  const post = bookPages().filter((page) => bookOf_(page) === 'home').map(urlOf).find((url) => url !== '/');
+  const home = await linksOn(post, '.myst-toc'), own = await linksOn('/demos/', '.myst-toc'), landing = await linksOn('/demos/', 'article li');
+  const strays = home.filter((path) => /demo/.test(path));
+  const absent = demos.filter((demo) => ![own, landing].every((links) => links.includes(demo.replace(/\/$/, ''))));
+  report(`${mode}: the demos are in their own sidebar and landing page, not in home's sidebar`, home.length > 0 && !strays.length && !absent.length,
+    !home.length ? `${post} has no sidebar` : [...strays.map((path) => `home lists ${path}`), ...absent.map((path) => `/demos/ does not list ${path}`)].join('; '));
+
+  await tab.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
+  try {
+    await tab.goto(ORIGIN + '/');
+    await tab.eval(`window.samePage = true; document.querySelector('.myst-top-nav-menu-button')?.click()`);
+    const word = `[...document.querySelectorAll('.myst-primary-sidebar-item-title')].find((a) => a.textContent === 'Demos')`;
+    await tab.waitFor(`${word}?.getBoundingClientRect().left >= 0`, 3000);
+    const at = await tab.eval(`(() => { const r = ${word}?.getBoundingClientRect(); return r && { x: r.left + 20, y: r.top + r.height / 2 }; })()`);
+    for (const type of at ? ['mousePressed', 'mouseReleased'] : []) await tab.send('Input.dispatchMouseEvent', { type, ...at, button: 'left', clickCount: 1 });
+    await sleep(1000); // long enough for a reload to begin
+    const shown = await tab.eval(`window.samePage === true && [...document.querySelectorAll('.myst-primary-sidebar-item-link')].filter((a) => a.getBoundingClientRect().height > 0).length`);
+    report(`${mode}: tapping Demos in the menu on a phone lists the demos`, shown === listed.length && shown > 0,
+      at ? shown === false ? 'it reloaded the page' : `${shown} of ${listed.length} shown` : 'no Demos in the menu');
+  } finally {
+    await tab.send('Emulation.clearDeviceMetricsOverride');
+  }
+}
 
 // ------------------------------------------------------------ search box
 
@@ -685,6 +757,7 @@ async function checkContent(mode, tab, report, { pages, books }) {
     }
   }
   await checkSearchBox(mode, tab, report, { page: pages[0] });
+  await checkDemosMenu(mode, tab, report, { books });
   await checkTermLinks(mode, tab, report);
   report(`${mode}: links to page labels lead to those pages`, labelLinksSeen > 0 && labelProblems.length === 0,
     cap(labelProblems, 8) || `${labelLinksSeen} links`);
@@ -2181,7 +2254,7 @@ const STAND_IN_PEER = `(() => {
   let host;
   class Peer {
     constructor() { Object.assign(this, events()); this.open = true; host = this; setTimeout(() => this.emit('open', 'stand-in')); }
-    destroy() { this.open = false; }
+    destroy() { this.open = false; window.phoneLine?.close(); }
   }
   Object.defineProperty(window, 'peerjs', { get: () => ({ Peer }), set() {} });
   window.phoneHeard = [];
@@ -2204,34 +2277,79 @@ const STAND_IN_PEER = `(() => {
   };
 })()`;
 
-/** The published page: it must load from /demos/sensor-logger/, follow the simulated phone,
- *  and show a QR code that a phone can connect through. */
+/** The demo's page. Its widget gets the rest of the demo from /demos/sensor-logger/, fills the
+ *  window below the site's header, follows the simulated phone, and shows a QR code that a
+ *  phone can connect through. The theme makes the widget again when the reader switches to dark
+ *  mode: the demo must take the new colors, and not drop the phone or lose an open dialog.
+ *  Leaving the page must disconnect the phone, and coming back must start afresh. */
 async function checkDemoPage(mode, tab) {
-  const url = `${ORIGIN}/demos/sensor-logger`;
-  const text = (id) => tab.eval(`document.querySelector('${id}')?.textContent.trim()`);
-  const click = (id) => tab.eval(`document.querySelector('${id}')?.click()`);
+  const demo = `[...document.querySelectorAll('.myst-anywidget')].map((e) => e.shadowRoot).find((root) => root?.querySelector('#card-start'))`;
+  const find = (id) => `${demo}?.querySelector('${id}')`;
+  const text = (id) => tab.eval(`${find(id)}?.textContent.trim()`);
+  const click = (id) => tab.eval(`${find(id)}?.click()`);
   const { result } = await tab.send('Page.addScriptToEvaluateOnNewDocument', { source: STAND_IN_PEER });
-  await tab.goto(url); // without the last slash, as people type it
-  const ready = await tab.waitFor(`document.querySelector('#card-start')?.hidden === false`, 10000);
+  await tab.goto(`${ORIGIN}/demos/sensor-logger-demo`);
+  const ready = await tab.waitFor(`${find('#card-start')}?.hidden === false`, 10000);
   await click('#card-demo');
-  const streams = ready && await tab.waitFor(`/^Streaming at \\d+ Hz, demo$/.test(document.querySelector('#status-text').textContent) && /\\d/.test(document.querySelector('#r-pitch').textContent)`, 10000);
+  const streams = ready && await tab.waitFor(`/^Streaming at \\d+ Hz, demo$/.test(${find('#status-text')}.textContent) && /\\d/.test(${find('#r-pitch')}.textContent)`, 10000);
   // three.js sizes the canvas (300 pixels wide by default) once the 3D view is running.
-  const drawn = streams && await tab.waitFor(`document.querySelector('#scene').width > 300 && document.querySelector('#scene-fallback').hidden`, 10000);
+  const drawn = streams && await tab.waitFor(`${find('#scene')}.width > 300 && ${find('#scene-fallback')}.hidden`, 10000);
   record(`${mode}: the sensor demo loads and follows its simulated phone`, drawn && !tab.problems.length,
     cap([...(streams ? [] : [`status: ${await text('#status-text')}`]), ...(drawn || !streams ? [] : ['no 3D view']), ...new Set(tab.problems)], 3));
 
+  const box = await tab.eval(`(() => {
+    const app = ${find('.app')}?.getBoundingClientRect(), header = document.querySelector('.myst-top-nav')?.getBoundingClientRect();
+    return app && header && { app: [app.left, app.top, app.right, app.bottom].map(Math.round).join(' '), room: [0, header.bottom, innerWidth, innerHeight].map(Math.round).join(' '),
+      page: document.documentElement.scrollHeight - innerHeight };
+  })()`);
+  record(`${mode}: the sensor demo fills the window below the site's header`, !!box && box.app === box.room && box.page <= 0,
+    box ? `it is at ${box.app}, the room at ${box.room}, and the page scrolls ${box.page}px` : 'no demo or no header');
+
   await click('#btn-connect');
-  const code = await tab.waitFor(`document.querySelector('#qr')?.dataset.uri === 'sensorlogger://sandbox/stand-in' && document.querySelector('#qr').width > 100`, 15000);
+  const code = await tab.waitFor(`${find('#qr')}?.dataset.uri === 'sensorlogger://sandbox/stand-in' && ${find('#qr')}.width > 100`, 15000);
   await tab.eval('window.standPhone?.()');
-  const follows = code && await tab.waitFor(`document.querySelector('#r-pitch').textContent === '+30.0°' && /^Heading (0|360)°$/.test(document.querySelector('#chip-heading').textContent)`, 10000);
+  const follows = code && await tab.waitFor(`${find('#r-pitch')}.textContent === '+30.0°' && /^Heading (0|360)°$/.test(${find('#chip-heading')}.textContent)`, 10000);
   const asked = await tab.eval(`window.phoneHeard?.find((m) => m.type === 'start')?.sensors.join(' ')`);
+
+  await click('#btn-help');
+  const place = `${find('.app')}?.parentNode.parentNode`; // the element the theme made for the widget
+  await tab.eval(`window.demoPlace = ${place}; import('/demos/sensor-logger/ui.mjs').then((ui) => { window.demoColors = ui.C; }); 0`);
+  const switched = [];
+  for (const theme of ['dark', 'light']) {
+    await tab.eval(`document.querySelector('.myst-theme-button')?.click()`);
+    const ok = await tab.waitFor(`document.documentElement.classList.contains('dark') === ${theme === 'dark'} && ${place} !== window.demoPlace
+      && window.demoColors?.bg === getComputedStyle(document.documentElement).getPropertyValue('--myst-color-bg').trim()`, 5000);
+    await sleep(1500); // longer than the demo runs on without a page
+    const now = await tab.eval(`({ phone: window.phoneLine?.open, status: ${find('#status-text')}?.textContent, dialog: ${find('#dlg-help')}?.matches(':modal') })`);
+    if (!ok) switched.push(`${theme}: the widget or its colors stayed as they were`);
+    if (!now?.phone || !/^Streaming/.test(now.status)) switched.push(`${theme}: the phone was dropped (${now?.status})`);
+    if (!now?.dialog) switched.push(`${theme}: the open dialog was lost`);
+    await tab.eval(`window.demoPlace = ${place}; 0`);
+  }
+  await click('#help-close');
+  record(`${mode}: the sensor demo changes theme without dropping the phone`, !!follows && !switched.length, follows ? switched.join('; ') : 'no phone connected');
+
   await tab.eval('window.phoneLine?.close()');
-  const again = follows && await tab.waitFor(`!document.querySelector('#card-pair').hidden`, 5000);
+  const again = follows && await tab.waitFor(`!${find('#card-pair')}.hidden`, 5000);
   const problems = [
     ...(code ? [] : ['no QR code']), ...(follows || !code ? [] : [`asked for: ${asked}; pitch ${await text('#r-pitch')}, ${await text('#chip-heading')}, status ${await text('#status-text')}`]),
     ...(again || !follows ? [] : ['no QR code after the phone left']), ...new Set(tab.problems),
   ];
   record(`${mode}: a phone can connect to the sensor demo by QR code, and stream`, problems.length === 0, cap(problems, 3));
+
+  // Only `make dev` changes pages without a full load, which ends everything anyway.
+  if (mode === 'dev') {
+    await tab.eval('window.standPhone?.()');
+    const back = follows && await tab.waitFor(`/^Streaming/.test(${find('#status-text')}.textContent)`, 5000);
+    const other = (await openDemos(tab)).find((page) => !page.includes('sensor-logger'));
+    const left = await tab.click(ORIGIN + other);
+    const stopped = back && await tab.waitFor('window.phoneLine?.open === false', 5000);
+    await tab.eval('history.back()');
+    const fresh = await tab.waitFor(`${find('#card-start')}?.hidden === false && ${find('#status-text')}.textContent === 'Not connected'
+      && ${demo}.querySelectorAll('input[name=filter]').length === 4 && ${find('#scene')}.width > 300`, 10000);
+    record('dev: leaving the sensor demo disconnects the phone, and coming back starts afresh', !!(left.sameDocument && stopped && fresh) && !tab.problems.length,
+      cap([...(left.sameDocument ? [] : ['the link did not change pages in place']), ...(stopped ? [] : ['the phone stayed connected']), ...(fresh ? [] : ['no working demo on return']), ...new Set(tab.problems)], 3));
+  }
   await tab.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: result.identifier });
 }
 

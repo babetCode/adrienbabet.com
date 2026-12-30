@@ -1,6 +1,10 @@
-// Small helpers for building the page, and the state its parts share.
-export const $ = (s, r = document) => r.querySelector(s);
-export const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+// Small helpers for building the demo, and the state its parts share.
+/** Holds the whole demo. app.mjs puts it in the page. */
+export const root = document.createElement('div');
+export const $ = (s) => root.querySelector(s);
+export const $$ = (s) => Array.from(root.querySelectorAll(s));
+/** The control with the keyboard focus. (`document.activeElement` stops at the shadow root.) */
+export const focused = () => root.getRootNode().activeElement;
 export function el(tag, attrs, ...kids) {
   const e = document.createElement(tag);
   if (attrs) for (const [k, v] of Object.entries(attrs)) {
@@ -12,11 +16,16 @@ export function el(tag, attrs, ...kids) {
   for (const k of kids) if (k != null) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
   return e;
 }
-const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-export const C = {x: cssVar('--x'), y: cssVar('--y'), z: cssVar('--z'), grid: cssVar('--grid'), axis: cssVar('--axis'),
-           ink2: cssVar('--ink-2'), ink3: cssVar('--ink-3'), ivory: cssVar('--ivory'), surface: cssVar('--enamel-1'),
-           brass: cssVar('--brass')};
-export const FONT = cssVar('--font'), MONO = cssVar('--mono');
+/** The site's colors and font, for drawing on canvases. */
+export const C = {};
+export let FONT = '';
+export function readTheme() {
+  const style = getComputedStyle(root);
+  for (const name of ['bg', 'line', 'ink', 'ink-2', 'ink-3', 'axis-x', 'axis-y', 'axis-z']) {
+    C[name.replace('axis-', '').replace('-', '')] = style.getPropertyValue(`--${name}`).trim();
+  }
+  FONT = style.fontFamily;
+}
 export const Z3 = [0, 0, 0], O3 = [1, 1, 1];
 export const RAD = 180 / Math.PI;
 export function fmtNum(v, d) { if (v == null || !isFinite(v)) return '—'; const s = Math.abs(v).toFixed(d); return (v < 0 && Number(s) !== 0 ? '−' : '') + s; }

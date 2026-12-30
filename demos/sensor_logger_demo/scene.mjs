@@ -57,11 +57,9 @@ function makeScreenTexture(THREE, sw, sh) {
   const w = 512, h = Math.round(512 * sh / sw);
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d');
-  const bg = g.createLinearGradient(0, 0, w, h);
-  bg.addColorStop(0, '#0d2027'); bg.addColorStop(1, '#173540');
-  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  g.fillStyle = C.bg; g.fillRect(0, 0, w, h);
   const cx = w / 2, cy = h * 0.56;
-  g.strokeStyle = 'rgba(208,166,80,0.30)'; g.lineWidth = 2;
+  g.strokeStyle = C.line; g.lineWidth = 3;
   for (const r of [78, 160, 240]) { g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); }
   const arrow = (x1, y1, color) => {
     g.strokeStyle = color; g.fillStyle = color; g.lineWidth = 10; g.lineCap = 'round';
@@ -75,9 +73,9 @@ function makeScreenTexture(THREE, sw, sh) {
   arrow(cx, cy - 200, C.y);
   g.strokeStyle = C.z; g.lineWidth = 8; g.beginPath(); g.arc(cx, cy, 24, 0, Math.PI * 2); g.stroke();
   g.fillStyle = C.z; g.beginPath(); g.arc(cx, cy, 8, 0, Math.PI * 2); g.fill();
-  g.font = `700 46px ${FONT}`; g.fillStyle = 'rgba(236,230,214,0.92)'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `700 60px ${FONT}`; g.fillStyle = C.ink; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText('x', cx + 210, cy); g.fillText('y', cx, cy - 262); g.fillText('z', cx - 50, cy + 52);
-  g.fillStyle = '#040809'; canvasRoundRect(g, cx - 96, -20, 192, 62, 24); g.fill();
+  g.fillStyle = C.ink; canvasRoundRect(g, cx - 96, -20, 192, 62, 24); g.fill();
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   return tex;
@@ -85,30 +83,29 @@ function makeScreenTexture(THREE, sw, sh) {
 function makePhone(THREE) {
   const {W, H, D, R} = PH, bev = 0.0016;
   const g = new THREE.Group();
-  const frameMat = new THREE.MeshStandardMaterial({color: 0xd3d7da, metalness: 0.85, roughness: 0.3});
+  const frameMat = new THREE.MeshStandardMaterial({color: 0x7c6f64, metalness: 0.6, roughness: 0.4});
   const bodyGeo = new THREE.ExtrudeGeometry(roundedRect(THREE, W - 2 * bev, H - 2 * bev, R - bev),
     {depth: D - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 6, curveSegments: 24});
   bodyGeo.translate(0, 0, -(D - 2 * bev) / 2);
   smoothNormals(THREE, bodyGeo);
   g.add(new THREE.Mesh(bodyGeo, frameMat));
   const back = new THREE.Mesh(new THREE.ShapeGeometry(roundedRect(THREE, W - 2 * bev - 0.0006, H - 2 * bev - 0.0006, R - bev - 0.0003), 24),
-    new THREE.MeshStandardMaterial({color: 0xe8e4da, metalness: 0.0, roughness: 0.4}));
+    new THREE.MeshStandardMaterial({color: 0xbdae93, metalness: 0.0, roughness: 0.5}));
   back.position.z = -D / 2 - 0.00006; back.rotation.y = Math.PI; g.add(back);
   const sw = W - 0.0062, sh = H - 0.0062;
   const screenGeo = new THREE.ShapeGeometry(roundedRect(THREE, sw, sh, R - 0.0031), 24);
   remapUV(screenGeo, sw, sh);
   const tex = makeScreenTexture(THREE, sw, sh);
-  const screen = new THREE.Mesh(screenGeo, new THREE.MeshStandardMaterial({map: tex, emissive: 0xffffff, emissiveMap: tex,
-    emissiveIntensity: 0.6, roughness: 0.12, metalness: 0.0}));
+  const screen = new THREE.Mesh(screenGeo, new THREE.MeshBasicMaterial({map: tex, toneMapped: false}));
   screen.position.z = D / 2 + 0.00006; g.add(screen);
   // single rear camera: top-left seen from the back, so +x, +y in the phone frame
   const cx = W / 2 - 0.0165, cy = H / 2 - 0.0165;
   const bumpGeo = new THREE.ExtrudeGeometry(roundedRect(THREE, 0.0185, 0.0185, 0.0055),
     {depth: 0.0007, bevelEnabled: true, bevelThickness: 0.0003, bevelSize: 0.0003, bevelSegments: 3, curveSegments: 16});
   smoothNormals(THREE, bumpGeo);
-  const bump = new THREE.Mesh(bumpGeo, new THREE.MeshStandardMaterial({color: 0xe2ded4, metalness: 0.1, roughness: 0.3}));
+  const bump = new THREE.Mesh(bumpGeo, new THREE.MeshStandardMaterial({color: 0xa89984, metalness: 0.1, roughness: 0.3}));
   bump.rotation.y = Math.PI; bump.position.set(cx, cy, -D / 2); g.add(bump);
-  const glass = new THREE.MeshStandardMaterial({color: 0x0b1215, metalness: 0.3, roughness: 0.08});
+  const glass = new THREE.MeshStandardMaterial({color: 0x1d2021, metalness: 0.3, roughness: 0.08});
   const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.0052, 0.0052, 0.0014, 40), glass);
   lens.rotation.x = Math.PI / 2; lens.position.set(cx, cy, -D / 2 - 0.0012); g.add(lens);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0054, 0.0005, 12, 48), frameMat);
@@ -141,38 +138,37 @@ function makeAxes(THREE) {
 function makeGhost(THREE) {
   const {W, H, D} = PH, g = new THREE.Group();
   const geo = new THREE.BoxGeometry(W, H, D);
-  const ivory = 0xece6d6;
-  g.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({color: ivory, transparent: true, opacity: 0.08, depthWrite: false, toneMapped: false})));
-  g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({color: ivory, transparent: true, opacity: 0.55, toneMapped: false})));
+  g.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({color: C.ink, transparent: true, opacity: 0.06, depthWrite: false, toneMapped: false})));
+  g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({color: C.ink, transparent: true, opacity: 0.55, toneMapped: false})));
   // a bar near the top edge of the screen side tells front from back
-  const top = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.45, 0.004), new THREE.MeshBasicMaterial({color: ivory, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false, toneMapped: false}));
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.45, 0.004), new THREE.MeshBasicMaterial({color: C.ink, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false, toneMapped: false}));
   top.position.set(0, H / 2 - 0.008, D / 2 + 0.0004); g.add(top);
   return g;
 }
 function makeCompassTexture(THREE, magnetic) {
   const S = 1024, c = document.createElement('canvas'); c.width = c.height = S;
   const g = c.getContext('2d'), m = S / 2;
-  const fade = g.createRadialGradient(m, m, 0, m, m, m);
-  fade.addColorStop(0, 'rgba(36,74,88,0.50)'); fade.addColorStop(0.86, 'rgba(36,74,88,0.30)'); fade.addColorStop(1, 'rgba(36,74,88,0)');
-  g.fillStyle = fade; g.beginPath(); g.arc(m, m, m, 0, Math.PI * 2); g.fill();
-  const brass = a => `rgba(208,166,80,${a})`;
-  const ring = (r, w, a) => { g.strokeStyle = brass(a); g.lineWidth = w; g.beginPath(); g.arc(m, m, r, 0, Math.PI * 2); g.stroke(); };
-  ring(S * 0.46, 3, 0.7); ring(S * 0.405, 1.5, 0.45); ring(S * 0.2, 1.2, 0.25);
-  g.strokeStyle = brass(0.18); g.lineWidth = 1.2;
+  const ink = (alpha) => { g.strokeStyle = g.fillStyle = C.ink; g.globalAlpha = alpha; };
+  const ring = (r, w, alpha) => { ink(alpha); g.lineWidth = w; g.beginPath(); g.arc(m, m, r, 0, Math.PI * 2); g.stroke(); };
+  ring(S * 0.46, 3, 0.8); ring(S * 0.405, 1.5, 0.5); ring(S * 0.2, 1.5, 0.3);
+  ink(0.3); g.lineWidth = 1.5;
   g.beginPath(); g.moveTo(m, m - S * 0.4); g.lineTo(m, m + S * 0.4); g.moveTo(m - S * 0.4, m); g.lineTo(m + S * 0.4, m); g.stroke();
   for (let d = 0; d < 360; d += 5) {
     const a = d * Math.PI / 180, len = d % 90 === 0 ? 36 : d % 30 === 0 ? 24 : 11;
     const r1 = S * 0.46, r0 = r1 - len;
-    g.strokeStyle = brass(d % 30 === 0 ? 0.8 : 0.5); g.lineWidth = d % 30 === 0 ? 3 : 1.6;
+    ink(d % 30 === 0 ? 0.8 : 0.5); g.lineWidth = d % 30 === 0 ? 3 : 1.6;
     g.beginPath(); g.moveTo(m + Math.sin(a) * r0, m - Math.cos(a) * r0); g.lineTo(m + Math.sin(a) * r1, m - Math.cos(a) * r1); g.stroke();
   }
   g.textAlign = 'center'; g.textBaseline = 'middle';
+  ink(1);
   if (magnetic) {
-    const lab = [['N', 0, brass(0.95)], ['E', 90, 'rgba(236,230,214,0.75)'], ['S', 180, 'rgba(236,230,214,0.75)'], ['W', 270, 'rgba(236,230,214,0.75)']];
-    g.font = `700 54px ${FONT}`;
-    for (const [t, d, col] of lab) { const a = d * Math.PI / 180, r = S * 0.35; g.fillStyle = col; g.fillText(t, m + Math.sin(a) * r, m - Math.cos(a) * r); }
+    g.font = `700 64px ${FONT}`;
+    ['N', 'E', 'S', 'W'].forEach((letter, i) => {
+      const a = i * Math.PI / 2, r = S * 0.35;
+      ink(letter === 'N' ? 1 : 0.6);
+      g.fillText(letter, m + Math.sin(a) * r, m - Math.cos(a) * r);
+    });
   } else {
-    g.fillStyle = brass(0.9);
     g.beginPath(); g.moveTo(m, m - S * 0.385); g.lineTo(m - 20, m - S * 0.335); g.lineTo(m + 20, m - S * 0.335); g.closePath(); g.fill();
   }
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
@@ -181,7 +177,7 @@ function makeCompassTexture(THREE, magnetic) {
 function makeShadow(THREE) {
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const g = c.getContext('2d'), grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  grad.addColorStop(0, 'rgba(4,12,15,0.55)'); grad.addColorStop(1, 'rgba(4,12,15,0)');
+  grad.addColorStop(0, 'rgba(0,0,0,0.4)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
   const tex = new THREE.CanvasTexture(c);
   return new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.2), new THREE.MeshBasicMaterial({map: tex, transparent: true, depthWrite: false, toneMapped: false}));
@@ -194,8 +190,8 @@ function makeTrail(THREE, n) {
   geo.setDrawRange(0, 0);
   const line = new THREE.Line(geo, new THREE.LineBasicMaterial({vertexColors: true, toneMapped: false}));
   line.frustumCulled = false;
-  const bg = new THREE.Color(0x183440), br = new THREE.Color(C.brass), tmp = new THREE.Color();
-  for (let i = 0; i < n; i++) { tmp.copy(bg).lerp(br, i / (n - 1)); col.set([tmp.r, tmp.g, tmp.b], i * 3); }
+  const bg = new THREE.Color(C.bg), ink = new THREE.Color(C.ink), tmp = new THREE.Color();
+  for (let i = 0; i < n; i++) { tmp.copy(bg).lerp(ink, i / (n - 1)); col.set([tmp.r, tmp.g, tmp.b], i * 3); }
   let count = 0;
   return {
     line,
@@ -212,13 +208,13 @@ function makeTrail(THREE, n) {
 function makeEnvironment(THREE, renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const env = new THREE.Scene();
-  env.add(new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({color: 0x1d3e4a, side: THREE.BackSide})));
+  env.add(new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({color: 0x504945, side: THREE.BackSide})));
   const panel = (w, h, color, k, x, y, z) => {
     const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({color: new THREE.Color(color).multiplyScalar(k), side: THREE.DoubleSide}));
     p.position.set(x, y, z); p.lookAt(0, 0, 0); env.add(p);
   };
   panel(4, 2.2, 0xfff0d8, 3.2, -2.2, 3.0, 2.4);
-  panel(3, 3, 0x9fd4e6, 1.4, 3.2, 1.0, -2.2);
+  panel(3, 3, 0xffffff, 1.2, 3.2, 1.0, -2.2);
   panel(7, 0.7, 0xffffff, 1.3, 0, 4.6, 0);
   const tex = pmrem.fromScene(env, 0.04).texture;
   pmrem.dispose();
@@ -277,10 +273,9 @@ class Orbit {
 }
 
 export async function initScene() {
+  const canvas = $('#scene'), vp = $('#viewport'), fallback = $('#scene-fallback');
   let THREE;
-  try { THREE = await loadThree(); } catch (e) { $('#scene-fallback').hidden = false; $('#scene').hidden = true; return null; }
-  try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]); } catch (e) { /* fonts optional */ }
-  const canvas = $('#scene'), vp = $('#viewport');
+  try { THREE = await loadThree(); } catch { fallback.hidden = false; canvas.hidden = true; return null; }
   const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: 'high-performance'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -289,20 +284,30 @@ export async function initScene() {
   const scene3 = new THREE.Scene();
   scene3.environment = makeEnvironment(THREE, renderer);
   const camera = new THREE.PerspectiveCamera(36, 1, 0.01, 60);
-  scene3.add(new THREE.HemisphereLight(0xf2ead8, 0x16303a, 0.9));
+  scene3.add(new THREE.HemisphereLight(0xfbf1c7, 0x3c3836, 1.2));
   const key = new THREE.DirectionalLight(0xfff0d8, 2.4); key.position.set(-0.8, 1.6, 1.2); scene3.add(key);
-  const rim = new THREE.DirectionalLight(0x8fd3e8, 1.1); rim.position.set(1.0, 0.6, -1.4); scene3.add(rim);
+  const rim = new THREE.DirectionalLight(0xffffff, 1.1); rim.position.set(1.0, 0.6, -1.4); scene3.add(rim);
   const world = new THREE.Group();          // children use the engine's ENU coordinates: x east, y north, z up
   world.rotation.x = -Math.PI / 2;
   scene3.add(world);
-  const texMag = makeCompassTexture(THREE, true), texFwd = makeCompassTexture(THREE, false);
-  const compass = new THREE.Mesh(new THREE.CircleGeometry(0.55, 96), new THREE.MeshBasicMaterial({map: texMag, transparent: true, depthWrite: false, toneMapped: false}));
-  compass.position.z = FLOOR_Z; world.add(compass);
-  const shadow = makeShadow(THREE); shadow.position.z = FLOOR_Z + 0.0005; world.add(shadow);
-  const trail = makeTrail(THREE, 200); world.add(trail.line);
-  const phone = makePhone(THREE); world.add(phone);
-  const axes = makeAxes(THREE); phone.add(axes);
-  const ghost = makeGhost(THREE); ghost.visible = false; world.add(ghost);
+  // What is drawn in the site's colors, made again when they change.
+  let compass, shadow, trail, phone, axes, ghost, texMag, texFwd, mode = '9axis';
+  const build = () => {
+    texMag = makeCompassTexture(THREE, true); texFwd = makeCompassTexture(THREE, false);
+    compass = new THREE.Mesh(new THREE.CircleGeometry(0.55, 96), new THREE.MeshBasicMaterial({map: mode === '9axis' ? texMag : texFwd, transparent: true, depthWrite: false, toneMapped: false}));
+    compass.position.z = FLOOR_Z;
+    shadow = makeShadow(THREE); shadow.position.z = FLOOR_Z + 0.0005;
+    trail = makeTrail(THREE, 200);
+    phone = makePhone(THREE); axes = makeAxes(THREE); phone.add(axes);
+    ghost = makeGhost(THREE); ghost.visible = false;
+    world.add(compass, shadow, trail.line, phone, ghost);
+  };
+  const clear = () => {
+    world.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); });
+    texMag.dispose(); texFwd.dispose();
+    world.clear();
+  };
+  build();
   const orbit = new Orbit(canvas, camera, THREE);
   const resize = () => {
     const r = vp.getBoundingClientRect();
@@ -310,7 +315,8 @@ export async function initScene() {
     camera.aspect = r.width / Math.max(1, r.height);
     camera.updateProjectionMatrix();
   };
-  new ResizeObserver(resize).observe(vp);
+  const resizes = new ResizeObserver(resize);
+  resizes.observe(vp);
   resize();
   const tq = new THREE.Quaternion(), dq = new THREE.Quaternion(), tp = new THREE.Vector3(), dp = new THREE.Vector3();
   const gq = new THREE.Quaternion(), gdq = new THREE.Quaternion(), gp = new THREE.Vector3(), gdp = new THREE.Vector3();
@@ -330,7 +336,10 @@ export async function initScene() {
         ghostSeen = true;
       } else ghostSeen = false;
     },
-    setMode(mode) { compass.material.map = mode === '9axis' ? texMag : texFwd; compass.material.needsUpdate = true; },
+    setMode(m) { mode = m; compass.material.map = mode === '9axis' ? texMag : texFwd; compass.material.needsUpdate = true; },
+    recolor() { clear(); build(); },
+    /** Free the graphics card's memory, and the page's WebGL context, of which there are few. */
+    dispose() { resizes.disconnect(); clear(); renderer.dispose(); renderer.forceContextLoss(); },
     reset() { snap = true; trail.clear(); },
     frame(dt) {
       const k = view.smoothing > 0 ? 1 - Math.exp(-dt * 1000 / view.smoothing) : 1;

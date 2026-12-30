@@ -1,20 +1,92 @@
-// The page: shows what the engine reports, and passes on what the reader asks for.
+// The demo itself: shows what the engine reports, and passes on what the reader asks for.
 import { Engine } from './engine.mjs';
 import { clamp, degrees } from './math.mjs';
+import markup from './markup.mjs';
 import { FILTER_INFO, PARAMS } from './params.mjs';
 import { plots } from './plots.mjs';
 import { SandboxPhone } from './sandbox-phone.mjs';
 import { initScene } from './scene.mjs';
 import { SimulatedPhone } from './simulated-phone.mjs';
-import { $, $$, app, decimalsOf, el, fmtNum, fmtSigned, RAD, saveView, storage, toast, view } from './ui.mjs';
+import {
+  $, $$, app, decimalsOf, el, fmtNum, fmtSigned, focused, RAD, readTheme, root, saveView, storage, toast, view,
+} from './ui.mjs';
 
 const QRCODE = 'https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm';
+let engine = null;
 let scene = null; // null until three.js has loaded
+let stop = null; // stops the demo, while it runs
+let leaving = 0; // the timer that will
 
-const engine = new Engine({
-  settings: storage.get('settings'),
-  emit: (type, data) => ({ state: onState, status: onStatus, config: onConfig, calib: onCalib, reset: onReset })[type](data),
-});
+/**
+ * Show the demo in an element. Returns what to call when the element goes away.
+ * The theme makes the widget again when the reader switches between light and dark mode, or
+ * the window gets much wider or narrower, and that mustn't disconnect the phone. So the demo
+ * runs on for a second, and if it is wanted in a new element by then, moves there.
+ */
+export function start(element) {
+  clearTimeout(leaving);
+  if (!stop) root.innerHTML = markup;
+  element.append(root);
+  readTheme();
+  if (stop) {
+    scene?.recolor();
+    // The browser hides a dialog that moves, but leaves it marked open.
+    for (const dialog of $$('dialog[open]')) { dialog.open = false; dialog.showModal(); }
+  } else {
+    stop = run();
+  }
+  return () => {
+    if (root.parentNode === element) leaving = setTimeout(() => { stop(); stop = null; }, 1000);
+  };
+}
+
+function run() {
+  Object.assign(app, { config: null, status: null, state: null, calib: null });
+  scene = null;
+  engine = new Engine({
+    settings: storage.get('settings'),
+    emit: (type, data) => ({ state: onState, status: onStatus, config: onConfig, calib: onCalib, reset: onReset })[type](data),
+  });
+  plots.init();
+  initControls();
+  engine.publishConfig();
+  engine.publishStatus();
+
+  let running = true;
+  // A timer rather than animation frames, so the filter keeps up while the tab is hidden.
+  const stepping = setInterval(() => engine.step(), 15);
+  let lastFrame = performance.now(), plotClock = 0;
+  const frame = (now) => {
+    if (!running) return;
+    const dt = Math.min(0.1, (now - lastFrame) / 1000);
+    lastFrame = now;
+    scene?.frame(dt);
+    plotClock += dt;
+    if (plotClock >= 1 / 30) { plotClock = 0; plots.draw(); }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+
+  const fallback = $('#scene-fallback');
+  initScene().then((loaded) => {
+    if (!running) { loaded?.dispose(); return; }
+    scene = loaded;
+    scene?.setMode(app.config.mode);
+    if (app.state) scene?.setTarget(app.state);
+  }).catch((error) => {
+    console.error(error);
+    fallback.firstElementChild.textContent = `The 3D view couldn't start (${error?.message ?? 'WebGL error'}). Plots and controls still work; try another browser if this persists.`;
+    fallback.hidden = false;
+  });
+
+  return () => {
+    running = false;
+    clearInterval(stepping);
+    engine.setSource(null);
+    scene?.dispose();
+  };
+}
+
 /** Run something that can refuse, and say why if it does. */
 function attempt(action) {
   try { action(); } catch (error) { toast(error.message, 'bad'); }
@@ -28,7 +100,7 @@ function paramRow(group, p) {
   if (p.kind === 'bool') {
     const input = el('input', { type: 'checkbox', id });
     const row = el('div', { class: 'param', 'data-name': p.name },
-      el('label', { class: 'switch', for: id }, input, el('span', { class: 'switch-ui', 'aria-hidden': 'true' }), p.label),
+      el('label', { class: 'switch', for: id }, input, p.label),
       el('p', { class: 'help' }, p.help));
     input.addEventListener('change', () => set(input.checked));
     row.setValue = (v) => { input.checked = v; };
@@ -52,7 +124,7 @@ function paramRow(group, p) {
     set(v);
   });
   row.setValue = (v) => {
-    if (document.activeElement === num || document.activeElement === range) return;
+    if (focused() === num || focused() === range) return;
     num.value = fmtParam(v, p);
     range.value = toSlider(v);
   };
@@ -67,7 +139,7 @@ function renderParams(host, group, values) {
 }
 /** Put a group's defaults back, in the field being edited too. */
 function resetParams(group) {
-  document.activeElement?.blur();
+  focused()?.blur();
   engine.resetParams(group);
 }
 
@@ -334,32 +406,3 @@ function initControls() {
   on('#btn-plot-pause', 'click', () => plots.togglePause());
   showPlots(view.plots);
 }
-
-// ---------------------------------------------------------------- boot
-plots.init();
-initControls();
-engine.publishConfig();
-engine.publishStatus();
-// A timer rather than animation frames, so the filter keeps up while the tab is hidden.
-setInterval(() => engine.step(), 15);
-
-let lastFrame = performance.now(), plotClock = 0;
-function frame(now) {
-  const dt = Math.min(0.1, (now - lastFrame) / 1000);
-  lastFrame = now;
-  scene?.frame(dt);
-  plotClock += dt;
-  if (plotClock >= 1 / 30) { plotClock = 0; plots.draw(); }
-  requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
-
-initScene().then((s) => {
-  scene = s;
-  scene?.setMode(app.config.mode);
-  if (app.state) scene?.setTarget(app.state);
-}).catch((error) => {
-  console.error(error);
-  $('#scene-fallback').firstElementChild.textContent = `The 3D view couldn't start (${error?.message ?? 'WebGL error'}). Plots and controls still work; try another browser if this persists.`;
-  $('#scene-fallback').hidden = false;
-});

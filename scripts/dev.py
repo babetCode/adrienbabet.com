@@ -93,9 +93,9 @@ running: list[str] = []
 
 
 def owner(path: str) -> str:
-    """Which app serves a path: a prefixed book, the msu-menu page, a demo, or home."""
+    """Which app serves a path: a prefixed book, the msu-menu page, or home."""
     first = path.split("/")[1].removesuffix(".data") if path.startswith("/") else ""
-    if first in PREFIXED or first in ("msu-menu", "demos"):
+    if first in PREFIXED or first == "msu-menu":
         return first
     return HOME
 
@@ -213,6 +213,11 @@ class Proxy(http.server.BaseHTTPRequestHandler):
         path, sep, query = self.path.partition("?")
         if path.endswith(".data") and self.leaves_book(path):
             return self.reload_document(data_to_page(path, query))
+        # Before the books, because the demos book is at /demos/ too.
+        if path.startswith("/demos/"):
+            demo, _, relative = path.removeprefix("/demos/").partition("/")
+            if demo in DEMOS:
+                return self.send_static(DEMOS[demo], relative)
         # The router fetches a book's index page data as /<book>.data.
         book = path.split("/")[1].removesuffix(".data")
         if book in PREFIXED:
@@ -227,12 +232,6 @@ class Proxy(http.server.BaseHTTPRequestHandler):
             return self.send_file(MSU_MENU)
         if path.startswith("/data/"):
             return self.send_static(DATA, path.removeprefix("/data/"))
-        if path.startswith("/demos/"):
-            demo, slash, relative = path.removeprefix("/demos/").partition("/")
-            if demo in DEMOS and not slash:
-                return self.redirect(f"{path}/")
-            if demo in DEMOS:
-                return self.send_static(DEMOS[demo], relative or "index.html")
         if HOME in running:
             return self.forward(HOME, self.path)
         if path == "/":
