@@ -38,6 +38,8 @@ static/             Images, PDFs, sounds, favicons, msu-menu page
 demos/              Bigger interactive programs. `DEMOS` in scripts/build.py lists the published ones.
   sensor_logger_demo/  Follows a phone's motion live. `widget.mjs` puts it in the page
                     sites/demos/sensor-logger-demo.md; the rest is served at /demos/sensor-logger/
+  chimera_voice_demo/  Teaches English phonetics with a simulated voice, arranged the same way.
+                    `chimera/` has the voice, and says where it comes from
   phyphox_demo.py   The same for phyphox. Runs on your own computer, not on the site.
 scripts/
   build.py          Builds every book and assembles _site/

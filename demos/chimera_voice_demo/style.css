@@ -1,0 +1,106 @@
+/*
+ * Styles inside the phonetics lesson's shadow DOM (widget.mjs). Page CSS doesn't reach in here, so
+ * the site's retro look is repeated: inherited Times New Roman, square corners, no transitions.
+ * Colors are custom properties from static/css/styles.css, which inherit into shadow DOM and
+ * switch with dark mode.
+ */
+*, *::before, *::after { border-radius: 0 !important; transition: none !important; box-sizing: border-box; }
+:host {
+  --bg: var(--myst-color-bg);
+  --surface: var(--myst-color-bg-secondary);  /* hovered */
+  --line: var(--myst-color-border);
+  --line-strong: var(--myst-color-border-strong);
+  --ink: var(--myst-color-text);
+  --ink-2: var(--myst-color-text-secondary);
+  --ink-3: var(--myst-color-text-tertiary);
+  --accent: var(--myst-color-focus-outline);
+  --flesh: color-mix(in srgb, var(--myst-color-surface) 70%, var(--bg));
+  --tongue: color-mix(in srgb, #cc241d 38%, var(--bg));  /* Gruvbox red */
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 16px;
+  line-height: 1.4;
+}
+button, input { font: inherit; color: inherit; }
+a { color: inherit; }
+h1, h2, h3, p { margin: 0; }
+h1, h2 { font-size: 20px; line-height: 1.3; }
+h3 { font-size: 16px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.note { font-size: 14px; color: var(--ink-2); }
+
+/* The window below the site's header, which is 60px high */
+.app { display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); height: calc(100dvh - 60px); min-height: 560px; }
+.topbar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 16px; border-block: 1px solid var(--line); }
+#text { flex: 1 1 240px; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--line-strong); background: var(--bg); font-size: 18px; }
+.btn { min-height: 36px; padding: 0 14px; border: 1px solid var(--line-strong); background: var(--bg); cursor: pointer; }
+.btn:hover { background: var(--surface); }
+.btn.primary { min-width: 68px; background: var(--ink); color: var(--bg); }
+.btn.primary:hover { background: var(--ink-2); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.switch { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.switch input { margin: 0; accent-color: var(--ink); }
+
+/* The text in IPA: each word's spelling above its sounds */
+.transcription { grid-column: 1 / -1; max-height: 34dvh; overflow-y: auto; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+.words { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 20px; }
+.words:not(:empty) + .note { margin-top: 6px; }
+.word { display: grid; }
+.spelling { padding-left: 4px; color: var(--ink-2); }
+.sounds { display: flex; font-size: 30px; line-height: 40px; }
+.pause { padding-bottom: 4px; font-size: 24px; color: var(--ink-3); }
+.phone { min-width: 30px; height: 42px; padding: 0 5px; border: 1px solid transparent; background: none; cursor: pointer; }
+.phone:hover { background: var(--surface); }
+.phone.changed { border-bottom: 3px solid var(--accent); }
+.phone[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+.phone.saying { outline: 3px solid var(--accent); outline-offset: -1px; }
+
+/* The mouth */
+.mouth { position: relative; align-self: start; aspect-ratio: 1; width: 100%; max-height: 100%; border-bottom: 1px solid var(--line); }
+#mouth { display: block; width: 100%; height: 100%; }
+#symbol { position: absolute; right: 16px; top: 4px; font-size: 72px; line-height: 1.2; }
+#mouth :is(path, circle) { fill: var(--flesh); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+#mouth .air { fill: var(--bg); stroke: none; }
+#mouth .walls, #mouth .end { fill: none; }
+#mouth .end { stroke-dasharray: 5 4; }
+#mouth :is(.tongue, .lower-lip, .upper-lip, .folds, .fold) { fill: var(--tongue); }
+#mouth :is(.lower-teeth, .upper-teeth) { fill: #fbf9ef; stroke: #3c3836; }
+#mouth .inset circle { fill: var(--bg); }
+#mouth .inset .leader { fill: none; stroke: var(--ink-3); stroke-width: 1; }
+#mouth .labels .leader { fill: none; stroke: var(--accent); }
+#mouth .inset.chosen :is(circle, .leader) { stroke: var(--accent); stroke-width: 2.5; }
+#mouth .point { fill: var(--accent); stroke: none; }
+#mouth text { fill: var(--ink); }  /* mouth.mjs sets its size */
+
+/* The chosen sound */
+.sound { overflow-y: auto; padding: 12px 16px 20px; border-left: 1px solid var(--line); }
+.sound .ipa { white-space: nowrap; }
+.sound h3 { margin-top: 14px; }
+.sound h4 { margin: 8px 0 0; font-size: 16px; }
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 0 16px; }
+fieldset { min-width: 0; margin: 8px 0 0; padding: 0; border: 0; }
+legend { padding: 0; }
+.sound > .btn { margin-top: 12px; }
+.credit { margin-top: 16px; }
+.options { display: flex; flex-wrap: wrap; gap: 6px; }
+.option { min-height: 46px; padding: 2px 10px; border: 1px solid var(--line-strong); background: var(--bg); line-height: 1.25; text-align: left; cursor: pointer; }
+.option small { display: block; min-height: 1.25em; font-size: 14px; }
+.option:hover { background: var(--surface); }
+.option[aria-pressed=true] { background: var(--ink); color: var(--bg); cursor: default; }
+.option:disabled { border: 1px dashed var(--line); background: none; color: var(--ink-3); cursor: default; }
+
+/* Narrow screens: everything in one column, and the page scrolls */
+@media (max-width: 980px) {
+  .app { grid-template: none / minmax(0, 1fr); height: auto; }
+  /* It stays in view while the reader tries the options below it. */
+  .mouth { position: sticky; top: 60px; z-index: 1; aspect-ratio: auto; height: min(92vw, 44dvh); background: var(--bg); }
+  .sound { overflow: visible; border-left: 0; }
+}
+@media (max-width: 640px) {
+  #symbol { font-size: 56px; }
+}
+/* A phone on its side is too low for that. */
+@media (max-width: 980px) and (max-height: 500px) {
+  .mouth { position: relative; top: 0; height: 90dvh; }
+}

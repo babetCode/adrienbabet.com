@@ -43,11 +43,12 @@ BOOKS = [
 # (page in sites/demos/, title): the navbar shows that book as a dropdown of these, in this order
 DEMO_PAGES = [
     ("sensor-logger-demo", "Phone pose"),
-    ("chimera-voice-demo", "Chimera voice"),
+    ("chimera-voice-demo", "English phonetics"),
 ]
 # Modules that a page's widget imports, served as they are: /demos/<name>/ -> folder
 DEMOS = {
     "sensor-logger": ROOT / "demos" / "sensor_logger_demo",
+    "chimera-voice": ROOT / "demos" / "chimera_voice_demo",
 }
 
 

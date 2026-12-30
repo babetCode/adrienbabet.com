@@ -74,12 +74,13 @@ body:has(.myst-toc a:is([href="/snowboarding/"], [href="/snowboarding"])) a.myst
  * The "Demos" dropdown (DEMO_PAGES in scripts/build.py).
  */
 /* Mark it as current on the demos book's pages. A demo can hide its sidebar to fill the
-   window, so tell the book by the page's icon, "/demos/favicon.ico". */
-html:has(link[rel='icon'][href^='/demos/']) .myst-top-nav-dropdown button {
+   window, so tell the book by the page's icon, "/demos/favicon.ico". Looking only in <head>
+   keeps this cheap: with `html:has()`, every change to a page made the browser look again. */
+head:has(> link[rel='icon'][href^='/demos/']) ~ body .myst-top-nav-dropdown button {
   border-bottom: 1px solid var(--myst-color-border-strong);
 }
 
-html:has(link[rel='icon'][href^='/demos/']) .myst-primary-sidebar-item-title {
+head:has(> link[rel='icon'][href^='/demos/']) ~ body .myst-primary-sidebar-item-title {
   font-weight: bold;
 }
 

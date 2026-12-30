@@ -16,6 +16,7 @@
 //   - dev only: times live reload, and runs `make dev BOOKS=<one>`
 //   - serve only: checks that URLs published before a move still lead to a page
 //   - tries the Sensor Logger demo, with its simulated phone and with a stand-in for a real one
+//   - tries the phonetics demo: types, plays, picks a sound and changes it
 //   - checks Ctrl+C-style shutdown leaves nothing running
 // The comment above each check says what it requires and why.
 //
@@ -32,15 +33,19 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
+import { get } from 'node:http';
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 import { stamp, stampOf } from '../static/widgets/mermaid/mermaid.mjs';
 import { Engine } from '../demos/sensor_logger_demo/engine.mjs';
 import { FILTERS } from '../demos/sensor_logger_demo/filters.mjs';
 import { SampleStream } from '../demos/sensor_logger_demo/sandbox-phone.mjs';
 import { SimulatedPhone } from '../demos/sensor_logger_demo/simulated-phone.mjs';
+import { ARTICULATORS, Engine as Chimera, Voice } from '../demos/chimera_voice_demo/engine.mjs';
+import * as phonetics from '../demos/chimera_voice_demo/phonetics.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'http://localhost:8000';
@@ -151,11 +156,21 @@ async function startDev(books = '') {
   return server;
 }
 
+/** fetch() for one of the site's pages or files. Node 24's own can crash (`assert(!this.paused)`)
+ *  on a big compressed page that ends when the server closes the connection, as in `make dev`. */
+async function fetchPage(path) {
+  const reply = await new Promise((resolve, reject) => { get(ORIGIN + path, resolve).on('error', reject); });
+  const body = Buffer.concat(await reply.toArray());
+  const { location } = reply.headers;
+  if (location) return fetchPage(location.replace(ORIGIN, ''));
+  return new Response(body, { status: reply.statusCode, headers: reply.headers });
+}
+
 async function startServe() {
   const server = startMake(['serve']);
   cleanups.push(server.stop);
   const ready = await Promise.race([
-    waitUntil(async () => (await fetch(ORIGIN + '/').catch(() => null))?.ok, 240000, 250),
+    waitUntil(async () => (await fetchPage('/').catch(() => null))?.ok, 240000, 250),
     server.exited.then(() => false),
   ]);
   if (!ready) throw new Error(`make serve did not start:\n${server.lines.slice(-20).join('\n')}`);
@@ -436,7 +451,7 @@ async function checkPages(mode, tabs, alongside) {
   const loaded = await onTabs(tabs, books.slice(1), load);
   books.slice(1).forEach((book, i) => recordLoad(book, loaded[i]));
 
-  const responses = await Promise.all(books.map((book) => fetch(ORIGIN + book)));
+  const responses = await Promise.all(books.map(fetchPage));
   books.forEach((book, i) => {
     const cacheControl = responses[i].headers.get('cache-control') || '';
     record(`${mode}: ${book} tells browsers to re-check it`, /no-cache|no-store/.test(cacheControl), `Cache-Control: ${cacheControl || 'not set'}`);
@@ -457,21 +472,27 @@ async function checkPages(mode, tabs, alongside) {
   }
 
   const pages = [...new Set([...books, ...clicks.filter((c) => c.how).map((c) => c.href)])];
-  const beside = recordLater();
-  const [outcomes] = await Promise.all([
-    onTabs(clickTabs, clicks, async (t, click) => {
-      await t.goto(ORIGIN + click.from);
-      const result = await t.click(click.href);
-      const problems = result.found ? pageProblems(result.state, t, click.base) : ['link not found'];
-      if (result.found && !result.settled) problems.push(`did not arrive at ${result.want} (at ${result.state?.path})`);
-      return { problems, how: result.sameDocument ? 'in-page' : 'full load' };
-    }),
+  const beside = recordLater(), outcomes = new Map();
+  const follow = (some) => onTabs(clickTabs, some, async (t, click) => {
+    await t.goto(ORIGIN + click.from);
+    const result = await t.click(click.href);
+    const problems = result.found ? pageProblems(result.state, t, click.base) : ['link not found'];
+    if (result.found && !result.settled) problems.push(`did not arrive at ${result.want} (at ${result.state?.path})`);
+    outcomes.set(click, { problems, how: result.sameDocument ? 'in-page' : 'full load' });
+  });
+  // A demo that draws in 3D keeps most of the CPU busy, because a headless browser has no graphics
+  // card. So the demos wait until nothing else is timed, and aren't left open.
+  const toDemo = ({ href }) => /^\/demos\/./.test(new URL(href, ORIGIN).pathname);
+  await Promise.all([
+    follow(clicks.filter((click) => !toDemo(click))),
     alongside ? alongside(tab, beside.record, { pages, books }) : null,
   ]);
-  clicks.forEach((click, i) => {
-    const { problems, how } = outcomes[i];
+  await follow(clicks.filter(toDemo));
+  await Promise.all(clickTabs.map((t) => t.goto('about:blank')));
+  for (const click of clicks) {
+    const { problems, how } = outcomes.get(click);
     record(click.name, problems.length === 0, problems.length ? problems.join('; ') : click.how ? how : '');
-  });
+  }
   beside.flush();
   return books;
 }
@@ -572,7 +593,7 @@ async function checkSubset(tab, books) {
   record(`dev BOOKS=${book}: / redirects to /${book}/`, root.status === 302 && root.headers.get('location') === `/${book}/`, `${root.status} → ${root.headers.get('location')}`);
 
   if (other) {
-    const response = await fetch(ORIGIN + other);
+    const response = await fetchPage(other);
     const text = await response.text();
     record(`dev BOOKS=${book}: ${other} explains how to start it`, response.status === 503 && text.includes('make dev BOOKS='), `${response.status}: ${text.slice(0, 80)}`);
   }
@@ -872,7 +893,7 @@ const diagramLayout = (lines, index) => `(() => {
  */
 async function checkDiagram(mode, tab, report, { page, base, index, src, withControls }) {
   const name = `${mode}: ${page} diagram ${src.split('/').pop()}`;
-  const response = await fetch(ORIGIN + src).catch(() => null);
+  const response = await fetchPage(src).catch(() => null);
   if (!response?.ok) return report(`${name} draws in a zoomable widget`, false, `${src}: ${response ? response.status : 'no response'}`);
   // Every node the source defines (lines like `  ID["label"]`) must be drawn.
   const text = await response.text();
@@ -900,7 +921,7 @@ async function checkDiagram(mode, tab, report, { page, base, index, src, withCon
     + `${longest.duration > LONG_TASK_LIMIT_MS ? ` (limit ${LONG_TASK_LIMIT_MS} ms)` : ''}`);
   // That's because `make diagrams` laid it out ahead of time, into a .svg stamped for this .mmd.
   const svgSrc = src.replace(/\.mmd$/, '.svg');
-  const svgResponse = await fetch(ORIGIN + svgSrc).catch(() => null);
+  const svgResponse = await fetchPage(svgSrc).catch(() => null);
   const svgStamp = svgResponse?.ok ? stampOf(await svgResponse.text()) : undefined;
   const wantStamp = await stamp(text);
   report(`${name} prerendered SVG is up to date`, svgStamp === wantStamp,
@@ -2131,7 +2152,7 @@ async function checkBookIndex() {
 
 /** The links to anchors in a served page's content, and all its anchors, from its HTML. */
 async function anchorsOf(url) {
-  const html = await (await fetch(ORIGIN + url)).text();
+  const html = await (await fetchPage(url)).text();
   const article = html.slice(html.indexOf('<article'), html.lastIndexOf('</article>'));
   const all = (text, pattern) => [...new Set([...text.matchAll(pattern)].map(([, value]) => value))];
   return { links: all(article, /<a\b[^>]*?\shref="([/#][^"]*#[^"]+|#[^"]+)"/g), ids: all(html, /\sid="([^"]+)"/g) };
@@ -2353,6 +2374,202 @@ async function checkDemoPage(mode, tab) {
   await tab.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: result.identifier });
 }
 
+// ------------------------------------------- the phonetics demo (demos/chimera_voice_demo)
+
+/** What the demo teaches, without a browser: how texts are transcribed, how each sound is
+ *  classified, and which sound and word a change of one feature leads to. The voice must also
+ *  make the sounds the way they're classified, or the picture of the mouth would contradict it. */
+async function checkPhonetics() {
+  const file = (name) => readFileSync(join(ROOT, 'demos', 'chimera_voice_demo', 'chimera', name));
+  const engine = await Chimera.load(await WebAssembly.compile(file('chimera.wasm')));
+  const dictionary = gunzipSync(file('dictionary.txt.gz')).toString();
+  engine.call('g2pLoad', { text: dictionary });
+  const read = (text) => phonetics.transcribe(engine.call('g2pPhrases', { text, lang: 'en' }), (word) => engine.call('g2pWord', { word, reduce: true }));
+  const ipa = (text) => read(text).flatMap(({ words }) => words.map(({ sounds }) => phonetics.ipaOf(sounds))).join(' ');
+
+  const texts = {
+    'We sip hot tea.': 'wi ˈsɪp ˈhɑt ˈti',
+    'The button is better for her.': 'ðə ˈbʌtən ɪz ˈbɛɾɚ fɚ hɚ', // a tap, but none before [ən]; reduced words
+    'A bird sang, “Uh-oh!”': 'ə ˈbɝd ˈsæŋ ˈʌˌʔoʊ',
+    'extra judgment': 'ˈɛkstɹə ˈdʒʌdʒmənt', // the stress mark is at the start of the syllable
+  };
+  const misread = Object.entries(texts).filter(([text, expected]) => ipa(text) !== expected).map(([text]) => `"${text}" is ${ipa(text)}`);
+  const unknown = dictionary.split('\n').filter((line, i) => line && i % 40 === 0).map((line) => line.split('\t')[0])
+    .filter((word) => engine.call('g2pWord', { word, reduce: true }).some((segment) => !phonetics.SYMBOLS.includes(segment.ipa.replace('g', 'ɡ'))));
+  record('phonetics demo: English is transcribed in IPA', !misread.length && !unknown.length, cap([...misread, ...unknown.map((word) => `"${word}" has a sound that the demo doesn't know`)], 4));
+
+  const problems = [], known = new Map();
+  for (const symbol of phonetics.SYMBOLS) {
+    const description = phonetics.describe(symbol);
+    if (known.has(description)) problems.push(`${symbol} and ${known.get(description)} are both a ${description}`);
+    known.set(description, symbol);
+    for (const { name, part, options } of phonetics.features(symbol)) {
+      for (const { value, symbol: other } of options) {
+        const there = other && phonetics.features(other).find((row) => row.name === name && row.part === part);
+        if (there && there.value !== value) problems.push(`${symbol} with ${name} ${value} becomes ${other}, which is ${there.value}`);
+      }
+    }
+  }
+  record('phonetics demo: no two sounds have the same features, and a changed feature leads to a sound that has it', !problems.length, cap(problems, 4));
+
+  const makes = (text, sound, name, value, part = '') => {
+    const [{ words: [word] }] = read(text), chosen = word.sounds[sound];
+    const { symbol } = phonetics.features(chosen.symbol).find((row) => row.name === name && row.part === part).options.find((option) => option.value === value);
+    if (!symbol) return 'no English sound';
+    phonetics.change(chosen, symbol);
+    return phonetics.wordSaid(word.sounds.map((each) => each.symbol), word.text, dictionary) ?? `[${phonetics.ipaOf(word.sounds)}]`;
+  };
+  const changes = [
+    [['sip', 0, 'Voicing', 'voiced'], 'zip'], [['bat', 0, 'Manner', 'nasal'], 'mat'], [['thin', 2, 'Place', 'velar'], 'thing'], [['hot', 1, 'Backness', 'front'], 'hat'],
+    [['sit', 1, 'Tense or lax', 'tense'], 'seat'], [['bait', 1, 'Height', 'low', 'starts'], 'bite'], [['sip', 0, 'Place', 'labiodental'], '[ˈfɪp]'], [['sip', 0, 'Place', 'velar'], 'no English sound'],
+  ];
+  const wrong = changes.map(([change, expected]) => [change.join(' '), makes(...change), expected]).filter(([, got, expected]) => got !== expected);
+  record('phonetics demo: changing one feature of a sound gives the right word', !wrong.length, wrong.map(([change, got, expected]) => `${change}: ${got}, not ${expected}`).join('; '));
+
+  const rate = 16000, step = 128, contrary = [], mouths = {};
+  for (const symbol of ['m', 'n', 'ŋ', 'f', 'v', 'θ', 'ð', 's', 'z', 'ʃ', 'ʒ', 'h', 'l', 'ɹ', 'i', 'u', 'ɑ']) {
+    const { segments, at } = phonetics.soundAlone(symbol);
+    const plan = engine.call('planPhrases', { phrases: [{ segments, intonation: 'flat', pause: 0 }], options: { body: { female: 0, child: 0 }, t0: 0, f0: 110, englishSpeech: true } });
+    const voice = new Voice(engine, plan.gestures, rate), middle = (plan.segments[at].t0 + plan.segments[at].t1) / 2;
+    let now;
+    for (let time = 0; time < middle; time += step / rate) now = voice.next(step);
+    voice.free();
+    const mouth = mouths[symbol] = Object.fromEntries(ARTICULATORS.map((name, i) => [name, now.mouth[i]]));
+    const [voiced, place, manner] = phonetics.isVowel(symbol) ? ['voiced'] : phonetics.features(symbol).map(({ value }) => value);
+    if ((now.voicing > 0.5) !== (voiced === 'voiced')) contrary.push(`${symbol} is ${voiced}, but the vocal folds ${now.voicing > 0.5 ? '' : 'don’t '}vibrate`);
+    if ((mouth.velum > 0.1) !== (manner === 'nasal')) contrary.push(`${symbol}: the velum is ${mouth.velum > 0.1 ? 'down' : 'up'}`);
+    if ((mouth.lipAp < 0) !== (place === 'bilabial')) contrary.push(`${symbol}: the lips are ${mouth.lipAp < 0 ? 'closed' : 'open'}`);
+    if ((mouth.labiodental > 0.5) !== (place === 'labiodental')) contrary.push(`${symbol}: the lower lip is ${mouth.labiodental > 0.5 ? '' : 'not '}at the teeth`);
+  }
+  const { i, u, ɑ } = mouths;
+  if (!(i.tbY > ɑ.tbY && u.tbY > ɑ.tbY)) contrary.push('the tongue is not lower for ɑ than for i and u');
+  if (!(i.tbX > u.tbX)) contrary.push('the tongue is not further forward for i than for u');
+  if (!(u.lipProt > i.lipProt)) contrary.push('the lips are not rounder for u than for i');
+  record('phonetics demo: the voice makes sounds the way they are classified', !contrary.length, cap(contrary, 4));
+}
+
+// Notes what a page plays: how loud each piece of sound is in `heard`, and its players.
+const LISTEN = `(() => {
+  window.heard = [];
+  window.players = [];
+  const { start } = AudioBufferSourceNode.prototype;
+  window.AudioContext = class extends AudioContext { constructor(...given) { super(...given); players.push(this); } };
+  AudioBufferSourceNode.prototype.start = function (...given) {
+    const sound = this.buffer.getChannelData(0);
+    heard.push(Math.sqrt(sound.reduce((sum, x) => sum + x * x, 0) / sound.length));
+    return start.apply(this, given);
+  };
+})()`;
+
+/** The demo's page. It shows what the reader types in IPA. Playing it moves the mouth and marks
+ *  each sound in turn; a sound on its own holds the mouth still. Changing a feature changes the
+ *  sound and says the word again. The theme makes the widget again when the reader switches to
+ *  dark mode, which must neither stop the voice nor undo the reader's changes. On a phone, the
+ *  mouth stays in view while the reader scrolls through the options. Leaving stops the voice. */
+async function checkPhoneticsPage(mode, tab) {
+  const demo = `[...document.querySelectorAll('.myst-anywidget')].map((e) => e.shadowRoot).find((root) => root?.querySelector('#words'))`;
+  const all = (selector) => `[...(${demo}?.querySelectorAll('${selector}') ?? [])]`;
+  const texts = (selector) => tab.eval(`${all(selector)}.map((e) => e.textContent.trim())`);
+  const shows = (selector, text, timeout = 5000) => tab.waitFor(`${all(selector)}.map((e) => e.textContent.trim()).join(' ') === ${JSON.stringify(text)}`, timeout);
+  // Pages can't make sound before a real click.
+  const click = (selector, text = '') => tab.send('Runtime.evaluate', { userGesture: true, expression: `${all(selector)}.find((e) => e.textContent.startsWith('${text}'))?.click()` });
+  const silent = () => tab.waitFor(`${all('#play')}[0].textContent === 'Play'`, 15000);
+  const { result } = await tab.send('Page.addScriptToEvaluateOnNewDocument', { source: LISTEN });
+  await tab.goto(`${ORIGIN}/demos/chimera-voice-demo`);
+
+  const problems = [];
+  const loaded = await shows('.sounds', 'wi ˈsɪp ˈhɑt ˈti', 15000);
+  await tab.eval(`${all('#text')}[0]?.select()`);
+  await tab.send('Input.insertText', { text: 'Zoë sips tea, uh-oh' });
+  if (loaded && !(await shows('.sounds', 'ˈzoʊi ˈsɪps ˈti ˈʌˌʔoʊ'))) problems.push(`typed "Zoë sips tea, uh-oh", got ${(await texts('.sounds'))?.join(' ')}`);
+  record(`${mode}: the phonetics demo shows what the reader types in IPA`, loaded && !problems.length && !tab.problems.length,
+    cap([...(loaded ? [] : [`it shows ${JSON.stringify(await texts('.sounds'))}, ${JSON.stringify(await texts('#message'))}`]), ...problems, ...new Set(tab.problems)], 3));
+
+  const box = await tab.eval(`(() => {
+    const app = ${all('.app')}[0]?.getBoundingClientRect(), header = document.querySelector('.myst-top-nav')?.getBoundingClientRect();
+    return app && header && { app: [app.left, app.top, app.right, app.bottom].map(Math.round).join(' '), room: [0, header.bottom, innerWidth, innerHeight].map(Math.round).join(' '),
+      page: document.documentElement.scrollHeight - innerHeight };
+  })()`);
+  record(`${mode}: the phonetics demo fills the window below the site's header`, !!box && box.app === box.room && box.page <= 0,
+    box ? `it is at ${box.app}, the room at ${box.room}, and the page scrolls ${box.page}px` : 'no demo or no header');
+
+  await tab.eval(`${all('#text')}[0]?.select()`);
+  await tab.send('Input.insertText', { text: 'We sip hot tea.' });
+  await shows('.sounds', 'wi ˈsɪp ˈhɑt ˈti');
+  await tab.eval('window.heard = []');
+  await click('.phone', 's');
+  const alone = await tab.waitFor('window.heard?.length === 1 && heard[0] > 0.05', 5000);
+  const tongue = `${all('.tongue')}[0]?.getAttribute('d')`;
+  await sleep(100);
+  const held = await tab.eval(tongue);
+  await sleep(200);
+  const still = !!held && !/NaN|undefined/.test(held) && held === await tab.eval(tongue);
+  const title = (await texts('#sound h2'))?.[0];
+  const labels = await texts('#mouth text');
+  record(`${mode}: a sound can be heard on its own, with the mouth held still and its classification`,
+    alone && still && title === '[s] Consonant: voiceless alveolar fricative' && labels?.join() === 'Vocal folds apart,alveolar ridge',
+    `${alone ? 'heard' : 'silent'}, ${still ? 'still' : 'moving or not drawn'}, ${title}, ${labels?.join(', ')}`);
+
+  const unavailable = await tab.eval(`${all('.option')}.filter((e) => e.disabled).map((e) => e.firstChild.textContent)`);
+  await tab.eval('window.heard = []');
+  await click('.option', 'voiced');
+  const zip = await shows('.sounds', 'wi ˈzɪp ˈhɑt ˈti') && await shows('.spelling', 'we sip zip hot tea');
+  const said = zip && await tab.waitFor('heard.length > 0 && heard.some((loudness) => loudness > 0.01)', 5000);
+  record(`${mode}: changing one feature of a sound says the new word, and sounds that English doesn't have are unavailable`,
+    said && unavailable?.join() === 'bilabial,palatal,velar,labial-velar,nasal,affricate,approximant,lateral approximant,tap/flap',
+    `${(await texts('.spelling'))?.join(' ')}, ${said ? 'heard' : 'silent'}; unavailable: ${unavailable?.join(', ')}`);
+
+  // Play the changed text slowly. A watcher in the page notes the sounds as they're marked, and
+  // the shapes of the tongue. Halfway through, change the theme.
+  await tab.eval(`${all('#slow')}[0]?.click()`);
+  await tab.eval(`(() => {
+    window.saying = []; window.shapes = new Set();
+    const place = ${all('.app')}[0]?.parentNode.parentNode;
+    const watch = () => {
+      const now = ${all('.saying')}[0]?.textContent;
+      if (now && now !== saying.at(-1)) saying.push(now);
+      shapes.add(${tongue});
+      if (saying.length === 4) window.moved ??= (document.querySelector('.myst-theme-button')?.click(), { from: place });
+      requestAnimationFrame(watch);
+    };
+    watch();
+  })()`);
+  await click('#play');
+  const started = await tab.waitFor(`${all('#play')}[0].textContent === 'Stop'`, 2000);
+  const ended = started && await silent();
+  const spoken = await tab.eval(`saying.join(' ')`), shapes = await tab.eval('shapes.size');
+  record(`${mode}: the phonetics demo says the text while the mouth moves and each sound is marked`, ended && spoken === 'w i z ɪ p h ɑ t i' && shapes > 50, `${spoken}; ${shapes} shapes of the tongue`);
+  await sleep(1500); // longer than the demo runs on without a page
+  const moved = await tab.eval(`!!window.moved && ${all('.app')}[0]?.parentNode.parentNode !== moved.from && document.documentElement.classList.contains('dark')`);
+  await tab.eval('window.heard = []');
+  await click('.btn', 'Hear it in');
+  const goesOn = await tab.waitFor('heard.length > 0', 5000) && await shows('.sounds', 'wi ˈzɪp ˈhɑt ˈti');
+  await tab.eval(`document.querySelector('.myst-theme-button')?.click()`);
+  record(`${mode}: the phonetics demo changes theme without losing the reader's changes`, !!moved && goesOn, moved ? `${(await texts('.sounds'))?.join(' ')}` : 'the widget stayed where it was');
+
+  await tab.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
+  await sleep(1000);
+  await tab.eval(`${all('.option')}.at(-1)?.scrollIntoView({ block: 'end' })`);
+  await sleep(200);
+  const phone = await tab.eval(`({ mouth: Math.round(${all('.mouth')}[0]?.getBoundingClientRect().top), header: Math.round(document.querySelector('.myst-top-nav').getBoundingClientRect().bottom),
+    scrolled: scrollY, extra: document.documentElement.scrollWidth - innerWidth })`);
+  await tab.send('Emulation.clearDeviceMetricsOverride');
+  record(`${mode}: on a phone, the mouth stays in view while the reader scrolls through the options`, phone?.scrolled > 100 && phone.mouth === phone.header && phone.extra <= 0, JSON.stringify(phone));
+
+  // Only `make dev` changes pages without a full load, which ends everything anyway.
+  if (mode === 'dev') {
+    await sleep(1000);
+    await click('#play');
+    const playing = await tab.waitFor(`players.at(-1)?.state === 'running' && ${all('#play')}[0].textContent === 'Stop'`, 5000);
+    const other = (await openDemos(tab)).find((page) => !page.includes('chimera-voice'));
+    const left = await tab.click(ORIGIN + other);
+    const stopped = playing && await tab.waitFor(`players.every((player) => player.state === 'closed')`, 5000);
+    record('dev: leaving the phonetics demo stops the voice', !!(left.sameDocument && stopped) && !tab.problems.length,
+      cap([...(left.sameDocument ? [] : ['the link did not change pages in place']), ...(stopped ? [] : [playing ? 'it still runs' : 'it never spoke']), ...new Set(tab.problems)], 3));
+  }
+  await tab.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: result.identifier });
+}
+
 async function main() {
   const modes = process.argv.slice(2).length ? process.argv.slice(2) : ['dev', 'serve'];
   const unknown = modes.filter((mode) => !['dev', 'serve', 'files'].includes(mode));
@@ -2379,6 +2596,7 @@ async function main() {
   checkWikipediaArticles();
   checkDemoFilters();
   checkDemoStream();
+  await checkPhonetics();
   if (modes.length === 1 && modes[0] === 'files') return;
   await checkTaggedGlossary();
   await checkBookIndex();
@@ -2400,6 +2618,7 @@ async function main() {
     await checkLiveReload(tab, server, books);
     checkWidgetWarnings(server);
     await checkDemoPage('dev', tab);
+    await checkPhoneticsPage('dev', tab);
     await stopAndCheckPorts(server, 'make dev');
     await checkSubset(tab, books);
   }
@@ -2409,6 +2628,7 @@ async function main() {
     await checkPages('serve', tabs, (t, report, found) => checkContent('serve', t, report, found));
     checkPublishedUrls();
     await checkDemoPage('serve', tab);
+    await checkPhoneticsPage('serve', tab);
     await stopAndCheckPorts(server, 'make serve');
   }
 }
@@ -2420,6 +2640,13 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
     process.exit(130);
   });
 }
+
+// An error that main() can't catch, such as one inside Node itself
+process.on('uncaughtException', async (error) => {
+  console.error(error);
+  await runCleanups();
+  process.exit(1);
+});
 
 try {
   await main();
