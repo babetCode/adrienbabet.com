@@ -39,6 +39,10 @@ BOOKS = [
     ("math", "Math"),
     ("snowboarding", "Snowboarding"),
 ]
+# Interactive pages served as they are, outside MyST: /demos/<name>/ -> folder
+DEMOS = {
+    "sensor-logger": ROOT / "demos" / "sensor_logger_demo",
+}
 
 
 def site_url() -> str:
@@ -132,6 +136,9 @@ def main() -> None:
 
     # Data files fetched by pages (e.g. the Mermaid widget's diagrams), served at /data/
     shutil.copytree(ROOT / "static" / "data", OUT / "data")
+
+    for name, folder in DEMOS.items():
+        shutil.copytree(folder, OUT / "demos" / name)
 
     # Standalone page served outside MyST
     (OUT / "msu-menu").mkdir()

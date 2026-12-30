@@ -34,6 +34,9 @@ static/             Images, PDFs, sounds, favicons, msu-menu page
   css/styles.css    Site-wide CSS (shared by every book)
   widgets/          Interactive figures (MyST anywidgets), one folder per widget
   data/             Data files pages fetch at runtime, served at /data/
+demos/              Interactive pages outside MyST. `DEMOS` in scripts/build.py lists the published ones.
+  sensor_logger_demo/  → /demos/sensor-logger/  Follows a phone's motion live, in the browser
+  phyphox_demo.py   The same for phyphox. Runs on your own computer, not on the site.
 scripts/
   build.py          Builds every book and assembles _site/
   dev.py            Live-reloads every book (`make dev`)
@@ -70,7 +73,7 @@ Each book folder contains:
 | `make diagrams` | Lay out every `.mmd` diagram under `static/data/` into a `.svg` next to it, to commit |
 | `make lean-check` | Build `lean_proofs/`, treating warnings as errors |
 
-`make check` starts its own `make dev` and `make serve`, so stop yours first. It needs internet, because widgets load libraries from jsDelivr.
+`make check` starts its own `make dev` and `make serve`, so stop yours first. It needs internet, because widgets and the sensor demo load libraries from jsDelivr.
 
 ## Writing a new page
 

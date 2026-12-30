@@ -31,9 +31,10 @@ import subprocess
 import sys
 import threading
 import time
+from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
-from build import BOOKS, HOME, ROOT, ensure_shared_theme, write_nav
+from build import BOOKS, DEMOS, HOME, ROOT, ensure_shared_theme, write_nav
 
 PORT = int(os.environ.get("PORT") or 8000)
 ALL = [HOME] + [folder for folder, _ in BOOKS]
@@ -92,9 +93,9 @@ running: list[str] = []
 
 
 def owner(path: str) -> str:
-    """Which app serves a path: a prefixed book, the msu-menu page, or home."""
+    """Which app serves a path: a prefixed book, the msu-menu page, a demo, or home."""
     first = path.split("/")[1].removesuffix(".data") if path.startswith("/") else ""
-    if first in PREFIXED or first == "msu-menu":
+    if first in PREFIXED or first in ("msu-menu", "demos"):
         return first
     return HOME
 
@@ -225,7 +226,13 @@ class Proxy(http.server.BaseHTTPRequestHandler):
         if path in ("/msu-menu/", "/msu-menu/index.html"):
             return self.send_file(MSU_MENU)
         if path.startswith("/data/"):
-            return self.send_data(path.removeprefix("/data/"))
+            return self.send_static(DATA, path.removeprefix("/data/"))
+        if path.startswith("/demos/"):
+            demo, slash, relative = path.removeprefix("/demos/").partition("/")
+            if demo in DEMOS and not slash:
+                return self.redirect(f"{path}/")
+            if demo in DEMOS:
+                return self.send_static(DEMOS[demo], relative or "index.html")
         if HOME in running:
             return self.forward(HOME, self.path)
         if path == "/":
@@ -314,10 +321,10 @@ class Proxy(http.server.BaseHTTPRequestHandler):
         books = " ".join(running + [book])
         self.send_text(503, f'{book} isn\'t running. Start it with: make dev BOOKS="{books}"')
 
-    def send_data(self, relative: str) -> None:
-        file = (DATA / relative).resolve()
-        if not file.is_relative_to(DATA.resolve()) or not file.is_file():
-            return self.send_text(404, f"No such file: /data/{relative}")
+    def send_static(self, folder: Path, relative: str) -> None:
+        file = (folder / relative).resolve()
+        if not file.is_relative_to(folder.resolve()) or not file.is_file():
+            return self.send_text(404, f"No such file: {self.path}")
         self.send_file(file, mimetypes.guess_type(file.name)[0] or "application/octet-stream")
 
     def send_file(self, file, content_type: str = "text/html; charset=utf-8") -> None:

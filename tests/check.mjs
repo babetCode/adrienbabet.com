@@ -15,6 +15,7 @@
 //     needs no change here
 //   - dev only: times live reload, and runs `make dev BOOKS=<one>`
 //   - serve only: checks that URLs published before a move still lead to a page
+//   - tries the Sensor Logger demo, with its simulated phone and with a stand-in for a real one
 //   - checks Ctrl+C-style shutdown leaves nothing running
 // The comment above each check says what it requires and why.
 //
@@ -36,6 +37,10 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stamp, stampOf } from '../static/widgets/mermaid/mermaid.mjs';
+import { Engine } from '../demos/sensor_logger_demo/engine.mjs';
+import { FILTERS } from '../demos/sensor_logger_demo/filters.mjs';
+import { SampleStream } from '../demos/sensor_logger_demo/sandbox-phone.mjs';
+import { SimulatedPhone } from '../demos/sensor_logger_demo/simulated-phone.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'http://localhost:8000';
@@ -183,6 +188,7 @@ async function launchBrowser() {
       '--no-first-run',
       '--no-default-browser-check',
       '--disable-extensions',
+      '--enable-unsafe-swiftshader', // WebGL in software, for the sensor demo on a computer without a GPU
       '--window-size=1280,900',
       // Pages are checked in several tabs at once; don't slow the ones in the background.
       '--disable-background-timer-throttling',
@@ -2112,6 +2118,123 @@ async function checkTermLinks(mode, tab, report) {
 }
 // --------------------------------------------------------------------- main
 
+// ------------------------------------------- the Sensor Logger demo (demos/sensor_logger_demo)
+
+/** Every filter must find a simulated phone's orientation from its flawed sensors: to a few
+ *  degrees, once it has been turned enough to calibrate the magnetometer. */
+function checkDemoFilters() {
+  const typical = {};
+  for (const filter of Object.keys(FILTERS)) {
+    for (const mode of ['6axis', '9axis']) {
+      const errors = [];
+      let time = 0;
+      const clock = () => time;
+      const emit = (type, state) => { if (type === 'state' && time > 25 && state.reference) errors.push(state.reference.error); };
+      const engine = new Engine({ emit, clock, settings: { filter, mode } });
+      engine.setSource(new SimulatedPhone(clock));
+      engine.source.setMotion('tumble');
+      for (; time < 45; time += 0.02) {
+        if (time > 18) engine.source.setMotion('normal');
+        engine.step();
+      }
+      typical[`${filter} ${mode}`] = errors.sort((a, b) => a - b)[errors.length >> 1] ?? NaN;
+    }
+  }
+  const off = Object.entries(typical).map(([name, error]) => `${name} ${error.toFixed(1)}°`);
+  record('sensor demo: every filter follows the simulated phone', Object.values(typical).every((error) => error < 4), off.join(', '));
+}
+
+/** Sandbox sends one message per sample, in any order, and gravity apart from acceleration.
+ *  The filters need them in time order, and added up. */
+function checkDemoStream() {
+  const stream = new SampleStream(), epoch = 1.8e12, messages = [];
+  const gravityAt = (ms) => 9 + ms / 1000; // changing, so using the wrong sample shows
+  for (let ms = 0; ms < 2000; ms += 10) {
+    const send = (sensor, at, z) => messages.push({ timestamp: epoch + at, sensor, values: { x: 0, y: 0, z } });
+    send('gravity', ms, gravityAt(ms));
+    send('accelerometer', ms + 4, 0.5);
+    send('gyroscope', ms + 7, 1);
+  }
+  // Of every two rounds of the three sensors, the second arrives first.
+  for (let i = 0; i + 5 < messages.length; i += 6) messages.splice(i, 6, ...messages.slice(i + 3, i + 6), ...messages.slice(i, i + 3));
+  const got = { acc: [], gyr: [] };
+  for (const message of messages) {
+    stream.push(message);
+    const batch = stream.drain();
+    for (const key of ['acc', 'gyr']) got[key].push(...(batch?.[key] ?? []));
+  }
+  const problems = [];
+  for (const [key, rows] of Object.entries(got)) {
+    if (rows.length < 195) problems.push(`only ${rows.length} of 200 ${key} samples`);
+    if (rows.some((row, i) => i && row[0] <= rows[i - 1][0])) problems.push(`${key} samples out of order`);
+  }
+  const wrong = got.acc.filter(([t, , , z]) => !(Math.abs(z - gravityAt((stream.origin + t) * 1000 - epoch) - 0.5) < 0.001));
+  if (wrong.length) problems.push(`gravity is off in ${wrong.length} samples`);
+  record('sensor demo: puts the phone\'s samples in order and adds gravity back', !problems.length, problems.join('; '));
+}
+
+// Stands in for the PeerJS library, whose server would introduce the page to a phone. The
+// page's own script still loads, so a wrong URL or checksum shows, but doesn't replace this.
+// The phone lies tilted 30° up, facing north: standPhone() dials in and streams that.
+const STAND_IN_PEER = `(() => {
+  const events = () => { const on = {}; return { on(e, f) { (on[e] ??= []).push(f); }, emit(e, v) { for (const f of on[e] ?? []) f(v); } }; };
+  let host;
+  class Peer {
+    constructor() { Object.assign(this, events()); this.open = true; host = this; setTimeout(() => this.emit('open', 'stand-in')); }
+    destroy() { this.open = false; }
+  }
+  Object.defineProperty(window, 'peerjs', { get: () => ({ Peer }), set() {} });
+  window.phoneHeard = [];
+  window.standPhone = () => {
+    const sin = Math.sin(Math.PI / 6), cos = Math.cos(Math.PI / 6);
+    const pose = {
+      accelerometer: { x: 0, y: 0, z: 0 }, gravity: { x: 0, y: 9.81 * sin, z: 9.81 * cos }, gyroscope: { x: 0, y: 0, z: 0 },
+      magnetometer: { x: 0, y: 22 * cos - 42 * sin, z: -22 * sin - 42 * cos }, orientation: { qw: Math.cos(Math.PI / 12), qx: Math.sin(Math.PI / 12), qy: 0, qz: 0 },
+    };
+    let timer;
+    const line = { ...events(), open: true, close() { clearInterval(timer); this.open = false; this.emit('close'); }, send(message) {
+      window.phoneHeard.push(message);
+      if (message.type !== 'start') return;
+      clearInterval(timer);
+      timer = setInterval(() => { for (const sensor of message.sensors) line.emit('data', { timestamp: Date.now(), sensor, values: pose[sensor] }); }, 10);
+    } };
+    host.emit('connection', line);
+    line.emit('open');
+    window.phoneLine = line;
+  };
+})()`;
+
+/** The published page: it must load from /demos/sensor-logger/, follow the simulated phone,
+ *  and show a QR code that a phone can connect through. */
+async function checkDemoPage(mode, tab) {
+  const url = `${ORIGIN}/demos/sensor-logger`;
+  const text = (id) => tab.eval(`document.querySelector('${id}')?.textContent.trim()`);
+  const click = (id) => tab.eval(`document.querySelector('${id}')?.click()`);
+  const { result } = await tab.send('Page.addScriptToEvaluateOnNewDocument', { source: STAND_IN_PEER });
+  await tab.goto(url); // without the last slash, as people type it
+  const ready = await tab.waitFor(`document.querySelector('#card-start')?.hidden === false`, 10000);
+  await click('#card-demo');
+  const streams = ready && await tab.waitFor(`/^Streaming at \\d+ Hz, demo$/.test(document.querySelector('#status-text').textContent) && /\\d/.test(document.querySelector('#r-pitch').textContent)`, 10000);
+  // three.js sizes the canvas (300 pixels wide by default) once the 3D view is running.
+  const drawn = streams && await tab.waitFor(`document.querySelector('#scene').width > 300 && document.querySelector('#scene-fallback').hidden`, 10000);
+  record(`${mode}: the sensor demo loads and follows its simulated phone`, drawn && !tab.problems.length,
+    cap([...(streams ? [] : [`status: ${await text('#status-text')}`]), ...(drawn || !streams ? [] : ['no 3D view']), ...new Set(tab.problems)], 3));
+
+  await click('#btn-connect');
+  const code = await tab.waitFor(`document.querySelector('#qr')?.dataset.uri === 'sensorlogger://sandbox/stand-in' && document.querySelector('#qr').width > 100`, 15000);
+  await tab.eval('window.standPhone?.()');
+  const follows = code && await tab.waitFor(`document.querySelector('#r-pitch').textContent === '+30.0°' && /^Heading (0|360)°$/.test(document.querySelector('#chip-heading').textContent)`, 10000);
+  const asked = await tab.eval(`window.phoneHeard?.find((m) => m.type === 'start')?.sensors.join(' ')`);
+  await tab.eval('window.phoneLine?.close()');
+  const again = follows && await tab.waitFor(`!document.querySelector('#card-pair').hidden`, 5000);
+  const problems = [
+    ...(code ? [] : ['no QR code']), ...(follows || !code ? [] : [`asked for: ${asked}; pitch ${await text('#r-pitch')}, ${await text('#chip-heading')}, status ${await text('#status-text')}`]),
+    ...(again || !follows ? [] : ['no QR code after the phone left']), ...new Set(tab.problems),
+  ];
+  record(`${mode}: a phone can connect to the sensor demo by QR code, and stream`, problems.length === 0, cap(problems, 3));
+  await tab.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: result.identifier });
+}
+
 async function main() {
   const modes = process.argv.slice(2).length ? process.argv.slice(2) : ['dev', 'serve'];
   const unknown = modes.filter((mode) => !['dev', 'serve', 'files'].includes(mode));
@@ -2136,6 +2259,8 @@ async function main() {
   checkTopics();
   checkSepArticles();
   checkWikipediaArticles();
+  checkDemoFilters();
+  checkDemoStream();
   if (modes.length === 1 && modes[0] === 'files') return;
   await checkTaggedGlossary();
   await checkBookIndex();
@@ -2156,6 +2281,7 @@ async function main() {
     const books = await checkPages('dev', tabs, (t, report, found) => checkContent('dev', t, report, found));
     await checkLiveReload(tab, server, books);
     checkWidgetWarnings(server);
+    await checkDemoPage('dev', tab);
     await stopAndCheckPorts(server, 'make dev');
     await checkSubset(tab, books);
   }
@@ -2164,6 +2290,7 @@ async function main() {
     const server = await startServe();
     await checkPages('serve', tabs, (t, report, found) => checkContent('serve', t, report, found));
     checkPublishedUrls();
+    await checkDemoPage('serve', tab);
     await stopAndCheckPorts(server, 'make serve');
   }
 }

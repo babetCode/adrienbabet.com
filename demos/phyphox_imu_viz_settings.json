@@ -1,0 +1,90 @@
+{
+ "version": "1.0",
+ "filter": "madgwick",
+ "mode": "6axis",
+ "params": {
+  "complementary": {
+   "tau_acc": 1.0,
+   "tau_mag": 2.0,
+   "bias_gain": 0.02,
+   "acc_gate": 1.5,
+   "mag_gate": 0.25
+  },
+  "madgwick": {
+   "beta": 0.05,
+   "zeta": 0.0,
+   "acc_gate": 2.0,
+   "mag_gate": 0.25
+  },
+  "ekf": {
+   "gyro_noise": 0.01,
+   "bias_walk": 0.0003,
+   "acc_noise": 1.0,
+   "acc_adapt": 6.0,
+   "mag_noise": 5.0,
+   "acc_gate": 3.0,
+   "mag_gate": 0.25
+  },
+  "ukf": {
+   "gyro_noise": 0.01,
+   "bias_walk": 0.0003,
+   "acc_noise": 1.0,
+   "acc_adapt": 6.0,
+   "mag_noise": 5.0,
+   "acc_gate": 3.0,
+   "mag_gate": 0.25,
+   "alpha": 1.0,
+   "beta_ut": 2.0,
+   "kappa": 0.0
+  },
+  "position": {
+   "enabled": true,
+   "gain": 1.0,
+   "vel_tau": 0.6,
+   "pos_tau": 1.5,
+   "deadband": 0.12,
+   "zupt": true,
+   "bias_learn": true,
+   "still_gyro": 0.12,
+   "still_acc": 0.3,
+   "still_time": 0.2,
+   "max_range": 0.8
+  },
+  "calibration": {
+   "learn_gyro": true,
+   "learn_g": true,
+   "auto_mag": true
+  }
+ },
+ "calibration": {
+  "imu_done": false,
+  "gyro_bias": [
+   -3.7e-05,
+   1.4e-05,
+   -2.8e-05
+  ],
+  "acc_scale": 1.0,
+  "g": 9.8022,
+  "gyro_noise": null,
+  "acc_noise": null,
+  "mag_source": "auto",
+  "mag_offset": [
+   -0.427,
+   3.026,
+   0.42
+  ],
+  "mag_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "mag_field": 54.13,
+  "mag_dip": null,
+  "mag_residual": 4.43,
+  "mag_coverage": 62,
+  "mag_dip_rad": null,
+  "mag_residual_raw": 0.044256315231038484,
+  "mag_coverage_raw": 0.6153846153846154
+ },
+ "address": "192.168.0.232"
+}
