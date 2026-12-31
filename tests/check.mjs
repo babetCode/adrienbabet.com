@@ -780,6 +780,7 @@ async function checkContent(mode, tab, report, { pages, books }) {
   await checkSearchBox(mode, tab, report, { page: pages[0] });
   await checkDemosMenu(mode, tab, report, { books });
   await checkTermLinks(mode, tab, report);
+  await checkPreviewDropdown(mode, tab, report);
   report(`${mode}: links to page labels lead to those pages`, labelLinksSeen > 0 && labelProblems.length === 0,
     cap(labelProblems, 8) || `${labelLinksSeen} links`);
   report(`${mode}: the navbar marks the book each page is in`, navProblems.length === 0,
@@ -2210,6 +2211,76 @@ async function checkTermLinks(mode, tab, report) {
   const missing = boxes.filter((b) => !listed.has(b.label)).map((b) => b.term);
   report(`${mode}: the index links to every definition box`, !!index && !missing.length, index ? cap(missing, 8, ', ') || `${boxes.length} boxes` : 'no index page');
 }
+
+// Describes the open hover preview and the dropdown in it; runs inside the browser.
+const PREVIEW = `(() => {
+  const card = document.querySelector('.hover-card-content'), summary = card?.querySelector('details > summary');
+  if (!summary) return null;
+  const c = card.getBoundingClientRect(), s = summary.getBoundingClientRect();
+  const cut = [card, ...card.querySelectorAll('.hover-document')].some((e) => e.scrollHeight > e.clientHeight + 1);
+  return { side: card.dataset.side, cut, top: c.top, bottom: c.bottom, height: c.height, view: innerHeight,
+    open: summary.parentElement.open, x: s.x + Math.min(60, s.width / 2), y: s.y + s.height / 2 };
+})()`;
+
+/** Opening a proof in a theorem's preview leaves the preview under the cursor. The theme moves a
+ *  preview that outgrows its side of the link to the other side, off the cursor, which closes it;
+ *  styles.css stops that. So open one that only just fits below its link. The preview must also
+ *  show the whole proof, at its full height: no scrolling inside it. */
+async function checkPreviewDropdown(mode, tab, report) {
+  const name = `${mode}: opening a proof in a preview keeps the preview under the cursor`;
+  const move = (at) => tab.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...at });
+  // Hover over the page's `index`th link to a theorem, `y` px down the window; the preview once it settles.
+  const preview = async (index, y) => {
+    await move({ x: 2, y: 2 });
+    await tab.waitFor(`!document.querySelector('.hover-card-content')`, 3000);
+    const at = await tab.eval(`(() => {
+      const link = [...document.querySelectorAll('article a:is([href*="#theorem-"], [href*="#lemma-"])')].filter((a) => a.checkVisibility())[${index}];
+      if (!link) return null;
+      window.scrollBy({ top: link.getClientRects()[0].y - ${y}, behavior: 'instant' });
+      const r = link.getClientRects()[0];
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    })()`);
+    if (!at) return null;
+    await sleep(150);
+    await move({ x: at.x - 1, y: at.y });
+    await move(at);
+    await tab.waitFor(PREVIEW, 3000);
+    await sleep(300);
+    const card = await tab.eval(PREVIEW);
+    return { at, card };
+  };
+
+  const pages = labeledPages().filter((p) => /\]\(#(theorem|lemma)-/.test(readFileSync(join(ROOT, p), 'utf8')) && bookOf_(p) === 'math');
+  for (const page of pages.slice(0, 10)) {
+    await tab.goto(ORIGIN + urlOf(page));
+    for (let index = 0; index < 5; index++) {
+      const first = await preview(index, 100);
+      if (!first) break;
+      // It must fit below a link that has more room above it, or it would open above.
+      if (!first.card || first.card.height > first.card.view * 0.4) continue;
+      const { at, card } = (await preview(index, Math.round(first.card.view - first.card.height - 70))) || {};
+      if (card?.side !== 'bottom' || card.open || card.bottom > card.view) continue;
+      const cursor = { x: card.x, y: card.y };
+      await move({ x: cursor.x, y: (at.y + cursor.y) / 2 });
+      await move(cursor);
+      for (const type of ['mousePressed', 'mouseReleased']) {
+        await tab.send('Input.dispatchMouseEvent', { type, ...cursor, button: 'left', clickCount: 1 });
+      }
+      await sleep(200);
+      await move({ x: cursor.x + 1, y: cursor.y });
+      await sleep(700); // a preview closes 300 ms after the cursor leaves it
+      const after = await tab.eval(PREVIEW);
+      const problem = !after ? 'the preview closed'
+        : !after.open ? 'the proof did not open'
+        : after.side !== 'bottom' || Math.abs(after.y - cursor.y) > 2 ? `the dropdown moved ${Math.round(after.y - cursor.y)} px`
+        : after.cut || after.height <= card.height ? 'the preview does not show the whole proof' : '';
+      await move({ x: 2, y: 2 });
+      return report(name, !problem, `${problem ? `${problem}; ` : ''}link ${index + 1} to a theorem on ${urlOf(page)}`);
+    }
+  }
+  report(name, false, 'found no preview with a proof to try it on');
+}
+
 // --------------------------------------------------------------------- main
 
 // ------------------------------------------- the Sensor Logger demo (demos/sensor_logger_demo)

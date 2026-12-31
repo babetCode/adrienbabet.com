@@ -234,3 +234,13 @@ html:root :is(.myst-search-bar, .myst-search-input):not(:hover, :focus) {
 .myst-search-input:focus-visible {
   outline-style: solid;
 }
+
+/*
+ * Hover previews: opening a dropdown (a proof) in one below its link leaves it there. The theme
+ * moves a preview that outgrows its side of the link to the other side, off the cursor, which
+ * closes it. The negative margin makes the preview take up no height where the theme measures it,
+ * so it always fits; it still shows at its full height, and scrolls with the page.
+ */
+.hover-card-content[data-side="bottom"]:has(details[open]) {
+  margin-bottom: -9999px;
+}
