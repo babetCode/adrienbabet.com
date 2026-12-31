@@ -360,7 +360,7 @@ flowchart TB
   CA_LLIMUNIQ --> CA_CONV & IF_MAX
   CA_LLIMUNIQ -.-> IF_RFIELD
   CA_CONV --> CA_SEQ & IF_ABS & IF_REALDEF
-  CA_SEQ --> IF_FAMILY & IF_NATDEF
+  CA_SEQ --> IF_FAMILY & IF_NATDEF & IF_SUBSETOF
 
   CA_RUNCOUNT --> CA_CLINT & CA_RAT & CA_SUP & CA_UNCOUNT & IF_CASESDEF & IF_MAX & IF_RANGE
   CA_RUNCOUNT -.-> CA_LCOUNT & CA_QCOUNT & IF_NAT & IF_RCOMPLETE & IF_RFIELD
@@ -444,13 +444,13 @@ flowchart TB
     IF_RANGE["range: ran f := {b ∈ B : b = f(a) for some a ∈ A}<br/>for f : A → B"]
     IF_IMAGE["image: f[S] := {b ∈ B : b = f(a) for some a ∈ S}<br/>for f : A → B and S ⊆ A"]
     IF_SINGLETON["singleton: {a} := {x ∈ A : x = a} for a ∈ A"]
-    IF_DIFF["difference: A ∖ B := {x ∈ A : x ∉ B}"]
+    IF_DIFF["difference: A ∖ B := {x ∈ X : x ∈ A and x ∉ B} for A, B ⊆ X"]
     IF_INTER["intersection: A ∩ B := {x ∈ X : x ∈ A and x ∈ B} for A, B ⊆ X"]
     IF_UNION["union: A ∪ B := {x ∈ X : x ∈ A or x ∈ B} for A, B ⊆ X"]
     IF_NONEMPTY["nonempty set: a set with at least one element"]
     IF_FUNSETDEF["function set Bᴬ: a set whose elements are exactly the functions A → B"]
     IF_FAMILY["family (xᵢ)_(i ∈ I): a function on I, with value xᵢ at i"]
-    IF_SUBSETOF["subset: S ⊆ A when every element of S is an element of A"]
+    IF_SUBSETOF["subset of X: a set S of elements of X; for S, T ⊆ X,<br/>S ⊆ T when every element of S is an element of T"]
     IF_SET["set: a collection of objects, its elements; a ∈ A"]
   end
 
@@ -478,7 +478,7 @@ flowchart TB
   IF_IUNION --> IF_FAMILY & IF_SUBSETOF
   IF_IMAGE --> IF_SUBSETOF
   IF_SINGLETON --> IF_SET
-  IF_DIFF --> IF_SET
+  IF_DIFF --> IF_SUBSETOF
   IF_INTER --> IF_SUBSETOF
   IF_UNION --> IF_SUBSETOF
   IF_NONEMPTY --> IF_SET

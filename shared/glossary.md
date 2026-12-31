@@ -316,7 +316,7 @@ Diagonal matrix {tags}`math, linear algebra`
 : For a {term}`natural number` $n$, an $n \times n$ {term}`matrix` $\Lambda$ is diagonal when $\Lambda_{ij} = 0$ for all $i, j \in \{1, \ldots, n\}$ with $i \neq j$.
 
 Difference {tags}`math`
-: For {term}`sets <Set>` $A$ and $B$, the difference of $A$ and $B$ is $A \setminus B := \{x \in A : x \notin B\}$.
+: For {term}`subsets <Subset>` $A$ and $B$ of a {term}`set <Set>` $X$, the difference of $A$ and $B$ is $A \setminus B := \{x \in X : x \in A \text{ and } x \notin B\}$.
 
 Difference in Lean {tags}`math, type theory`
 : For {term}`sets <Set in Lean>` $s$ and $t$ of elements of $\alpha$, $s \setminus t :=$ `{x | x ∈ s ∧ x ∉ t}`, with {term}`conjunction <Conjunction in Lean>` and {term}`negation <Negation in Lean>`.
@@ -334,7 +334,7 @@ Directed acyclic graph {tags}`math, logic`
 : A collection of nodes, and of edges which each go from a node to a node, in which no path along the edges returns to the node where it started. 
 
 Disjoint sets {tags}`math`
-: Two {term}`sets <Set>` $A$ and $B$ are disjoint when no element of $A$ is an element of $B$.
+: Two {term}`subsets <Subset>` $A$ and $B$ of a {term}`set <Set>` $X$ are disjoint when no element of $A$ is an element of $B$.
 
 Disjoint sets in Lean {tags}`math, type theory`
 : {term}`Sets <Set in Lean>` $s$ and $t$ of elements of $\alpha$ are disjoint, `Disjoint s t`, when every set $u$ with $u \subseteq s$ and $u \subseteq t$ has $u \subseteq \emptyset$ ({term}`subset <Subset in Lean>`, {term}`empty set <Empty set in Lean>`).
@@ -844,7 +844,7 @@ Linear order of a lattice in Lean {tags}`math, type theory`
 : For a {term}`lattice <Lattice in Lean>` $\alpha$ with a proof of $a \le b \lor b \le a$ for all $a$ and $b$ (a {term}`disjunction <Disjunction in Lean>`) and {term}`decisions <Decidable proposition in Lean>` of $a = b$, $a \le b$ and $a < b$, `Lattice.toLinearOrder α` is the {term}`linear order <Linear order in Lean>` on $\alpha$ with the order of the lattice, those decisions, the join $\sqcup$ as $\max$ and the meet $\sqcap$ as $\min$.
 
 Linear state-space model {tags}`math, kalman filtering`
-: A linear state-space model consists of {term}`matrices <Matrix>` $F_k \in \mathbb R^{s \times s}$ and $H_k \in \mathbb R^{m \times s}$, vectors $c_k \in \mathbb R^s$, and {term}`random vectors <Random vector>` $x_0, w_k \in \mathbb R^s$ and $v_k \in \mathbb R^m$ on one probability space, for $k \ge 1$, with {term}`square-integrable <Square-integrable function>` coordinates, such that $E w_k = 0$, $E v_k = 0$, $Q_k := \operatorname{Cov}(w_k)$ is {term}`positive semidefinite <Positive semidefinite matrix>`, $R_k := \operatorname{Cov}(v_k)$ is {term}`positive definite <Positive definite matrix>`, and every two distinct random vectors among $x_0, w_1, w_2, \ldots, v_1, v_2, \ldots$ are {term}`uncorrelated <Uncorrelated random vectors>`; its states $x_k = F_k x_{k - 1} + c_k + w_k$ and measurements $z_k = H_k x_k + v_k$ for $k \ge 1$ are defined by recursion on $k$ ({term}`mean vector`, {term}`covariance matrix`).
+: A linear state-space model consists of {term}`matrices <Matrix>` $F_k \in \mathbb R^{s \times s}$ and $H_k \in \mathbb R^{m \times s}$, vectors $c_k \in \mathbb R^s$, and {term}`random vectors <Random vector>` $x_0, w_k \in \mathbb R^s$ and $v_k \in \mathbb R^m$ on one probability space, for $k \ge 1$, with {term}`square-integrable <Square-integrable function>` coordinates, such that $E w_k = 0$, $E v_k = 0$, $Q_k := \operatorname{Cov}(w_k)$ is {term}`positive semidefinite <Positive semidefinite matrix>`, $R_k := \operatorname{Cov}(v_k)$ is {term}`positive definite <Positive definite matrix>`, and every two random vectors at different places in the list $x_0, w_1, w_2, \ldots, v_1, v_2, \ldots$ are {term}`uncorrelated <Uncorrelated random vectors>`; its states $x_k = F_k x_{k - 1} + c_k + w_k$ and measurements $z_k = H_k x_k + v_k$ for $k \ge 1$ are defined by recursion on $k$ ({term}`mean vector`, {term}`covariance matrix`).
 
 Linearly independent {tags}`math, linear algebra`
 : {term}`Vectors <Vector>` $v_1, \ldots, v_k \in \mathbb R^n$ are linearly independent when $\sum_{j = 1}^k c_j v_j = 0$ holds for real numbers $c_1, \ldots, c_k$ only if $c_j = 0$ for every $j$ ({term}`linear combination`).
@@ -1171,7 +1171,7 @@ Pair set in ZFC {tags}`math, set theory`
 : For {term}`sets <Set in ZFC>` $a$ and $b$, the pair $\{a, b\}$ is the set $p$ with $x \in p \leftrightarrow (x = a \lor x = b)$ for every $x$ ({term}`equality <Equality in ZFC>`, {term}`disjunction <Disjunction in ZFC>`).
 
 Pairwise disjoint family {tags}`math`
-: A {term}`family` $(A_i)_{i \in I}$ of {term}`sets <Set>` is pairwise disjoint when $A_i$ and $A_j$ are {term}`disjoint <Disjoint sets>` for every two distinct $i, j \in I$.
+: A {term}`family` $(A_i)_{i \in I}$ of {term}`subsets <Subset>` of a {term}`set <Set>` $X$ is pairwise disjoint when $A_i$ and $A_j$ are {term}`disjoint <Disjoint sets>` for every two distinct $i, j \in I$.
 
 Pairwise disjoint family in Lean {tags}`math, type theory`
 : A family $s : \iota \to$ `Set α` of {term}`sets <Set in Lean>` is pairwise disjoint, `Pairwise (Disjoint on s)`, when `Disjoint (s i) (s j)` for all $i, j : \iota$ with $i \ne j$ ({term}`disjoint sets <Disjoint sets in Lean>`, {term}`inequality <Inequality in Lean>`).
@@ -1255,7 +1255,7 @@ Product measure {tags}`math, measure theory`
 : For {term}`σ-finite measures <Sigma-finite measure>` $\mu$ on $(\Omega, \mathcal F)$ and $\nu$ on $(\Lambda, \mathcal G)$, the product measure $\mu \times \nu$ is the function on the {term}`product σ-algebra <Product sigma-algebra>` $\mathcal F \otimes \mathcal G$ with $(\mu \times \nu)(E) := \int \nu\big(\{\lambda \in \Lambda : (\omega, \lambda) \in E\}\big) \, d\mu(\omega)$ ({term}`Lebesgue integral`).
 
 Product sigma-algebra {tags}`math, measure theory`
-: For {term}`measurable spaces <Measurable space>` $(\Omega, \mathcal F)$ and $(\Lambda, \mathcal G)$, the product σ-algebra $\mathcal F \otimes \mathcal G$ is the σ-algebra on $\Omega \times \Lambda$ ({term}`Cartesian product`) {term}`generated by <Generated sigma-algebra>` the sets $A \times B$ with $A \in \mathcal F$ and $B \in \mathcal G$.
+: For {term}`measurable spaces <Measurable space>` $(\Omega, \mathcal F)$ and $(\Lambda, \mathcal G)$, the product σ-algebra $\mathcal F \otimes \mathcal G$ is the σ-algebra on $\Omega \times \Lambda$ ({term}`Cartesian product`) {term}`generated by <Generated sigma-algebra>` the sets $\{(\omega, \lambda) \in \Omega \times \Lambda : \omega \in A \text{ and } \lambda \in B\}$ with $A \in \mathcal F$ and $B \in \mathcal G$.
 
 Quotient in Lean {tags}`math, lean-lang, type theory`
 : For a {term}`setoid <Setoid in Lean>` $s$ on a type $\alpha$, the quotient type `Quotient s` is `Quot s.r`, the kernel's quotient of $\alpha$ by the relation of $s$, and the element of `Quotient s` that $a : \alpha$ maps to, written `⟦a⟧`, is `Quot.mk s.r a`.
@@ -1510,7 +1510,7 @@ Seminorm {tags}`math, linear algebra`
 : For a {term}`semi-inner product` on a {term}`real vector space` $V$ and $v \in V$, the seminorm of $v$ is $\|v\| := \sqrt{\langle v, v \rangle}$ ({term}`square root`).
 
 Sequence {tags}`math, real analysis`
-: A sequence is a {term}`family` $(a_n)_{n \in \mathbb N}$ indexed by the {term}`natural numbers <Natural number>`; it is a sequence of elements of a set $A$ when $a_n \in A$ for every $n \in \mathbb N$.
+: A sequence is a {term}`family` $(a_n)_{n \in \mathbb N}$ indexed by the {term}`natural numbers <Natural number>`; a sequence of elements of a {term}`set <Set>` $X$ is a {term}`function` $\mathbb N \to X$, and it is a sequence of elements of a {term}`subset` $A$ of $X$ when $a_n \in A$ for every $n \in \mathbb N$.
 
 Set {tags}`math`
 : A set is a collection of objects, its elements; $a \in A$ says that $a$ is an element of the set $A$.
@@ -1591,7 +1591,7 @@ Subsequence {tags}`math, real analysis`
 : For a {term}`sequence` $(a_n)_{n \in \mathbb N}$, a subsequence of it is a sequence $(a_{k(j)})_{j \in \mathbb N}$ for a function $k : \mathbb N \to \mathbb N$ with $k(j) < k(j + 1)$ for every $j \in \mathbb N$ ({term}`natural number`).
 
 Subset {tags}`math`
-: A {term}`set <Set>` $S$ is a subset of a set $A$, written $S \subseteq A$, when every element of $S$ is an element of $A$.
+: A subset of a {term}`set <Set>` $X$ is a set $S$ of elements of $X$, written $S \subseteq X$. For subsets $S$ and $T$ of $X$, $S \subseteq T$ when every element of $S$ is an element of $T$.
 
 Subset in Lean {tags}`math, type theory`
 : For {term}`sets <Set in Lean>` $s$ and $t$ of elements of $\alpha$, $s \subseteq t$ when $x \in s \to x \in t$ for every $x : \alpha$.

@@ -34,7 +34,7 @@ Two pairs are equal exactly when both of their parts are: $(a, b) = (a', b')$ on
 :::
 ::::
 
-The sets $A \times B$ with $A \in \mathcal F$ and $B \in \mathcal G$ are called *measurable rectangles*. They form a {term}`π-system <Pi-system>`, because $(A \times B) \cap (A' \times B') = (A \cap A') \times (B \cap B')$. Most sets in $\mathcal F \otimes \mathcal G$ are not rectangles. For the Borel sets of $\mathbb R$, for example, the product σ-algebra contains the disks in the plane, as [Lebesgue measure](#page-lebesgue-measure) shows.
+For subsets $A$ of $\Omega$ and $B$ of $\Lambda$, we also write $A \times B$ for the subset $\{(\omega, \lambda) \in \Omega \times \Lambda : \omega \in A \text{ and } \lambda \in B\}$ of $\Omega \times \Lambda$. When $A \in \mathcal F$ and $B \in \mathcal G$, it is called a *measurable rectangle*. The measurable rectangles form a {term}`π-system <Pi-system>`, because $(A \times B) \cap (A' \times B') = (A \cap A') \times (B \cap B')$. Most sets in $\mathcal F \otimes \mathcal G$ are not rectangles. For the Borel sets of $\mathbb R$, for example, the product σ-algebra contains the disks in the plane, as [Lebesgue measure](#page-lebesgue-measure) shows.
 
 One condition is needed for the slicing to work: neither measure may be too large.
 

@@ -514,7 +514,7 @@ Statements are built from $\lnot$, $\land$, $\lor$, $\to$, $\leftrightarrow$, $\
 :enumerated: false
 % lean: Eq.symm, Eq.trans, congrArg, Eq.subst
 
-For all objects $a$, $b$ and $c$: $a = a$; $a = b$ implies $b = a$; $a = b$ and $b = c$ imply $a = c$; and for every property $P$, $a = b$ and $P(a)$ imply $P(b)$.
+For all elements $a$, $b$ and $c$ of a {term}`set <Set>` $A$: $a = a$; $a = b$ implies $b = a$; $a = b$ and $b = c$ imply $a = c$; and for every property $P$ of elements of $A$, $a = b$ and $P(a)$ imply $P(b)$.
 
 *Set theory:* the [Equality laws in ZFC](#set-theory-theorem-equality-laws), from Extensionality. *Type theory:* the [equality laws](#type-theory-lemma-equality-laws), from the recursor of {term}`equality <Equality in Lean>`.
 :::
